@@ -27,9 +27,16 @@ Use this skill for agent seats in the fair 42 table experiment. The human may be
 python .agents/skills/forty-two-table-player/scripts/friction.py recent --limit 8
 ```
 
-3. If the referee provides a start packet, treat it as your boot source. If not, ask for one or build a local draft with `scripts/start_packet.py`.
-4. Confirm your seat, partner, team role, trump, bid, visible hand, current trick, legal actions, and the current friction headline from the packet.
-5. Use scripts to format requests and moves. Prefer changing or extending the wrapper over ad hoc direct tool calls.
+3. Read recent book thoughts for your seat:
+
+```bash
+python .agents/skills/forty-two-table-player/scripts/book_log.py recent --seat P2 --limit 5
+```
+
+4. If book strategy is relevant, use the wiki route `wiki/trails/w42-book-validation.md`, `wiki/entities/w42.md`, `wiki/entities/book-strategy-player.md`, and `wiki/topics/at-risk-points.md` as the first reference set. Load narrower chapter/claim pages only when the current position calls for them.
+5. If the referee provides a start packet, treat it as your boot source. If not, ask for one or build a local draft with `scripts/start_packet.py`.
+6. Confirm your seat, partner, team role, trump, bid, visible hand, current trick, legal actions, and the current friction headline from the packet.
+7. Use scripts to format requests and moves. Prefer changing or extending the wrapper over ad hoc direct tool calls.
 
 ## Restart Smoothness
 
@@ -62,8 +69,9 @@ python .agents/skills/forty-two-table-player/scripts/start_packet.py \
 1. Parse the latest referee packet. Treat `validActions` and broker tool results as authority.
 2. Ask for one narrow tool result at a time when useful. Good examples: `legal_plays`, `state_brief`, `play_brief`, `trick_winner_if`, `eq_outcome_distribution`, `contract_progress`.
 3. Reason from public state, your hand, the book concepts, and tool outputs.
-4. Commit exactly one move when it is your turn.
-5. If anything felt awkward, log friction before moving on.
+4. Record one compact book-thought entry whenever the referee calls on you, whether you are on turn or only acknowledging. The entry should say what the book/wiki concepts would recommend from your fair seat view.
+5. Commit exactly one move when it is your turn.
+6. If anything felt awkward, log friction before moving on.
 
 Use `scripts/send_message.py` to format tool requests, move commits, and tool proposals:
 
@@ -73,6 +81,22 @@ python .agents/skills/forty-two-table-player/scripts/send_message.py eq --seat P
 python .agents/skills/forty-two-table-player/scripts/send_message.py labels --seat P2 --ids 14,19,5-5
 python .agents/skills/forty-two-table-player/scripts/send_message.py move --seat P2 --domino 5-5 --reason "Only legal follow; keeps count safe."
 python .agents/skills/forty-two-table-player/scripts/send_message.py propose-tool --seat P2 --name risk_budget --why "I keep recomputing bid margin and loose count by hand." --inputs "state view" --output "bid target, made/set margin, loose counters"
+```
+
+Book-thought log entries are per-seat JSONL records under `scratch/42-table/book-thoughts/`:
+
+```bash
+python .agents/skills/forty-two-table-player/scripts/book_log.py add \
+  --seat P2 \
+  --turn H1T1-after-P0-lead \
+  --trigger "Called after P0 led 5-5" \
+  --sources "wiki/entities/w42.md,wiki/topics/at-risk-points.md" \
+  --claims "offs make or break the bid,plan-shaped advice" \
+  --context '{"public":"P0 bid 30 in fives and led top trump","hand":"seat-private summary only"}' \
+  --recommendation "Follow legally; preserve private count-control thoughts for referee." \
+  --reasoning "The book vocabulary asks what count is at risk and whether control is being preserved, not just which tile is currently highest." \
+  --public-safe-summary "P0 may be trying to establish trump control." \
+  --private-notes "Use seat-private hand facts here, never in public table talk."
 ```
 
 ## Table Talk Loop

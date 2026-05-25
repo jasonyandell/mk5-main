@@ -26,6 +26,7 @@ Minimum packet fields:
 - legal actions with IDs and labels when possible
 - current goal
 - recent friction headline
+- recent book-thought headline for this seat, if available
 
 Use `scripts/start_packet.py` to draft packets during early tinkering. If a
 fresh agent needs a fact that is missing from the packet, log that as friction
@@ -63,6 +64,42 @@ private thought instead.
 Private thoughts may use the seat's hand, legal plays, and brokered tool
 results. They go to the referee or a seat-private outbox and must not be
 rebroadcast in shared packets.
+
+## Book-Thought Logs
+
+Each seated agent keeps a per-seat append-only book-thought log. The goal is to
+capture what *Winning 42* / W42 concepts would recommend at each call from that
+seat's fair view. These entries are research data, not public table talk.
+
+Use the wiki as the book route:
+
+- `wiki/trails/w42-book-validation.md`
+- `wiki/entities/w42.md`
+- `wiki/entities/book-strategy-player.md`
+- `wiki/topics/at-risk-points.md`
+
+Load narrower chapter or claim pages only when the position suggests a specific
+concept. Good recurring concepts include at-risk points, offs making or breaking
+the bid, double-ahead-of-your-off, count donation safety, pounce windows, trump
+control, and plan-shaped advice.
+
+Write one entry whenever the referee calls on the seat, even if the seat only
+acks. Use seat-private facts only in `private_notes`; public summaries must pass
+the same public-safety test as table talk.
+
+```bash
+python .agents/skills/forty-two-table-player/scripts/book_log.py add \
+  --seat P1 \
+  --turn H1T1-after-P0-lead \
+  --trigger "Called after public move" \
+  --sources "wiki/trails/w42-book-validation.md,wiki/topics/at-risk-points.md" \
+  --claims "at-risk points,trump control" \
+  --context '{"public":"P0 bid 30 in fives","legal":"forced follow or ack"}' \
+  --recommendation "Respect the legal follow and track count exposure." \
+  --reasoning "The book frame asks which count can be lost and whether the bidder is preserving control." \
+  --public-safe-summary "The lead may be about trump control." \
+  --private-notes "Seat-private hand observations go here only."
+```
 
 ## Message Shapes
 
