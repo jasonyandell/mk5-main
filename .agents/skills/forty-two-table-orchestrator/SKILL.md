@@ -54,6 +54,31 @@ npx tsx scripts/fair-42-table.ts packet --path scratch/42-table/session.json --s
    current friction/book-log expectations.
 5. Wait for all three boot acks before taking a P0 move.
 
+## Game Start Protocol
+
+Before asking human P0 for the opening lead, make the start state easy to see:
+
+1. Call the fair P0 view:
+
+```bash
+npx tsx scripts/fair-42-table.ts tool \
+  --path scratch/42-table/session.json \
+  --seat P0 \
+  --name state_brief
+```
+
+2. Tell P0, in prose, the public board status, their seven tiles, which tiles
+   are trump/count, and whether every tile is legal.
+3. If P0 asks "what do the tools suggest", use only fair aggregate tools such as
+   `eq_outcome_distribution`; do not use hidden hands for move advice unless
+   P0 explicitly asks for cheater/referee analysis.
+4. Render or refresh a visual hand page from
+   `.agents/skills/forty-two-table-orchestrator/templates/game-start.html` into
+   `scratch/42-table/game-start.html`. Keep domino references to `label` and
+   `burlId`; keep the page focused on P0's fair hand and public board status.
+5. The page may include a clearly labeled fair-tool suggestion table. If the
+   suggestion data is cached or sampled, say so on the page.
+
 ## Move Loop
 
 For each public move:

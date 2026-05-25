@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --felt: #21735c;
+      --felt-dark: #164b3d;
+      --paper: #fffaf0;
+      --ink: #1e252b;
+      --muted: #66717c;
+      --line: #ccd5d9;
+      --trump: #d69a28;
+      --count: #2f6fcb;
+      --tile: #fffdf8;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at center top, #2c846a 0, var(--felt) 40%, var(--felt-dark) 100%);
+      color: var(--ink);
+    }
+
+    main {
+      width: min(1180px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 24px 0 34px;
+    }
+
+    header {
+      color: white;
+      margin-bottom: 16px;
+      display: grid;
+      gap: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 36px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .sub {
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 14px;
+    }
+
+    .surface {
+      background: var(--paper);
+      border: 1px solid rgba(10, 56, 45, 0.28);
+      border-radius: 8px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    .status {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .status div {
+      min-width: 0;
+      padding: 12px 14px;
+      background: #fffdf8;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .value {
+      font-size: 16px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .section {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section:last-child { border-bottom: 0; }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      letter-spacing: 0;
+    }
+
+    .hand {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(102px, 1fr));
+      gap: 12px;
+    }
+
+    .tile-card {
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .domino {
+      width: min(118px, 100%);
+      aspect-ratio: 1.72 / 1;
+      background: var(--tile);
+      border: 2px solid #222a30;
+      border-radius: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      align-items: stretch;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+    }
+
+    .domino.trump { border-color: var(--trump); }
+    .domino.count { box-shadow: 0 6px 0 rgba(47, 111, 203, 0.28); }
+
+    .half {
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .divider { background: #222a30; }
+
+    .meta {
+      width: 100%;
+      min-height: 42px;
+      display: grid;
+      gap: 3px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .name {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .chips {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 7px;
+      background: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .chip.trump {
+      border-color: rgba(214, 154, 40, 0.55);
+      color: #8a5b07;
+      background: #fff3d4;
+    }
+
+    .chip.count {
+      border-color: rgba(47, 111, 203, 0.45);
+      color: #24589f;
+      background: #e8f0ff;
+    }
+
+    .suggestions {
+      display: grid;
+      gap: 8px;
+    }
+
+    .suggestion {
+      display: grid;
+      grid-template-columns: 44px 90px minmax(160px, 1fr) 94px 104px;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #fffdf8;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .rank, .score, .prob {
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #d7dee1;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      width: var(--w);
+      background: linear-gradient(90deg, var(--felt), var(--trump));
+    }
+
+    .note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 860px) {
+      .status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hand { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+      .suggestion { grid-template-columns: 36px 80px 1fr; }
+      .score, .prob { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>{{HEADING}}</h1>
+      <div class="sub">{{SUBTITLE}}</div>
+    </header>
+
+    <section class="surface">
+      <div class="status">
+        {{STATUS_CELLS}}
+      </div>
+
+      <section class="section">
+        <h2>{{HAND_HEADING}}</h2>
+        <div class="hand">
+          {{HAND_TILES}}
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>{{SUGGESTION_HEADING}}</h2>
+        <div class="suggestions">
+          {{SUGGESTION_ROWS}}
+        </div>
+        <p class="note">{{SUGGESTION_NOTE}}</p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
