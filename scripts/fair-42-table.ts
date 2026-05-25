@@ -207,12 +207,13 @@ function resolveDominoRef(raw: string | number): { label: string; burlId: number
 
 function dominoSummary(domino: Domino) {
   const label = dominoLabel(domino);
+  const burlId = burlDominoIdFromLabel(label);
   return {
-    id: String(domino.id),
+    id: burlId,
     label,
     tableId: label,
     engineId: String(domino.id),
-    burlId: burlDominoIdFromLabel(label),
+    burlId,
     points: getDominoPoints(domino)
   };
 }
@@ -395,7 +396,14 @@ function playActions(view: GameView) {
       const meta = view.derived.handDominoMeta.find((item) => item.dominoId === dominoId);
       return {
         action: valid.label,
-        domino: domino ? dominoSummary(domino) : { id: dominoId, label: dominoId, points: undefined },
+        domino: domino ? dominoSummary(domino) : {
+          id: dominoId,
+          label: dominoId,
+          tableId: dominoId,
+          engineId: dominoId,
+          burlId: undefined,
+          points: undefined
+        },
         ...(meta ? {
           isTrump: meta.isTrump,
           canFollow: meta.canFollow,
@@ -502,7 +510,7 @@ function allowedLabelMap(view: GameView, state: GameState, seat: Seat): Map<stri
     }
   }
   for (const legal of playActions(view)) {
-    const handDomino = view.state.players[seatIndex(seat)]?.hand.find((domino) => String(domino.id) === legal.domino.id);
+    const handDomino = view.state.players[seatIndex(seat)]?.hand.find((domino) => String(domino.id) === legal.domino.engineId);
     if (handDomino) add(handDomino);
   }
 

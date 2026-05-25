@@ -138,8 +138,10 @@ python .agents/skills/forty-two-table-player/scripts/send_message.py propose-too
 The wrapper is intentionally small. If a new message kind would reduce repeated friction, change the wrapper and log why.
 
 Referee packets should include both domino IDs and pip labels for hands and
-legal actions. If a packet only includes IDs, agents should request
-`domino_labels` rather than inferring labels from repo internals.
+legal actions. The primary `id` and `burlId` fields are Burl integer domino IDs.
+The `label` and `tableId` fields are human pip labels such as `5-5`; `engineId`
+is the local TypeScript game id. If a packet only includes IDs, agents should
+request `domino_labels` rather than inferring labels from repo internals.
 
 ## Milestone
 
