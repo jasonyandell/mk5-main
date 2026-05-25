@@ -50,6 +50,24 @@ Four commits completing Stage 0: infra, PEFT fix, training run, second contact, 
 
 **Questions opened:** none.
 
+## [2026-05-25 | local | Fair 42 restart contract]
+
+The fair-table pilot clarified its iteration model: agents will be restarted
+many times while the table is being ironed out, and success should not depend on
+hidden parent-chat context.
+
+**Touched pages:** [[fair-42-agent-table]] [[log]]
+
+**Updated:**
+- [[fair-42-agent-table]] now names the restart contract and champagne gate.
+- `forty-two-table-player` skill adds `scripts/start_packet.py` so a fresh seat
+  can boot from a compact packet plus recent friction.
+
+**Frontier shift:** The table now treats restart smoothness as a design
+constraint. Missing packet fields are friction, not agent cleverness tests.
+
+**Questions opened:** none.
+
 ---
 
 ## [2026-05-04 | local | burl-lab LM Studio SDK agent lane]

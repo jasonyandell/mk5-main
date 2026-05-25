@@ -26,6 +26,11 @@ The setup is not a full automation project. The human plays. Agents make moves
 only when their seat is on turn, and the referee/broker remains the authority on
 state, legality, and visibility.
 
+The champagne gate is one coherent hand: seven tricks played to completion with
+fair visibility, no hidden-state leak, and enough traces to evaluate the tools.
+After that, the table should pause for tool and prompt review before expanding
+automation.
+
 ## Fairness contract
 
 Each agent seat receives only:
@@ -57,6 +62,21 @@ The skill tells agents to:
   `scratch/42-table/friction.jsonl`
 - prefer changing the send-message or broker wrapper over direct low-level Burl
   calls with many parameters
+
+## Restart contract
+
+Agents are expected to restart often while the table gets ironed out. A fresh
+seat must be able to boot from:
+
+- the current start packet
+- recent friction rows
+- the fair-table skill
+- the public wiki pages named by the skill
+
+The start packet should include seat, partner, team role, bid, trump, visible
+hand, current public state, legal actions, current goal, and any recent friction
+headline. If an agent needs hidden parent-chat context to play coherently, that
+is a table-design bug and should become a friction log entry.
 
 ## Tool posture
 

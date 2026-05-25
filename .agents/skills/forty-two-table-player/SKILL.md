@@ -27,8 +27,35 @@ Use this skill for agent seats in the fair 42 table experiment. The human may be
 python .agents/skills/forty-two-table-player/scripts/friction.py recent --limit 8
 ```
 
-3. Confirm your seat, partner, team role, trump, bid, visible hand, current trick, and legal actions from the referee-provided view.
-4. Use scripts to format requests and moves. Prefer changing or extending the wrapper over ad hoc direct tool calls.
+3. If the referee provides a start packet, treat it as your boot source. If not, ask for one or build a local draft with `scripts/start_packet.py`.
+4. Confirm your seat, partner, team role, trump, bid, visible hand, current trick, legal actions, and the current friction headline from the packet.
+5. Use scripts to format requests and moves. Prefer changing or extending the wrapper over ad hoc direct tool calls.
+
+## Restart Smoothness
+
+Expect agents to restart many times. A fresh agent should be able to join from:
+
+- the current referee start packet
+- the last few friction rows
+- this skill
+- the public wiki pages named above
+
+Do not require hidden chat history to play coherently. If you discover that a fresh agent needs context that is not in the packet, log friction and propose a packet field.
+
+Starter packet helper:
+
+```bash
+python .agents/skills/forty-two-table-player/scripts/start_packet.py \
+  --seat P2 \
+  --partner P0 \
+  --team-role offense \
+  --trump fives \
+  --bid "P0 team bid 30" \
+  --hand "14,17,19,21,22,25,27" \
+  --legal "14,19" \
+  --public "P0 led 5-5; P1 played 6-5" \
+  --goal "Play one coherent hand to completion; log friction."
+```
 
 ## Turn Loop
 
@@ -56,6 +83,10 @@ Bad: invoke a low-level Burl or forge tool directly with many positional paramet
 Tool results should answer "what is true from my legal perspective?" not "what should I do?" If a tool gives advice instead of facts, log it as friction.
 
 If legal actions arrive as bare domino IDs without pip labels, request `domino_labels` through `send_message.py labels` before committing. Do not guess from memory when the table can provide a clean label map.
+
+## Champagne Gate
+
+The first milestone is one coherent hand: all 7 tricks played to hand end with fair visibility, no hidden-state leak, and usable traces for each agent seat. After that, pause for tool evaluation and Burl-improvement notes before chasing broader automation.
 
 ## Friction Loop
 
