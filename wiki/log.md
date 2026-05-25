@@ -50,6 +50,30 @@ Four commits completing Stage 0: infra, PEFT fix, training run, second contact, 
 
 **Questions opened:** none.
 
+## [2026-05-25 | local | Fair table E[Q] and table talk]
+
+The first live fair-table hand reached an early set after one trick. That hand
+surfaced the next frontier: agents need Burl's outcome histogram at the table,
+cleaner domino id translation, explicit consensus gates, and more social but
+fair move reactions.
+
+**Touched pages:** [[fair-42-agent-table]] [[index]] [[log]]
+
+**Updated:**
+- [[fair-42-agent-table]] now names the seat-filtered
+  `eq_outcome_distribution` wrapper, including the aggregate-only return and
+  no-hidden-hands boundary.
+- [[fair-42-agent-table]] now distinguishes public table talk from private
+  thoughts, using the observer test to keep social reactions fair.
+- [[index]] hook updated to mention seat-filtered E[Q] and table talk.
+
+**Frontier shift:** The fair table is no longer just legal-play plumbing. It now
+treats distribution probing and human-readable table reactions as first-class
+parts of the agent-seat loop while keeping the referee as the visibility
+boundary.
+
+**Questions opened:** none.
+
 ## [2026-05-25 | local | Fair 42 restart contract]
 
 The fair-table pilot clarified its iteration model: agents will be restarted

@@ -50,6 +50,20 @@ Each agent must not inspect:
 
 If hidden information appears by accident, stop using it, tell the referee, and log friction.
 
+## Public Talk Vs Private Thoughts
+
+Public `table_talk` is allowed because table feel matters. It must be short,
+uncertain, and based only on public trick/bid/score history, public rule/book
+ideas, and visible plays.
+
+A public table-talk message must survive this test: could an observer who sees
+only public trick/bid/score history have said the same thing? If no, make it a
+private thought instead.
+
+Private thoughts may use the seat's hand, legal plays, and brokered tool
+results. They go to the referee or a seat-private outbox and must not be
+rebroadcast in shared packets.
+
 ## Message Shapes
 
 Use `scripts/send_message.py` instead of hand-writing large messages.
@@ -63,12 +77,21 @@ python .agents/skills/forty-two-table-player/scripts/send_message.py tool \
   --args '{"play": 14}'
 ```
 
+E[Q] distribution request:
+
+```bash
+python .agents/skills/forty-two-table-player/scripts/send_message.py eq \
+  --seat P1 \
+  --play 5-5 \
+  --samples 10
+```
+
 Domino-label request:
 
 ```bash
 python .agents/skills/forty-two-table-player/scripts/send_message.py labels \
   --seat P1 \
-  --ids 14,19
+  --ids 14,19,5-5
 ```
 
 Move commit:
@@ -76,8 +99,29 @@ Move commit:
 ```bash
 python .agents/skills/forty-two-table-player/scripts/send_message.py move \
   --seat P1 \
-  --domino 14 \
+  --domino 5-5 \
   --reason "Wins the trick and protects the 10-count."
+```
+
+Public table talk:
+
+```bash
+python .agents/skills/forty-two-table-player/scripts/send_message.py talk \
+  --seat P1 \
+  --to table \
+  --trigger "after P0 led 5-3" \
+  --public-basis "fives are trump and the lead pulled trump immediately" \
+  --text "That lead may be trying to drain trump early."
+```
+
+Private thought:
+
+```bash
+python .agents/skills/forty-two-table-player/scripts/send_message.py thought \
+  --seat P1 \
+  --to self \
+  --basis "private hand plus public board" \
+  --text "I should not say this at the table because it depends on my hand."
 ```
 
 Tool proposal:
@@ -113,6 +157,7 @@ Prefer broker tools that have a small, named purpose:
 - `play_brief`
 - `trick_winner_if`
 - `what_beats_what`
+- `eq_outcome_distribution`
 - `contract_progress`
 - `count_dominoes_remaining`
 - `book_hint` or `risk_budget` if the table adds them

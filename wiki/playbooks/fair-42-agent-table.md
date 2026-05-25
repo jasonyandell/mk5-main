@@ -82,15 +82,35 @@ is a table-design bug and should become a friction log entry.
 
 Good tools answer compact seat-scoped questions: `legal_plays`, `state_brief`,
 `board_snapshot`, `play_brief`, `trick_winner_if`, `what_beats_what`,
-`contract_progress`, and `count_dominoes_remaining`.
+`eq_outcome_distribution`, `contract_progress`, and
+`count_dominoes_remaining`.
 
 Bad tool use asks an agent to reconstruct hidden implementation details or call
 low-level [[burl]] / [[forge]] functions directly with many positional
 parameters. That shape is slow, brittle, and hard to learn from.
 
+The fair broker exposes `eq_outcome_distribution` as a seat-filtered wrapper,
+not as a raw Burl call. Agents may pass a legal table label such as `5-5` or a
+Burl integer id; the broker normalizes the play, rejects non-legal plays from
+that seat, sends only sanitized public/current-seat state into Burl, and returns
+aggregate PDF/candlewax fields rather than sampled worlds or hidden hands.
+
 When a repeated pattern appears at the table, the preferred move is to propose a
 small wrapper such as `candidate_briefs`, `risk_budget`, `book_hint`, or
 `count_safety`, then log the friction and keep playing.
+
+## Table talk
+
+The table is allowed to be social, but public talk is part of the fairness
+surface. Public `table_talk` must be short, uncertain, and based only on public
+trick/bid/score history, public rule/book ideas, and visible plays. It should
+pass the observer test: a spectator who sees only public state could have said
+the same thing.
+
+Private thoughts may use a seat's hand and brokered tool results, but they stay
+seat-private or referee-only and are not rebroadcast in shared packets. This
+lets agents narrate useful inside thinking without turning it into partner
+signaling.
 
 ## Friction loop
 

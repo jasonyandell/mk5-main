@@ -25,7 +25,7 @@ import { updatePlayerSession } from '../multiplayer/stateLifecycle';
 import { cloneGameState, getNextStates } from '../game/core/state';
 import type { ExecutionContext } from '../game/types/execution';
 import { actionToId } from '../game/core/actions';
-import { getSuitName } from '../game/game-terms';
+import { getSuitName, getTrumpDisplay } from '../game/game-terms';
 
 /**
  * Execute a game action with pure state transition.
@@ -450,11 +450,13 @@ function computeTooltipHint(
     return isPlayable ? 'Click to play' : '';
   }
 
-  const ledSuitName = getSuitName(ledSuit as LedSuit, { lowercase: true });
+  const ledSuitName = ledSuit === CALLED
+    ? `${getTrumpDisplay(state.trump, { lowercase: true })} trump`
+    : getSuitName(ledSuit as LedSuit, { lowercase: true });
 
   if (isPlayable) {
     // Check why this is playable
-    if (ledSuit === CALLED && domino.high === domino.low) {
+    if (canFollow && ledSuit === CALLED && domino.high === domino.low) {
       return `Double, follows ${ledSuitName}`;
     } else if (canFollow) {
       return `Follows ${ledSuitName}`;

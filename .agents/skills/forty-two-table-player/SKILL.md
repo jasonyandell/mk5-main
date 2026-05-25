@@ -60,7 +60,7 @@ python .agents/skills/forty-two-table-player/scripts/start_packet.py \
 ## Turn Loop
 
 1. Parse the latest referee packet. Treat `validActions` and broker tool results as authority.
-2. Ask for one narrow tool result at a time when useful. Good examples: `legal_plays`, `state_brief`, `play_brief`, `trick_winner_if`, `contract_progress`.
+2. Ask for one narrow tool result at a time when useful. Good examples: `legal_plays`, `state_brief`, `play_brief`, `trick_winner_if`, `eq_outcome_distribution`, `contract_progress`.
 3. Reason from public state, your hand, the book concepts, and tool outputs.
 4. Commit exactly one move when it is your turn.
 5. If anything felt awkward, log friction before moving on.
@@ -69,9 +69,28 @@ Use `scripts/send_message.py` to format tool requests, move commits, and tool pr
 
 ```bash
 python .agents/skills/forty-two-table-player/scripts/send_message.py tool --seat P2 --name legal_plays
-python .agents/skills/forty-two-table-player/scripts/send_message.py labels --seat P2 --ids 14,19
-python .agents/skills/forty-two-table-player/scripts/send_message.py move --seat P2 --domino 21 --reason "Only legal follow; keeps count safe."
+python .agents/skills/forty-two-table-player/scripts/send_message.py eq --seat P2 --play 5-5 --samples 10
+python .agents/skills/forty-two-table-player/scripts/send_message.py labels --seat P2 --ids 14,19,5-5
+python .agents/skills/forty-two-table-player/scripts/send_message.py move --seat P2 --domino 5-5 --reason "Only legal follow; keeps count safe."
 python .agents/skills/forty-two-table-player/scripts/send_message.py propose-tool --seat P2 --name risk_budget --why "I keep recomputing bid margin and loose count by hand." --inputs "state view" --output "bid target, made/set margin, loose counters"
+```
+
+## Table Talk Loop
+
+After every public move, return either one short table reaction or a quick ack. Table reactions keep the hand alive and help the experiment learn what information feels salient.
+
+- Public table talk uses only public facts: bid/trump, public trick and score history, public book/rule concepts, and visible plays.
+- Use uncertain language: "seems", "may", "I hope", "that suggests".
+- Do not mention your unplayed hand, private legal plays, private tool outputs, or exact hidden holdings.
+- Do not give partner directives. Commentary is allowed; signaling is not.
+- Private thoughts may use your hand and tool results, but send them as private/referee notes, never as table talk.
+- Skip talk if it would slow the next move.
+
+Helpful shapes:
+
+```bash
+python .agents/skills/forty-two-table-player/scripts/send_message.py talk --seat P2 --to table --trigger "after P1 played 6-5" --public-basis "P3 could not follow the five lead" --text "Partner may be out of fives; that suit is getting interesting."
+python .agents/skills/forty-two-table-player/scripts/send_message.py thought --seat P2 --to self --basis "private hand + public board" --text "I am short in fives, so I should not say that publicly."
 ```
 
 ## Tool Discipline
