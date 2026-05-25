@@ -207,13 +207,15 @@ function resolveDominoRef(raw: string | number): { label: string; burlId: number
 
 function dominoSummary(domino: Domino) {
   const label = dominoLabel(domino);
-  const burlId = burlDominoIdFromLabel(label);
   return {
-    id: burlId,
     label,
-    tableId: label,
-    engineId: String(domino.id),
-    burlId,
+    burlId: burlDominoIdFromLabel(label)
+  };
+}
+
+function dominoSummaryWithPoints(domino: Domino) {
+  return {
+    ...dominoSummary(domino),
     points: getDominoPoints(domino)
   };
 }
@@ -336,7 +338,21 @@ function completedTricks(state: GameState) {
   }));
 }
 
-function publicBoard(state: GameState) {
+function pendingTrickSummary(state: GameState, config: GameConfig) {
+  if (state.currentTrick.length !== 4) return undefined;
+  const ctx = createExecutionContext(config);
+  const winner = ctx.rules.calculateTrickWinner(state, state.currentTrick);
+  const points = state.currentTrick.reduce((sum, play) => sum + getDominoPoints(play.domino), 1);
+  return {
+    status: 'complete_pending_agree',
+    winner: `P${winner}`,
+    points,
+    awaiting: 'P0 agree-trick'
+  };
+}
+
+function publicBoard(state: GameState, config: GameConfig) {
+  const pendingTrick = pendingTrickSummary(state, config);
   return {
     phase: state.phase,
     currentPlayer: `P${state.currentPlayer}`,
@@ -348,7 +364,11 @@ function publicBoard(state: GameState) {
     biddingTeam: state.winningBidder < 0 ? undefined : state.players[state.winningBidder]?.teamId,
     trump: getTrumpDisplay(state.trump, { lowercase: true }),
     ledSuit: ledSuitDisplay(state.currentSuit, state.trump),
+    currentTrickStatus: pendingTrick
+      ? pendingTrick.status
+      : state.currentTrick.length === 0 ? 'empty' : 'in_progress',
     currentTrick: publicTrick(state.currentTrick),
+    pendingTrick,
     completedTricks: completedTricks(state),
     currentHandPoints: state.teamScores,
     teamMarks: state.teamMarks
@@ -397,12 +417,8 @@ function playActions(view: GameView) {
       return {
         action: valid.label,
         domino: domino ? dominoSummary(domino) : {
-          id: dominoId,
           label: dominoId,
-          tableId: dominoId,
-          engineId: dominoId,
-          burlId: undefined,
-          points: undefined
+          burlId: undefined
         },
         ...(meta ? {
           isTrump: meta.isTrump,
@@ -420,7 +436,10 @@ function makePacket(session: SessionFile, room: Room, seat: Seat, path = DEFAULT
   const teamRole = state.players[index]?.teamId === state.players[0]?.teamId ? 'offense' : 'defense';
   const legal = playActions(view);
   const hand = visibleHand(view, seat);
-  const labelExampleIds = (legal.length > 0 ? legal.map((play) => play.domino.id) : hand.map((domino) => domino.id)).join(',');
+  const labelExampleIds = (legal.length > 0
+    ? legal.map((play) => play.domino.burlId ?? play.domino.label)
+    : hand.map((domino) => domino.burlId)
+  ).join(',');
   const p0ValidActions = room.getView(playerId('P0')).validActions;
   const consensusAction = p0ValidActions.find((valid) =>
     valid.action.type === 'agree-trick' || valid.action.type === 'agree-score'
@@ -441,7 +460,7 @@ function makePacket(session: SessionFile, room: Room, seat: Seat, path = DEFAULT
     teamRole,
     bid: `P0 bid ${session.bid.value}`,
     trump: getTrumpDisplay(session.trump, { lowercase: true }),
-    public: publicBoard(state),
+    public: publicBoard(state, session.config),
     consensusGate,
     communicationPolicy: {
       tableTalk: 'public-only, one short off-turn sentence, no tool call, uncertain language, no partner directives',
@@ -510,7 +529,7 @@ function allowedLabelMap(view: GameView, state: GameState, seat: Seat): Map<stri
     }
   }
   for (const legal of playActions(view)) {
-    const handDomino = view.state.players[seatIndex(seat)]?.hand.find((domino) => String(domino.id) === legal.domino.engineId);
+    const handDomino = view.state.players[seatIndex(seat)]?.hand.find((domino) => dominoLabel(domino) === legal.domino.label);
     if (handDomino) add(handDomino);
   }
 
@@ -686,7 +705,7 @@ function runEqOutcomeDistribution(state: GameState, seat: Seat, play: number, ar
 function toolResult(session: SessionFile, room: Room, seat: Seat, name: string, args: Record<string, unknown>) {
   const view = room.getView(playerId(seat));
   const state = room.getState().coreState;
-  const publicState = publicBoard(state);
+  const publicState = publicBoard(state, session.config);
   const labels = allowedLabelMap(view, state, seat);
 
   if (name === 'legal_plays') {
@@ -755,7 +774,7 @@ function toolResult(session: SessionFile, room: Room, seat: Seat, name: string, 
     const countDominoes = createDominoes()
       .filter((domino) => getDominoPoints(domino) > 0)
       .map((domino) => ({
-        ...dominoSummary(domino),
+        ...dominoSummaryWithPoints(domino),
         locationFromSeat: knownIds.has(String(domino.id)) ? 'known-or-played' : 'unseen'
       }));
 
@@ -839,14 +858,14 @@ function toolResult(session: SessionFile, room: Room, seat: Seat, name: string, 
     return {
       tool: name,
       seat,
-      domino: domino ? dominoSummary(domino) : { id: dominoId },
+      domino: domino ? dominoSummary(domino) : { label: dominoId, burlId: undefined },
       legal: true,
       wouldCompleteTrick: completed,
       trickWinner: completed
         ? (lastTrick?.winner === undefined ? undefined : `P${lastTrick.winner}`)
         : (currentWinner === undefined ? undefined : `P${currentWinner}`),
       trickPoints: completed ? lastTrick?.points : undefined,
-      resultingPublic: publicBoard(after)
+      resultingPublic: publicBoard(after, session.config)
     };
   }
 
@@ -874,7 +893,7 @@ function commandNew(options: Record<string, string | boolean>) {
     seed,
     bid,
     trump: getTrumpDisplay(trump, { lowercase: true }),
-    summary: publicBoard(room.getState().coreState)
+    summary: publicBoard(room.getState().coreState, session.config)
   }, null, 2));
 }
 
@@ -932,7 +951,7 @@ function commandPlay(options: Record<string, string | boolean>) {
     played: resolved.label,
     burlId: resolved.burlId,
     action: legal.action,
-    summary: publicBoard(updated.getState().coreState)
+    summary: publicBoard(updated.getState().coreState, session.config)
   }, null, 2));
 }
 
@@ -970,7 +989,7 @@ function commandAgree(options: Record<string, string | boolean>) {
     seat,
     agreed: actionType,
     action: valid.action,
-    summary: publicBoard(updated.getState().coreState)
+    summary: publicBoard(updated.getState().coreState, session.config)
   }, null, 2));
 }
 
@@ -983,7 +1002,7 @@ function commandSummary(options: Record<string, string | boolean>) {
     path,
     goal: session.goal,
     actionCount: session.actions.length,
-    public: publicBoard(state),
+    public: publicBoard(state, session.config),
     p0CheaterHands: room.getView('player-0').state.players.map((player, index) => ({
       seat: `P${index}`,
       hand: player.hand.map(dominoSummary)

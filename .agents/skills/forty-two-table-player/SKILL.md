@@ -95,9 +95,8 @@ python .agents/skills/forty-two-table-player/scripts/send_message.py thought --s
 
 ## Tool Discipline
 
-Domino packets use Burl IDs as the primary `id`/`burlId` fields. The `label`
-and `tableId` fields are the human pip label such as `5-5`; `engineId` is the
-local TypeScript game id. Move commits may use either a Burl ID or a pip label.
+Domino packets should stay compact: use `label` for the human pip label such as
+`5-5` and `burlId` for the Burl integer id. Move commits may use either form.
 
 Good: add or request a small broker/send-message affordance such as `risk_budget`, `book_hint`, or `count_safety` when a repeated pattern appears.
 
