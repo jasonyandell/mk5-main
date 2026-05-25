@@ -1,0 +1,4 @@
+interface:
+  display_name: "42 Table Orchestrator"
+  short_description: "Run the fair 42 table and improve the protocol"
+  default_prompt: "Use $forty-two-table-orchestrator to restart the fair Texas 42 table, manage seat agents, route broker tools, and keep friction/book logs."
