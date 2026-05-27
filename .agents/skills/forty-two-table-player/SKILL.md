@@ -67,7 +67,7 @@ python .agents/skills/forty-two-table-player/scripts/start_packet.py \
 ## Turn Loop
 
 1. Parse the latest referee packet. Treat `validActions` and broker tool results as authority.
-2. Ask for one narrow tool result at a time when useful. Good examples: `legal_plays`, `state_brief`, `play_brief`, `trick_winner_if`, `eq_outcome_distribution`, `contract_progress`.
+2. Ask for one narrow tool result at a time when useful. Good examples: `legal_plays`, `state_brief`, `play_brief`, `trick_winner_if`, `eq_outcome_distribution`, `what_would_change_my_mind`, `contract_progress`.
 3. Reason from public state, your hand, the book concepts, and tool outputs.
 4. Record one compact book-thought entry whenever the referee calls on you, whether you are on turn or only acknowledging. The entry should say what the book/wiki concepts would recommend from your fair seat view.
 5. Commit exactly one move when it is your turn.
@@ -78,6 +78,7 @@ Use `scripts/send_message.py` to format tool requests, move commits, and tool pr
 ```bash
 python .agents/skills/forty-two-table-player/scripts/send_message.py tool --seat P2 --name legal_plays
 python .agents/skills/forty-two-table-player/scripts/send_message.py eq --seat P2 --play 5-5 --samples 10
+python .agents/skills/forty-two-table-player/scripts/send_message.py mind --seat P2 --play 5-5 --samples 5 --top-k 5
 python .agents/skills/forty-two-table-player/scripts/send_message.py labels --seat P2 --ids 14,19,5-5
 python .agents/skills/forty-two-table-player/scripts/send_message.py move --seat P2 --domino 5-5 --reason "Only legal follow; keeps count safe."
 python .agents/skills/forty-two-table-player/scripts/send_message.py propose-tool --seat P2 --name risk_budget --why "I keep recomputing bid margin and loose count by hand." --inputs "state view" --output "bid target, made/set margin, loose counters"
@@ -127,6 +128,13 @@ Good: add or request a small broker/send-message affordance such as `risk_budget
 Bad: invoke a low-level Burl or forge tool directly with many positional parameters. That is brittle, leaks abstractions, and teaches nothing reusable.
 
 Tool results should answer "what is true from my legal perspective?" not "what should I do?" If a tool gives advice instead of facts, log it as friction.
+
+`what_would_change_my_mind` is the threat/belief tool. For one legal play, it
+ranks relative-seat unseen assumptions by how much they would shift E[Q], such
+as "left_opp holds 5-4". Use it when you need to name threat dominoes, belief
+targets, or the hidden facts that would most change a play's value. It is still
+fair: it returns relative hypotheticals and aggregate shifts, not actual hidden
+hands.
 
 If legal actions arrive as bare domino IDs without pip labels, request `domino_labels` through `send_message.py labels` before committing. Do not guess from memory when the table can provide a clean label map.
 

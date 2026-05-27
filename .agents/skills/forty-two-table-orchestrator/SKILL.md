@@ -125,6 +125,7 @@ Use the fair broker, not raw Burl:
 - `trick_winner_if`
 - `what_beats_what`
 - `eq_outcome_distribution`
+- `what_would_change_my_mind`
 - `contract_progress`
 - `count_dominoes_remaining`
 - `domino_labels`
@@ -132,6 +133,12 @@ Use the fair broker, not raw Burl:
 Domino references in packets should stay compact: `label` and `burlId`.
 `board_snapshot` should be public-only. Use `summary` only for P0
 cheater/referee orientation, never for agent packets.
+
+Default to non-cheater play for P0 discussion: do not seek or reveal hidden
+hands unless the user explicitly asks for cheater/referee analysis. For threat
+questions, prefer fair tools first. `what_would_change_my_mind` is the fair
+threat/belief tool: for a legal play it ranks relative-seat unseen assumptions
+by E[Q] shift without revealing actual holders.
 
 ## Logs
 

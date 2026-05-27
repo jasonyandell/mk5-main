@@ -123,6 +123,16 @@ python .agents/skills/forty-two-table-player/scripts/send_message.py eq \
   --samples 10
 ```
 
+Threat/belief-target request:
+
+```bash
+python .agents/skills/forty-two-table-player/scripts/send_message.py mind \
+  --seat P1 \
+  --play 5-5 \
+  --samples 5 \
+  --top-k 5
+```
+
 Domino-label request:
 
 ```bash
@@ -197,10 +207,16 @@ Prefer broker tools that have a small, named purpose:
 - `trick_winner_if`
 - `what_beats_what`
 - `eq_outcome_distribution`
+- `what_would_change_my_mind`
 - `contract_progress`
 - `count_dominoes_remaining`
 - `book_hint` or `risk_budget` if the table adds them
 - `domino_labels` when a fair packet lists bare IDs
+
+`what_would_change_my_mind` ranks relative-seat unseen assumptions by E[Q]
+shift for one legal play. Treat it as a fair threat-domino and belief-target
+tool: useful for questions like "which unseen tile would most hurt this line?"
+It must not be interpreted as actual hidden-hand truth.
 
 Avoid direct internal calls that require the agent to know hidden implementation details. The agent should ask the table broker for one useful fact, not reconstruct a Burl harness invocation.
 

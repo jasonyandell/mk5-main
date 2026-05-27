@@ -17,6 +17,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from burl.tools.eq_distribution import eq_outcome_distribution
+from burl.tools.meta_tools import what_would_change_my_mind
 
 
 @dataclass(frozen=True)
@@ -71,6 +72,17 @@ def _state_from_payload(raw: dict[str, Any]) -> FairTableState:
 def main() -> None:
     raw = json.load(sys.stdin)
     state = _state_from_payload(raw)
+    if raw.get("tool") == "what_would_change_my_mind":
+        result = what_would_change_my_mind(
+            state,
+            play=int(raw["play"]),
+            n_samples_per_probe=int(raw.get("n_samples_per_probe", raw.get("samples", 5))),
+            top_k=int(raw.get("top_k", raw.get("topK", 5))),
+            device=raw.get("device"),
+        )
+        print(json.dumps(result, sort_keys=True))
+        return
+
     od = eq_outcome_distribution(
         state,
         play=int(raw["play"]),

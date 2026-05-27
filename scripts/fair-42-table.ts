@@ -482,10 +482,24 @@ function makePacket(session: SessionFile, room: Room, seat: Seat, path = DEFAULT
       'trick_winner_if',
       'what_beats_what',
       'eq_outcome_distribution',
+      'what_would_change_my_mind',
       'contract_progress',
       'count_dominoes_remaining',
       'domino_labels'
     ],
+    toolDescriptions: {
+      legal_plays: 'Legal moves from your filtered seat view.',
+      state_brief: 'Public board, your visible hand, and legal plays.',
+      board_snapshot: 'Public-only board state.',
+      play_brief: 'Probe one legal play: trick effect and immediate outcome context.',
+      trick_winner_if: 'Ask who would be winning/win if you played one legal domino.',
+      what_beats_what: 'Rules/rank explanation for one visible domino.',
+      eq_outcome_distribution: 'Fair aggregate Q distribution for one legal play, with modes, histogram, and spike drivers.',
+      what_would_change_my_mind: 'For one legal play, ranks relative-seat unseen assumptions by how much they shift E[Q]. Use this for threat dominoes and belief targets.',
+      contract_progress: 'Bid, points banked, points still needed, and set margin.',
+      count_dominoes_remaining: 'Count dominoes marked known-or-played vs unseen from your seat.',
+      domino_labels: 'Translate visible Burl ids or labels into compact domino labels.'
+    },
     socialProtocol: {
       onEveryMove: 'Return a short table_reaction before acking or moving.',
       publicRule: 'public text must be table-safe: no private hand contents, no covert partner signals, no hidden-state claims.',
@@ -501,6 +515,7 @@ function makePacket(session: SessionFile, room: Room, seat: Seat, path = DEFAULT
     messageExamples: {
       askTool: `python .agents/skills/forty-two-table-player/scripts/send_message.py tool --seat ${seat} --name legal_plays`,
       askEq: `python .agents/skills/forty-two-table-player/scripts/send_message.py eq --seat ${seat} --play BURL_ID_OR_LABEL --samples 10`,
+      askMind: `python .agents/skills/forty-two-table-player/scripts/send_message.py mind --seat ${seat} --play BURL_ID_OR_LABEL --samples 5 --top-k 5`,
       askLabels: `python .agents/skills/forty-two-table-player/scripts/send_message.py labels --seat ${seat} --ids ${labelExampleIds || 'VISIBLE_DOMINO_ID'}`,
       talk: `python .agents/skills/forty-two-table-player/scripts/send_message.py --seat ${seat} --to table talk --trigger "after last play" --public-basis "public fact" --text "short uncertain thought"`,
       thought: `python .agents/skills/forty-two-table-player/scripts/send_message.py --seat ${seat} --to self thought --basis "private hand + public board" --text "private reasoning"`,
@@ -702,6 +717,48 @@ function runEqOutcomeDistribution(state: GameState, seat: Seat, play: number, ar
   };
 }
 
+function runWhatWouldChangeMyMind(state: GameState, seat: Seat, play: number, args: Record<string, unknown>) {
+  const payload = {
+    tool: 'what_would_change_my_mind',
+    state: buildFairBurlState(state, seat),
+    play,
+    n_samples_per_probe: argNumber(args, ['n_samples_per_probe', 'samples'], 5),
+    top_k: argNumber(args, ['top_k', 'topK'], 5)
+  };
+
+  const result = spawnSync(process.env.PYTHON ?? 'python3', ['scripts/fair_42_eq_bridge.py'], {
+    cwd: process.cwd(),
+    input: JSON.stringify(payload),
+    encoding: 'utf8',
+    maxBuffer: 50 * 1024 * 1024
+  });
+
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    const stderr = result.stderr.trim();
+    const stdout = result.stdout.trim();
+    throw new Error(`what_would_change_my_mind bridge failed: ${stderr || stdout || `exit ${result.status}`}`);
+  }
+
+  const parsed = JSON.parse(result.stdout) as Record<string, unknown>;
+  const assumptions = Array.isArray(parsed.assumptions) ? parsed.assumptions.map((item) => {
+    const assumption = item as Record<string, unknown>;
+    const holds = Number(assumption.holds);
+    const domino = Number.isFinite(holds)
+      ? BURL_DOMINOES.find((entry) => entry.id === holds)
+      : undefined;
+    return {
+      ...assumption,
+      domino: domino ? { label: domino.label, burlId: domino.id } : undefined
+    };
+  }) : [];
+
+  return {
+    ...parsed,
+    assumptions
+  };
+}
+
 function toolResult(session: SessionFile, room: Room, seat: Seat, name: string, args: Record<string, unknown>) {
   const view = room.getView(playerId(seat));
   const state = room.getState().coreState;
@@ -824,6 +881,31 @@ function toolResult(session: SessionFile, room: Room, seat: Seat, name: string, 
       legal: true,
       note: 'Fair broker result: aggregate distribution only; no sampled worlds or hidden hands are returned.',
       outcome
+    };
+  }
+
+  if (name === 'what_would_change_my_mind') {
+    const playRef = argString(args, ['play', 'domino_id', 'dominoId']);
+    if (!playRef) throw new Error('what_would_change_my_mind requires play or domino_id');
+    const resolved = resolveDominoRef(playRef);
+    const legal = findLegalPlay(view, resolved.label);
+    if (!legal) {
+      return {
+        tool: name,
+        seat,
+        play: { requested: playRef, ...resolved },
+        legal: false,
+        reason: 'That domino is not a legal play from this filtered seat view.'
+      };
+    }
+
+    return {
+      tool: name,
+      seat,
+      play: { ...resolved, tableId: resolved.label },
+      legal: true,
+      note: 'Fair broker result: ranks relative-seat unseen assumptions by E[Q] shift; no actual hidden hands are returned.',
+      result: runWhatWouldChangeMyMind(state, seat, resolved.burlId, args)
     };
   }
 

@@ -48,6 +48,15 @@ def cmd_eq(args: argparse.Namespace) -> None:
     _emit(args, {"kind": "tool_request", "tool": "eq_outcome_distribution", "args": payload})
 
 
+def cmd_mind(args: argparse.Namespace) -> None:
+    payload = {
+        "play": args.play,
+        "n_samples_per_probe": args.samples,
+        "top_k": args.top_k,
+    }
+    _emit(args, {"kind": "tool_request", "tool": "what_would_change_my_mind", "args": payload})
+
+
 def _ids(raw: str) -> list[str]:
     out: list[str] = []
     for part in raw.split(","):
@@ -145,6 +154,13 @@ def build_parser() -> argparse.ArgumentParser:
     eq.add_argument("--samples", type=int, default=10)
     eq.add_argument("--enumerate", choices=["auto", "true", "false"])
     eq.set_defaults(func=cmd_eq)
+
+    mind = sub.add_parser("mind", help="Request what_would_change_my_mind for a legal play")
+    add_common_args(mind)
+    mind.add_argument("--play", required=True, help="Burl domino id or label, e.g. 25 or 6-4")
+    mind.add_argument("--samples", type=int, default=5, help="Samples per conditional probe")
+    mind.add_argument("--top-k", type=int, default=5, help="Number of assumptions to return")
+    mind.set_defaults(func=cmd_mind)
 
     labels = sub.add_parser("labels", help="Request pip labels for domino ids")
     add_common_args(labels)
