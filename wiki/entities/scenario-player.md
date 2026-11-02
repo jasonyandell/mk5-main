@@ -1154,7 +1154,7 @@ priced by expected marks it still wins 51.4% [50.6, 52.2]. Over an opponent's bi
 forecast runs 3–8 points hot. Nothing ships; the option is proposed for the next zeb version
 ([[match-aware-bidding-2026-10-14]], #160).
 
-## Zeb 0.5.0: follow-me with the doubles a suit, for the family game (2026-11-02, unreleased)
+## Zeb 0.5.0: the family game's two follow-me rules, doubles a suit and doubles low (2026-11-02, unreleased)
 
 Shaker (the family app, `~/code/plunge-next`) refuses a rule variant its computer player cannot
 truthfully play, and Jason's rule is that the players are Walt and Zeb, nothing heuristic. The
@@ -1163,8 +1163,12 @@ suit of their own with the 6-6 on top), is the core's **declaration 8**, derived
 held equal to `forge.oracle.tables` since the package's 0.1.0; the package refused it only because
 nello shares the algebra. 0.5.0 (branch `worktree-shaker-variants`) accepts 8 in `forecast`, `play`
 and `analyze` and plans it as it plans 9 (`walt:k1,n<worlds>,m8`, uniform worlds, never read);
-declarations 0..7 and 9 answer as 0.4.1 did. Four parity positions under 8 join the fixture (42
-positions; the 38 old ones byte-identical). The calibration of 8's forecast against 9's is
+declarations 0..7 and 9 answer as 0.4.1 did. The second rule, "follow me: doubles low", is a new
+table, **declaration 10** (no-trump's leads and follow sets, each double the lowest of its suit), in
+`forge.oracle.tables` (forge's `N_DECLS` stays 10 so the oracle era's draws, one-hots and feature
+names do not move; `N_RULE_DECLS = 11`) and in the core (`N_DECLS = 11`, Silas name `NL`), every
+entry for 0..9 unchanged. Seven parity positions under 8 and 10 join the fixture (45 positions; the
+38 old ones byte-identical). The calibration of both forecasts against 9's is
 [[followme-doubles-suit-2026-11-02]]; the survey of all twelve variants against the core's tables,
 and the exact Shaker-side interface, is `HANDOFF-shaker-variants.md` at the repo root. Not
 published, not pushed: Jason's call.

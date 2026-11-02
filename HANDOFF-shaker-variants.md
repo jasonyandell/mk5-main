@@ -39,7 +39,7 @@ calledDoublesOrder)`. The matrix (from `~/code/plunge-next/src/engine/game.ts` a
 |---|---|---|---|
 | follow me, doubles high (default) | none / unpowered / high | 9 | played since 0.1.0 |
 | follow me, doubles a suit (`noTrumpDoubles: 'own-suit'`) | doubles / unpowered / normal order | **8** | **Zeb 0.5.0, this branch** |
-| follow me, doubles low (`noTrumpDoubles: 'low'`) | none / unpowered / low | new id **10** | built in a sibling worktree, see below |
+| follow me, doubles low (`noTrumpDoubles: 'low'`) | none / unpowered / low | new id **10** | **Zeb 0.5.0, this branch** (merged from the sibling worktree) |
 | Nel-O, doubles own suit (default) | doubles / unpowered / normal | 8 under a nello goal | Walt only |
 | Nel-O, doubles high | none / unpowered / high | 9 under a nello goal | needs a nello player that takes a table |
 | Nel-O, doubles low | none / unpowered / low | 10 under a nello goal | same |
@@ -52,7 +52,20 @@ So: two of the twelve are table-only for Zeb (own-suit, low); three Nel-O double
 conditioned forecast and a modeled partner; Sevens needs an evaluator; Zeb-plays-Nel-O needs the three-seat
 trick in the planner.
 
-## What I built: Zeb 0.5.0 (unreleased), follow-me with the doubles a suit
+## What I built: Zeb 0.5.0 (unreleased), the two follow-me table rules
+
+Declaration 8 (doubles a suit) and declaration 10 (doubles low) both ship in 0.5.0. 10 is a new table: in
+`forge/oracle/declarations.py` (`NOTRUMP_DOUBLES_LOW = 10`, `N_RULE_DECLS = 11`; forge's `N_DECLS` stays 10
+because the oracle era draws declarations, builds one-hots and names feature columns from it) and
+`forge/oracle/tables.py`, in the core (`rules.rs` `N_DECLS = 11`, `physics.rs` name `NL`), with the parity
+tests covering all eleven and 2,240 table entries for 0..9 compared unchanged. Built by the "lowdoubles"
+worker on `worktree-agent-a0a330d3731c2c2bd` (commit `7342b51f`), merged here as `c3b66a4d`. Its full report
+is appended at the end of this file. Still to do for 10: `arena/auction.py:176` refuses declarations above 9
+(the arena's bidder; not on Shaker's path).
+
+The section below was written for 8 and holds for 10 in every particular: the JS boundary takes 0..=10,
+three positions under 10 join the fixtures (45 in all), whole hands under 10 are held to Shaker's doubles-low
+algebra, and the calibration was run for 10 on the same 400 deals.
 
 Files: `zeb/src/position.rs` (accepts 8), `zeb/src/lib.rs` and `zeb/src/js.rs` (docs and the `Declaration`
 type), `zeb/src/tests.rs`, `zeb/tests/zeb.test.js`, `zeb/scripts/make_fixtures.py` (+1 opening, +3 mid-hand
@@ -115,7 +128,17 @@ all-42 rate of .043 [.027, .067]; under 9, .075 against .120 [.092, .156]. Mean 
 +3.0 against a realized −0.7 under 8; +3.6 against +3.0 under 9. Cost, descriptive: 400 deals of 8
 took 581 CPU-s (50 s wall on 12 threads, 4.9e12 instructions), 9 took 484 CPU-s (42 s, 4.3e12).
 
-**Reading.** Both forecasts carry skill over the base rate, and the two skills are
+
+**Declaration 10 (doubles low), the same 400 deals, run after the merge** (`scratch/followme/10-00.jsonl`):
+base rate 24.5% [20.5, 28.9]; mean forecast 31.1%; forecast − realized **+6.6 [+2.8, +10.5] points**;
+Brier 0.157 [0.141, 0.174] against the base rate's 0.185; skill +0.028 [+0.012, +0.043]. Reliability:
+[0, .2) 94: .154 → .043 [.017, .104]; [.2, .4) 211: .280 → .223 [.172, .284]; [.4, .6) 69: .466 → .420
+[.311, .538]; [.6, .8) 21: .680 → .619 [.409, .792]; [.8, 1] 5: .859 → 1.000 [.566, 1.0]. Descriptive:
+pmake42 .024 against an all-42 rate of .025 [.014, .045]; mean forecast margin +2.5 against −0.0 realized;
+579 CPU-s, 51 s wall on 12 threads, 5.0e12 instructions. The same picture as 8: skill over the base rate,
+and a forecast hot by six or seven points in the low bins, where no-trump's is hot by two.
+
+**Reading.** All three forecasts carry skill over the base rate, and the skills are
 indistinguishable at this size. Under 8 the forecast is **hot by about 6 points at contract 30**,
 with the interval clear of zero, where under 9 it is hot by 2 with zero inside; the excess sits in
 the low bins (hands forecast at 15% make 5%; at 28%, 24%), and the middle bin is on the nose. The
@@ -159,9 +182,10 @@ Changes on Shaker's side (all in `src/players/`, none in the engine):
      !c.plunge && !c.splash && c.sevens === 'off' && c.noTrumpDoubles !== 'low' && waltNello(c);
    ```
 
-   `tests/variants.test.ts` then expects `'no-trump-doubles-own-suit'` to be `played` for Zeb and `refused`
-   for Walt (the table's rule: a config the computer player refuses hands the chairs to one that plays it).
-   When declaration 10 lands in a later Zeb, drop the `'low'` clause.
+   `tests/variants.test.ts` then expects `'no-trump-doubles-own-suit'` and `'no-trump-doubles-low'` to be
+   `played` for Zeb and `refused` for Walt (the table's rule: a config the computer player refuses hands the
+   chairs to one that plays it). With 10 in 0.5.0, `zebPlays` needs no `noTrumpDoubles` clause at all:
+   map `'high'` → 9, `'own-suit'` → 8, `'low'` → 10.
 4. **Version pin.** Zeb's `version` is the package version, so tables pinned to 0.4.1 refuse 0.5.0's moves
    until a player vote or a fresh table; that is the existing rule.
 5. **Hints.** `bidding-hint.ts` gates on `noTrumpDoubles !== 'high'` for Walt's book; Zeb's hint path can use
@@ -174,16 +198,16 @@ Nothing changes for Walt: his wasm takes 8 only under `contract: 'nello'`.
 ```ts
 // src/players/walt/requests.ts — a declaration id per rule, so Zeb's path can carry 8.
 export function zebDeclId(decl: Declaration | null, config: GameConfig): number | null {
-  if (decl?.type === 'no-trump') return config.noTrumpDoubles === 'own-suit' ? 8 : config.noTrumpDoubles === 'high' ? 9 : null;
+  if (decl?.type === 'no-trump') return followMe[config.noTrumpDoubles];
   return waltDeclId(decl);                       // pips 0..6, doubles 7; nello and sevens stay null here
 }
 export function zebDeclarationOf(id: number, config: GameConfig): Declaration | null {
-  if (id === 8) return config.noTrumpDoubles === 'own-suit' ? { type: 'no-trump' } : null;
-  if (id === 9) return config.noTrumpDoubles === 'high' ? { type: 'no-trump' } : null;
+  if (id === 8 || id === 9 || id === 10) return followMe[config.noTrumpDoubles] === id ? { type: 'no-trump' } : null;
   return waltDeclarationOf(id);
 }
 /** The forecast's declarations under these rules: the pips, doubles, and the table's follow-me. */
-export const zebDeclarations = (config: GameConfig) => [0, 1, 2, 3, 4, 5, 6, 7, config.noTrumpDoubles === 'own-suit' ? 8 : 9];
+const followMe = { high: 9, 'own-suit': 8, low: 10 } as const;   // the package's ids for the table's rule
+export const zebDeclarations = (config: GameConfig) => [0, 1, 2, 3, 4, 5, 6, 7, followMe[config.noTrumpDoubles]];
 
 // src/players/zeb/index.ts — evaluate(): add `declarations: zebDeclarations(obs.config)` to the ForecastRequest.
 // src/players/zeb/zeb.ts — zebPosition(): build the play request with zebDeclId (playRequestOf's `'high'`-only
@@ -200,11 +224,7 @@ export const zebDeclarations = (config: GameConfig) => [0, 1, 2, 3, 4, 5, 6, 7, 
 (The "design" worker's report, Plunge/Splash, Sevens and Nel-O by Zeb, and the "walt-survey" report on the
 phone wasm are appended below when they arrive.)
 
-1. **Follow me: doubles low** (Zeb): one new declaration id 10 in `forge/oracle/{declarations,tables}.py`
-   (the rules authority), `scenario/rules.py`, `scenario/core/src/rules.rs` (+ `N_DECLS`, `physics.rs`
-   `DECL_NAMES`), parity tests, then `zeb/src/js.rs` ranges `0..=9` → `0..=10` and the same Shaker mapping
-   (no-trump + `'low'` → 10). Worker "lowdoubles" is building exactly this in its own worktree; its branch
-   and status are in the section at the end.
+1. **Follow me: doubles low** (Zeb): done, in 0.5.0 (above).
 2. **Plunge / Splash play-only** (Zeb): already the API (`bid: 42`, `bidder` = the first leader). Shaker
    cannot use it alone, because `capabilities` must cover bidding and declaring too.
 3. **Plunge / Splash declaring** (Zeb as the partner): the forecast must condition the fiber on the bidder
@@ -227,7 +247,7 @@ phone wasm are appended below when they arrive.)
 
 1. Read the calibration result; if 8 reads like 9, Zeb 0.5.0 is ready for Jason's publish and the Shaker
    change in "The exact interface" above.
-2. Merge the declaration-10 branch into this one, add 10 to the package (`js.rs` ranges, README, fixtures),
-   measure it the same way, and drop Shaker's `'low'` clause.
+2. Publish the calibration rows (`scratch/followme/`) to Hugging Face per the playbook, and cite the dataset
+   from the experiment page.
 3. Plunge/Splash declaring: the conditioned fiber (see design).
 4. `scripts/check` GREEN, a `[gated]` draft PR (this touches `scenario/core` once 10 lands), then push.

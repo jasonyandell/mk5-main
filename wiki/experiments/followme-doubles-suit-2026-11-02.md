@@ -1,5 +1,5 @@
 ---
-title: Follow-me with the doubles a suit — Zeb 0.5.0 plays declaration 8 for the family game (2026-11-02)
+title: Follow-me with the doubles a suit, and low — Zeb 0.5.0 plays declarations 8 and 10 for the family game (2026-11-02)
 kind: experiment
 first_seen: 2026-11-02
 last_updated: 2026-11-02
@@ -19,8 +19,14 @@ nello uses the same algebra under a different goal.
 
 Zeb 0.5.0 (branch `worktree-shaker-variants`, unreleased) accepts 8 in `forecast`, `play` and
 `analyze` and plans it exactly as it plans no-trump (9): a one-rung modeled Walt
-(`walt:k1,n<worlds>,m8`), uniform worlds, never read. Declarations 0..7 and 9 answer as 0.4.1 did
-(the 38 old parity positions regenerate byte-identically; four positions under 8 join them).
+(`walt:k1,n<worlds>,m8`), uniform worlds, never read. The second follow-me rule, **"doubles low"**
+(no-trump's leads and follow sets, each double the lowest of its pip suit), is a new table,
+**declaration 10**, added to `forge.oracle.tables` and the core in the same branch with every entry
+for 0..9 unchanged (2,240 `can_follow` and `trick_rank` entries compared), and the package takes it
+the same way. Declarations 0..7 and 9 answer as 0.4.1 did (the 38 old parity positions regenerate
+byte-identically; four positions under 8 and three under 10 join them). Whole hands under 8 and 10
+are played through the wasm by all four seats against an independent translation of Shaker's suit
+algebra, legal sets and leaders equal at every play.
 
 Does Zeb's bid forecast under 8 read like its forecast under 9, the declaration it has shipped
 with since 0.1.0 and plans by the same configuration?
@@ -71,7 +77,17 @@ all-42 rate of .043 [.027, .067]; under 9, .075 against .120 [.092, .156]. Mean 
 +3.0 against a realized −0.7 under 8; +3.6 against +3.0 under 9. Cost, descriptive: 400 deals of 8
 took 581 CPU-s (50 s wall on 12 threads, 4.9e12 instructions), 9 took 484 CPU-s (42 s, 4.3e12).
 
-**Reading.** Both forecasts carry skill over the base rate, and the two skills are
+
+**Declaration 10 (doubles low), the same 400 deals, run after the merge** (`scratch/followme/10-00.jsonl`):
+base rate 24.5% [20.5, 28.9]; mean forecast 31.1%; forecast − realized **+6.6 [+2.8, +10.5] points**;
+Brier 0.157 [0.141, 0.174] against the base rate's 0.185; skill +0.028 [+0.012, +0.043]. Reliability:
+[0, .2) 94: .154 → .043 [.017, .104]; [.2, .4) 211: .280 → .223 [.172, .284]; [.4, .6) 69: .466 → .420
+[.311, .538]; [.6, .8) 21: .680 → .619 [.409, .792]; [.8, 1] 5: .859 → 1.000 [.566, 1.0]. Descriptive:
+pmake42 .024 against an all-42 rate of .025 [.014, .045]; mean forecast margin +2.5 against −0.0 realized;
+579 CPU-s, 51 s wall on 12 threads, 5.0e12 instructions. The same picture as 8: skill over the base rate,
+and a forecast hot by six or seven points in the low bins, where no-trump's is hot by two.
+
+**Reading.** All three forecasts carry skill over the base rate, and the skills are
 indistinguishable at this size. Under 8 the forecast is **hot by about 6 points at contract 30**,
 with the interval clear of zero, where under 9 it is hot by 2 with zero inside; the excess sits in
 the low bins (hands forecast at 15% make 5%; at 28%, 24%), and the middle bin is on the nose. The
