@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 import scenario_core
 
+from forge.oracle.declarations import N_RULE_DECLS
 from forge.zeb.game import is_terminal, legal_actions
 
 from arena.walt_play import _declared_trump, parse_walt_spec
@@ -425,7 +426,7 @@ def test_the_blob_round_trips_and_refuses_what_it_did_not_write():
 
 def test_the_core_canon_is_the_referees():
     for layout in LAYOUTS:
-        for d in range(10):
+        for d in range(N_RULE_DECLS):
             c = scenario_core.canon(layout, d)
             assert (None if c is None else tuple(c)) == canon_for(layout, d), (layout, d)
     with pytest.raises(ValueError):

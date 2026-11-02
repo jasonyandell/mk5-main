@@ -2,7 +2,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .declarations import DOUBLES_SUIT, DOUBLES_TRUMP, NOTRUMP, PIP_TRUMP_IDS, has_trump_power
+from .declarations import (
+    DOUBLES_SUIT,
+    DOUBLES_TRUMP,
+    NOTRUMP,
+    NOTRUMP_DOUBLES_LOW,
+    PIP_TRUMP_IDS,
+    has_doubles_low,
+    has_trump_power,
+)
 
 
 PIPS = tuple(range(7))
@@ -49,7 +57,7 @@ def is_in_called_suit(domino_id: int, decl_id: int) -> bool:
         return domino_contains_pip(domino_id, decl_id)
     if decl_id in (DOUBLES_TRUMP, DOUBLES_SUIT):
         return DOMINO_IS_DOUBLE[domino_id]
-    if decl_id == NOTRUMP:
+    if decl_id in (NOTRUMP, NOTRUMP_DOUBLES_LOW):
         return False
     raise ValueError(f"unknown decl_id: {decl_id}")
 
@@ -70,15 +78,16 @@ def can_follow(domino_id: int, led_suit: int, decl_id: int) -> bool:
     return domino_contains_pip(domino_id, led_suit) and not is_in_called_suit(domino_id, decl_id)
 
 
-def _rank_in_pip_suit(domino_id: int) -> int:
+def _rank_in_pip_suit(domino_id: int, decl_id: int) -> int:
+    """The double tops its suit (or, doubles low, sits under it), the rest by pip sum."""
     if DOMINO_IS_DOUBLE[domino_id]:
-        return 14
+        return 0 if has_doubles_low(decl_id) else 14
     return DOMINO_SUM[domino_id]
 
 
 def _rank_in_called_suit(domino_id: int, decl_id: int) -> int:
     if decl_id in PIP_TRUMP_IDS:
-        return _rank_in_pip_suit(domino_id)
+        return _rank_in_pip_suit(domino_id, decl_id)
     if decl_id == DOUBLES_TRUMP:
         return DOMINO_HIGH[domino_id]
     raise ValueError(f"decl has no called-suit rank: {decl_id}")
@@ -97,7 +106,7 @@ def trick_rank(domino_id: int, led_suit: int, decl_id: int) -> int:
 
     if can_follow(domino_id, led_suit, decl_id):
         tier = 1
-        rank = _rank_in_doubles_suit(domino_id) if led_suit == 7 else _rank_in_pip_suit(domino_id)
+        rank = _rank_in_doubles_suit(domino_id) if led_suit == 7 else _rank_in_pip_suit(domino_id, decl_id)
         return (tier << 4) + rank
 
     return 0

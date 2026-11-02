@@ -34,8 +34,8 @@ use crate::rules::{Rules, N_DECLS};
 /// Each declaration's name in a physics's name (`zeb/P5`): the pip suits
 /// trump `P0`..`P6` (the names `silas::reference::Straight42` uses), doubles
 /// trump `DT`, the doubles as their own unpowered suit `DS` (nello's
-/// algebra), and no trump `NT`.
-pub const DECL_NAMES: [&str; N_DECLS as usize] = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "DT", "DS", "NT"];
+/// algebra), no trump `NT`, and no trump with the doubles low `NL`.
+pub const DECL_NAMES: [&str; N_DECLS as usize] = ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "DT", "DS", "NT", "NL"];
 
 /// The domino with Zeb's tile id `t`, or None outside 0..28.
 pub fn domino(t: u8) -> Option<Domino> {

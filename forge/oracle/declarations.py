@@ -7,8 +7,19 @@ PIP_TRUMP_IDS = tuple(range(7))
 DOUBLES_TRUMP = 7
 DOUBLES_SUIT = 8
 NOTRUMP = 9
+# No trump with the doubles low, the family game's "follow me, doubles low":
+# exactly NOTRUMP except that within a pip suit the double ranks below every
+# other tile of the suit. The rule tables play it; the oracle era does not.
+# N_DECLS's consumers (forge/eq, forge/bidding, forge/ml, forge/zeb, gus,
+# burl, otis, w42) size model inputs, one-hot features, tensors and seeded
+# draws by it, so this id sits above N_DECLS rather than raising it, and has
+# no entry in the name maps below (they validate oracle-era arguments).
+NOTRUMP_DOUBLES_LOW = 10
 
+# The oracle era's declarations: 0..N_DECLS. Every declaration the rule
+# tables play: 0..N_RULE_DECLS.
 N_DECLS = 10
+N_RULE_DECLS = 11
 
 # Declarations that can occur in real play under a points bid. DOUBLES_SUIT
 # models an absorption/power combination only the nello contract reaches (and
@@ -44,6 +55,11 @@ DECL_NAME_TO_ID |= {
 
 def has_trump_power(decl_id: int) -> bool:
     return decl_id in PIP_TRUMP_IDS or decl_id == DOUBLES_TRUMP
+
+
+def has_doubles_low(decl_id: int) -> bool:
+    """Whether a pip suit's double ranks below the suit's other tiles."""
+    return decl_id == NOTRUMP_DOUBLES_LOW
 
 
 @dataclass(frozen=True)
