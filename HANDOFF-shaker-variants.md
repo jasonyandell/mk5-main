@@ -8,12 +8,14 @@ was read, never modified.
 ## The one-line picture
 
 Shaker's twelve refused variants are not twelve problems. They are four rule *tables* and three *contract
-shapes*. Zeb's core already carries one of the tables Shaker needs (declaration 8: no trump, the doubles a
-suit of their own, 6-6 on top), and refused it only because nello uses the same algebra. Zeb 0.5.0 (built
-here, unreleased) plays it as an ordinary points contract, bit-identical to the Python referee, which unlocks
-Shaker's **"Follow me: doubles a suit"** variant for Zeb-seated tables. The next table (doubles low) is one
-new declaration id in the core; the contract shapes (Plunge/Splash, Sevens, Nel-O) are real work and are
-designed below, cheapest first.
+shapes*. Zeb's core already carried one of the tables Shaker needs (declaration 8: no trump, the doubles a
+suit of their own, 6-6 on top) and refused it only because nello uses the same algebra; the second (doubles
+low) is one new declaration id, 10, added to the rules authority and the core with 0..9 unchanged. Zeb 0.5.0
+(built here, unreleased, gate GREEN) plays both as ordinary points contracts, bit-identical to the Python
+referee and held to Shaker's own suit algebra, which unlocks Shaker's **"Follow me: doubles a suit"** and
+**"Follow me: doubles low"** variants for Zeb-seated tables. Their bid forecasts carry skill over the base
+rate and run six or seven points hot at the low end, where no-trump's runs two. The contract shapes
+(Plunge/Splash, Sevens, Nel-O) are real work and are designed below, cheapest first.
 
 ## What I learned (the survey)
 
@@ -28,7 +30,7 @@ commit `cb1ef3b`) plus the recorded-game bid book; Zeb through `@jasonyandell/ze
 **What Zeb is built from** (`zeb/src`, over `scenario/core`): one rules table per declaration id
 (`scenario/core/src/rules.rs`: `led_suit`, `follow_bits`, `rank`, `count`), a fiber sampler of the unseen
 tiles consistent with shown voids, and one contingent plan across the sampled worlds (never a per-world
-clairvoyant value). Under pip trumps the other seats are the field net; under 7 and 9 (and now 8) they are a
+clairvoyant value). Under pip trumps the other seats are the field net; under 7 and 9 (and now 8 and 10) they are a
 one-rung Walt (`walt:k1,n<worlds>,m8`) and the plays are never read. The Python planner is the referee and
 the fixtures hold the wasm to it bit for bit.
 
