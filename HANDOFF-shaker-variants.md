@@ -60,8 +60,8 @@ because the oracle era draws declarations, builds one-hots and names feature col
 `forge/oracle/tables.py`, in the core (`rules.rs` `N_DECLS = 11`, `physics.rs` name `NL`), with the parity
 tests covering all eleven and 2,240 table entries for 0..9 compared unchanged. Built by the "lowdoubles"
 worker on `worktree-agent-a0a330d3731c2c2bd` (commit `7342b51f`), merged here as `c3b66a4d`. Its full report
-is appended at the end of this file. Still to do for 10: `arena/auction.py:176` refuses declarations above 9
-(the arena's bidder; not on Shaker's path).
+is appended at the end of this file. The arena's auction guard (`arena/auction.py`) now accepts every table
+declaration (`N_RULE_DECLS`), so an arena bidder may declare 10; arena tests 30/30.
 
 The section below was written for 8 and holds for 10 in every particular: the JS boundary takes 0..=10,
 three positions under 10 join the fixtures (45 in all), whole hands under 10 are held to Shaker's doubles-low
