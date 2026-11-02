@@ -15,7 +15,7 @@
 use demon::{Config, Request, decide, record};
 use scenario_core::fiber::Fiber;
 use scenario_core::planner::{Rec, SplitMix};
-use scenario_core::rules::Rules;
+use scenario_core::rules::{N_DECLS, Rules};
 
 fn below(rng: &mut SplitMix, n: u64) -> u64 {
     rng.next_u64() % n
@@ -284,7 +284,7 @@ fn the_same_seed_gives_the_same_decision_and_the_seed_moves_the_worlds() {
 #[test]
 fn whole_hands_at_all_four_seats_are_legal_under_every_declaration() {
     let mut rng = SplitMix::new(9);
-    for decl in 0..10u8 {
+    for decl in 0..N_DECLS {
         let bidder = below(&mut rng, 4) as u8;
         let mut hands = deal(&mut rng);
         let (rules, mut rec) = record(decl, bidder, &[]).unwrap();
@@ -317,7 +317,7 @@ fn a_request_that_misstates_the_record_is_refused() {
     assert!(decide(cfg, &base).is_ok());
     assert!(decide(cfg, &Request { seat: 1, ..base.clone() }).unwrap_err().contains("is to play"));
     assert!(decide(cfg, &Request { hand: 0x3f, ..base.clone() }).unwrap_err().contains("tiles"));
-    assert!(decide(cfg, &Request { decl: 10, ..base.clone() }).is_err());
+    assert!(decide(cfg, &Request { decl: N_DECLS, ..base.clone() }).is_err());
     assert!(decide(cfg, &Request { plays: vec![(1, 0)], ..base.clone() }).is_err());
 }
 
