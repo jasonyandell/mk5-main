@@ -85,7 +85,49 @@ Brier, bootstrap intervals, seeds 70001+. Script: `zeb/scripts/forecast_calibrat
 below when they land. What it can support: that 8's forecast is as calibrated against Zeb-vs-Zeb play as 9's.
 What it cannot: calibration against the family's play; the arena seats no human.
 
-RESULTS: (pending at the time of writing; see the section at the end of this file if filled in)
+**400 deals per declaration** (seeds 70001–70400, the same deals under 8 and 9), contract 30, the
+bidder at seat 0, every seat the package's non-pip plan at 160 worlds, planner seed = deal seed.
+Rows: `scratch/followme/{8,9}-0*.jsonl` (to be published to Hugging Face); summary
+`scratch/followme/summary.json`; script `zeb/scripts/forecast_calibration.py` (its docstring is the
+pre-registration).
+
+| | declaration 8 (doubles a suit) | declaration 9 (no-trump, the reference) |
+|---|---|---|
+| realized make rate at 30 (the base rate) | 25.0% [21.0, 29.5] | 31.3% [26.9, 36.0] |
+| mean forecast pmake30 | 31.2% | 33.1% |
+| forecast − realized | **+6.2 [+2.3, +10.1] points** | +1.9 [−2.6, +6.2] points |
+| Brier of pmake30 | 0.166 [0.150, 0.184] | 0.199 [0.180, 0.219] |
+| Brier of the base rate (chance) | 0.188 | 0.215 |
+| skill = base − Brier | +0.021 [+0.004, +0.037] | +0.016 [+0.001, +0.030] |
+
+Reliability (bin of pmake30: n, mean forecast → realized [Wilson 95%]):
+
+| bin | 8 | 9 |
+|---|---|---|
+| [0, .2) | 99: .155 → **.051** [.022, .113] | 64: .169 → .234 [.147, .351] |
+| [.2, .4) | 212: .282 → .236 [.184, .297] | 237: .279 → .257 [.206, .317] |
+| [.4, .6) | 61: .476 → .492 [.371, .614] | 64: .464 → .391 [.281, .513] |
+| [.6, .8) | 20: .687 → .450 [.258, .658] | 24: .684 → .542 [.351, .721] |
+| [.8, 1] | 8: .863 → .750 [.409, .929] | 11: .863 → 1.000 [.741, 1.0] |
+
+Descriptive only (the play-out targets 30, not 42): pmake42 averages .036 under 8 against an
+all-42 rate of .043 [.027, .067]; under 9, .075 against .120 [.092, .156]. Mean forecast margin
++3.0 against a realized −0.7 under 8; +3.6 against +3.0 under 9. Cost, descriptive: 400 deals of 8
+took 581 CPU-s (50 s wall on 12 threads, 4.9e12 instructions), 9 took 484 CPU-s (42 s, 4.3e12).
+
+**Reading.** Both forecasts carry skill over the base rate, and the two skills are
+indistinguishable at this size. Under 8 the forecast is **hot by about 6 points at contract 30**,
+with the interval clear of zero, where under 9 it is hot by 2 with zero inside; the excess sits in
+the low bins (hands forecast at 15% make 5%; at 28%, 24%), and the middle bin is on the nose. The
+bins that decide a bid at Shaker's 0.85 cutoff hold 8 and 11 deals: too thin to grade. The base
+rates differ too: a random seat-0 hand makes 30 one time in four under 8 and one in three under 9,
+so the doubles-as-a-suit game is the harder one for the bidder in this field.
+
+**What follows for Shaker.** 0.5.0 is fit to play the rule (the tables and the plan are the
+referee's), and its bid forecast under 8 is a little bolder than its own play delivers at the low
+end. Shaker's 0.85 cutoff already guards the top end; a table that wants the family's temperament
+under this rule could raise it, and that is a measurement, not a guess, once the top bins have
+deals in them (a follow-up at ≥ 2,000 deals, or a study sampling hands the forecast rates ≥ .8).
 
 ## The exact interface Shaker would call
 
