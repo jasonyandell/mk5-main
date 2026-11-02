@@ -101,6 +101,21 @@ end. Shaker's 0.85 cutoff already guards the top end; a table that wants the fam
 under this rule could raise it, and that is a measurement, not a guess, once the top bins have
 deals in them (a follow-up at ≥ 2,000 deals, or a study sampling hands the forecast rates ≥ .8).
 
+**Caveats from the worker's report** (the full report is Appendix A of `HANDOFF-shaker-variants.md`).
+`skill` here is the base-rate Brier minus the Brier, an absolute difference (the Brier skill score
+1 − Brier/base would read 0.113 for 8 and 0.076 for 9); the base-rate baseline uses the in-sample
+realized rate, which the forecaster cannot know, so it is slightly generous. Exploratory, not
+registered, paired over the same 400 hands: gap 8 minus gap 9 = +0.043 [−0.009, +0.095], skill 8
+minus skill 9 = +0.005 [−0.014, +0.025]: 8 is optimistic on its own, but at this size it is not
+resolved as more optimistic than 9. Inside the forecast the other three seats are modeled as
+rung-0 players (8 worlds, a 4-play horizon) while at the table they are full rung-1 planners; that
+mismatch is one candidate cause of the optimism, untested, and 9 shares it. Build provenance: the
+8 and 9 rows ran on the main venv's core (source at `7fb5ef06`), the 10 rows on the worktree's core
+with declaration 10; the 8 and 9 pilots (24 seeds each) replayed on the declaration-10 core agree
+row for row, so the two builds answer identically on 8 and 9. The next measurement that matters is a
+screened sample: forecast many deals, play out only those at pmake30 ≥ 0.5, to fill the bins where
+bids are made.
+
 ## What it can and cannot say
 
 Calibration here is against Zeb playing all four seats. It says whether 8's forecast is as honest a
