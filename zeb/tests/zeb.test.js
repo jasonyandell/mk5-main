@@ -41,8 +41,8 @@ test('every position answers as the Python referee does, to the bit', () => {
 test('the fixtures cover the ground', () => {
   const cases = fixtures.positions;
   const decls = new Set(cases.map((c) => c.request.decl));
-  for (const d of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) assert.ok(decls.has(d), `declaration ${d}`);
-  assert.ok(cases.filter((c) => c.referee.forecast).length >= 10, 'an opening per declaration');
+  for (const d of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) assert.ok(decls.has(d), `declaration ${d}`);
+  assert.ok(cases.filter((c) => c.referee.forecast).length >= 11, 'an opening per declaration');
   assert.ok(cases.some((c) => c.referee.forced), 'a forced move');
   assert.ok(cases.some((c) => c.request.seat % 2 !== c.request.bidder % 2), 'a defender');
   assert.ok(cases.some((c) => BigInt(c.request.seed) > BigInt(Number.MAX_SAFE_INTEGER)), 'a bigint seed');
@@ -82,36 +82,41 @@ test('follow-me with the doubles a suit (declaration 8) is forecast and played l
 });
 
 /**
- * The family game's suit algebra for "follow me: doubles a suit", translated from Shaker's
- * engine (plunge-next src/engine/suits.ts with called = doubles, no power, 6-6 on top), so
- * the wasm's legal sets and trick winners are held to an independent reading of the rule.
+ * The family game's suit algebra for its two follow-me table rules, translated from Shaker's
+ * engine (plunge-next src/engine/suits.ts): "doubles a suit" is called = doubles with no power
+ * and the 6-6 on top; "doubles low" is called = none with each double below its suit's pip
+ * sums. The wasm's legal sets and trick winners are held to this independent reading.
  */
 const pips = (t) => {
   const hi = Math.floor((Math.sqrt(8 * t + 1) - 1) / 2);
   return [hi, t - (hi * (hi + 1)) / 2];
 };
-const doublesSuit = {
-  isCalled: (t) => { const [h, l] = pips(t); return h === l; },
-  ledSuit: (t) => (doublesSuit.isCalled(t) ? 7 : pips(t)[0]),
-  follows: (t, led) => (led === 7 ? doublesSuit.isCalled(t) : pips(t).includes(led) && !doublesSuit.isCalled(t)),
-  rank: (t) => { const [h, l] = pips(t); return h === l ? h : h + l; },
-  legal: (hand, lead) => {
-    if (lead === null) return [...hand];
-    const led = doublesSuit.ledSuit(lead), f = hand.filter((t) => doublesSuit.follows(t, led));
-    return f.length ? f : [...hand];
-  },
-  winner: (trick) => {
-    const led = doublesSuit.ledSuit(trick[0][1]);
-    let best = 0;
-    for (let i = 1; i < 4; i++) {
-      const t = trick[i][1];
-      if (doublesSuit.follows(t, led) && (!doublesSuit.follows(trick[best][1], led) || doublesSuit.rank(t) > doublesSuit.rank(trick[best][1]))) best = i;
-    }
-    return trick[best][0];
-  },
+const algebra = (calledDoubles, doublesLow) => {
+  const a = {
+    isCalled: (t) => { const [h, l] = pips(t); return calledDoubles && h === l; },
+    ledSuit: (t) => (a.isCalled(t) ? 7 : pips(t)[0]),
+    follows: (t, led) => (led === 7 ? a.isCalled(t) : pips(t).includes(led) && !a.isCalled(t)),
+    rank: (t) => { const [h, l] = pips(t); return h === l ? (calledDoubles ? h : doublesLow ? -1 : 100) : h + l; },
+    legal: (hand, lead) => {
+      if (lead === null) return [...hand];
+      const led = a.ledSuit(lead), f = hand.filter((t) => a.follows(t, led));
+      return f.length ? f : [...hand];
+    },
+    winner: (trick) => {
+      const led = a.ledSuit(trick[0][1]);
+      let best = 0;
+      for (let i = 1; i < 4; i++) {
+        const t = trick[i][1];
+        if (a.follows(t, led) && (!a.follows(trick[best][1], led) || a.rank(t) > a.rank(trick[best][1]))) best = i;
+      }
+      return trick[best][0];
+    },
+  };
+  return a;
 };
 
-test('whole hands under declaration 8 follow the family game\'s algebra for doubles a suit', () => {
+for (const [decl, name, doublesSuit] of [[8, 'doubles a suit', algebra(true, false)], [10, 'doubles low', algebra(false, true)]])
+test(`whole hands under declaration ${decl} follow the family game's algebra for ${name}`, () => {
   for (let d = 0; d < 4; d++) {
     let s = BigInt(100 + d);
     const rand = () => Number((s = (s * 6364136223846793005n + 1442695040888963407n) % 2n ** 64n) >> 33n);
@@ -123,7 +128,7 @@ test('whole hands under declaration 8 follow the family game\'s algebra for doub
     let leader = d % 4, trick = [];
     for (let n = 0; n < 28; n++) {
       const seat = (leader + trick.length) % 4;
-      const m = play({ decl: 8, bidder: d % 4, bid: 30 + d, seat, hand: dealt[seat], plays: [...plays], worlds: 8, seed: d });
+      const m = play({ decl, bidder: d % 4, bid: 30 + d, seat, hand: dealt[seat], plays: [...plays], worlds: 8, seed: d });
       const legal = doublesSuit.legal(hands[seat], trick.length ? trick[0][1] : null).sort((a, b) => a - b);
       if (m.forced) assert.deepEqual(legal, [m.tile], `deal ${d} play ${n}: the forced tile`);
       else assert.deepEqual(m.q.map(([t]) => t), legal, `deal ${d} play ${n}: the legal set`);
@@ -168,7 +173,7 @@ test('bad requests are refused in plain words', () => {
     [() => forecast({ hand: [-1, 26, 25, 20, 19, 14, 9] }), /hand\[0\] must be an integer from 0 to 27/],
     [() => forecast({ hand: [1.5, 26, 25, 20, 19, 14, 9] }), /hand\[0\] must be an integer/],
     [() => forecast({ hand: 'sixes' }), /hand must be an array/],
-    [() => forecast({ hand: HAND, declarations: [10] }), /declarations\[0\] must be an integer from 0 to 9/],
+    [() => forecast({ hand: HAND, declarations: [11] }), /declarations\[0\] must be an integer from 0 to 10/],
     [() => forecast({ hand: HAND, declarations: [6, 6] }), /declaration 6 is listed twice/],
     [() => forecast({ hand: HAND, worlds: 0 }), /worlds must be an integer from 1 to 1024/],
     [() => forecast({ hand: HAND, worlds: 1025 }), /worlds must be an integer from 1 to 1024/],

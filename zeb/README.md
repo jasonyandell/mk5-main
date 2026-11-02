@@ -72,7 +72,9 @@ initSync({ module: readFileSync(fileURLToPath(import.meta.resolve('@jasonyandell
   that rule sends 8 wherever it would send 9, and lists it in the forecast's
   `declarations` in place of 9; the default forecast still covers the nine
   straight declarations. (Nello uses the same tables with a different goal;
-  Zeb does not play nello.)
+  Zeb does not play nello.) Declaration 10 (also 0.5.0) is no-trump with each
+  double the lowest of its pip suit, the table rule "follow me: doubles low";
+  a table playing it sends 10 the same way.
 - **A contract** (`bid`) is 30..41 points, or 42 for a mark bid, where the
   bidding side has to take all 42 points.
 - **Probabilities are always the bidding side's.** `q` is the probability

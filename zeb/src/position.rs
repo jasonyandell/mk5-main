@@ -32,7 +32,9 @@ pub(crate) use refuse;
 /// double tops its suit) or 8 (follow-me with the doubles as a suit of
 /// their own, 6-6 on top, with no trump power: the family rule "follow
 /// me: doubles a suit", played as an ordinary points contract; the same
-/// tables are nello's algebra, which Zeb still does not play).
+/// tables are nello's algebra, which Zeb still does not play) or 10 (no
+/// trump with each double the lowest of its pip suit: "follow me: doubles
+/// low").
 pub(crate) fn rules_for(decl: u8) -> Result<Rules, Error> {
     match Rules::new(decl) {
         Some(rules) => Ok(rules),
@@ -184,7 +186,8 @@ mod tests {
     #[test]
     fn the_contract_is_checked() {
         assert_eq!(Position::new(8, 0, 30, 0, &HAND, &[]).unwrap().decl(), 8);
-        assert!(refused(10, 0, 30, 0, &HAND, &[]).contains("not a declaration"));
+        assert_eq!(Position::new(10, 0, 30, 0, &HAND, &[]).unwrap().decl(), 10);
+        assert!(refused(11, 0, 30, 0, &HAND, &[]).contains("not a declaration"));
         assert!(refused(6, 4, 30, 0, &HAND, &[]).contains("bidder 4"));
         assert!(refused(6, 0, 30, 4, &HAND, &[]).contains("seat 4"));
         assert!(refused(6, 0, 29, 0, &HAND, &[]).contains("bid 29"));
@@ -235,6 +238,17 @@ mod tests {
         let p = Position::new(8, 3, 30, 1, &hand, &[(3, 14), (0, 27), (1, 2), (2, 8), (0, 21)]).unwrap();
         assert_eq!(p.decl(), 8);
         assert_eq!(p.legal().count_ones(), 6);
+    }
+
+    #[test]
+    fn follow_me_with_the_doubles_low_is_declaration_10() {
+        // Follow sets are no-trump's: on a 6-0 lead seat 0's sixes are 6-6 6-5 6-4 under 9 and 10 alike.
+        assert_eq!(Position::new(10, 3, 30, 0, &HAND, &[(3, 21)]).unwrap().legal(), 1 << 27 | 1 << 26 | 1 << 25);
+        // But the double is the lowest six: 6-0 led, 6-6 played, 6-1 played; the 6-1 takes it under 10,
+        // the 6-6 under 9, so under 10 seat 2 (the 6-1) leads and under 9 seat 0 does.
+        let plays = [(3, 21), (0, 27), (1, 2), (2, 22)];
+        assert!(refused(10, 3, 30, 0, &HAND, &plays).contains("seat 2's turn"));
+        assert!(Position::new(9, 3, 30, 0, &HAND, &plays).is_ok());
     }
 
     #[test]

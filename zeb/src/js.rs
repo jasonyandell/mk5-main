@@ -23,8 +23,9 @@ export type Tile = number;
 
 /**
  * Declarations: 0..6 makes that pip trump, 7 makes doubles trump, 9 is no-trump (the double
- * tops its pip suit), and 8 is no-trump with the doubles a suit of their own, 6-6 on top (the
- * "follow me: doubles a suit" table rule, played as an ordinary points contract).
+ * tops its pip suit). Two table rules for no-trump, played as ordinary points contracts: 8 is
+ * no-trump with the doubles a suit of their own, 6-6 on top ("follow me: doubles a suit"), and
+ * 10 is no-trump with each double the lowest of its pip suit ("follow me: doubles low").
  */
 export type Declaration = number;
 
@@ -32,7 +33,7 @@ export type Declaration = number;
 export interface ForecastRequest {
   /** The bidder's seven tiles. */
   hand: readonly Tile[];
-  /** The declarations to forecast, distinct; default the nine straight ones: 0..7 and 9 (a table that plays 8 asks for it in place of 9). */
+  /** The declarations to forecast, distinct; default the nine straight ones: 0..7 and 9 (a table that plays 8 or 10 asks for it in place of 9). */
   declarations?: readonly Declaration[];
   /** Scenarios planned per declaration, 1..1024; default 160. */
   worlds?: number;
@@ -108,7 +109,7 @@ fn start() {
 /// One plan per declaration from the bidder's chair before the opening
 /// lead: how the bidder fares if it wins a 30 bid and declares each. Pip
 /// declarations take tens of milliseconds at 160 worlds; doubles, no-trump
-/// and the doubles-suit follow-me (8), which the field net does not play,
+/// and the follow-me table rules (8, 10), which the field net does not play,
 /// five to seven times that.
 #[wasm_bindgen(unchecked_return_type = "Forecast[]")]
 pub fn forecast(
@@ -117,7 +118,7 @@ pub fn forecast(
     let r = Request::new(request, &["hand", "declarations", "worlds", "seed"])?;
     let hand = r.ints("hand", 27)?;
     let decls = match r.get("declarations")? {
-        Some(_) => r.ints("declarations", 9)?,
+        Some(_) => r.ints("declarations", 10)?,
         None => DECLARATIONS.to_vec(),
     };
     // A forecast plans the opening lead: no play has been made, so there is
@@ -155,7 +156,7 @@ pub fn net_id() -> String {
 fn read_position(request: JsValue) -> Result<(Player, Position), Error> {
     let r = Request::new(request, &["decl", "bidder", "bid", "seat", "hand", "plays", "worlds", "seed", "reading"])?;
     let position = Position::new(
-        r.int("decl", 0..=9)?,
+        r.int("decl", 0..=10)?,
         r.int("bidder", 0..=3)?,
         r.int("bid", 30..=42)?,
         r.int("seat", 0..=3)?,

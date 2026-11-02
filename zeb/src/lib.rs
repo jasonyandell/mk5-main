@@ -9,9 +9,9 @@
 //! (`scenario/planner.py`, compiled as `scenario_core`). The other seats
 //! are modeled by the field net, a small integer policy trained on Zeb's
 //! own play, under the pip-trump declarations; under doubles, no-trump and
-//! follow-me with the doubles a suit of their own (declaration 8, played as
-//! an ordinary points contract since 0.5.0) they are modeled by a cheaper
-//! Walt one rung down. The planner never sees another seat's hand.
+//! the two follow-me table rules (8, the doubles a suit of their own; 10,
+//! the doubles low in their suits; both since 0.5.0) they are modeled by a
+//! cheaper Walt one rung down. The planner never sees another seat's hand.
 //!
 //! Under a pip trump the seat also reads the other seats' plays (0.3.0): it
 //! draws its scenarios from a posterior that weighs each play by how likely
@@ -50,9 +50,10 @@ pub const DEFAULT_WORLDS: usize = 160;
 pub const TARGETS: [u8; 13] = [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42];
 
 /// The declarations a forecast covers when a request does not say: the
-/// straight ones, every pip suit, doubles and no-trump. Declaration 8
-/// (follow-me with the doubles a suit) is a table rule, not a bidder's
-/// choice, so a table playing it asks for it in place of 9.
+/// straight ones, every pip suit, doubles and no-trump. Declarations 8
+/// (follow-me with the doubles a suit) and 10 (follow-me with the doubles
+/// low) are table rules, not a bidder's choice, so a table playing one asks
+/// for it in place of 9.
 pub const DECLARATIONS: [u8; 9] = [0, 1, 2, 3, 4, 5, 6, 7, 9];
 
 /// Below the root, a live cell thinner than this hands the decider's move
@@ -69,8 +70,8 @@ const FLOOR: usize = 16;
 /// (`wiki/experiments/reads-plays-soft-2026-10-14.md`).
 pub const READING: Reading = Reading { uniform: true, margin: 1 << 22, eps: 0.28 };
 
-/// The modeled rung of the plan for doubles, no-trump and the doubles-suit
-/// follow-me (every declaration the net does not play): 8 scenarios, a
+/// The modeled rung of the plan for doubles, no-trump and the follow-me
+/// table rules (every declaration the net does not play): 8 scenarios, a
 /// 4-play horizon (`walt:k1,m8`).
 const MODELED: (usize, Option<usize>, usize) = (8, Some(4), 1);
 
@@ -150,7 +151,7 @@ impl Player {
     /// alone over the field net (`walt:k0,n<worlds>,F=<net>`), drawing its
     /// worlds from the reading's posterior when reading is on
     /// (`d=posterior,r=uniform:4194304:0.28`). The net does not play doubles,
-    /// no-trump or the doubles-suit follow-me (8), so there the modeled seats
+    /// no-trump or the follow-me table rules (8, 10), so there the modeled seats
     /// are a one-rung Walt (`walt:k1,n<worlds>,m8`), which costs more, and
     /// the worlds are uniform on the fiber. Exact ties go to the best mean margin
     /// (`t=margin`) under every declaration.
