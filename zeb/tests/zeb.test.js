@@ -81,6 +81,63 @@ test('follow-me with the doubles a suit (declaration 8) is forecast and played l
   assert.deepEqual(analyze({ ...pos, decl: 8 }), analyze({ ...pos, decl: 8, reading: false }), 'declaration 8 is not read');
 });
 
+/**
+ * The family game's suit algebra for "follow me: doubles a suit", translated from Shaker's
+ * engine (plunge-next src/engine/suits.ts with called = doubles, no power, 6-6 on top), so
+ * the wasm's legal sets and trick winners are held to an independent reading of the rule.
+ */
+const pips = (t) => {
+  const hi = Math.floor((Math.sqrt(8 * t + 1) - 1) / 2);
+  return [hi, t - (hi * (hi + 1)) / 2];
+};
+const doublesSuit = {
+  isCalled: (t) => { const [h, l] = pips(t); return h === l; },
+  ledSuit: (t) => (doublesSuit.isCalled(t) ? 7 : pips(t)[0]),
+  follows: (t, led) => (led === 7 ? doublesSuit.isCalled(t) : pips(t).includes(led) && !doublesSuit.isCalled(t)),
+  rank: (t) => { const [h, l] = pips(t); return h === l ? h : h + l; },
+  legal: (hand, lead) => {
+    if (lead === null) return [...hand];
+    const led = doublesSuit.ledSuit(lead), f = hand.filter((t) => doublesSuit.follows(t, led));
+    return f.length ? f : [...hand];
+  },
+  winner: (trick) => {
+    const led = doublesSuit.ledSuit(trick[0][1]);
+    let best = 0;
+    for (let i = 1; i < 4; i++) {
+      const t = trick[i][1];
+      if (doublesSuit.follows(t, led) && (!doublesSuit.follows(trick[best][1], led) || doublesSuit.rank(t) > doublesSuit.rank(trick[best][1]))) best = i;
+    }
+    return trick[best][0];
+  },
+};
+
+test('whole hands under declaration 8 follow the family game\'s algebra for doubles a suit', () => {
+  for (let d = 0; d < 4; d++) {
+    let s = BigInt(100 + d);
+    const rand = () => Number((s = (s * 6364136223846793005n + 1442695040888963407n) % 2n ** 64n) >> 33n);
+    const tiles = [...Array(28).keys()];
+    for (let i = 27; i > 0; i--) { const j = rand() % (i + 1); [tiles[i], tiles[j]] = [tiles[j], tiles[i]]; }
+    const dealt = [0, 1, 2, 3].map((seat) => tiles.slice(7 * seat, 7 * seat + 7));
+    const hands = dealt.map((h) => [...h]);
+    const plays = [];
+    let leader = d % 4, trick = [];
+    for (let n = 0; n < 28; n++) {
+      const seat = (leader + trick.length) % 4;
+      const m = play({ decl: 8, bidder: d % 4, bid: 30 + d, seat, hand: dealt[seat], plays: [...plays], worlds: 8, seed: d });
+      const legal = doublesSuit.legal(hands[seat], trick.length ? trick[0][1] : null).sort((a, b) => a - b);
+      if (m.forced) assert.deepEqual(legal, [m.tile], `deal ${d} play ${n}: the forced tile`);
+      else assert.deepEqual(m.q.map(([t]) => t), legal, `deal ${d} play ${n}: the legal set`);
+      assert.ok(legal.includes(m.tile));
+      hands[seat] = hands[seat].filter((t) => t !== m.tile);
+      plays.push([seat, m.tile]);
+      trick.push([seat, m.tile]);
+      if (trick.length === 4) { leader = doublesSuit.winner(trick); trick = []; }
+    }
+    // The wasm replayed every play (leaders included) without a refusal, so its trick winners agree too.
+    assert.equal(plays.length, 28);
+  }
+});
+
 test('a forecast defaults to the nine straight declarations', () => {
   const all = forecast({ hand: HAND, worlds: 8 });
   assert.deepEqual(all.map((f) => f.decl), [0, 1, 2, 3, 4, 5, 6, 7, 9]);
