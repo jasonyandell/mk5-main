@@ -2,7 +2,7 @@
 title: The scenario player — Walt, rebuilt here from the mathematics
 kind: entity
 first_seen: 2026-10-09
-last_updated: 2026-10-14
+last_updated: 2026-11-02
 status: active
 ---
 
@@ -1153,6 +1153,21 @@ account for about a third of that; upgrading 42s to 84s accounts for half. Again
 priced by expected marks it still wins 51.4% [50.6, 52.2]. Over an opponent's bid the hand-only
 forecast runs 3–8 points hot. Nothing ships; the option is proposed for the next zeb version
 ([[match-aware-bidding-2026-10-14]], #160).
+
+## Zeb 0.5.0: follow-me with the doubles a suit, for the family game (2026-11-02, unreleased)
+
+Shaker (the family app, `~/code/plunge-next`) refuses a rule variant its computer player cannot
+truthfully play, and Jason's rule is that the players are Walt and Zeb, nothing heuristic. The
+cheapest of its twelve refused variants, "follow me: doubles a suit" (no trump, the seven doubles a
+suit of their own with the 6-6 on top), is the core's **declaration 8**, derived in `rules.rs` and
+held equal to `forge.oracle.tables` since the package's 0.1.0; the package refused it only because
+nello shares the algebra. 0.5.0 (branch `worktree-shaker-variants`) accepts 8 in `forecast`, `play`
+and `analyze` and plans it as it plans 9 (`walt:k1,n<worlds>,m8`, uniform worlds, never read);
+declarations 0..7 and 9 answer as 0.4.1 did. Four parity positions under 8 join the fixture (42
+positions; the 38 old ones byte-identical). The calibration of 8's forecast against 9's is
+[[followme-doubles-suit-2026-11-02]]; the survey of all twelve variants against the core's tables,
+and the exact Shaker-side interface, is `HANDOFF-shaker-variants.md` at the repo root. Not
+published, not pushed: Jason's call.
 
 ## Links
 
