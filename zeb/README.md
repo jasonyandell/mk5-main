@@ -252,7 +252,10 @@ nine opening hands; `npm run bench`):
 | `play`, an opening lead, sixes | 44 ms (57 ms) | 154 ms (221 ms) |
 
 A full default forecast covers all nine declarations, so at 160 worlds it
-takes about 0.8 s. Later plays get cheaper as the hand shrinks. (Measured on
+takes about 0.8 s. Declaration 8 (doubles a suit, 0.5.0) is planned as
+no-trump is and costs about 1.2× no-trump's forecast: 389 ms median (434 ms
+slowest) at 160 worlds and 1.27 s (1.80 s) at 512 over the ten fixture
+openings, measured on a loaded machine where no-trump read 327 ms and 1.13 s. Later plays get cheaper as the hand shrinks. (Measured on
 0.2.0; 0.3.0's defaults leave these calls' cost unchanged, since no play has
 been made to read. Reading's own cost is below.)
 
