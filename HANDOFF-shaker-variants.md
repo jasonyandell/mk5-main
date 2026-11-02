@@ -238,8 +238,15 @@ phone wasm are appended below when they arrive.)
 
 ## State of the worktrees and workers at the stop
 
-- `worktree-shaker-variants` (this branch): Zeb 0.5.0, this file, wiki pages. Committed, not pushed.
-- Worker "lowdoubles": declaration 10 in a sibling worktree under `.claude/worktrees/`; see its section.
+- `worktree-shaker-variants` (this branch): Zeb 0.5.0 with declarations 8 and 10, this file, wiki pages
+  (`wiki/experiments/followme-doubles-suit-2026-11-02.md`, the hub section on `scenario-player`, a log
+  fragment). Committed, not pushed. **`scripts/check --fast` GREEN at 13:15 CST on the merged diff**: fence,
+  scenario-core 46, demon 21, zeb 41, py-scenario 243, py-walt 6 + 16 gates, py-oracle-era 415,
+  py-tournament 123, py-lem 211, wiki, conflict-markers, reuse; forge unavailable (no CUDA).
+- Issue **#255** `[gated] Zeb 0.5.0 …` is the heads-up for the Mayor and the ask list for Jason.
+- Worker "lowdoubles": declaration 10, built on `worktree-agent-a0a330d3731c2c2bd` (`7342b51f`) and merged
+  here; its worktree can be removed. The main checkout's `.venv` core was rebuilt from main's source after a
+  misdirected `maturin develop` (it briefly carried declaration 10; 0..9 were unchanged throughout).
 - Worker "calib": `zeb/scripts/forecast_calibration.py` and `scratch/followme/`; see its section.
 - Worker "design" and "walt-survey": read-only; their reports are appended below.
 
