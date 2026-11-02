@@ -22,8 +22,9 @@ const TYPES: &'static str = r#"
 export type Tile = number;
 
 /**
- * Declarations: 0..6 makes that pip trump, 7 makes doubles trump, 9 is no-trump.
- * (8, doubles as their own suit, is nello's and is refused.)
+ * Declarations: 0..6 makes that pip trump, 7 makes doubles trump, 9 is no-trump (the double
+ * tops its pip suit), and 8 is no-trump with the doubles a suit of their own, 6-6 on top (the
+ * "follow me: doubles a suit" table rule, played as an ordinary points contract).
  */
 export type Declaration = number;
 
@@ -31,7 +32,7 @@ export type Declaration = number;
 export interface ForecastRequest {
   /** The bidder's seven tiles. */
   hand: readonly Tile[];
-  /** The declarations to forecast, distinct; default all nine: 0..7 and 9. */
+  /** The declarations to forecast, distinct; default the nine straight ones: 0..7 and 9 (a table that plays 8 asks for it in place of 9). */
   declarations?: readonly Declaration[];
   /** Scenarios planned per declaration, 1..1024; default 160. */
   worlds?: number;
@@ -106,8 +107,9 @@ fn start() {
 
 /// One plan per declaration from the bidder's chair before the opening
 /// lead: how the bidder fares if it wins a 30 bid and declares each. Pip
-/// declarations take tens of milliseconds at 160 worlds; doubles and
-/// no-trump, which the field net does not play, five to seven times that.
+/// declarations take tens of milliseconds at 160 worlds; doubles, no-trump
+/// and the doubles-suit follow-me (8), which the field net does not play,
+/// five to seven times that.
 #[wasm_bindgen(unchecked_return_type = "Forecast[]")]
 pub fn forecast(
     #[wasm_bindgen(unchecked_param_type = "ForecastRequest")] request: JsValue,

@@ -45,9 +45,28 @@ fn a_forecast_is_a_tail_and_is_deterministic() {
 fn a_forecast_refuses_what_it_cannot_plan() {
     let zeb = Player::new(8, 0, true).unwrap();
     assert!(zeb.forecast(&HAND, &[6, 6]).unwrap_err().0.contains("twice"));
-    assert!(zeb.forecast(&HAND, &[8]).unwrap_err().0.contains("nello"));
+    assert!(zeb.forecast(&HAND, &[10]).unwrap_err().0.contains("not a declaration"));
     assert!(zeb.forecast(&HAND[..6], &[]).unwrap_err().0.contains("7 tiles"));
     assert_eq!(zeb.forecast(&HAND, &[]).unwrap(), vec![]);
+}
+
+#[test]
+fn follow_me_with_the_doubles_a_suit_is_planned_like_no_trump() {
+    // Declaration 8 is forecast and played as 9 is: a one-rung modeled Walt, never read.
+    let (on, off) = (Player::new(24, 5, true).unwrap(), Player::new(24, 5, false).unwrap());
+    // 6-6 6-1 5-3 4-3 4-0 2-2 1-0: a middling hand, not a laydown under either rule.
+    let hand = [27, 22, 18, 13, 10, 5, 1];
+    let f = on.forecast(&hand, &[8, 9]).unwrap();
+    assert_eq!(f.iter().map(|f| f.decl).collect::<Vec<_>>(), vec![8, 9]);
+    assert!(f[0].pmake.windows(2).all(|w| w[0] >= w[1]));
+    assert_ne!(f[0].pmake, f[1].pmake, "the doubles' suit changes the hand's prospects");
+    let p = Position::new(8, 1, 34, 0, &HAND, &[(1, 0), (2, 1), (3, 2)]).unwrap();
+    assert_eq!(on.analyze(&p), off.analyze(&p), "declaration 8 is not read");
+    let (m, h) = (on.play(&p), on.analyze(&p));
+    assert_eq!((m.tile, m.forced, &m.q), (h.tile, h.forced, &h.q));
+    // Seat 1 led 0-0, a double: seat 0 must follow with one of its four doubles (under 9 it would
+    // be void in blanks and free to play any of its seven).
+    assert!(!m.forced && m.q.len() == 4);
 }
 
 #[test]
@@ -152,7 +171,7 @@ fn every_scenario_ends_where_the_referee_says() {
     let text = std::fs::read_to_string(path).expect("the fixtures: python -u -m zeb.scripts.make_fixtures");
     let fixtures: Fixtures = serde_json::from_str(&text).unwrap();
     assert_eq!(fixtures.net, net_id(), "the fixtures were made with another net");
-    assert!(fixtures.positions.len() >= 24);
+    assert!(fixtures.positions.len() >= 39);
     for (i, Case { request: r, referee: want }) in fixtures.positions.iter().enumerate() {
         let p = Position::new(r.decl, r.bidder, r.bid, r.seat, &r.hand, &r.plays).unwrap();
         let zeb = Player::new(r.worlds, r.seed.parse().unwrap(), r.reading).unwrap();

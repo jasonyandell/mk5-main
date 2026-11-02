@@ -65,8 +65,14 @@ initSync({ module: readFileSync(fileURLToPath(import.meta.resolve('@jasonyandell
 - **Seats** are 0..3. Seats 0 and 2 are partners, and so are 1 and 3. The
   bidder leads the first trick.
 - **Declarations**: 0..6 makes that pip suit trump, 7 makes the doubles
-  trump, and 9 is no-trump. Declaration 8 (doubles as their own suit)
-  belongs to nello, which Zeb does not play, so it is refused.
+  trump, and 9 is no-trump (a tile leads its high pip; the double tops its
+  suit). Declaration 8 (since 0.5.0) is no-trump with the doubles a suit of
+  their own, 6-6 on top and no trump power: the table rule "follow me:
+  doubles a suit", played as an ordinary points contract. A table playing
+  that rule sends 8 wherever it would send 9, and lists it in the forecast's
+  `declarations` in place of 9; the default forecast still covers the nine
+  straight declarations. (Nello uses the same tables with a different goal;
+  Zeb does not play nello.)
 - **A contract** (`bid`) is 30..41 points, or 42 for a mark bid, where the
   bidding side has to take all 42 points.
 - **Probabilities are always the bidding side's.** `q` is the probability

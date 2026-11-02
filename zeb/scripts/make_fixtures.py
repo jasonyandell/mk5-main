@@ -7,7 +7,8 @@
     python -u -m zeb.scripts.make_fixtures
 
 Opening leads (the forecast's question) and mid-hand positions across the
-seven pip declarations, doubles-trump and no-trump: bidders and defenders,
+seven pip declarations, doubles-trump, no-trump and, since 0.5.0, follow-me
+with the doubles a suit of their own (declaration 8): bidders and defenders,
 forced moves, twelve of the thirteen contracts (every one but 32), one seed
 past 2^53, and a few pip positions asked with reading off (`reading:
 false`). Play is random legal play by the engine (`forge.zeb.game`),
@@ -56,12 +57,13 @@ MIDHAND = [
     (6, 4, 160), (3, 2, 160), (5, 6, 64),
     (7, 2, 160), (7, 6, 32), (7, 12, 24), (7, 20, 16), (9, 3, 160), (9, 8, 32), (9, 14, 24), (9, 22, 16),
     (1, 17, 160),  # the fiber (124 deals) is enumerated, so the floor stands down: q moves (0.2.0)
+    (8, 5, 48), (8, 11, 24), (8, 19, 16),  # follow-me with the doubles a suit (0.5.0)
 ]
 # Mid-hand pip cases asked with reading off (`reading: false`), the 0.2.0 draw.
 UNREAD = [(2, 5, 48), (6, 10, 64), (4, 18, 160)]
 WORKERS = 6                  # positions planned at once, one process each
 # (declaration, worlds) per opening lead, from seat 0 having bid 30.
-OPENING = [(0, 160), (1, 160), (2, 160), (3, 160), (4, 512), (5, 160), (6, 160), (7, 160), (9, 160)]
+OPENING = [(0, 160), (1, 160), (2, 160), (3, 160), (4, 512), (5, 160), (6, 160), (7, 160), (9, 160), (8, 160)]
 BIG_SEED = (1 << 63) + 12345
 
 

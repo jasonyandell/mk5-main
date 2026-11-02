@@ -8,7 +8,7 @@ use std::fmt;
 
 use scenario_core::fiber::completions;
 use scenario_core::planner::{Decision, Rec};
-use scenario_core::rules::{Rules, DOUBLES_SUIT, N_DECLS};
+use scenario_core::rules::{Rules, N_DECLS};
 
 /// A request Zeb refuses, with a plain-language reason.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -28,11 +28,12 @@ macro_rules! refuse {
 pub(crate) use refuse;
 
 /// The rules of a declaration Zeb plays: 0..=6 (that pip is trump),
-/// 7 (doubles are trump) or 9 (no trump).
+/// 7 (doubles are trump), 9 (no trump: a tile leads its high pip, the
+/// double tops its suit) or 8 (follow-me with the doubles as a suit of
+/// their own, 6-6 on top, with no trump power: the family rule "follow
+/// me: doubles a suit", played as an ordinary points contract; the same
+/// tables are nello's algebra, which Zeb still does not play).
 pub(crate) fn rules_for(decl: u8) -> Result<Rules, Error> {
-    if decl == DOUBLES_SUIT {
-        refuse!("declaration 8 (doubles as their own suit) is nello's; Zeb plays the straight ones, 0 to 7 and 9");
-    }
     match Rules::new(decl) {
         Some(rules) => Ok(rules),
         None => refuse!("declaration {decl} is not a declaration (0 to {})", N_DECLS - 1),
@@ -182,7 +183,7 @@ mod tests {
 
     #[test]
     fn the_contract_is_checked() {
-        assert!(refused(8, 0, 30, 0, &HAND, &[]).contains("nello"));
+        assert_eq!(Position::new(8, 0, 30, 0, &HAND, &[]).unwrap().decl(), 8);
         assert!(refused(10, 0, 30, 0, &HAND, &[]).contains("not a declaration"));
         assert!(refused(6, 4, 30, 0, &HAND, &[]).contains("bidder 4"));
         assert!(refused(6, 0, 30, 4, &HAND, &[]).contains("seat 4"));
@@ -215,6 +216,25 @@ mod tests {
         // Trump (6s) led twice; seat 1 shows void on the first, then plays a six.
         let plays = [(0, 27), (1, 0), (2, 21), (3, 22), (0, 26), (1, 23)];
         assert!(refused(6, 0, 30, 0, &HAND, &plays).contains("already failed to follow"));
+    }
+
+    #[test]
+    fn follow_me_with_the_doubles_a_suit_is_declaration_8() {
+        // Seat 3 bid and leads 6-0. Under no-trump (9) seat 0's sixes are 6-6 6-5 6-4;
+        // with the doubles a suit of their own (8) the 6-6 is not a six: 6-5 6-4 follow.
+        assert_eq!(Position::new(9, 3, 30, 0, &HAND, &[(3, 21)]).unwrap().legal(), 1 << 27 | 1 << 26 | 1 << 25);
+        assert_eq!(Position::new(8, 3, 30, 0, &HAND, &[(3, 21)]).unwrap().legal(), 1 << 26 | 1 << 25);
+        // Seat 3 leads 2-2: under 8 only doubles follow (6-6 5-5 4-4 3-3); under 9 it calls for twos, none held.
+        assert_eq!(Position::new(8, 3, 30, 0, &HAND, &[(3, 5)]).unwrap().legal(), 1 << 27 | 1 << 20 | 1 << 14 | 1 << 9);
+        assert_eq!(Position::new(9, 3, 30, 0, &HAND, &[(3, 5)]).unwrap().legal().count_ones(), 7);
+        // Seat 1 holds 0-0 1-0 1-1 2-0 2-1 3-0 3-1. On a 4-4 lead it must follow with a double.
+        let hand = [0, 1, 2, 3, 4, 6, 7];
+        assert!(refused(8, 3, 30, 1, &hand, &[(3, 14), (0, 27), (1, 1)]).contains("must follow suit"));
+        // Doubles have no trump power under 8, and the 6-6 tops their suit: 4-4, 6-6, 1-1, 3-2 is
+        // seat 0's trick, so seat 0 leads 6-0; seat 1 has no six that is not a double, so anything goes.
+        let p = Position::new(8, 3, 30, 1, &hand, &[(3, 14), (0, 27), (1, 2), (2, 8), (0, 21)]).unwrap();
+        assert_eq!(p.decl(), 8);
+        assert_eq!(p.legal().count_ones(), 6);
     }
 
     #[test]

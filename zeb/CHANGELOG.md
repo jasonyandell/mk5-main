@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.5.0 - unreleased
+
+**Follow me with the doubles a suit of their own (declaration 8).** The
+family game's "follow me: doubles a suit" rule: no trump; a non-double leads
+its high pip and only non-doubles of that pip follow; the seven doubles are
+a suit of their own with the 6-6 on top. These are the core's tables for
+declaration 8, held equal to `forge.oracle.tables` by the referee's parity
+test since 0.1.0 and refused by the package until now because nello uses
+them. `forecast`, `play` and `analyze` take 8 and plan it exactly as they
+plan 9: a one-rung modeled Walt (`walt:k1,n<worlds>,m8`), uniform worlds,
+never read. The default forecast is unchanged (the nine straight
+declarations); a table whose follow-me rule is doubles-a-suit asks for 8 in
+place of 9. Declarations 0..7 and 9 answer byte for byte as 0.4.1 did.
+
+- Measured: see `wiki/experiments/followme-doubles-suit-2026-11-02.md` in
+  the repository for the forecast's calibration under 8 against all-Zeb
+  play-outs, with 9 measured the same way as the reference.
+- Three mid-hand positions and an opening lead under 8 join the parity
+  fixtures.
+
 ## 0.4.1 - 2026-10-15
 
 **The overcall, opt-in, tuned for opponents who fight back.** `chooseBid`
