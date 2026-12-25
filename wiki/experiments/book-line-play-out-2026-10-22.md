@@ -21,7 +21,8 @@ our instrument at least in part.** Read with that scope, three things stand:
 Two instrument faults (a harmful no-help partner, a narrow classifier) and one recorded silence
 (our declarer's ducks) are measured below. A suspected fourth fault turned out to be the book's
 own pounce (corrected the same day). The encoding questions are #245. Data:
-`book/book-line-230c/` on Hugging Face.
+`book/book-line-230c/` on Hugging Face. **Update (2026-12-25, #245):** the book does license a narrow
+rule for the duck. With it Hand 23 makes 0.637, up from 0.575.
 
 Registered and sealed at bc68aa03. Issue #230 step C. Chapter 9 works three hands (W42 pp. 76–82):
 
@@ -327,15 +328,42 @@ L), against the post-#247 runs.
 - Hands 24 and 25: no change beyond 0.005 either way.
 - Descriptive: ducks left on Hand 23, and why the rule waited there.
 
+**Results (2026-12-25). The primary holds, for both arms.**
+
+| hand | arm | make before | make after | after − before | plays changed |
+|---|---|---|---|---|---|
+| 23 | A, book stack | 0.575 [0.560, 0.591] | **0.637 [0.622, 0.651]** | **+0.061 [+0.054, +0.069]** | 391 |
+| 23 | L, book line | 0.571 [0.555, 0.586] | 0.633 [0.618, 0.648] | +0.063 [+0.055, +0.070] | 384 |
+| 24 | A | 0.910 [0.901, 0.919] | 0.910 | 0 | 1 |
+| 24 | L | 0.945 [0.938, 0.952] | 0.945 | 0 | 0 |
+| 25 | A | 0.827 [0.815, 0.838] | 0.827 | 0 | 0 |
+| 25 | L | 0.799 [0.786, 0.811] | 0.799 | 0 | 0 |
+
+- On Hand 23 the rule turned 245 sets into makes in arm A and 250 in arm L, and no make into a set.
+  In the deals it changed, losing the trick was losing the bid unless the partner could take it.
+- **Where he still loses a setting trick holding the 6-6** (arm A, 99 deals with one tile played
+  before him): each time he is void and trumps with the 1-1. That is `take-the-trick`, the book's
+  own play: trump low, even where a later seat might overtrump (Hands 16 and 29). It is not a gap.
+- With points to spare he still gives up tricks he was sure to win. That is the silence, left alone.
+- The bid still makes in 64% of deals, not the "cinch" of the book's words. What remains is mainly
+  the count the setters throw on trick one, the book's own pounce (above).
+
+Scope: the book's own seats on both sides, uniform deals, no reading of the auction or of the
+partner. It says the encoding now does what p. 77 reasons on this hand. It is not a measure of the
+rule in general play.
+
 ## Data
 
 Per-deal rows (hand, arm, deal index, the four hands, the 28 plays, points, made), with
 `run.py` and `read.py`, go to Hugging Face: `jasonyandell/texas-42-zeb-research-2026-10`
-under `book/book-line-230c/`.
+under `book/book-line-230c/`. The 2026-12-25 re-run, with the October runs it is compared to, is
+under `book/book-duck-245/`.
 
 ## Stack version (#245)
 
 These numbers were played on the book stack as it stood before #245 (2026-10-22), which
 changed what the bidder counts as an off's guard (`bare-off`, `bidders-plan`; the double or
 the top tile left in the suit, W42 p. 77). They reproduce at commit `64ecc6cf`. Re-runs on
-the repaired stack are tracked on #245.
+the repaired stack are tracked on #245. The rule for
+the trick he cannot spare (2026-12-25) changed the stack once more: arms A and L of the section above
+are the only numbers here played with it.
