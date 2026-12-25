@@ -2,7 +2,7 @@
 title: "A blind weight read of the shipped field net, graded on real rows (Lem)"
 kind: experiment
 first_seen: 2026-11-03
-last_updated: 2026-11-03
+last_updated: 2026-12-25
 status: complete
 ---
 
@@ -268,6 +268,12 @@ Once the contract is decided, Walt is nearly indifferent where the count goes (0
 The net keeps smearing. The reader expected the net to have learned that gate; it has not. That is
 rung 3, learning: a gap to the teacher, not a fault in the reading.
 
+> **Corrected 2026-12-25** ([[lem-decided-gate-2026-12-25]]). Walt has no such gate. On all 94,566 rows where
+> the contract is truly made or set, every legal move ties in his `q` and he plays his lowest tile id, every
+> time. 0.36 is how often that tile is a count. The net was trained on points, not on `make`, and points
+> still say to feed partner (0.84 of rows). The net had learned its target. The mistake was in our explanation (rung 2).
+> The "over-feeds count" line above is mostly the same thing.
+
 **P8: the reader's "units that pack two things," read with both poles.**
 - **L1 14:** a gate. "Leading with 3-3" is in its top 1% (0.469 against a base of 0.060). "Right
   trumped in" is in its bottom 1% (0.151 against 0.040) and absent from the top (0.001). Held.
@@ -303,7 +309,7 @@ This graded the reader and our instruments, not the thesis.
   (P1, P4b) and a block ranking at ρ 0.96. Its words came from its own simulator and features, and
   where the simulator's distribution was wrong (P7, the 6-6), its words were wrong.
 - **The two misses that matter point at the net, not the reader.** P2c is a gate Walt has and the net
-  lacks. 6.5 says the count block does more than mark count slots: about 35% of the moves it changes
+  lacks (wrong: see the correction above). 6.5 says the count block does more than mark count slots: about 35% of the moves it changes
   touch no count slot.
 - **Against our audit.** The audit called L1 39 "holds 6-5" and L1 60 "partner-out-of-trump". The
   reader's verbs (hold back the 6-5; shut trump leads when trumps are out) predicted use. Its labels

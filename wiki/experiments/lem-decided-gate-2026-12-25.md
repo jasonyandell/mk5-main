@@ -3,7 +3,7 @@ title: "The missing 'contract decided' gate: is it the net, or the target we gav
 kind: experiment
 first_seen: 2026-12-25
 last_updated: 2026-12-25
-status: registered
+status: complete
 ---
 
 The blind weight read ([[lem-blind-read-2026-11-03]], P2c) found that Walt stops feeding count to
@@ -116,6 +116,77 @@ the flat target makes the gate, the third arm has none.
   −0.01. **Prediction:** make + margin's interval includes 0; make alone has a negative point estimate. A
   tie is not equality: anything under about 0.3 marks is invisible here. Nothing ships from this page.
 
+## Results (run 2026-12-25 as sealed, a32d0487)
+
+**There was no hole in the net. Walt has no gate there; he has a tie-break. When we changed the target to
+one that goes silent after the decision, the gate grew, on two or three units, the same way in all three
+seeds.**
+
+| | prediction | result | grade |
+|---|---|---|---|
+| A1 | decided rows all tie; Walt plays the lowest tile | 94,566 of 94,566 tie, and 94,566 of 94,566 are his lowest legal tile | held (confirmatory) |
+| A2 | the points teacher feeds partner ≥ 0.80 when decided; the net within 0.05 of it | teacher 0.842; net − teacher +0.048 [0.037, 0.061] decided, +0.030 [0.024, 0.036] live | held, narrowly |
+| A3 | off the ties, the net and Walt agree on count | same side 0.892 (bar 0.85), but the net still feeds 0.074 [0.067, 0.082] more (bar 0.05); 27% of live rows tie | in part |
+| A4 | L1 75 reads "decided" but gates no count | on in 0.50 of decided rows (bar 0.7), 0.40 of matched live rows; swapping its dose (443 → 168) moves the gap 1%, rank 60 of 128 | in part |
+| B1 | make nets silent when decided; margin nets at their target; make + margin like margin | make 0.011, 0.011, 0.009 (target 0, own live 0.23–0.24); make + margin within 0.007 of margin, seed by seed; margin 0.30 against a target of 0.385 (bar 0.05) | in part: the gate clauses held, the margin nets are softer than their target |
+| B2 | count gap when decided ≤ 0.25 of live, make nets | 0.004, 0.001, −0.002 of live | held |
+| B3 | one unit, forced to its decided dose, removes ≥ 0.20 of the live signal | 0.78, 0.82, 0.75 (held-out half of the deals) | held |
+| B4 | one point short, the shortfall is worse when the total banked is even | even − odd +0.010 [0.003, 0.017], +0.011 [0.005, 0.018], +0.014 [0.007, 0.021] | held, small |
+| C1 | make + margin has lower make regret than margin | −0.0007, −0.0009, −0.0007 (each interval clear of 0), about 10% of 0.008 | held |
+| C2 | the arena | @@C2@@ | @@C2G@@ |
+
+Untrained twins: S is 0.06–0.09 on decided and live rows alike. No gate comes free.
+
+**What the blind read got wrong.** On partner's trick, decided, "Walt feeds count 0.36" equals the rate at
+which his lowest legal tile is a count tile (0.3595), because it is the same thing. The net feeds 0.89 where
+its own teacher, points, says 0.84. We had compared the net with a coin we took for a judgment. That is rung 2, our
+explanation, not rung 3.
+
+**Where the target really does cost something: one point short.** There the contract is live, and the two goals
+part. On partner's trick, where the choice matters to the contract, Walt feeds count 0.42, the points
+teacher 0.84 and the net 0.93 (242 rows).
+
+## The gate, read (post hoc)
+
+Three units in each make net, found by the swap, with the same three jobs in every seed:
+
+| job | units (seeds 0, 1, 2) | on, live rows | on, decided rows |
+|---|---|---:|---|
+| **over, fours trump** | L1 112, 69, 71 | 0.000 | 0.89 under fours, ≤ 0.06 elsewhere |
+| **over, fives trump** | L1 71, 113, 26 | 0.000 (seed 0: 0.97 under fives) | 0.92–1.00 under fives, 0.00 elsewhere |
+| **over, any trump** | L1 62, 7, 1 | ≤ 0.001 | 0.56–0.72 under every trump |
+
+- **Each is a gate.** It writes a negative weight to 58–64 of the 64 layer-2 units, so when it opens it shuts
+  the next layer and every move scores alike.
+- **Each is used where its name says.** Zeroed on decided rows, the fives unit brings the signal back under
+  fives and nowhere else (S 0.009 → 0.111, 0.008 → 0.118, 0.006 → 0.099). The fours unit does the same under fours
+  (0.007 → 0.099, 0.009 → 0.100, 0.007 → 0.089). These two are ranks 1 and 2 of 128 in every seed. The
+  general unit is rank 3, and moves the other trumps by 0.03–0.04.
+- **They compose.** All three zeroed: 0.14–0.15, against 0.23–0.24 on live rows. So 57–65% of the silence
+  sits on three units.
+- **Seed 0's fives unit is not the same gate.** It is on in live fives rows too, at a lower dose. The job is the
+  same (its dose rises when decided), and a graded word fits it better than on and off.
+- **Why fours and fives?** A likely reason, not tested: the net relabels tiles so trump is always sixes, and the
+  tens then move. Under blanks to threes they sit in the same two slots (4-4 and 5-3). Under fours they are 4-4 and 6-5, and
+  under fives 6-6 and 5-4. Knowing the hand is over takes the points banked, and points sit in different slots
+  there. The units' largest inputs are those slots. Sixes moves its tens too and has no such unit;
+  its silence comes from units we have not traced.
+- **It forms in place.** S on decided rows never rises above 0.09, its untrained level, while live S climbs from
+  step 300 (0.09) to 0.23. The gate sharpens through training: 0.03 after one epoch, 0.01 after forty. The net
+  does not learn a preference after the decision and then unlearn it.
+
+In the essay's terms, this is a gate, a unit better described by what it lets through than by a noun. A
+one-line change in what the net is paid for decides whether it exists.
+
+## Reading it
+
+- **An absent unit is a fact about the target before it is a fact about the net.** Before writing "the net
+  lacks X", compute what the target says on those rows, and what the teacher's move means there. Filed as a friction log on the
+  `clean-neuron` skill.
+- **What it does not show.** One gate from one target change. It is not a test of why unrelated things would share a unit,
+  and says nothing about superposition.
+- **For Zeb.** @@ZEB@@
+
 ## The scope clause
 
 This net, these inputs (one position, uniform beliefs, no history, every bid 30), this vocabulary
@@ -136,3 +207,6 @@ All of these were adopted, with its matching on remaining count, per-row agreeme
 A4, and checkpoints. No held-out row of any net had been looked at when this was sealed.
 
 Scripts at sealing (sha256): `grade.py` ae57a66a3b5f…, `train.py` 6afdc188d059….
+
+Evidence: [Hub, `lem/decided-gate-2026-12-25/`](https://huggingface.co/datasets/jasonyandell/texas-42-zeb-research-2026-11/tree/main/lem/decided-gate-2026-12-25)
+(nets, checkpoints, `grade_*.json`, `posthoc_*.json`, every script).

@@ -345,8 +345,9 @@ predictions, 8 held on real rows, 3 held in part and 3 missed. Its verbs predict
 nouns did not: L1 39 holds the 6-5 back under a live 6-6 (rank 1 of 128), and three units together shut
 trump leads once trumps are out. Of its five "packs two things" units, two read as gates with two
 poles, two as one pattern, and one is not yet named. The test graded the reader and our instruments, not
-the thesis. Its biggest miss pointed at the net: Walt stops feeding count once the contract is decided,
-and the net does not.
+the thesis. Its biggest miss looked like a gate the net lacked (Walt stops feeding count once the
+contract is decided). It was ours: Walt has no gate, only a tie-break on the lowest tile
+([[lem-decided-gate-2026-12-25]]).
 
 **The instrument, calibrated on a net we wrote (2026-11-02,
 [[lem-hand-written-field-net-2026-11-02]]).** A field net written by hand, every unit one named rule,
