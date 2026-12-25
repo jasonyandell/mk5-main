@@ -388,8 +388,8 @@ try:
     def signal_group(sig):
         try:
             os.killpg(proc.pid, sig)
-        except ProcessLookupError:
-            pass
+        except (ProcessLookupError, PermissionError):
+            pass  # nobody left to signal; macOS says EPERM when only zombies remain in the group
 
     # Out of the terminal's foreground group, the job no longer hears Ctrl-C or a hangup
     # itself; pass them on, so interrupting cpu-slot interrupts the job.
@@ -400,7 +400,8 @@ try:
         signal_group(signal.SIGTERM)
         if wait_exit(proc, 10) is None:
             signal_group(signal.SIGKILL)
-            proc.wait()
+            if wait_exit(proc, 10) is None:  # it changed user, or it is stuck in the kernel
+                print(f"cpu-slot: pid {proc.pid} outlived SIGKILL", file=sys.stderr, flush=True)
         signal_group(signal.SIGKILL)  # anything the job left in its group
         print(f"cpu-slot: timed out after {args.timeout}s", file=sys.stderr, flush=True)
         sys.exit(124)

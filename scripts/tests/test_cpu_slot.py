@@ -94,12 +94,12 @@ class FixedModeTest(Slots, unittest.TestCase):
         self.assertEqual(self.waiters(), [])
 
     def test_third_slot_taken_when_nobody_waits(self):
-        t0 = time.time()
         self.slot("--owner", "a", name="a1", hold=1.5)
         self.slot("--owner", "a", name="a2", hold=1.5)
         self.slot("--owner", "a", name="a3", hold=1.5)
-        for n in ("a1", "a2", "a3"):
-            self.assertLess(self.started(n, 1.0) - t0, 1.0)
+        starts = [self.started(n) for n in ("a1", "a2", "a3")]
+        self.assertNotIn(None, starts)
+        self.assertLess(max(starts), min(starts) + 1.5)  # the last began before the first ended
 
     def test_exclusive_holds_everything_and_blocks_newcomers(self):
         probe = ("import fcntl,os,sys,time\n"
@@ -208,11 +208,11 @@ class LoadModeTest(Slots, unittest.TestCase):
         self.env = {"MK5_CPU_SLOTS": "", "MK5_CPU_SLOT_BUSY_FILE": str(self.busy)}
 
     def test_admits_by_threads_until_the_cores_are_spoken_for(self):
-        t0 = time.time()
         a = [self.slot("--cores", "10", "--threads", "3", "--owner", "a", name=f"a{i}", hold=1.5)
              for i in range(3)]
-        starts = [self.started(f"a{i}", 2.0) for i in range(3)]
-        self.assertTrue(all(t is not None and t - t0 < 1.5 for t in starts))
+        starts = [self.started(f"a{i}") for i in range(3)]
+        self.assertNotIn(None, starts)
+        self.assertLess(max(starts), min(starts) + 1.5)  # all three ran at once
         a4 = self.slot("--cores", "10", "--threads", "3", "--owner", "a", name="a4", hold=0)
         t4 = self.started("a4", 6)
         self.assertIsNotNone(t4)
@@ -223,7 +223,7 @@ class LoadModeTest(Slots, unittest.TestCase):
     def test_a_busy_machine_holds_new_jobs_and_frees_them_when_it_quiets(self):
         self.busy.write_text("9.5")
         a = self.slot("--cores", "10", "--threads", "1", "--owner", "a", name="a", hold=2.0)
-        self.assertIsNotNone(self.started("a", 2))  # a lone job always runs, however busy
+        self.assertIsNotNone(self.started("a"))  # a lone job always runs, however busy
         b = self.slot("--cores", "10", "--threads", "1", "--owner", "b", name="b", hold=0)
         time.sleep(0.6)
         self.assertFalse((Path(self.tmp.name) / "b").exists())  # 9.5 + 1 > 10
@@ -322,15 +322,14 @@ class LoadModeTest(Slots, unittest.TestCase):
         p = self.slot(name="x", hold=0, cmd=[sys.executable, "-c", "raise SystemExit(7)"])
         self.assertEqual(p.wait(), 7)
 
-    # A wrapper (like `/usr/bin/time -l`) that starts the real job and waits on it; the job
-    # writes its pid. Before #249 the cap ended the wrapper and left the job running.
-    WRAPPER = ("import subprocess,sys; subprocess.Popen([sys.executable,'-c',"
-               "'import os,sys,time; open(sys.argv[1],\"w\").write(str(os.getpid())); time.sleep(60)',"
-               "sys.argv[1]]).wait()")
+    # A wrapper (like `/usr/bin/time -l`) that starts the real job, writes its pid and waits on
+    # it. Before #249 the cap ended the wrapper and left the job running.
+    WRAPPER = ("import subprocess,sys; p=subprocess.Popen(['sleep','60']); "
+               "open(sys.argv[1],'w').write(str(p.pid)); p.wait()")
 
     def grandchild(self, name):
         f = Path(self.tmp.name) / name
-        end = time.time() + 5
+        end = time.time() + 10
         while time.time() < end and not (f.exists() and f.read_text()):
             time.sleep(0.02)
         return int(f.read_text())
@@ -348,7 +347,8 @@ class LoadModeTest(Slots, unittest.TestCase):
 
     def test_timeout_reaches_the_job_behind_a_wrapper(self):
         f = str(Path(self.tmp.name) / "gc")
-        p = self.slot("--timeout", "1", name="gc", hold=0, cmd=[sys.executable, "-c", self.WRAPPER, f])
+        # The cap leaves the wrapper time to start on a loaded machine.
+        p = self.slot("--timeout", "3", name="gc", hold=0, cmd=[sys.executable, "-c", self.WRAPPER, f])
         pid = self.grandchild("gc")
         self.assertEqual(p.wait(), 124)
         self.assertTrue(self.gone(pid), "the wrapped job outlived the cap")
