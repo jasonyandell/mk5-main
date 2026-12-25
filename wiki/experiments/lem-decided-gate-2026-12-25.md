@@ -116,7 +116,7 @@ the flat target makes the gate, the third arm has none.
   −0.01. **Prediction:** make + margin's interval includes 0; make alone has a negative point estimate. A
   tie is not equality: anything under about 0.3 marks is invisible here. Nothing ships from this page.
 
-## Results (run 2026-12-25 as sealed, a32d0487)
+## Results (run 2026-12-25 as sealed, 223f03c0)
 
 **There was no hole in the net. Walt has no gate there; he has a tie-break. When we changed the target to
 one that goes silent after the decision, the gate grew, on two or three units, the same way in all three
