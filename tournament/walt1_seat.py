@@ -23,6 +23,7 @@ from pathlib import Path
 
 from .gus_seat import LADDER, ROOT, source_hashes
 from .participants import Participant
+from .pins import verify_sources
 
 KIND = "walt1-binary"
 SEED_RULE = "walt1-bench-v1"
@@ -109,9 +110,7 @@ def verify(p: Participant) -> Path:
         raise RuntimeError(f"{p.id}: {build} git state {git_state(build)} != pinned {want}")
     if "source_repo" in pin and subtree_state(Path(pin["source_repo"]), pin["source_sub"]) != pin["source_subtree"]:
         raise RuntimeError(f"{p.id}: {pin['source_repo']}:{pin['source_sub']} changed since the pin")
-    for path, h in pin["source_files"].items():
-        if _sha256(ROOT / path) != h:
-            raise RuntimeError(f"{p.id}: tournament source {path} changed; use the pinned commit")
+    verify_sources(pin)
     return binary
 
 

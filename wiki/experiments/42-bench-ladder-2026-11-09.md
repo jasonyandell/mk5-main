@@ -2,7 +2,7 @@
 title: The 42 Bench on the bid30 ladder — clean-room walt1 builds and Zeb rated against walt-wasm (2026-11-09)
 kind: experiment
 first_seen: 2026-11-09
-last_updated: 2026-11-09
+last_updated: 2026-12-25
 status: complete
 ---
 
@@ -19,7 +19,7 @@ Does any build play as strongly as Walt, and how fast?
 
 - Ladder `marks7-bid30` ([[tournament]]): first to 7 marks, both sides bid with the pinned
   `Bid30Bidder`, so only card play is compared; duplicate pairs (same deals, seats swapped).
-- Participant kind `walt1-binary` (`tournament/walt1_seat.py`, mk5 `89640531`): one binary process
+- Participant kind `walt1-binary` (`tournament/walt1_seat.py`, mk5 `fb4fe2cd`): one binary process
   per decision, sent the seat's dealt hand, declaration, bid 30, bidder and the public record; seed
   rule `walt1-bench-v1` (sha256 of faceoff seed/pair/side/hand/seat/plays, never names or clock).
   Every reply is checked against the referee (legal choice, leader, points, forced). Pins: binary
@@ -83,7 +83,8 @@ The same ladder and store. New players:
   ([#262](https://github.com/jasonyandell/mk5-main/issues/262)). So the same player (same
   native binary pin, wasm, trees and config) is seated as
   `zeb-0.4.1-contested-bid30-src-b41b3121`, re-pinned to the current sources. The record names
-  the canonical id.
+  the canonical id. (Since 2026-12-25 the canonical record plays on main again; see
+  [[tournament]] § Source pins.)
 - **Fable's later builds**, `walt1-fable-tierefine-c9c7192d` (tie refinement added) and
   `-fixedmind-b40ae229`.
 - **Two builds written only from the v1.0 Walt spec** (`~/code/local/walt-spec/WALT.md`), which
@@ -103,17 +104,20 @@ Final table: 2138 faceoffs, 4276 games, walt-ref = 1500.
 
 How to read it:
 
-- **Zeb is clearly stronger than Walt.** It leads by about +86 Elo and +1.0 marks/game, and it
-  beats every walt1 build on the point estimate except tierefine: −0.38 marks/game [−1.16,
-  +0.41] over 8 pairs.
+- **Zeb, at its own budget, rates above walt-ref, at Walt's.** The lead is about +86 Elo, and
+  +1.03 marks/game [+0.64, +1.43] over 61 duplicate pairs. This compares two players as shipped here, not two
+  methods: Zeb thinks over 160 worlds, walt-ref over `n 40`, `n0 8`, and nothing matched their
+  work. The table was also read as it grew, with no stopping rule fixed for this pair, so the
+  interval is narrower than an honest one. Against the builds, Zeb is ahead on the point estimate
+  except against tierefine: −0.38 marks/game [−1.16, +0.41] over 8 pairs.
 - **Tie refinement closes the round-1 gap.** Every build that does it passes the ±50 bar: both
   v1-spec builds and both tierefine builds. Every round-1 build left it out and sat 35–50 Elo
   low. The spec gap that round 1 pointed at was §6.3.
-- **v1-sol is the fast Walt.** It is Walt-strength at 68 ms per decision, about 7× walt-ref
+- **v1-sol is the candidate fast Walt.** It sits inside the bar at 68 ms per decision, about 7× walt-ref
   (CPU is descriptive only).
 - **Caveat:** the v1 verdicts were read at repeated looks (every 10 minutes), and play stopped
   at the first look inside. The games played after the stop kept both inside. A
-  fresh confirmation block, judged once, would make the verdicts airtight.
+  fresh confirmation block, judged once, would settle them.
 - **Failures:** none in 4276 games: no illegal or malformed reply, no hang-guard timeout. One
   outside SIGTERM killed some `walt-play` processes mid-claim, and those claims replayed with
   the same seeds.
@@ -144,9 +148,9 @@ Derived copy: `~/code/local/walt-corpus/elo.json`.
 ## Next
 
 - Confirm the v1 verdicts with a fresh block, judged once.
+- Zeb against walt-ref at matched work, sample size fixed first.
 - Seat v1-sol where a fast Walt opens experiments: arena opponents, Zeb's teacher and the
   bid ladders.
-- Fix the source pin that keeps the canonical bid30 anchor from playing on main (#262).
 
 ## Links
 

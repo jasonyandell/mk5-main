@@ -2,7 +2,7 @@
 title: "The tournament: an append-only, Bradley–Terry-rated ladder of Texas 42 players"
 kind: topic
 first_seen: 2026-10-14
-last_updated: 2026-11-09
+last_updated: 2026-12-25
 status: active
 ---
 
@@ -63,6 +63,16 @@ from scheduling while keeping their records. The bench keeps its own store,
 [jasonyandell/texas-42-bench](https://huggingface.co/datasets/jasonyandell/texas-42-bench) (CC0),
 apart from the canonical one, because `participants/` is shared by every ladder. The first run, seven clean-room builds
 against walt-wasm with a reseeded control: [[42-bench-ladder-2026-11-09]].
+
+## Source pins
+
+A bid30 participant pins the sha256 of every shared file its seat runs on, and a mismatch fails
+closed. The files are shared, so an edit no pinned player reads used to retire them all: one unused
+function in `arena/hand_metrics.py` stopped the ladder's own anchor (#262). `tournament/pins.py`
+now holds `SAME_PLAY`, the reviewed exceptions: for one exact version of a file, the earlier
+versions on which every participant pinning them plays the same game, each with its reason. The next edit of a listed
+file fails closed again, and a test goes red, until someone reads the diff and moves the entry. An
+edit that changes a pinned player's play drops the old hash, and that player gets a new id.
 
 ## Participants, pinned
 

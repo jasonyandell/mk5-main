@@ -58,6 +58,8 @@ of (rung, seat, remaining hand, record) and is cached as such.
   reseeded walt-ref as the chance baseline (level, 1502 [1465, 1539]), every build lies 35–50 Elo
   below Walt. The fastest (Fable, 33 ms per decision, about 20× faster) is −33 [−53, −13], so none
   passes the ±50 bar. The common gap points at what the spec leaves out ([[42-bench-ladder-2026-11-09]]).
+  That was the tie refinement: the four later builds that have it all sit inside ±50 (read at
+  repeated looks, confirmation pending), the fastest at 68 ms per decision.
 - **The champion is `walt:k1,n512,m8`** (two rungs, 512 root worlds, floor
   16). It stays champion until a field-net player beats it with an interval
   clear of zero; none has (best: +0.13 [−0.17, +0.44], the 250,000-deal net).

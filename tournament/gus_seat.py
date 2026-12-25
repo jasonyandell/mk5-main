@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 
 from .participants import Participant, ZEB_041_CONTESTED
+from .pins import verify_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 LADDER = "marks7-bid30"
@@ -21,12 +22,6 @@ SOURCE_FILES = ("tournament/gus_seat.py", "lem/observer/play.py", "lem/observer/
 
 def source_hashes():
     return {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in SOURCE_FILES}
-
-
-def verify_sources(pin):
-    for path, want in pin["source_files"].items():
-        if hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != want:
-            raise RuntimeError(f"Gus bid30 source changed: {path}; use the pinned source commit")
 
 
 def gus_participant(generation, revision, sha256, commit):
