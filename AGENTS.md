@@ -12,7 +12,7 @@ wiki's own operating manual.
 
 ## Sharing the machine and `main` with the other sessions
 
-Several sessions (Claude desks, Codex worktrees) work this repo at once; the rules are in
+Several sessions (Claude desks, Codex worktrees) may work this repo at once; the rules are in
 [wiki/playbooks/standing-desks.md](wiki/playbooks/standing-desks.md). In short:
 
 - **Every heavy run goes through `scripts/cpu-slot [--threads T] -- <command>`** (starts when
@@ -32,7 +32,7 @@ Several sessions (Claude desks, Codex worktrees) work this repo at once; the rul
   piped anywhere.
 - **Merge your own work**: rebase on `origin/main`, `scripts/check` GREEN, fast-forward push,
   never force. Add your log entry as a new file in `wiki/log.d/`; never edit `wiki/log.md`. That log and `git log` are how the others hear.
-- **Coordinated changes get a heads-up first**: Silas core pins or the standard registry,
-  `silas/src/physics.rs` and `frame.rs`, `scenario/`, `core/src/`, `CLAUDE.md`, `LICENSE`,
-  `scripts/check`, `scripts/cpu-slot`, releases. Open a draft PR (or an issue) titled
-  `[gated] …` so the Mayor session sees it before the push.
+- **Shared core gets a fresh-context review and a full GREEN `scripts/check` before the merge**: `scenario/`,
+  `core/src/`, Silas core pins, the standard registry, `silas/src/physics.rs` and `frame.rs`, `scripts/check`,
+  `scripts/cpu-slot`. Releases, `CLAUDE.md`'s hard rules and `LICENSE` are Jason's call: open a draft PR titled
+  `[gated] …`.

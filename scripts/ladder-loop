@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: CC0-1.0
 #
 # Endless tournament backfill: two worker loops, each chunk one `tournament work` through
-# cpu-slot. No model tokens. Run it from a checkout of current main (the Mayor keeps one at
+# cpu-slot. No model tokens. Run it from a checkout of current main (the Players desk keeps one at
 # .claude/worktrees/ladder) with nohup; logs go to that checkout's scratch/ladder/w<i>.log.
 #
 # A chunk starts no new faceoff after 180 s, so its last game finishes inside cpu-slot's

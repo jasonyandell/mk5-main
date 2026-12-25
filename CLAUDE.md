@@ -163,9 +163,9 @@ Work is NOT complete until `git push` succeeds.
 
 ## When compacting
 
-Keep, word for word: which desk or agent you are and who commissioned you; your notebook URL;
+Keep, word for word: which desk or agent you are and who commissioned you; your state file;
 your branch and worktree path; every background run, subagent or cpu-slot job still running and
-how to collect its output; open asks to Jason or the Mayor; the issue numbers in hand. Drop file
+how to collect its output; open asks to Jason; the issue numbers in hand. Drop file
 dumps and command output already acted on.
 
 Lem work is the exception: hand off and start a fresh session rather than compact. A summary keeps
