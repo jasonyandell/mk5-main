@@ -7,10 +7,10 @@
 ; out, win with the second and keep the double for a lead of your own
 ; (stretching the double).
 ; The trick the bidder cannot spare (#245): p. 77 (Hand 23, S-0105-a and
-; S-0105-b: the planned loss taken at trick one, he can lose no other trick),
-; with the same reason in Hand 16 (p. 32) and Hand 27 (p. 95), where he wins
-; the trick whose loss would set him.
-; Rule, in our words: following a trump lead a setter is winning, when that
+; S-0105-b: the planned loss taken at trick one, he can lose no other trick).
+; Kindred, not the same: Hands 16 (p. 32) and 27 (p. 95), where, void, he
+; trumps a lead because the 5-0 might still fall on it.
+; Rule, in our words: following a trump lead a setter is taking, when that
 ; trick lost as it stands sets the bid, the bidder wins it with the lowest
 ; trump no trump outside his hand can beat. In Hand 23, the right setter having
 ; taken the 1-1 with the 5-5 and led the 4-4, that is the 6-6, not the 0-0.
@@ -18,7 +18,8 @@
 ; 23's stated reason to that lead. With points to spare the book is silent, and
 ; p. 46 has him give up a trick for one point gladly (void, throwing an off), so
 ; the rule waits for the trick that sets. The count a later seat may add is not
-; counted. His partner's trick is left alone.
+; counted, nor his own; and a trump that beats the trick but may itself be
+; beaten is not named (a silence). His partner's trick is left alone.
 ; New: no gate has it.
 
 (include book)

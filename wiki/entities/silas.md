@@ -102,7 +102,7 @@ its id, that the gate fails and the rule passes.
 | `setter-leads` | C15, C13d | a double when one point sets; the count that sets; count calling for more; think twice at 35; a low tile that calls for a five and no ten last (Hand 27, 2026-10-14) | — |
 | `trump-set` | C22 | the bidder's partner void too; the big doubles; feed a holder who may yet trump; lead high | a belief (closest fact) |
 | `dead-double` | new | throw a double no live tile can lead to, on a trick you cannot take, never the 5-5; the bidder cashes one while a setter holds trump | likelihood (a decoy) |
-| `helper-stretch` | new | win low with the second tile and keep the double; the bidder wins a setter's trump lead whose loss sets the bid (#245) | — |
+| `helper-stretch` | new | win low with the second tile and keep the double; the bidder wins a trump lead a setter is taking whose loss sets the bid (#245) | — |
 | `follow-low` | new | following trump with no way to take it and no count among the trumps, the lowest; the partner likewise in any suit | — |
 | `take-the-trick` | new | take the other side's trick with the lowest tile that does: last, following or trumping; void, the lowest trump that beats it; the trump-set holder last trumps only count | — |
 | `follow-with-the-off` | new | the bidder following a suit he cannot win plays the off his double does not protect | — |

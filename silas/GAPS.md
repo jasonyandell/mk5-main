@@ -581,10 +581,10 @@ or Zeb's best tile inside the set) still decides:
   bidder's side's trick (the catalog's note on S-0071-c); its "win any trick you can" (S-0056-b)
   is a general precept with no tile named for a follower not last. Low-from-a-pair is now silent
   there; no rule takes the trick. One case is no longer silent (#245, 2026-12-25): the bidder,
-  following a setter's trump lead when that trick lost sets the bid, wins it with his lowest
+  following a trump lead a setter is taking, when that trick lost sets the bid, wins it with his lowest
   sure trump (`helper-stretch.silas`, `win-the-trick-that-sets`; p. 77, Hand 23: he can lose no
-  other trick, with the same reason on pp. 32 and 95). With points to spare the silence stands,
-  and p. 46 leans the other way: he gives up a one-point trick gladly.
+  other trick). With points to spare the silence stands, and p. 46 leans the other way: he gives
+  up a one-point trick gladly. So does the silence where his winning trump could itself be beaten.
 - **Hand 27's crisis** (`crisis.silas`). The crisis now needs the partner shown out of trump.
   Hand 27 places the undrawn trump with a setter by reading the partner's follow to the
   bidder's trump lead (gap 1); without that reading the rule waits. Whether a crisis outlives
