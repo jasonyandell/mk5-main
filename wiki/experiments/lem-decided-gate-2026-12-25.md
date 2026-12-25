@@ -133,7 +133,7 @@ seeds.**
 | B3 | one unit, forced to its decided dose, removes ≥ 0.20 of the live signal | 0.78, 0.82, 0.75 (held-out half of the deals) | held |
 | B4 | one point short, the shortfall is worse when the total banked is even | even − odd +0.010 [0.003, 0.017], +0.011 [0.005, 0.018], +0.014 [0.007, 0.021] | held, small |
 | C1 | make + margin has lower make regret than margin | −0.0007, −0.0009, −0.0007 (each interval clear of 0), about 10% of 0.008 | held |
-| C2 | the arena | @@C2@@ | @@C2G@@ |
+| C2 | the arena | make + margin +0.11 marks a game [−0.09, +0.29], 199 of 384 games; make +0.09 [−0.11, +0.28], 195 of 384; minimum detectable effect 0.27–0.28 | in part: make + margin includes 0; make was predicted negative and is not |
 
 Untrained twins: S is 0.06–0.09 on decided and live rows alike. No gate comes free.
 
@@ -185,7 +185,10 @@ one-line change in what the net is paid for decides whether it exists.
   `clean-neuron` skill.
 - **What it does not show.** One gate from one target change. It is not a test of why unrelated things would share a unit,
   and says nothing about superposition.
-- **For Zeb.** @@ZEB@@
+- **For Zeb.** Adding the make signal to the field's target cut its make regret by a tenth in all three seeds, at no
+  measurable cost in marks and with no measurable gain. Neither tie shows equality. Make alone, trained by cross-entropy on
+  250,000 deals, does not repeat the older `pmake` field's loss (per-tile BCE, 5,000 deals). Make + margin is the
+  better target on fidelity, and a candidate for the next field net, if one is trained.
 
 ## The scope clause
 
