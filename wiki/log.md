@@ -64,6 +64,11 @@ What the log recorded, phase by phase. The story itself lives in the hubs and tr
 - **Comparison algebra, Gus routing probes and book lines** (2026-10-22, 9 archived entries) — [[comparison-algebra-night]], [[comparison-algebra-2026-10-21]], [[gus-decision-class-probe-2026-10-21]], [[gus-observation-labels-2026-10-21]], [[gus-posterior-labels-2026-10-22]], [[gus-joint-labels-2026-10-22]], [[book-line-play-out-2026-10-22]], [[walt-endgame-probe-2026-10-22]].
 ---
 
+## [2026-12-24 | desks | The desks, second edition]
+
+**Updated:** [[standing-desks]], `AGENTS.md`, `CLAUDE.md`: five desks work in shifts; shared-core changes need a fresh-context review and a full GREEN check, not the Mayor's gate.
+**Retired:** the six desk agent files in `.claude/agents/`. Charter, cards and state live in Jason's private `desks` repo.
+
 ## [2026-11-17 | Demon | Public-play inference wins the drop-30 rematch]
 
 [[demon-drop30-2026-11-17]] records 1,075 wins in 2,048 holdout games against the 100-world Demon with the same fixed bidder, at 79.3% of its whole-seat instructions. [[the-demon]] now has a separate 80-draw drop-30 reader and a versioned reference with the incumbent's native pin.
