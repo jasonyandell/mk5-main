@@ -63,6 +63,11 @@
 //! `bare-off`, the file `bidders-plan`, and, reading `bare-off`, `first-lead`
 //! and `follow-with-the-off` (their texts unchanged).
 //!
+//! The trick the bidder cannot spare (#245, 2026-12-25) added the prelude's
+//! `trick-sets` and moved one pin on purpose, `helper-stretch`, whose new rule
+//! `win-the-trick-that-sets` is pinned by `tests/book_rules.rs` (Hand 23's 6-6
+//! on a setter's trump lead).
+//!
 //! Each prelude definition is pinned by the core of a query that calls it on
 //! roles of its parameters' sorts, so a definition no file calls is pinned too;
 //! a number definition by a comparison that reads it, `(<= (name ...) 5)`.

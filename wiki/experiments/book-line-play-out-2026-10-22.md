@@ -2,7 +2,7 @@
 title: The book's line played out — Hands 23 to 25 at the book's bids (#230 step C, 2026-10-22)
 kind: experiment
 first_seen: 2026-10-22
-last_updated: 2026-10-22
+last_updated: 2026-12-25
 status: complete
 ---
 
@@ -305,6 +305,25 @@ makes **0.575 [0.560, 0.591]**, up from 0.394 [0.379, 0.409]: a paired **+0.181 
 the rest of the shortfall is the book's pounce and the duck above. On Hands 24 and 25 no play
 changed, and the line arms are unchanged. The duck stays a silence; whether Hand 23's "no
 other trick" licenses a narrow rule is still open on #245.
+
+## The trick he cannot spare (#245, 2026-12-25)
+
+A fresh-context Opus reader read the whole transcription and asked whether the book licenses a
+rule for the duck. Its verdict: yes, in a narrow form. The bidder wins the trick whose loss would
+set him (Hand 23, p. 77; the same reason in Hands 16 and 27, pp. 32 and 95), and no page has him
+duck a trick he is sure to win. With points to spare the book is silent, and p. 46 has him give up
+a one-point trick gladly. No page narrates a trump led back at him: that step is our inference.
+
+The rule (`helper-stretch`, `win-the-trick-that-sets`): following a trump lead a setter is
+winning, when that trick lost as it stands sets the bid, the bidder wins it with his lowest sure
+trump.
+
+**Registered before the re-run.** Same 4,000 deals per hand, book stack (arm A) and book line (arm
+L), against the post-#247 runs.
+- Primary: Hand 23, arm A, make share after − before, interval above zero; expected 0.05 to 0.10
+  (412 of the 1,718 sets had a duck, and some were lost anyway).
+- Hands 24 and 25: no change beyond 0.005 either way.
+- Descriptive: ducks left on Hand 23, and why the rule waited there.
 
 ## Data
 

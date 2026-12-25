@@ -1068,6 +1068,20 @@ fn s0105b_win_with_the_lowest_sure_tile() {
     assert_eq!(allows(HELPER_STRETCH, &at, "win-with-the-lowest-sure-tile"), tiles(&["5-4"]));
 }
 
+#[test]
+fn s0105a_hand_23_wins_the_trick_that_sets() {
+    // Hand 23 (#245; ours: the setter's trump lead at trick 2, the setters'
+    // holdings): the 5-5 and its trick are the 11 points a 31 can lose, so the
+    // next trick lost sets. The 5-5's holder leads the 4-4; the bidder, second,
+    // wins with the 6-6. Before, no rule fired and he fell back to the 0-0.
+    let at = hand("hand-23", &["1-1", "3-1", "2-2", "5-5", "4-4"]);
+    assert_eq!(allows(HELPER_STRETCH, &at, "win-the-trick-that-sets"), tiles(&["6-6"]));
+    // Trick one lost to the 2-2 instead costs one point; ten more can go, and
+    // the rule waits (a silence of the book's).
+    let at = hand("hand-23", &["1-1", "3-1", "5-3", "2-2", "4-4"]);
+    assert_eq!(fires(HELPER_STRETCH, &at), None);
+}
+
 // -- pounce: the trick the setters may take is one the led suit can lose
 
 #[test]

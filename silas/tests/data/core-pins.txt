@@ -43,7 +43,7 @@ examples/book/gates/c15-setter-leads-call-for-count.silas fb54ea6c15d41e77
 examples/book/gates/c21-six-five-bait.silas f65be88a8973e7c9
 examples/book/gates/c22-trump-the-double-from-the-left.silas 42d6a37c078cd465
 examples/book/gates/c23-partner-leads-doubles.silas fb89c8a0166b1753
-examples/book/helper-stretch.silas d38b64dc42135170
+examples/book/helper-stretch.silas 934ac4dceb353ee5
 examples/book/lay-down-shape.silas 1605649ff7a3250c
 examples/book/lay-down.silas c1002e0dbc71e878
 examples/book/low-from-a-pair.silas 43da78c492bf9d16
@@ -165,6 +165,7 @@ lib/book.silas:stands-for-the-double 796bd55fdfb090f4
 lib/book.silas:bare-off caff64c1fbb68180
 lib/book.silas:every-trick 020304e749b97102
 lib/book.silas:lead-sets 6ecd43a572df33dc
+lib/book.silas:trick-sets 82d51c10e71a856f
 lib/book.silas:trump-he-cannot-draw 5858ebb214ca6c7d
 lib/book.silas:trumps-he-cannot-draw ab307bb3b0dea12d
 lib/book.silas:crisis 21237325419a36bb

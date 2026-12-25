@@ -428,6 +428,13 @@
     (count-tile called)
     (<= 1 (to-set) (+ (count d) (count called) 1))))
 
+; The open trick, lost as it stands, sets the bid: its point and the count
+; already on it reach what the setters still need, which is not zero (already
+; set). The bidder's last point, spent (p. 77, Hand 23: the planned loss taken,
+; he can lose no other trick).
+(define trick-sets (roles)
+  (<= 1 (to-set) (+ (points (roles d) (some (roles c) (trick-play c d))) 1)))
+
 ; -- The bidder's trouble: trump he cannot draw.
 
 ; A live trump outside the bidder's hand that a setter may hold, and no trump

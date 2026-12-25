@@ -449,6 +449,7 @@ bidder's offs: `(draws-the-count-for dd o)`, `(strips-the-suit-of dd o)`,
 `(every-trick)` (a bid of marks, `(<= 42 (bid))`), and `(lead-sets d)`,
 whether a lead's own count, one called count tile and the trick reach what
 the setters still need: `(<= 1 (to-set) (+ (count d) (count called) 1))`.
+`(trick-sets)`: the open trick, lost as it stands, sets the bid.
 Each is documented where it is defined. Every rule in `examples/book/` is
 written with it.
 
