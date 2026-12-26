@@ -68,6 +68,12 @@ evidence about what the viewer cannot see. So this is a second attempt, and it s
    *Fails* if the interval reaches zero. Then two honest readers have failed to beat the number, and the page's
    advice stands even if its word "ceiling" does not.
 
+7. **The learned router** (registered after predictions 3 to 6 were scored, before any score of it). The 2026-04-25 page
+   calls its learned router "the convincing version" of the gate, because it was trained on 100 other games. Trained the
+   same way and cut at the same 5% of decisions, it should return to about 0.434 on A (0.40 to 0.47: the library and
+   the read filter have moved since). On F it saves less than 0.06 points, half of April's 0.117. *Fails* if it saves
+   0.06 or more: then the second opinion is real, and only the hand gate was a fit to twenty games.
+
 ## Results
 
 **1. The instrument: holds.** Every published number came back to the last digit: 76.071%, 0.551, 39.184% on A;
@@ -76,7 +82,27 @@ evidence about what the viewer cannot see. So this is a second attempt, and it s
 **2. The recorded weights: fails.** On W (100 deals, 25,200 decisions, 264,600 hidden dominoes), rules-only names
 40.405% and the weighted worlds 40.583%: +0.178 points [-0.113, +0.468].
 
-The rest is pending.
+**3. Gus never learned to read plays: holds.** On F rules-only names 40.816% [40.3, 41.3] and the v3 belief head 38.684%,
+which is 2.133 points [1.417, 2.864] below. All thirteen adapters are below it, by 1.2 to 6.0 points.
+
+**4. April's verdicts on F.** Regret in points, paired differences:
+
+| | question | result | |
+|---|---|---|---|
+| a | consistency loss at 10,000 games (v2 − v3) | 0.234 [0.154, 0.313] | holds |
+| b | more games: 1,000 → 2,000 → 3,000 → 10,000 | 0.203 [0.095, 0.310], 0.236 [0.122, 0.352], 0.569 [0.458, 0.680] | holds |
+| c | a bigger net (7.4M − 3.4M) at 2,000 and 3,000 games | −0.062 [−0.165, 0.038], −0.001 [−0.097, 0.098] | holds: no gain shown |
+| d | 0.551 was lucky | v3 is 0.562 [0.500, 0.626] | **wrong**: it was a fair number, and my guess of 0.70 is outside the interval |
+
+v3 matches the best average on 73.3% [72.0, 74.5] of moves (published: 76.07%). The teacher itself matches on 90.4% and
+loses 0.110 points, because it plays for the chance of making the bid and is graded here on points.
+
+**5. The second opinion: gone.** The gate changes 7.8% of moves and saves −0.014 points [−0.043, 0.016]. In April it saved
+0.127, on the twenty games it was tuned on. The point is outside the range I registered, on the far side.
+
+**6. A fairer reader: holds.** It names 44.452% [43.7, 45.3]: **+3.636 points [+2.906, +4.374]** over rules-only.
+
+The learned router is pending.
 
 ## Links
 
