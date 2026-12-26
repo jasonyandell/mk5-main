@@ -13,8 +13,8 @@ a hidden seat made, how likely the student is to make it holding that world's ha
 seeing only what that seat saw. Intervals resample whole deals, because decisions in a
 deal are not independent, and comparisons are paired on the same decisions.
 
-    python -u -m gus.eval.clean_deck --deck april=PATH --deck 'fresh=DIR/fresh_*.pt' \\
-        --student v3_10000=gus/adapters/v3_consistency_10000g.pt --out scratch/clean.npz
+    python -u -m gus.eval.clean_deck score DECK.pt --student v3=gus/adapters/v3_consistency_10000g.pt --out a.npz
+    python -u -m gus.eval.clean_deck report a.npz b.npz
 
 Registered in wiki/experiments/gus-clean-deck-2026-12-26.md.
 """
@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from glob import glob
+from hashlib import sha1
 from pathlib import Path
 
 import numpy as np
@@ -218,71 +218,82 @@ def interval(num: np.ndarray, den: np.ndarray, deal: np.ndarray, draws: int = 10
     return (n.sum() / d.sum(), *np.quantile(boot, [0.025, 0.975]))
 
 
+def score(args: argparse.Namespace) -> int:
+    """Score every decision of the files and save the numbers, one row a decision."""
+    ds = JointWorldFullDataset([str(Path(f).expanduser()) for f in args.files], seed=42)
+    # A deal can appear under several declarations; the deal is what we resample.
+    deals = [int.from_bytes(sha1(np.asarray(g.hands, dtype=np.int8).tobytes()).digest()[:7], "big") for g in ds.games]
+    rows = {"deal": np.array([deals[g] for g, _ in ds.index]), "decision": np.array([d for _, d in ds.index])}
+    rows |= {f"worlds/{k}": v for k, v in score_worlds(ds).items()}
+    if args.reader:
+        rows |= {f"reader/{k}": v for k, v in score_reader(args.reader, ds, args.device).items()}
+    for spec in args.student:
+        name, adapter = spec.split("=", 1)
+        scores = score_student(adapter, ds, args.device, gate=name == args.gate)
+        rows |= {f"student/{name}/{k}": v for k, v in scores.items()}
+    np.savez_compressed(args.out, **rows)
+    return 0
+
+
+def report(args: argparse.Namespace) -> int:
+    """Pool saved scores and print every measure with its interval."""
+    parts = [np.load(f) for f in args.files]
+    r = {k: np.concatenate([p[k] for p in parts]) for k in parts[0].files}
+    deal, hidden, one = r["deal"], r["worlds/hidden"], np.ones(len(r["deal"]))
+    print(f"{len(parts)} files, {len(np.unique(deal))} deals, {len(deal):,} decisions, {int(hidden.sum()):,} hidden dominoes")
+
+    def show(name: str, num: np.ndarray, den: np.ndarray, scale: float = 100.0, unit: str = "%") -> None:
+        m, lo, hi = (scale * x for x in interval(num, den, deal))
+        print(f"  {name:<44s} {m:8.3f}{unit:1s} [{lo:.3f}, {hi:.3f}]")
+
+    rules = r["worlds/rules"]
+    show("named by the rules only", rules, hidden)
+    for name, key in (("recorded weights", "worlds"), ("a reader of the plays", "reader")):
+        if f"{key}/plays" in r and not np.isnan(r[f"{key}/plays"]).any():
+            show(f"named by {name}", r[f"{key}/plays"], hidden)
+            show("  minus rules-only, points", r[f"{key}/plays"] - rules, hidden, unit="")
+            print(f"  {'  effective share of worlds, median':<44s} {100 * np.median(r[f'{key}/ess']):8.1f}%")
+    print(" the teacher, scored on the move it made")
+    show("match", r["worlds/teacher_match"], one)
+    show("regret, points", r["worlds/teacher_regret"], one, scale=1.0, unit="")
+    students = list(dict.fromkeys(k.split("/")[1] for k in r if k.startswith("student/")))
+    for name in students:
+        x = {k: r[f"student/{name}/{k}"] for k in ("regret", "match", "belief")}
+        print(f" {name}")
+        show("match", x["match"], one)
+        show("regret, points", x["regret"], one, scale=1.0, unit="")
+        show("near-tie (under 0.5)", x["regret"] < 0.5, one)
+        show("share of regret in misses of 8 or more", np.where(x["regret"] >= 8, x["regret"], 0), x["regret"])
+        show("belief head names", x["belief"], hidden)
+        show("  minus rules-only, points", x["belief"] - rules, hidden, unit="")
+        if f"student/{name}/gate_regret" in r:
+            gated = r[f"student/{name}/gate_regret"]
+            show("regret with the gate, points", gated, one, scale=1.0, unit="")
+            show("  what the gate saves, points", x["regret"] - gated, one, scale=1.0, unit="")
+            show("  decisions it changes", r[f"student/{name}/gate_routed"], one)
+    for pair in args.compare:
+        a, b = pair.split(":", 1)
+        show(f"regret, {a} minus {b}", r[f"student/{a}/regret"] - r[f"student/{b}/regret"], one, scale=1.0, unit="")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--deck", action="append", required=True, metavar="NAME=GLOB")
-    ap.add_argument("--student", action="append", default=[], metavar="NAME=ADAPTER")
-    ap.add_argument("--gate", default="", help="the student to score with the second-opinion gate")
-    ap.add_argument("--reader", default="", metavar="ADAPTER", help="the student whose policy reads the plays")
-    ap.add_argument("--device", default="cpu")
-    ap.add_argument("--out", required=True, help=".npz of every per-decision score")
+    sub = ap.add_subparsers(required=True)
+    p = sub.add_parser("score", help=score.__doc__)
+    p.add_argument("files", nargs="+")
+    p.add_argument("--student", action="append", default=[], metavar="NAME=ADAPTER")
+    p.add_argument("--gate", default="", help="the student to score with the second-opinion gate")
+    p.add_argument("--reader", default="", metavar="ADAPTER", help="the student whose policy reads the plays")
+    p.add_argument("--device", default="cpu")
+    p.add_argument("--out", required=True, metavar="NPZ")
+    p.set_defaults(run=score)
+    p = sub.add_parser("report", help=report.__doc__)
+    p.add_argument("files", nargs="+", metavar="NPZ")
+    p.add_argument("--compare", action="append", default=[], metavar="A:B", help="the paired regret of two students")
+    p.set_defaults(run=report)
     args = ap.parse_args()
-
-    save: dict[str, np.ndarray] = {}
-    for spec in args.deck:
-        deck, pattern = spec.split("=", 1)
-        files = sorted(glob(str(Path(pattern).expanduser())))
-        if not files:
-            raise FileNotFoundError(pattern)
-        ds = JointWorldFullDataset(files, seed=42)
-        # A deal can appear under several declarations; the deal is what we resample.
-        deals = {}
-        deal = np.array([deals.setdefault(tuple(map(tuple, np.asarray(ds.games[g].hands).tolist())), len(deals))
-                         for g, _ in ds.index])
-        save |= {f"{deck}/deal": deal, f"{deck}/decision": np.array([d for _, d in ds.index]),
-                 f"{deck}/game": np.array([g for g, _ in ds.index])}
-        worlds = score_worlds(ds)
-        save |= {f"{deck}/worlds/{k}": v for k, v in worlds.items()}
-        print(f"\n=== {deck}: {len(files)} files, {len(ds.games)} games, {len(deals)} deals, {len(ds)} decisions, "
-              f"{int(worlds['hidden'].sum()):,} hidden dominoes")
-
-        def show(name: str, num: np.ndarray, den: np.ndarray, scale: float = 100.0, unit: str = "%") -> None:
-            m, lo, hi = (scale * x for x in interval(num, den, deal))
-            print(f"  {name:<44s} {m:8.3f}{unit} [{lo:.3f}, {hi:.3f}]")
-
-        one, hidden = np.ones(len(ds)), worlds["hidden"]
-        show("named by the rules only", worlds["rules"], hidden)
-        if not np.isnan(worlds["plays"]).any():
-            show("named by the last four plays too", worlds["plays"], hidden)
-            show("  plays minus rules, points", worlds["plays"] - worlds["rules"], hidden, unit="")
-            print(f"  {'effective share of worlds, median':<44s} {100 * np.median(worlds['ess']):8.1f}%")
-        if args.reader:
-            r = score_reader(args.reader, ds, args.device)
-            save |= {f"{deck}/reader/{k}": v for k, v in r.items()}
-            show("named by a reader of the plays", r["plays"], hidden)
-            show("  reader minus rules, points", r["plays"] - worlds["rules"], hidden, unit="")
-            print(f"  {'effective share of worlds, median':<44s} {100 * np.median(r['ess']):8.1f}%")
-        print(" the teacher, scored on the move it made")
-        show("match", worlds["teacher_match"], one)
-        show("regret, points", worlds["teacher_regret"], one, scale=1.0, unit="")
-        for s in args.student:
-            name, adapter = s.split("=", 1)
-            r = score_student(adapter, ds, args.device, gate=name == args.gate)
-            save |= {f"{deck}/{name}/{k}": v for k, v in r.items()}
-            print(f" {name}")
-            show("match", r["match"], one)
-            show("regret, points", r["regret"], one, scale=1.0, unit="")
-            show("near-tie (under 0.5)", r["regret"] < 0.5, one)
-            show("share of regret in misses of 8 or more", np.where(r["regret"] >= 8, r["regret"], 0), r["regret"])
-            show("belief head names", r["belief"], hidden)
-            show("  belief minus rules-only, points", r["belief"] - worlds["rules"], hidden, unit="")
-            if "gate_regret" in r:
-                show("regret with the gate, points", r["gate_regret"], one, scale=1.0, unit="")
-                show("  what the gate saves, points", r["regret"] - r["gate_regret"], one, scale=1.0, unit="")
-                show("  decisions it changes", r["gate_routed"], one)
-        sys.stdout.flush()
-    np.savez_compressed(args.out, **save)
-    return 0
+    return args.run(args)
 
 
 if __name__ == "__main__":
