@@ -2,7 +2,7 @@
 title: The 42 Bench on the bid30 ladder — clean-room walt1 builds and Zeb rated against walt-wasm (2026-11-09)
 kind: experiment
 first_seen: 2026-11-09
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 status: complete
 ---
 
@@ -104,12 +104,15 @@ Final table: 2138 faceoffs, 4276 games, walt-ref = 1500.
 
 How to read it:
 
-- **Zeb, at its own budget, rates above walt-ref, at Walt's.** The lead is about +86 Elo, and
-  +1.03 marks/game [+0.64, +1.43] over 61 duplicate pairs. This compares two players as shipped here, not two
-  methods: Zeb thinks over 160 worlds, walt-ref over `n 40`, `n0 8`, and nothing matched their
-  work. The table was also read as it grew, with no stopping rule fixed for this pair, so the
-  interval is narrower than an honest one. Against the builds, Zeb is ahead on the point estimate
-  except against tierefine: −0.38 marks/game [−1.16, +0.41] over 8 pairs.
+- **Zeb rates above walt-ref, on about 1/23 of its CPU.** The lead is about +86 Elo, and
+  +1.03 marks/game over 61 duplicate pairs: [+0.64, +1.43], or [+0.42, +1.65] with an interval that
+  holds however often the table is read (it was read as it grew, with no stopping rule fixed for
+  this pair). Zeb's 160 worlds look like a bigger budget than walt-ref's `n 40`, `n0 8`. The records
+  say the reverse: over those 122 games Zeb spent 2.97 s of CPU a game and walt-ref 68.0 s
+  (446 ms a decision). Against the reseeded control it was 2.85 s and 67.3 s, and +0.96
+  marks/game. So the budgets were not matched, and they favored Walt. Against the builds, Zeb is
+  ahead of every one it met on the point estimate. The closest is tierefine: +0.38 marks/game to
+  Zeb [−0.41, +1.16] over 8 pairs (91 marks to 85, 9 games to 7).
 - **Tie refinement closes the round-1 gap.** Every build that does it passes the ±50 bar: both
   v1-spec builds and both tierefine builds. Every round-1 build left it out and sat 35–50 Elo
   low. The spec gap that round 1 pointed at was §6.3.
@@ -148,7 +151,7 @@ Derived copy: `~/code/local/walt-corpus/elo.json`.
 ## Next
 
 - Confirm the v1 verdicts with a fresh block, judged once.
-- Zeb against walt-ref at matched work, sample size fixed first.
+- Zeb against walt-ref once more, with the sample size fixed first.
 - Seat v1-sol where a fast Walt opens experiments: arena opponents, Zeb's teacher and the
   bid ladders.
 
