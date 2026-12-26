@@ -66,6 +66,18 @@ What the log recorded, phase by phase. The story itself lives in the hubs and tr
 - **Field nets read and written by hand; Walt bids** (2026-11-02 → 11-03, 6 archived entries) — [[zeb-weight-space-2026-11-02]], [[bourne-written-field-2026-11-02]], [[lem-hand-written-field-net-2026-11-02]], [[lem-blind-read-2026-11-03]], [[walt-bidder-2026-11-02]].
 ---
 
+## [2026-12-26 | beea06dd | Burl's run-3c does not play measurably better than base; the −39% paired two harnesses]
+
+**Touched pages:** [[burl-star-run3]] [[burl-harvest-2]] [[commit-discipline-collapse]] (rewritten) [[regret-eval]] [[preserve-thoughts]] [[star]] [[iter-without-regression]] [[batched-eval-resilience]] [[burl]] [[burl-line]]
+**Added:** `did_the_adapter_play_better.py` and its output on the Hub, beside the April evals: who chose each move, and what base's second try is worth.
+**Retired:** "−39% oracle regret" (−0.13 [−0.62, +0.34] on the matched 560, +0.25 [−0.03, +0.54] over 2,000 decisions each); "keeping thoughts improves play" (28 better, 23 worse); "run-4 repaired commit discipline" (12 turns instead of 8 did).
+
+## [2026-12-26 | ce6a6204 | Burl's native Gemma runs of 19 April could not read one tool answer, and said so]
+
+**Touched pages:** [[gemma-tool-response-shape]] (rewritten: the cause, which runs were blind) [[chat-template-fix-validation]] (rewritten: the first runs that could read) [[iter5-e2-candlewax-null]] (rewritten) [[conditional-outcome-structural-nonuse]] (rewritten) [[rules-as-tools]] [[candlewax]] [[consumption-ledger]] [[burl]] [[burl-line]], and every page that quoted a blind score.
+**Added:** the runs and their check on the Hub, `burl-native-loop/`; two tests that read the rendered prompt.
+**Retired:** "every Burl rollout was blind" (Move 3, Haiku and Opus could read); "rules-as-tools is the one validated win" and "the candlewax fields did not change behaviour" (both runs were blind).
+
 ## [2026-12-26 | 389b7319 | Gus on 200 fresh deals: a reader of the plays passes the belief "ceiling"; the second opinion does not replicate]
 
 **Touched pages:** [[belief-bayes-ceiling]] (rewritten) [[gus]] [[gus-line]] [[gus-qmean-router]] [[gus-belief-co-train]] [[router-reality-check]] [[belief-policy-value-algebra]] [[convention-aware-blueprint-search]] [[partnership-wall-research]] [[huggingface-assets]] (4 datasets added)
