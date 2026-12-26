@@ -1,0 +1,66 @@
+---
+title: "April's Gus verdicts on a clean deck, and whether the belief ceiling is a ceiling"
+kind: experiment
+first_seen: 2026-12-26
+last_updated: 2026-12-26
+status: active
+---
+
+Issue #58: every Gus number from April was scored on `corpus_eval_20.pt`, 20 games whose stored worlds were
+18.34% invalid and which held two games of a declaration we no longer have. Only the belief ceiling was
+measured again ([[otis-phase-r]]). This page re-scores the players, and asks a second question about the ceiling.
+
+**The ceiling question.** [[belief-bayes-ceiling]] says no reader of the game can name the holder of a hidden
+domino more than about 39% of the time (40.1% on the clean deck), because "the oracle's worlds ARE the
+posterior". The sampler draws worlds uniformly from the deals the rules allow. It uses the voids and the hand
+sizes, and ignores which legal domino each player chose. So the number is what a reader of the *rules* scores.
+If plays carry news about hands, a reader of the *plays* can score more, and the lever was never dead.
+
+Players here are April's (E[Q] teacher, Gus students). The values are the oracle era's clairvoyant ones:
+a measuring stick, never a seat's value ([[strategy-fusion-fence]]).
+
+## Pre-registration
+
+Written 2026-12-26 before any score below was computed. The commit time is the seal.
+
+**Decks.**
+- **A**, April: `corpus_eval_20.pt`, HF `texas-42-joint-world-corpus@7777e29a`. 20 games.
+- **B**, clean: `corpus_eval_20.pt`, HF `texas-42-joint-world-corpus-v2@65a4e4c2`. Same 20 deals, clean worlds.
+- **F**, fresh: 200 games, seeds 905000-905199, inside the reserved held-out range and used by nothing before.
+  Same teacher and recipe as B, poured on this Mac with the repaired sampler, refereed by
+  `scripts/referee_worlds.py`. A file with one invalid world is thrown away.
+- **W**, weighted: the ten `corpus_v2_train_*_9d.pt` files. 100 deals by 9 declarations, 200 worlds a decision,
+  with the recorded play-likelihood weights (last four plays, clairvoyant softmax at 0.1, 10% uniform).
+
+**Measures.** Regret and match as in `gus/eval/eval_regret.py`. Belief top-1 as in `gus/eval/belief_ceiling.py`:
+of the dominoes a player cannot see, the share whose holder is named. Chance is one in three. *Rules-only* is the
+argmax of the unweighted worlds, which is the published ceiling. Intervals are 95%, by bootstrap over deals
+(10,000 draws), because decisions in one deal are not independent. Comparisons are paired on the same decisions.
+
+**Predictions.**
+1. **The instrument.** A gives 76.071% match, 0.551 regret and 39.184%, and B gives 40.119%, to the last digit
+   published. If not, nothing below is read until it is explained.
+2. **Plays carry news.** On W, weighting the worlds by the last four plays names at least 1.0 point more hidden
+   dominoes than rules-only, with the interval above zero. *Fails* if the interval reaches zero: then this
+   cheap reading does not show the ceiling to be breakable, and I say that.
+3. **Gus never learned to read plays.** On F, the v3 belief head scores between 0 and 3 points *below* rules-only.
+   *Fails* if its interval is above zero (Gus reads plays, and beat the ceiling himself) or wholly below -3.
+4. **April's verdicts on F.**
+   a. The consistency loss helps: v3 has lower regret than v2 at 10,000 games, interval above zero.
+   b. More games help: v2's regret falls at each step, 1,000, 2,000, 3,000, 10,000.
+   c. A bigger net does not: 7.4M against 3.4M, at 2,000 and at 3,000 games, both intervals cover zero.
+   d. 0.551 was lucky. Every adapter was chosen by its score on A, so v3's regret on F is higher: my guess is
+      0.70, and I expect 0.55 to 0.90.
+5. **The second opinion shrinks.** The gate of 2026-04-23 (ask the Q head's mean over 200 worlds when it disagrees
+   and the top probability is under 0.5) was tuned on A, where it cut regret by 0.127. On F it cuts it by 0.00 to 0.10.
+
+Not tested here: LAMIR-1, the blunder detector, and the drama atlas.
+
+## Results
+
+Pending.
+
+## Links
+
+[[gus]] · [[belief-bayes-ceiling]] · [[otis-phase-r]] · [[world-sampler-mrv-audit]] · [[joint-world-tensor]] ·
+[[consistency-regularizer]] · [[gus-scaling-ladder]] · [[strategy-fusion-fence]]
