@@ -6042,3 +6042,83 @@ cpu-slot, not inside it (documented in the script). The night's pause file for t
 **Touched pages:** [[exact-gpu-2026-10-22]]
 **Added:** Nine follow roots from Exact-T1 were climbed from the rung its CPU reached. Two settled, d12 v3 at k = 3 (6-3) and d15 v2 at k = 4 (5-0, Γ 6.4‰); the rest remain unsettled at k = 3–4. Two new splits: by reply, and by the play after it (`Piece`). The viewer's node folds by max, with every piece holding all its worlds, and another seat's node sums; tested at both kinds of node. `fold` builds a root's rung from its triples lines. Fixed a hang: at k = 4 one command could fill the 2^25-slot leaf table, after which every insert probed every slot. The count now touches no table and stops partway through a tile past its budget, a command's worlds follow the leaves it claims, and an insert refuses after 4,096 probes. All pins hold. Deal 1's k = 2 bytes (33 GB) were deleted on Exact-T1's release; their digests stay in `k2-triples.txt`.
 **Questions opened:** the open climbs at the stop, queued but never run: d5 v2 k = 5 (depth-2 split), and d0 v2, d1 v2, d5 v3 and d39 v3 at k = 4; d39 v1 never started. Hugging Face publication rests with Exact-T1. Issue #248 (the silas-metal suite in `scripts/check`) waits on the Mayor.
+
+## [2026-10-22 | claude | exact-1: S0 and S1 measured; T4 stopped partial on Jason's instruction]
+
+**Touched pages:** [[exact-player-s0-2026-10-22]], [[exact-player-s1-2026-10-22]]
+**S0:**
+- G1 exact at all 11,336 decisions; G2 on all 4,000 hands; G6 identical.
+- G7 passes, leaning optimistic. As run, it reads the uniform kernel's misfit to Walt's records,
+  not the construction.
+- Three own tiles, undecided: median 4.7×10³ choices and 4.5×10⁸ instructions; plan controller
+  median 57 states.
+
+**S1 (lean-low/lean-high mixture, every p):**
+- P: 6,064 of 6,065 exact, with G1 and G6 holding. For 7 decisions in 8 at three tricks left, the
+  act is the same at every p.
+- Median wall 0.9–3.2× Walt's live rung (data only).
+- T4 is partial, stopped on Jason's instruction: 41 of the 76 zeb positions attempted were solved
+  exactly; 23 were refused on the read budget, 10 on the wall cap and 2 on memory. The champion
+  pour was not reached.
+
+**Fixed:**
+- The drivers' dead throttle: `jobs -r` ran in a subshell.
+- `exact_report`: `--walt`, pooled instructions, Walt's zero times.
+- The Hub file count now follows pagination.
+
+**Questions opened:** #253 (cpu-slot orphans a wrapped solver at the cap). S1's G6 on T4 was not run. Trick 4's memory per course choice (about 1.2 KB)
+bounds the fibers that fit. The pure calibration gate (worlds drawn from the posterior) is still to
+be built.
+
+## [2026-10-22 | claude | exact-gpu: k = 2 for the seven trick-1 leads; the rate]
+
+**Touched pages:** [[exact-gpu-2026-10-22]]
+**Added:** k = 2 rungs for six leads (d12 refused at B2 = 3e12, 3.33e12 plays), every bound nested inside k = 1. Five tiles over the 1.2e8 leaf cap were split by the next seat's reply, 15 pieces each, with masses adding to 399,072,960 per tile. PREREG-GPU-RATE: 14/14 pieces byte-equal; Metal 10–11× the wall of 12 CPU threads, host instructions 1,027–2,347× fewer (GPU instructions not counted).
+**Questions opened:** whether deal 12's k = 2 rung is worth a raised B2 (Exact-T1's ruling); Hugging Face publication of the k = 2 triples and SHA-256 receipts (Exact-T1).
+
+## [2026-11-02 | codex | Zeb weight-space audit]
+
+**Added:** [[zeb-weight-space-2026-11-02]] — shipped weight identity, untrained bid inputs, one direct edit and a reproduced regression; candidate not promoted.
+**Updated:** [[scenario-player]] routes to the audit; evidence archived on Hugging Face.
+
+## [2026-11-02 | claude | Walt bids: the honest plan's root splat as a live bidder, piloted]
+
+**Touched pages:** [[walt-bidder-2026-11-02]], [[scenario-player]], [[arena]]
+**Added:** `arena/walt_bid.py`, spec `waltbid[:<walt play options>][,c<cutoff>]`: Zeb's bidder (`ZebBidder`) holding Walt's own planner, so Walt's honest forecast (floor 16) is read as a bid curve the way Zeb's is. A clock-sized pilot against the heuristic bidder with Walt play on both sides wins 34/48 games, +1.25 marks/game [+0.35, +2.12]; Walt bids 25% of hands at a mean of 32.7 and makes 88.8% against a mean forecast of 0.840 at the call, the heuristic 55.4% at 30.4; 48 games, 3.04e13 instructions. Data: `walt-bidder/` in [texas-42-zeb-research-2026-11](https://huggingface.co/datasets/jasonyandell/texas-42-zeb-research-2026-11). Follow-ups filed as #254.
+**Questions opened:** whether the forecast at the chosen call is honest at power (the max over seven declarations and thirteen targets); a Walt mode for the package so Plunge can bid live with Walt's play.
+
+## [2026-11-02 | codex | Zeb's trump and partner signals]
+
+**Updated:** [[zeb-weight-space-2026-11-02]] — raw weights and fresh activations support two earlier labels; ablations measure their contribution, twelve dormant units remain off, and twos/threes share canonical rules.
+**Evidence:** reproducible descriptive follow-up on Hugging Face; original weights unchanged.
+
+## [2026-11-02 | codex | Bourne-0: a field net written from scratch]
+
+Jason requested a fresh field net after the weight-space programming article.
+`zeb/scripts/written_field.py` writes a 343→111→108→28 integer ReLU network from
+zero, with 1,990 nonzero parameters and no training or checkpoint input. The
+frozen first version matches a symbolic policy on 27,017 legal scores, native
+Rust on 599 positions, and passes a 28-position planner smoke test. In 1,008
+paired deals per opponent, it wins 68.90% [67.31%, 70.49%] against random legal
+play and 41.27% [39.88%, 42.66%] against the trained standalone field. Fixed bid
+30, no auction; this is not full-player strength. Model and replay ledger are
+archived on Hugging Face; Plunge and the shipped net are unchanged.
+[[bourne-written-field-2026-11-02]] has the protocol, named circuits and receipts.
+
+## [2026-11-02 | claude | Lem: a field net written by hand, graded]
+
+**Touched pages:** [[lem-hand-written-field-net-2026-11-02]], [[clean-neurons-42]], [[index-experiments]]
+
+`lem/handnet.py` writes Zeb's field net (field-v2) rule by rule: 150 × 124 boolean units, every weight
+chosen, no gradient. Held-out regret 0.0143 [0.0141, 0.0145] (the zero-forward-pass arm 0.0170;
+shipped 0.0084; random 0.0413). In the arena, hand-field Zeb scores −0.55 marks/game [−0.76, −0.34]
+against shipped-field Zeb (384 games). The audit reads the all-rules net at 0.360 clean, below a random
+conjunction net's 0.378, and calls an unrelated-OR decoy clean: the instrument's blind spots, measured.
+Exploratory: zeroing the shipped net's void block changes 12.8% of its moves where a void is shown.
+Page: [[lem-hand-written-field-net-2026-11-02]]; data on the Hub.
+
+## [2026-11-03 | lem | Lem: a blind weight read of the shipped field net, graded on real rows]
+
+**Touched pages:** [[lem-blind-read-2026-11-03]] [[clean-neurons-42]] [[index-experiments]]
+**Added:** the blind-read experiment, sealed after a fresh Opus essay review. Of 14 unseen predictions, 8 held, 3 in part, 3 missed.
+**Updated:** the clean-neurons card (L1 39 holds back the 6-5; three units shut trump leads; the net keeps feeding count where Walt stops). Data on the Hub at 37e3bacc.

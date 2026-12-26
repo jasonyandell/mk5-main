@@ -8,7 +8,7 @@ Entry prefix convention: `## [YYYY-MM-DD | shortsha | subject]` so `grep "^## \[
 
 **Stitching and rotation** happen on main after a merge, by script: `python -u scripts/wiki_log_rotate.py` first stitches the `log.d/` fragments in here, newest first, then keeps the newest 10 entries once there are more than 15, moves the rest verbatim into [[log-archive]] and sets the digest's count; whoever runs it folds their gist into the digest.
 
-## Digest (2026-04-09 → 2026-10-22, 525 archived entries)
+## Digest (2026-04-09 → 2026-11-03, 533 archived entries)
 
 What the log recorded, phase by phase. The story itself lives in the hubs and trails linked here; this is only a map of when the wiki ingested what.
 
@@ -62,7 +62,40 @@ What the log recorded, phase by phase. The story itself lives in the hubs and tr
 - **Lem unit papers 8–10, Gus's decision quotient, desks as agent files** (2026-10-21 → 10-22, 6 archived entries) — unit papers 8, 9 and 10 graded ([[lem-unit-count-on-it-2026-10-21]], [[lem-unit-top-double-2026-10-21]], [[lem-unit-hold-trump-2026-10-21]]; #235, #202), [[gus-decision-quotient-2026-10-21]], the Mayor's desks-as-agent-files and the ladder page ([[standing-desks]]).
 - **Lem unit papers 7–8, the audit's baseline report, Gus's contingent teaching tools** (2026-10-20 → 10-21, 10 archived entries) — unit papers 7 and 8 (#235, #202) and the audit's baseline and on/off report (#236); the Mayor's background desks and session-gated Lem frame; the Gus bid-30 pilot in the tournament store (#216); the Book desk's doubles-trump surface count (#230 A); Gus's historical-choice wish and broader contingent teaching ([[gus-tiny-gpt]]).
 - **Comparison algebra, Gus routing probes and book lines** (2026-10-22, 9 archived entries) — [[comparison-algebra-night]], [[comparison-algebra-2026-10-21]], [[gus-decision-class-probe-2026-10-21]], [[gus-observation-labels-2026-10-21]], [[gus-posterior-labels-2026-10-22]], [[gus-joint-labels-2026-10-22]], [[book-line-play-out-2026-10-22]], [[walt-endgame-probe-2026-10-22]].
+- **The exact player's endgames, the trick-1 rungs** (2026-10-22, 2 archived entries) — [[exact-player-s0-2026-10-22]], [[exact-player-s1-2026-10-22]], [[exact-gpu-2026-10-22]].
+- **Field nets read and written by hand; Walt bids** (2026-11-02 → 11-03, 6 archived entries) — [[zeb-weight-space-2026-11-02]], [[bourne-written-field-2026-11-02]], [[lem-hand-written-field-net-2026-11-02]], [[lem-blind-read-2026-11-03]], [[walt-bidder-2026-11-02]].
 ---
+
+## [2026-12-26 | 389b7319 | Gus on 200 fresh deals: a reader of the plays passes the belief "ceiling"; the second opinion does not replicate]
+
+**Touched pages:** [[belief-bayes-ceiling]] (rewritten) [[gus]] [[gus-line]] [[gus-qmean-router]] [[gus-belief-co-train]] [[router-reality-check]] [[belief-policy-value-algebra]] [[convention-aware-blueprint-search]] [[partnership-wall-research]] [[huggingface-assets]] (4 datasets added)
+**Added:** [[gus-clean-deck-2026-12-26]] (#58, seven registered predictions); `gus/eval/clean_deck.py`; 200 games and every score on the Hub.
+**Retired:** the claim that no belief can pass ~40% top-1. It is what the rules alone say; the plays add 3.6 points.
+
+## [2026-12-25 | players | cpu-slot: a capped job reports 124 again]
+
+**Touched pages:** none
+**Fixed:** on macOS `killpg` answers EPERM when only zombies remain in the group, so cpu-slot died with a
+traceback and exit 1 after a timeout: 13 of 18 capped jobs behind a wrapper, 0 of 18 after. The wait after SIGKILL is bounded.
+**Changed:** three cpu-slot tests assert that jobs overlap or start, not how fast Python starts.
+
+## [2026-12-25 | players | The 42 Bench ladder lands on main; reviewed source pins (#262)]
+
+**Touched pages:** [[42-bench-ladder-2026-11-09]] [[tournament]] [[scenario-player]] [[index-experiments]]
+**Added:** `tournament/pins.py`: exact, reviewed source equivalences. The canonical bid30 anchor and every
+Hub bid30 record but one pass their source check on main again; the exception's own adapter changed.
+**Changed:** the bench page no longer says Zeb is clearly stronger than Walt: 61 pairs, unmatched
+budgets (160 worlds against n 40, n0 8), and a table read as it grew.
+
+## [2026-12-25 | 223f03c0 | Lem: the "missing" contract-decided gate was Walt's tie-break; a make target grows the real one]
+
+**Touched pages:** [[lem-blind-read-2026-11-03]] (P2c corrected) [[clean-neurons-42]] [[index-experiments]]
+**Added:** [[lem-decided-gate-2026-12-25]]; a friction log on the `clean-neuron` skill (score a net against its own target before calling a unit missing). #260 item 3.
+
+## [2026-12-25 | #245 | Book desk: the trick the bidder cannot spare]
+
+- [[book-line-play-out-2026-10-22]] § The trick he cannot spare: W42 p. 77 licenses a narrow rule for the bidder's duck; Hand 23 makes 0.637, up from 0.575, paired +0.061 [+0.054, +0.069].
+- [[silas]]: `helper-stretch` gains `win-the-trick-that-sets`, the prelude `trick-sets`. The duck with points to spare stays a silence in `silas/GAPS.md`.
 
 ## [2026-12-24 | desks | The desks, second edition]
 
@@ -77,82 +110,14 @@ What the log recorded, phase by phase. The story itself lives in the hubs and tr
 
 - [[demon-counter40-2026-11-17]] tests the second-seat raise against Zeb 0.4.1 and the adaptive bidder against the incumbent [[the-demon]]. Work in #264, roster heads-up in #265.
 
-## [2026-11-03 | lem | Lem: a blind weight read of the shipped field net, graded on real rows]
+## [2026-11-09 | bench | 42 Bench round 2: Zeb rates above Walt (budgets not matched); the tie-refining builds reach Walt strength]
 
-**Touched pages:** [[lem-blind-read-2026-11-03]] [[clean-neurons-42]] [[index-experiments]]
-**Added:** the blind-read experiment, sealed after a fresh Opus essay review. Of 14 unseen predictions, 8 held, 3 in part, 3 missed.
-**Updated:** the clean-neurons card (L1 39 holds back the 6-5; three units shut trump leads; the net keeps feeding count where Walt stops). Data on the Hub at 37e3bacc.
+**Touched pages:** [[42-bench-ladder-2026-11-09]] [[index-experiments]]
+**Added:** Zeb 0.4.1 1586 [1552, 1621] vs walt-ref 1500 (+1.03 marks/game); v1-sol 1486 [1464, 1508] at 68 ms/decision and v1-haiku 1491 [1460, 1522], both inside ±50; tierefine inside too. Fix: per-participant lock in `materialize`. Round-2 games on jasonyandell/texas-42-bench.
+**Flag:** #262. The canonical bid30 anchor fails closed on main (`arena/hand_metrics.py` pin). The v1 verdicts were read at repeated looks; confirmation is pending.
 
-## [2026-11-02 | claude | Lem: a field net written by hand, graded]
+## [2026-11-09 | bench | Tournament: the 42 Bench builds rated against walt-wasm on the bid30 ladder]
 
-**Touched pages:** [[lem-hand-written-field-net-2026-11-02]], [[clean-neurons-42]], [[index-experiments]]
-
-`lem/handnet.py` writes Zeb's field net (field-v2) rule by rule: 150 × 124 boolean units, every weight
-chosen, no gradient. Held-out regret 0.0143 [0.0141, 0.0145] (the zero-forward-pass arm 0.0170;
-shipped 0.0084; random 0.0413). In the arena, hand-field Zeb scores −0.55 marks/game [−0.76, −0.34]
-against shipped-field Zeb (384 games). The audit reads the all-rules net at 0.360 clean, below a random
-conjunction net's 0.378, and calls an unrelated-OR decoy clean: the instrument's blind spots, measured.
-Exploratory: zeroing the shipped net's void block changes 12.8% of its moves where a void is shown.
-Page: [[lem-hand-written-field-net-2026-11-02]]; data on the Hub.
-
-## [2026-11-02 | codex | Bourne-0: a field net written from scratch]
-
-Jason requested a fresh field net after the weight-space programming article.
-`zeb/scripts/written_field.py` writes a 343→111→108→28 integer ReLU network from
-zero, with 1,990 nonzero parameters and no training or checkpoint input. The
-frozen first version matches a symbolic policy on 27,017 legal scores, native
-Rust on 599 positions, and passes a 28-position planner smoke test. In 1,008
-paired deals per opponent, it wins 68.90% [67.31%, 70.49%] against random legal
-play and 41.27% [39.88%, 42.66%] against the trained standalone field. Fixed bid
-30, no auction; this is not full-player strength. Model and replay ledger are
-archived on Hugging Face; Plunge and the shipped net are unchanged.
-[[bourne-written-field-2026-11-02]] has the protocol, named circuits and receipts.
-
-## [2026-11-02 | codex | Zeb's trump and partner signals]
-
-**Updated:** [[zeb-weight-space-2026-11-02]] — raw weights and fresh activations support two earlier labels; ablations measure their contribution, twelve dormant units remain off, and twos/threes share canonical rules.
-**Evidence:** reproducible descriptive follow-up on Hugging Face; original weights unchanged.
-
-## [2026-11-02 | claude | Walt bids: the honest plan's root splat as a live bidder, piloted]
-
-**Touched pages:** [[walt-bidder-2026-11-02]], [[scenario-player]], [[arena]]
-**Added:** `arena/walt_bid.py`, spec `waltbid[:<walt play options>][,c<cutoff>]`: Zeb's bidder (`ZebBidder`) holding Walt's own planner, so Walt's honest forecast (floor 16) is read as a bid curve the way Zeb's is. A clock-sized pilot against the heuristic bidder with Walt play on both sides wins 34/48 games, +1.25 marks/game [+0.35, +2.12]; Walt bids 25% of hands at a mean of 32.7 and makes 88.8% against a mean forecast of 0.840 at the call, the heuristic 55.4% at 30.4; 48 games, 3.04e13 instructions. Data: `walt-bidder/` in [texas-42-zeb-research-2026-11](https://huggingface.co/datasets/jasonyandell/texas-42-zeb-research-2026-11). Follow-ups filed as #254.
-**Questions opened:** whether the forecast at the chosen call is honest at power (the max over seven declarations and thirteen targets); a Walt mode for the package so Plunge can bid live with Walt's play.
-
-## [2026-11-02 | codex | Zeb weight-space audit]
-
-**Added:** [[zeb-weight-space-2026-11-02]] — shipped weight identity, untrained bid inputs, one direct edit and a reproduced regression; candidate not promoted.
-**Updated:** [[scenario-player]] routes to the audit; evidence archived on Hugging Face.
-
-## [2026-10-22 | claude | exact-gpu: k = 2 for the seven trick-1 leads; the rate]
-
-**Touched pages:** [[exact-gpu-2026-10-22]]
-**Added:** k = 2 rungs for six leads (d12 refused at B2 = 3e12, 3.33e12 plays), every bound nested inside k = 1. Five tiles over the 1.2e8 leaf cap were split by the next seat's reply, 15 pieces each, with masses adding to 399,072,960 per tile. PREREG-GPU-RATE: 14/14 pieces byte-equal; Metal 10–11× the wall of 12 CPU threads, host instructions 1,027–2,347× fewer (GPU instructions not counted).
-**Questions opened:** whether deal 12's k = 2 rung is worth a raised B2 (Exact-T1's ruling); Hugging Face publication of the k = 2 triples and SHA-256 receipts (Exact-T1).
-
-## [2026-10-22 | claude | exact-1: S0 and S1 measured; T4 stopped partial on Jason's instruction]
-
-**Touched pages:** [[exact-player-s0-2026-10-22]], [[exact-player-s1-2026-10-22]]
-**S0:**
-- G1 exact at all 11,336 decisions; G2 on all 4,000 hands; G6 identical.
-- G7 passes, leaning optimistic. As run, it reads the uniform kernel's misfit to Walt's records,
-  not the construction.
-- Three own tiles, undecided: median 4.7×10³ choices and 4.5×10⁸ instructions; plan controller
-  median 57 states.
-
-**S1 (lean-low/lean-high mixture, every p):**
-- P: 6,064 of 6,065 exact, with G1 and G6 holding. For 7 decisions in 8 at three tricks left, the
-  act is the same at every p.
-- Median wall 0.9–3.2× Walt's live rung (data only).
-- T4 is partial, stopped on Jason's instruction: 41 of the 76 zeb positions attempted were solved
-  exactly; 23 were refused on the read budget, 10 on the wall cap and 2 on memory. The champion
-  pour was not reached.
-
-**Fixed:**
-- The drivers' dead throttle: `jobs -r` ran in a subshell.
-- `exact_report`: `--walt`, pooled instructions, Walt's zero times.
-- The Hub file count now follows pagination.
-
-**Questions opened:** #253 (cpu-slot orphans a wrapped solver at the cap). S1's G6 on T4 was not run. Trick 4's memory per course choice (about 1.2 KB)
-bounds the fibers that fit. The pure calibration gate (worlds drawn from the posterior) is still to
-be built.
+**Touched pages:** [[42-bench-ladder-2026-11-09]] [[tournament]] [[index-experiments]]
+**Added:** kind `walt1-binary`, `add-walt1`, `--anchor`, `work --exclude`; claim-race fix. Every build is below Walt; the control is level; none passes ±50.
+**Flag:** scheduler starves few-cluster players (#261); bench store published to jasonyandell/texas-42-bench.

@@ -78,7 +78,8 @@ the rules for sharing this repo, which hold for every session here, desk or not.
 
 The first desks (2026-10-14 to 2026-10-22) were standing sessions with a Mayor in the middle. They drifted, retitled
 themselves, retired after 8 idle hours, and paid for a large context at every wake-up. State lived in
-the sessions and in gitignored `scratch/`, so when they stopped the project went dark for two months.
+the sessions and in gitignored `scratch/`, so when they stopped the desks went dark for two months
+(the repo did not: 36 commits are dated November).
 Work on the players had no desk, and finished branches sat unmerged. State now lives in git, one short file per desk.
 
 ## Links
