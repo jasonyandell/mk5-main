@@ -2,7 +2,7 @@
 title: The Burl line — tool-using LLM player, spike to dormancy
 kind: trail
 first_seen: 2026-07-13
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
@@ -35,17 +35,18 @@ schema) ([[d9baf3b]]). Its key pivot: [[zeb]] parked after
 E[Q] N=10 outcome PDF replaced it as belief primitive
 ([[zeb-parked-eq-primitive]]).
 
-- [[burl-move3-base]] — base Gemma on the XML harness: 100% legal, 60% bot-match,
-  but only `is_legal` ever called; the premise survives, the format is wrong.
-- [[burl-move4-native-spike]] — switch to Gemma's native `<|tool_call>` format:
-  88.9% bot-match (+28.9pp), real tool breadth, zero hallucinated tools. Codified
+- [[burl-move3-base]] — base Gemma on the XML harness: 100% legal, 6 of 10 bot-match
+  (a coin gets 5), but only `is_legal` ever called; the format is wrong.
+- [[burl-move4-native-spike]] — switch to Gemma's native `<|tool_call>` format: real tool
+  breadth, zero hallucinated tools, 8 of 9 bot-match, and from here to §7 no answer that
+  the model could read. Codified
   as [[native-tool-use-format]] and the principle "go with the model's grain; catch
   it doing right."
 
 ## 3. The primer arc — iter-0 and iter-1 (b8116b5–09b841e)
 
 - [[burl-phase1-primer]] — the 1549-word rules primer buys 42 vocabulary
-  (0 → 5–11 mentions/trace) at the cost of 18.9pp bot-match and distribution-tool
+  (0 → 5–11 mentions/trace) at the cost of distribution-tool
   suppression. The trade is deliberate: STaR needs the vocabulary
   ([[primer-tradeoff]]).
 - [[burl-phase2-starcorpus]] — first STaR corpus, N=50, 54% K1; 23/23 hinted
@@ -85,9 +86,9 @@ landed a 3.92× local rollout speedup at N=8, concurrency=4 (c2aa3a7).
 
 ## 5. iter-3 winner, iter-4 null, the arena (35c75ff–dbadb5f)
 
-- [[iter3-comparison]] — [[iter3-rules-adapter]] wins: 90% bot-match, 0
-  retry-exhausted; rules-tool usage *rose* after SFT. The family's headline number
-  (measured under the §7 confound, never re-run).
+- [[iter3-comparison]] — [[iter3-rules-adapter]] wins: 9 of 10 bot-match, 0
+  retry-exhausted; rules-tool usage *rose* after SFT. The family's headline number,
+  measured blind (§7) and never re-run.
 - [[iter4-null-preserve-thoughts]] — preserve-thoughts A/B comes back
   byte-identical; later explained as `max_seq_length` truncation, superseded by
   [[iter5-e1-rank-sweep]] and [[burl-star-run3]].
@@ -97,8 +98,8 @@ landed a 3.92× local rollout speedup at N=8, concurrency=4 (c2aa3a7).
   Opus 4.7 emits parallel `tool_use` blocks that raced the shared MCP tool cache;
   an `asyncio.Lock` around `_handle_sdk_mcp_request` unwedged it
   ([[2830be0]]).
-- [[conditional-outcome-structural-nonuse]] — 0 calls across 145+ decisions on
-  every model tested; later trivially explained by the §7 confound.
+- [[conditional-outcome-structural-nonuse]] — 0 calls in 145 decisions, 95 of them
+  Haiku's and Opus's, who could read every reply.
 
 ## 6. Local MLX, truncation, iter-5, candlewax (6fea6ab–aeafe22)
 
@@ -106,12 +107,11 @@ The pipeline moved onto the M5 Max via [[mlx-lm]], which surfaced TRL's silent
 `max_seq_length=1024` truncation ([[sft-max-seq-length]]) — no prior adapter had
 trained on complete thought-to-tool-call traces.
 
-- [[iter5-e1-rank-sweep]] — rank-16 is the sweet spot (70.0%, first real
-  preserve-thoughts signal); rank-64/128 collapse catastrophically on a 26-row
-  corpus.
-- [[iter5-e2-candlewax-null]] — bimodality made legible at the tool surface
-  ([[candlewax]] fields) changes nothing in behavior; the blocker is policy, not
-  legibility.
+- [[iter5-e1-rank-sweep]] — rank-64/128 collapse catastrophically on a 26-row corpus;
+  rank-16 holds (7 of 10 against the base's 6 of 9).
+- [[iter5-e2-candlewax-null]] — bimodality spelled out in the tool's reply ([[candlewax]]
+  fields), which the model could not read. The one reply handed to it directly made it
+  probe at once.
 - [[batch-throughput-bench]] — `mlx_lm.batch_generate` hits 1334 tok/s at
   batch=128; operationalized at 2.3× wall on N=16.
 - [[candlewax-spike]] / [[candlewax-spike-e2e]] — multimodal Qwen-VL end-to-end
@@ -124,13 +124,14 @@ The era closed with a PRACTICALITIES.md split logging eight portable lessons
 `conditional_outcome` zero-shot invisibility, `max_seq_length` truncation, rank-16
 sweet spot, the 43→1334 tok/s ceiling, M5-Max-as-multiplier) ([[aeafe22]]).
 
-## 7. The confound (54f7776)
+## 7. The blind loop (54f7776)
 
-Gemma 4's chat template silently drops `role="tool"` messages: **every rollout from
-Move 4 through iter-5 ran with tool outputs invisible to the model**
-([[gemma-tool-response-shape]]). [[chat-template-fix-validation]] — base Gemma goes
-5/5 with the fix applied; every prior adapter number needs re-reading, and the
-iter-3-rules 90% was never re-measured. The fix shipped inside [[wax-museum]], the
+Google's template update of 10 April drops a tool reply that hangs on no structured call, and
+the native loop of 19 April sent none: **Gemma's runs from Move 4 through iter-5 could not
+read one answer** ([[gemma-tool-response-shape]]). The model said so in most of the
+decisions where it wrote prose, and nobody read the logs. Blind, the base model played like a
+coin. Move 3, Haiku and Opus were sighted. [[chat-template-fix-validation]] has the first
+sighted runs; the iter-3-rules 90% was never re-measured. The fix shipped inside [[wax-museum]], the
 hard-gated HATEOAS harness that also brought [[belief-trajectory]] — [[gus]]'s
 belief head as Burl's production belief source. Meta-lesson: audit the rendered
 prompt, not the messages dict.

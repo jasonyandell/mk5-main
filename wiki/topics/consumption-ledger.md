@@ -2,7 +2,7 @@
 title: Consumption Ledger
 kind: topic
 first_seen: 2026-07-06
-last_updated: 2026-07-11
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -120,11 +120,13 @@ chronology.
   bot-match; ceiling diagnosed as STaR/capacity, not gradients. Closed clean.
   (be7efc4.)
 - **RULED OUT (at this scale): tool-using LLM as a policy that beats the
-  lookup.** [[burl]] validated the tool surface ([[iter3-rules-adapter]], 90%
-  bot-match) and graded null on policy against E[Q]. Zero `burl/` commits
+  lookup.** [[burl]] built the tool surface and graded null on policy against
+  E[Q]: with every answer readable, its best adapter disagreed with the bot 187
+  times in 560 and lost 165 of them ([[burl-star-run3]]). Zero `burl/` commits
   since 2026-05-07.
-- **RULED IN: rules-as-tools over rules-in-weights.** The one validated Burl
-  win. (dbadb5f; [[rules-as-tools]].)
+- **NEVER TESTED: rules-as-tools over rules-in-weights.** The adapter that
+  asked for more rules, [[iter3-rules-adapter]], could not read one answer.
+  (dbadb5f; [[rules-as-tools]], [[gemma-tool-response-shape]].)
 - **FLAGGED, PRE-REGISTERED, THEN WALKED INTO: self-fed traces plateau.**
   *"LLMs actually get dumber when fed their own content back"* (2026-04-04,
   left open) — then STaR went 30% → 42% → plateau 38–39% over 15 iterations.

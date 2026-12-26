@@ -2,13 +2,15 @@
 title: "Phase 4: Burl iter-0 Adapter Eval (Regressed)"
 kind: experiment
 first_seen: 2026-04-19
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
 ## Summary
 
-[[burl-iter0-adapter]] evaluated on the same 10 held-out decisions as Move 3 and the Move 4 spike. Result: 60% bot-match — down 10pp from Layer 1 and 29pp from spike v2. Clear negative signal. The analysis is sharp: the corpus inherited Layer 1's pathology; the primer is too long; one catastrophic tail call accounts for most of the mean regression; syntax is fine — this is a judgment regression, not a format failure.
+[[burl-iter0-adapter]] evaluated on the same 10 held-out decisions as Move 3 and the Move 4 spike. Result: 6 of 10 bot-match, after 7 of 10 for Layer 1 and 8 of 9 for spike v2. The corpus passed on Layer 1's habits: `is_legal`-heavy, two calls to the outcome tool in ten decisions. One tail call accounts for most of the drop in mean E[Q]. Syntax is fine.
+
+The model could not read its tools' answers in this run ([[gemma-tool-response-shape]]), and each decision has two legal plays, so a coin scores 50%. The scores here are within luck of a coin and of each other; the counts of tools called and words used are not affected.
 
 ([burl/eval/run_move4_spike.py @ 789e14d](../sources/789e14d.md))
 
@@ -33,7 +35,7 @@ Cost: $0.43 of $0.50 cap.
 
 **3. One catastrophic tail call.** Decision 6: dom 27 vs bot 9, Δ−24.81. Without that single decision, iter-0 mean tracks Layer 1. The mean regression is largely one outlier.
 
-**4. Syntax is fine — judgment regressed.** Tool-call format works. Gemma emits structurally valid `<|tool_call>` envelopes with the right schema. The failure is choosing badly given correct mechanics.
+**4. Syntax is fine.** Tool-call format works. Gemma emits structurally valid `<|tool_call>` envelopes with the right schema.
 
 ## Infrastructure: vLLM-LoRA blocker and fix
 

@@ -2,7 +2,7 @@
 title: Research Lane Selection (2026-07)
 kind: decision
 first_seen: 2026-07-13
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -80,8 +80,8 @@ information ground measured warm.
 - **Another undirected AlphaZero/self-play run** — the ledger already shows
   this shape learned competent play without crossing E[Q]
   ([[alphazero-under-imperfect-information]], [[zeb]]).
-- **An LLM as move selector** — LLM value sits in rules-as-tools,
-  explanation, hypothesis generation, and microscope work ([[burl]]); gated
+- **An LLM as move selector** — LLM value sits in explanation,
+  hypothesis generation, and microscope work ([[burl]]); gated
   separately in [[partnership-research-gates]].
 - **A fixed risk transform over the Q PDF** — EV already beat p_make, CVaR,
   and robust quantiles ([[w42-lens-v1-utility-head-to-head]]); the surviving

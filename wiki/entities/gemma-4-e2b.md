@@ -2,7 +2,7 @@
 title: Gemma 4 E2B
 kind: entity
 first_seen: 2026-04-09
-last_updated: 2026-04-27
+last_updated: 2026-12-26
 status: retired
 ---
 
@@ -168,7 +168,11 @@ thinking-mode behavior, curriculum progression) informed the Qwen pivot.
 ## Burl-side findings (Moves 3-4, 2026-04-18/19)
 
 **Move 3** (XML harness, base Gemma, 10 held-out decisions, zero fine-tuning): 100% legal,
-60% bot-match, 70% K1. Premise survives. See [[burl-move3-base]].
+6 of 10 bot-match, where a coin gets 5. See [[burl-move3-base]].
+
+Everything from Move 4 to iter-3-rules below ran blind: Gemma's template dropped every tool
+reply ([[gemma-tool-response-shape]]). Which tools were called stands; the scores are within luck
+of each other.
 
 Failure modes observed:
 - Only `is_legal` called; distribution tools (`eq_outcome_distribution`, `conditional_outcome`)
@@ -178,15 +182,13 @@ Failure modes observed:
 - `enable_thinking` is a no-op on Gemma 4's Jinja template; `max_tokens` budget is what
   actually controls thinking-channel consumption.
 
-**Move 4 R3 spike** (native tool-use format, 9/10 decisions completed): 88.9% bot-match,
-88.9% K1 (+28.9pp / +18.9pp vs XML). `eq_outcome_distribution` used 15× (was 0), no
-hallucinated tools. Zero-shot XML emission was valid; native format is simply the better
-path. See [[burl-move4-native-spike]] and [[native-tool-use-format]].
+**Move 4 R3 spike** (native tool-use format, 9/10 decisions completed): `eq_outcome_distribution`
+used 15× (was 0), no hallucinated tools, 8 of 9 bot-match. Zero-shot XML emission was valid;
+native format brings out the whole tool menu. See [[burl-move4-native-spike]] and [[native-tool-use-format]].
 (commit messages @ 4b3ba3d, 3781dce)
 
-**Phase 1 primer regression**: adding the 1549-word rules primer caused bot-match to drop
-88.9% → 70% — primer occupies attention and suppresses `eq_outcome_distribution` calls
-(15 → 2). 42-vocabulary in traces rose from 0 to 5-11 mentions/trace. This is the
+**Phase 1 primer**: adding the 1549-word rules primer suppresses `eq_outcome_distribution`
+calls (15 → 2). 42-vocabulary in traces rose from 0 to 5-11 mentions/trace. This is the
 substrate trade for STaR. See [[primer-tradeoff]].
 
 **Phase 4 vLLM-LoRA blocker**: vLLM 0.19 rejects `Gemma4ForConditionalGeneration` for LoRA
@@ -195,10 +197,9 @@ LEM's ingest-7 vLLM attempt (which hit multimodal weight layout during adapter m
 inference load). (commit message @ 789e14d)
 
 **iter-3-rules best result**: [[iter3-rules-adapter]] on Gemma 4 E2B with
-`enable_rules_tools=True`, `enable_primer=off` reaches **90% bot-match, 0
-retry-exhausted, 100% first-legal** — the best Burl result to date and an improvement over
-spike v2's 88.9%. Validates rules-as-tools + native tool-use format together: `trick_winner_if`
-usage increased after SFT, confirming tools replace memorization. (commit message @ dbadb5f)
+`enable_rules_tools=True`, `enable_primer=off` finishes every decision, 100% first-legal, and
+matches the bot on 9 of 10, the best of some sixteen variants on those ten. `trick_winner_if`
+usage increased after SFT. (commit message @ dbadb5f)
 
 ## Chosen for Burl (different reasons than LEM)
 

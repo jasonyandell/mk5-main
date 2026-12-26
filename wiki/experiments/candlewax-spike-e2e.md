@@ -2,7 +2,7 @@
 title: "Candlewax Spike: Multimodal PDFs + Engine Fact-Checker + MLX LoRA STaR (E2E)"
 kind: experiment
 first_seen: 2026-04-20
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
@@ -30,7 +30,7 @@ End-to-end spike under `burl/candlewax_spike/`: candlewax PDF rendering, Opus/Ha
 
 ## Key pivot
 
-Reasoning-coherence verification is the bottleneck: distinguishing correct reasoning from lucky commit requires an engine-based verifier that is a multi-week subproject, not a weekend. The plumbing works; the blocker is [[reasoning-coherence-verification]]. See [[iter5-e2-candlewax-null]] for the simpler Burl path hitting the same wall.
+Reasoning-coherence verification is the bottleneck: distinguishing correct reasoning from lucky commit requires an engine-based verifier that is a multi-week subproject, not a weekend. The plumbing works; the blocker is [[reasoning-coherence-verification]].
 
 ## Related pages
 

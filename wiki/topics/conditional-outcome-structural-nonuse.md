@@ -1,51 +1,45 @@
 ---
-title: conditional_outcome structurally unused (confounded — see Reframe)
+title: conditional_outcome is never called
 kind: topic
 first_seen: 2026-04-19
-last_updated: 2026-04-20
+last_updated: 2026-12-26
 status: complete
 ---
 
-## Reframe (54f7776)
+## Finding
 
-The "zero usage across 145+ decisions" observation had a trivial mechanical cause that went undetected until 54f7776: **Gemma 4's chat template silently drops `role="tool"` messages.**
+`conditional_outcome` was on the menu for 145 decisions on 19 April 2026 and was never called.
 
-`burl/harness/tool_loop_native.py` was packing tool responses into `role="tool"` messages. Gemma 4's Jinja template wraps the entire render loop in `{%- if message['role'] != 'tool' -%}`, so those messages were silently excluded from the rendered prompt. The model never saw any tool responses — not just `conditional_outcome`'s output, but all tool responses from every tool, across every Burl rollout before this fix (54f7776).
-
-**What this invalidates:**
-
-- `conditional_outcome = 0/145` is trivially explained: the model never saw any tool response, so it could not follow up with a composed call. Not "structurally unused" — structurally invisible.
-- The three A/B environment-shape experiments (JSON → prose → ASCII+if/then → "probe pivot" environment) ran under this confound. Their null results may not reflect genuine model behavior with visible tool responses.
-- All measured bot-match numbers for Burl adapters were produced with invisible tool responses. What those adapters actually learned is unknown.
-- The design-signal conclusions ("remove `conditional_outcome` from the harness," "simplify tool surface") are premature. Until a full eval runs with the fix applied, it is not known whether the model would use `conditional_outcome` when it can actually see tool responses.
-
-**Meta-lesson (from PRACTICALITIES §9):** audit the *rendered prompt*, not the messages dict, before concluding "the model can't do X."
-
-**After the fix (N=5, 54f7776):** base Gemma 4 E2B achieves 5/5 bot-match, faithfully quotes numeric output from tool responses, and uses the pivot value verbatim. This is qualitatively different behavior from the pre-fix era.
-
-## Original observation (pre-54f7776)
-
-What was observed prior to the fix is recorded here as historical fact. The observation was real; the interpretation was wrong.
-
-`conditional_outcome` — the tool that combines [[zeb]] belief estimates with E[Q] framework outcome simulation — showed zero calls across 145+ decisions (35c75ff, 39aafaf, dbadb5f).
-
-| Context | Model | Decisions | conditional_outcome calls |
+| who | could it read its tools' answers? | decisions | calls |
 |---|---|---|---|
-| Single-decision runner (spike) | Haiku 4.5 | ~10 | 0 |
-| Single-decision runner (smoke) | Opus 4.7 | ~3 | 0 |
-| Full-game arena, seed 900010 | Haiku 4.5 | 28 | 0 |
-| Full-game arena, seed 900010 | Opus 4.7 | 28 | 0 |
-| **Total** | | **145+** | **0** |
+| Haiku 4.5: smoke, reference run, full game | yes | 3 + 30 + 28 | 0 |
+| Opus 4.7: partial run (3 of the 6 broke off), full game | yes | 6 + 28 | 0 |
+| Gemma adapters iter-1, iter-2, iter-3-v2, iter-3-rules, iter-4 | no ([[gemma-tool-response-shape]]) | 10 each | 0 |
 
-The prior interpretation was that this reflected model behavior (Zeb distrust, planning overhead). The correct interpretation is that the model received no tool responses at all during these sessions.
+For Claude that is 0 of 95: a model that reached for the tool in more than 3% of such decisions would very likely have
+shown it once. Haiku skipped it even where the two plays were 17 to 25 points apart. The Gemma adapters played blind, so
+their zeros say little about a model that can read the distribution the tool is meant to follow up. (Tally: 35c75ff,
+39aafaf, dbadb5f, `SPIKE_REPORT.md` @ dbadb5f.)
 
 ## What conditional_outcome does
 
-`conditional_outcome(play, assume)` is a composed tool: (1) ask Zeb for `P(assume | visible)`, then (2) ask the E[Q] framework for the outcome conditional on `assume`, return the slice. It is the only tool in Burl's surface that combines belief + outcome simulation — the counterfactual reasoning primitive the architecture was originally designed around (burl/OVERVIEW.md @ 8d26e0d).
+`conditional_outcome(play, assume)` is a composed tool: (1) ask Zeb for `P(assume | visible)`, then (2) ask the E[Q]
+framework for the outcome conditional on `assume`, return the slice. It is the only tool in Burl's surface that combines
+belief and outcome simulation, the counterfactual reasoning primitive the architecture was designed around
+(burl/OVERVIEW.md @ 8d26e0d).
 
-## Open question (post-fix)
+## Why nobody calls it
 
-With tool responses now visible, does the model reach for `conditional_outcome` zero-shot? This question is reopened. The first post-fix N=5 result (5/5 bot-match) is encouraging but does not address conditional_outcome usage specifically. Requires a fresh N≥50 eval (54f7776).
+April's reading was that the tool asks the model to invent the question (`{"player": 0, "holds": 17}`), and that models
+do not. `what_would_change_my_mind(play)`, which only needs a play, was called 20 times in the next 40 decisions by base
+Gemma, with both tools on its menu. And the one time Gemma was handed an answer that spells out the two modes and suggests the
+question, it called `conditional_outcome` at once. The live test of that idea went through the blind loop and tested
+nothing ([[iter5-e2-candlewax-null]]).
+
+## Never tried
+
+A Gemma that can read its answers, with this tool on its menu. The [[wax-museum]] offers `explore_game` and its probes
+instead, and the line moved on to [[jud]].
 
 ## Links
 

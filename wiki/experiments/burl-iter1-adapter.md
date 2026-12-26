@@ -2,7 +2,7 @@
 title: Burl iter-1 LoRA Adapter (mixed)
 kind: experiment
 first_seen: 2026-04-19
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: superseded
 superseded_by: iter3-rules-adapter
 ---
@@ -47,8 +47,8 @@ Trimmed primer amplified "reason deeply about the position" at the cost of "reme
 emit `commit_play`." The trimmed rules text removed a load-bearing commit-discipline
 scaffold present in both the full-primer (Layer 1) and no-framing (spike v2) baselines.
 
-The 5 completed decisions are promising (80% bot-match, mean Δ -0.76). The 5 exhausted
-decisions are the blocker.
+The 5 exhausted decisions are the finding. Four of the 5 completed ones matched the bot, too few to
+tell from a coin, and no answer was readable ([[gemma-tool-response-shape]]).
 
 ## Options for iter-2
 
@@ -63,5 +63,5 @@ decisions are the blocker.
 ## Superseded
 
 Option 3's spirit was folded into [[rules-as-tools]] and shipped as
-[[iter3-rules-adapter]] (90% bot-match, dbadb5f) — the documented successor on this
+[[iter3-rules-adapter]] (dbadb5f) — the documented successor on this
 adapter lineage.

@@ -2,7 +2,7 @@
 title: Burl — Tool-using Texas 42 agent
 kind: entity
 first_seen: 2026-04-18
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: superseded
 ---
 
@@ -45,22 +45,25 @@ legal rate, retry count, bot-match — later upgraded to oracle regret
 
 ## Headline findings
 
-- **Speak the model's grain.** Native `<|tool_call>` format over XML: 60% → 88.9%
-  bot-match on base Gemma, tool breadth real, zero hallucinated tools
+- **Speak the model's grain.** In its native `<|tool_call>` format base Gemma used the
+  whole tool menu and stopped inventing tools, where on XML it only asked what was legal
   ([[burl-move4-native-spike]], [[native-tool-use-format]]).
 - **The primer trade.** Rules primer buys 42 vocabulary but suppresses distribution
   tools and bakes its pathology into adapters ([[burl-phase1-primer]],
   [[burl-iter0-eval]], [[primer-tradeoff]]); dropping it collapses commit
   discipline ([[burl-iter1-mixed]], [[commit-discipline]]).
-- **Rules-as-tools won the prompt-shape matrix.** [[iter3-rules-adapter]] hit 90%
-  bot-match with rules-tool usage *rising* after SFT ([[iter3-comparison]],
-  [[rules-as-tools]]) — but see the confound below.
-- **THE CONFOUND.** Gemma 4's chat template silently dropped `role="tool"`
-  messages; every rollout from Move 4 through iter-5 ran with tool outputs
-  invisible to the model ([[gemma-tool-response-shape]]). Post-fix, base Gemma
-  scored 5/5 ([[chat-template-fix-validation]]). The 90% was never re-measured;
-  [[conditional-outcome-structural-nonuse]] (0 calls / 145+ decisions) is trivially
-  explained by it.
+- **Rules-as-tools won the prompt-shape matrix.** [[iter3-rules-adapter]] finished every
+  decision and asked for more rules after SFT, not fewer ([[iter3-comparison]],
+  [[rules-as-tools]]). Its 9 of 10 bot-match was graded blind and never re-measured.
+- **The blind loop.** Google changed Gemma 4's chat template nine days before the native
+  loop was written, and the new one drops a tool reply that hangs on no structured call.
+  Gemma's native runs of 19 April, Move 4 through iter-5, could not read one answer, and in
+  61% of the decisions where the model wrote prose afterwards it said so
+  ([[gemma-tool-response-shape]]). Move 3, [[haiku-4-5]] and Opus could read theirs. Blind,
+  base Gemma picked the better of two plays 49% [43, 54] of the time. The first sighted runs
+  are on [[chat-template-fix-validation]].
+- **Nobody asks the counterfactual.** Claude never called `conditional_outcome` in 95
+  decisions, every reply readable ([[conditional-outcome-structural-nonuse]]).
 - **Preserve-thoughts is a phase change, not a knob.** Without `--preserve-thoughts`
   a Burl LoRA trains reasoning *out* of the model (0% thought emission); with it,
   95.9%, and −39% oracle regret vs base on the paired eval ([[burl-star-run3]],
@@ -68,10 +71,11 @@ legal rate, retry count, bot-match — later upgraded to oracle regret
 - **Filter-only STaR plateaus.** The self-sharpening loop (harvest → SFT →
   re-harvest) lands back at base play quality at this scale; changing the loss
   target was recommended and never ran ([[burl-harvest-2]]).
-- **The verifier wall.** Reasoning-coherence verification — not tool legibility —
-  is the bottleneck for LLM-as-reasoner; the candlewax spikes pivoted the project
-  off that path ([[iter5-e2-candlewax-null]], [[candlewax-spike]],
-  [[reasoning-coherence-verification]], [[candlewax]]).
+- **The verifier wall.** The candlewax spike took unchecked reasoning, not the plumbing, to
+  be the bottleneck for LLM-as-reasoner, and pivoted the project off that path
+  ([[candlewax-spike]], [[reasoning-coherence-verification]], [[candlewax]]). Whether
+  clearer tool answers help was never tested: that run was blind
+  ([[iter5-e2-candlewax-null]]).
 - **The lock-in family.** A play adapter cannot be talked out of `commit_play`
   ([[play-adapter-lock-in]]); reflection prompts get re-routed into the tool ritual
   ([[burl-reflection-deafness]]); Burl's own tool requests are nonetheless accurate
@@ -79,13 +83,14 @@ legal rate, retry count, bot-match — later upgraded to oracle regret
 
 ## Adapters
 
-Lineage page: [[burl-adapter-line]] (the chain's full story + comparative table).
+Lineage page: [[burl-adapter-line]] (the chain's full story + comparative table). The first
+four scores are blind runs on ten decisions with two legal plays each, where a coin gets 5.
 
 | Adapter | Result | Page |
 |---|---|---|
 | [[burl-iter0-adapter]] | 60% — learned Layer-1's pathology | [[burl-iter0-eval]] |
 | [[burl-iter1-adapter]] | 80% on 5 completions, 5/10 exhausted | [[burl-iter1-mixed]] |
-| [[iter3-rules-adapter]] | 90% — headline, confounded, never re-run | [[iter3-comparison]] |
+| [[iter3-rules-adapter]] | 90% — the best of some sixteen variants, never re-run | [[iter3-comparison]] |
 | e1-rank16 | 70% — first real preserve-thoughts adapter | [[iter5-e1-rank-sweep]] |
 | run-3b / run-3c / run-4 | preserve-thoughts A/B + plateau; adapters, corpora, evals and the six harvests on the Hub since 2026-10-14 ([texas-42-mk5-research-2026-04-07](https://huggingface.co/datasets/jasonyandell/texas-42-mk5-research-2026-04-07) `belief_trajectory_rollout/`) | [[burl-star-run3]], [[burl-harvest-2]] |
 

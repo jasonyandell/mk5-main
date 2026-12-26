@@ -2,7 +2,7 @@
 title: Tool Orchestration (Burl's core philosophy)
 kind: topic
 first_seen: 2026-04-18
-last_updated: 2026-04-20
+last_updated: 2026-12-26
 status: superseded
 ---
 
@@ -67,7 +67,7 @@ Burl composes three distinct information sources at inference time:
 |---|---|---|
 | `eq_outcome_distribution` | Outcome PDF; now includes candlewax fields | Returns `distribution_shape`, `modes`, `gap_between_modes`, `suggested_counterfactuals`, `spike_drivers`, `sampling_mode` (1efb9c5, 7321952, b0952a2) |
 | `what_would_change_my_mind` | Top-K assumptions that most shift E[Q] of a play | Ranked by \|shift\|; first zero-shot touch after 0/145 `conditional_outcome` streak (7321952) |
-| ~~`conditional_outcome`~~ | ~~Composed Zeb × E[Q]~~ | Zero-shot invisible across 145+ decisions on all models. See [[conditional-outcome-structural-nonuse]] |
+| ~~`conditional_outcome`~~ | ~~Composed Zeb × E[Q]~~ | Never called in 145 decisions, 95 of them Claude's with every reply readable. See [[conditional-outcome-structural-nonuse]] |
 
 **Commit tool:**
 
@@ -93,19 +93,19 @@ Legal-move compliance is a software invariant, not a trained behavior. The engin
 
 ## First results (Moves 3-4)
 
-**Move 3 — XML format** (4b3ba3d): base Gemma 4 E2B, zero fine-tuning, 10 held-out decisions, $0.09. Result: 100% legal, 0 retries, 60% bot-match, 70% K1. The harness design works; XML parsing is clean.
+**Move 3 — XML format** (4b3ba3d): base Gemma 4 E2B, zero fine-tuning, 10 held-out decisions, $0.09. Result: 100% legal, 0 retries, 60% bot-match, 70% K1; each decision has two legal plays, so a coin gets 50%. The harness design works; XML parsing is clean.
 
 But Move 3 also revealed two problems:
 1. Base Gemma only calls `is_legal`. Never reaches for `eq_outcome_distribution` or `conditional_outcome` — the distribution tools that are Burl's whole point. Tool-use breadth: 0 distribution calls across 10 decisions.
 2. 80% of trials hallucinate a fake `play` tool. The XML `<commit>` tag is off Gemma's post-training distribution (4b3ba3d).
 
-**Move 4 R3 spike — native tool-use format** (3781dce): migrated to Gemma's post-trained native `<|tool_call>` format, added `commit_play` as a native tool. Result: 88.9% bot-match, 88.9% K1, `eq_outcome_distribution` called 15 times across 10 decisions, zero hallucinated tools. +28.9pp bot-match over XML path.
+**Move 4 R3 spike — native tool-use format** (3781dce): migrated to Gemma's post-trained native `<|tool_call>` format, added `commit_play` as a native tool. Result: `eq_outcome_distribution` called 15 times across 10 decisions, zero hallucinated tools. It could not read the replies ([[gemma-tool-response-shape]]); its 8 of 9 bot-match against 6 of 10 is within luck.
 
 | Metric | Move 3 XML | Move 4 native |
 |---|---|---|
 | Legal rate | 100% | 100% |
-| Bot-match | 60% | **88.9%** |
-| K1 | 70% | **88.9%** |
+| Bot-match | 6 of 10 | 8 of 9 |
+| K1 | 7 of 10 | 8 of 9 |
 | `eq_outcome_distribution` calls | 0 | 15 |
 | Hallucinated tools | 8 (`play`) | 0 |
 | Cost | $0.09 | $0.16 |
@@ -125,7 +125,7 @@ See [[native-tool-use-format]] (3781dce).
 | Rules knowledge | In weights (flashcards, v1–v10) | In tools (engine is ground truth) |
 | Legality | Trained + K1 grading | Engine retry loop (100% by construction) |
 | Belief about hidden state | In weights (limited) | E[Q] outcome PDF (Zeb parked) |
-| Bot-match | 55% (v10-maskfix) | 88.9% (Move 4 R3 spike, base model) |
+| Bot-match | 55% (v10-maskfix), open play | 8 of 9 decisions with two legal plays (Move 4 R3 spike, base model): a different, easier test |
 | Comprehension eval | 86% (v10-maskfix) | Not the target metric |
 
 Burl and LEM are siblings, not successor/predecessor. LEM ships as a "explain this position" companion artifact; Burl targets "play against AI" mode (burl/OVERVIEW.md @ 8d26e0d).
@@ -142,17 +142,17 @@ Burl and LEM are siblings, not successor/predecessor. LEM ships as a "explain th
 
 Layer 1 (b8116b5) added a full rules primer (1,549 words, 2.7K tokens) and 42-aware framing block to the system prompt. The effect was a two-sided trade (b8116b5, fd6032b):
 
-**Cost:** Bot-match dropped from spike v2's 88.9% to 70%. `eq_outcome_distribution` usage collapsed from 15 calls (on 10 decisions) to 2 calls (on 10 decisions, and only 8 on 50 decisions in Phase 2). Mean tokens per decision: ~16s warm time → ~55-65s. The model spends attention on rules text that the tools were designed to provide.
+**Cost:** `eq_outcome_distribution` usage collapsed from 15 calls (on 10 decisions) to 2 calls (on 10 decisions, and only 8 on 50 decisions in Phase 2). Mean tokens per decision: ~16s warm time → ~55-65s. The model spends attention on rules text that the tools were designed to provide.
 
 **Benefit:** 42-aware vocabulary in traces went from 0 mentions to 5-11 per trace: partner, team, offense/defense, count, bid. STaR needs that vocabulary present in the corpus for it to be distilled into the adapter.
 
 **The trade:** "Primer buys vocabulary; costs tool-use breadth." For STaR corpus harvesting, the vocabulary is load-bearing — without it, the adapter has nothing 42-specific to learn. For pure K1 performance, the primer is a liability. See [[primer-tradeoff]] (b8116b5).
 
-**Phase 4 consequence (789e14d):** iter-0 trained on Phase 2's 50-entry corpus reproduced Layer 1's pathology. The adapter learned "Layer-1 Gemma" baked into weights: `is_legal`-heavy, `eq_outcome_distribution`-shy, primer-contaminated. Bot-match fell to 60% (vs 70% Layer 1, 88.9% spike v2). Next step: trim or remove primer, keep the 42-aware framing block alone, re-harvest (789e14d).
+**Phase 4 consequence (789e14d):** iter-0 trained on Phase 2's 50-entry corpus reproduced Layer 1's pathology. The adapter learned "Layer-1 Gemma" baked into weights: `is_legal`-heavy, `eq_outcome_distribution`-shy, primer-contaminated. Next step: trim or remove primer, keep the 42-aware framing block alone, re-harvest (789e14d).
 
 ## Open questions at this frontier
 
-- Can Gemma 4 E2B tool-use reliably at 2B scale? **Resolved 3781dce**: 88.9% K1 on Move 4 spike. Premise confirmed.
+- Can Gemma 4 E2B tool-use reliably at 2B scale? It calls tools in the right form (3781dce) and, once it can see them, quotes the answers faithfully ([[chat-template-fix-validation]]). Whether it plays better for them was never measured.
 - Is Zeb's 72% belief accuracy useful enough? **Resolved d9baf3b**: Zeb hidden-only is 39%, not 72%. Parked; E[Q] PDF is the belief primitive.
 - Does tool-mediated reasoning transfer to tool-less inference if tool latency becomes prohibitive? Still open — measured via ablation eval. (?)
 - Will STaR iterations teach domain-specific reasoning (partner seat, counts, offense/defense) or will generic card-game reasoning persist? **Partially answered (789e14d)**: iter-0 reproduced Layer-1 pathology; the primer-contaminated corpus prevented learning. With primer trimmed, this remains open. (?)

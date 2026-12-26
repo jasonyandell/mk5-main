@@ -2,7 +2,7 @@
 title: Burl iter-0 LoRA Adapter
 kind: experiment
 first_seen: 2026-04-19
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: superseded
 superseded_by: burl-iter1-adapter
 ---
@@ -45,9 +45,11 @@ See [[burl-iter0-eval]].
 | `eq_outcome_distribution` calls | 15 | 2 | 2 |
 | Legal rate | 100% | 100% | 100% |
 
-Regressed 10pp from Layer 1 and 29pp from spike v2.
+Six of ten, after 7 of 10 and 8 of 9: within luck on decisions with two legal plays each, and all
+three ran without readable tool answers ([[gemma-tool-response-shape]]). What it did carry over is
+Layer 1's tool habits.
 
-## Why it regressed
+## Why it kept them
 
 1. **Corpus shape mirrored Layer 1's pathology.** The 50 K1 wins were harvested from
    Layer 1 (primer+framing base), which was already eq-shy and `is_legal`-heavy. The
@@ -61,7 +63,7 @@ Regressed 10pp from Layer 1 and 29pp from spike v2.
 4. **One catastrophic tail** (decision 6: dom 27 vs bot 9, Δ−24.81) accounts for most of
    the mean regression; without it, iter-0 tracks Layer 1.
 
-Syntax is fine — tool-call format works. This is a judgment regression, not a format one.
+Syntax is fine — tool-call format works.
 
 ## Superseded by
 

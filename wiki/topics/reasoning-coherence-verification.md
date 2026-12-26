@@ -1,8 +1,8 @@
 ---
-title: Reasoning-Coherence Verification (the bottleneck)
+title: Reasoning-Coherence Verification
 kind: topic
 first_seen: 2026-04-19
-last_updated: 2026-04-20
+last_updated: 2026-12-26
 status: superseded
 ---
 
@@ -14,11 +14,11 @@ Reasoning-coherence verification is the act of checking that a model's reasoning
 
 [[burl]] aims to teach tool-orchestrated reasoning via [[star]]. If the training corpus contains traces that are locally fact-correct but globally incoherent — where the model states correct facts and then draws unrelated conclusions — STaR trains the model to reproduce that incoherence. The K1 gate only checks whether the final play was good; it cannot detect whether the reasoning that produced the play was valid (ceca203).
 
-## Identified as the iter-5 bottleneck
+## Named as the bottleneck
 
-The [[candlewax]] E2 null result and the broader pattern of not getting past iter-3-rules 90% both trace back to this gap. The environment-shape levers (candlewax hints, spike_drivers, what_would_change_my_mind) are validated at their firing sites, but the model's policy — breadth-first alternative evaluation rather than depth-probing — persists across training iterations because coherence is not being filtered (ceca203, 0545342).
+The [[candlewax-spike]] named this gap as its blocker when its second STaR round stopped improving (0545342). The model there could read everything it was given, so the worry is a fair one: without coherence verification, more training data may amplify incoherent reasoning instead of correcting it. One plateau does not prove it.
 
-Without coherence verification, adding more training data may amplify existing incoherent reasoning patterns rather than correcting them. This was confirmed in the candlewax spike: STaR iter 2 plateaued without a reasoning verifier (0545342).
+The Gemma runs of iter-5 are not evidence for it. They could not read their tools' answers ([[iter5-e2-candlewax-null]], [[gemma-tool-response-shape]]).
 
 ## Scope and deferral
 

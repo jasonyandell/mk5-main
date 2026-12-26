@@ -2,7 +2,7 @@
 title: "Primer Trade-off: Vocabulary vs Tool-Use Breadth"
 kind: decision
 first_seen: 2026-04-19
-last_updated: 2026-04-19
+last_updated: 2026-12-26
 status: superseded
 ---
 
@@ -12,7 +12,7 @@ Prepending the LEM rules primer + a 42-aware framing block to Burl's prompts:
 
 **Buys:** 42-specific vocabulary in traces. Partner, team, offense/defense, count, bid — 5–11 mentions per trace, up from 0 at spike v2. This vocabulary is critical for [[star]]: the training corpus must contain domain terms for the adapter to internalize them.
 
-**Costs:** bot-match regression (88.9% → 70%), `eq_outcome_distribution` usage collapses (15 → 2 on 10 decisions), prompt size grows 4× (16s → 55–65s warm decision time).
+**Costs:** `eq_outcome_distribution` usage collapses (15 → 2 on 10 decisions), prompt size grows 4× (16s → 55–65s warm decision time). Bot-match went from 8 of 9 to 7 of 10, which is within luck.
 
 ## Why the trade is forced
 

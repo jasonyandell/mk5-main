@@ -2,13 +2,13 @@
 title: "iter-5 E1: LoRA Rank Sweep with Truncation Fixed"
 kind: experiment
 first_seen: 2026-04-19
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
 ## Summary
 
-First real [[preserve-thoughts]] adapter trained with `max_seq_length=4096` (truncation fixed per [[sft-max-seq-length]]). Sweeps LoRA rank 16/64/128 on a 26-row corpus. Rank-16 is the sweet spot; higher rank degrades catastrophically on small corpora.
+First real [[preserve-thoughts]] adapter trained with `max_seq_length=4096` (truncation fixed per [[sft-max-seq-length]]). Sweeps LoRA rank 16/64/128 on a 26-row corpus. Rank 64 and 128 break the model on a corpus this small. Rank 16 does not, and is not shown to improve it: 7 of 10 against the base's 6 of 9, graded blind ([[gemma-tool-response-shape]]) on decisions with two legal plays each, where a coin scores 50%.
 
 ([burl/experiments/iter5_e1_capacity_eval_writeup.md @ ceca203](../sources/ceca203.md))
 
@@ -22,16 +22,16 @@ First real [[preserve-thoughts]] adapter trained with `max_seq_length=4096` (tru
 
 | Variant | Bot-match | Eq-delta | Notes |
 |---|---|---|---|
-| Base Gemma | 66.7% | −3.15 | Zero-shot baseline |
-| rank-16 | **70.0%** | **−2.83** | First real preserve_thoughts adapter |
-| rank-64 | 55.6% | −5.59 | 50% empty-tool-rollout |
+| Base Gemma | 66.7% (6 of 9) | −3.15 | Zero-shot baseline |
+| rank-16 | 70.0% (7 of 10) | −2.83 | First real preserve_thoughts adapter |
+| rank-64 | 55.6% (5 of 9) | −5.59 | 50% empty-tool-rollout |
 | rank-128 | 0.0% | — | 10/10 retry-exhausted; 16K rambling chars/decision |
 
 ## Interpretation
 
-Rank-16 is the sweet spot for a 26-row corpus. Higher rank over-fits/loses tool discipline — dose-response is catastrophic collapse above rank-16, not smooth degradation. MLX-LM lacks gradient clipping; the LR × rank × small-corpus interaction drives the instability. Verified: 147 rows at rank-64 still diverges at LR peak.
+Higher rank over-fits and loses tool discipline on 26 rows: collapse above rank 16, not smooth degradation. MLX-LM lacks gradient clipping; the LR × rank × small-corpus interaction drives the instability. Verified: 147 rows at rank-64 still diverges at LR peak.
 
-The rank-16 improvement (66.7% → 70.0%) is modest but real — the first evidence that preserve_thoughts actually transfers to behavior once thought tokens reach the loss. It does not match iter-3-rules (90%) — next lever is larger corpus at rank-16 (N=100+ rollouts), not more rank.
+The step from 6 of 9 to 7 of 10 is no evidence either way. The first real evidence that preserved thoughts reach behavior is [[burl-star-run3]]. The corpus itself was made blind: in 14 of the 25 examples that print a tool's reply, the model then says it has none. The next lever was a larger corpus at rank 16, not more rank.
 
 ## Reframes
 

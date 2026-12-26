@@ -1,47 +1,46 @@
 ---
-title: "Chat-Template Fix Validation (Burl N=5)"
+title: "The First Sighted Gemma Runs"
 kind: experiment
 first_seen: 2026-04-20
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
 ## Summary
 
-5 held-out trick-6 decisions run with the tool-response shape fix applied ([[gemma-tool-response-shape]]). Base [[gemma-4-e2b]] scores 5/5 bot-match with tool responses now visible. Demonstrates what the model can do when the harness actually works.
+With its tools' answers in the prompt at last ([[gemma-tool-response-shape]]), base [[gemma-4-e2b]] matched the bot on 5 of 5
+held-out trick-6 decisions and quoted the tools' numbers faithfully. Each decision has two legal plays, so a coin goes 5 for 5
+3% of the time, and five decisions leave the rate anywhere from 48% to 100%. The run settled that the model can read a reply. It
+did not settle how well the model plays.
 
 ([burl/wax_museum/ @ 54f7776](../sources/54f7776.md))
 
-## Setup
-
-- **Fix applied:** tool responses packed as `assistant.tool_responses=[{name, response}]` instead of `role="tool"` messages
-- **Models tested:** base [[gemma-4-e2b]] (no adapter); Qwen 3.6-35B-A3B-4bit
-- **Eval set:** N=5 held-out trick-6 decisions
-
 ## Results
 
-| Model | Bot-match | Notes |
+| Model | Matched the bot | What it did with the replies |
 |---|---|---|
-| Base Gemma 4 E2B | **5/5** | Faithful numeric quoting; pivot quoted verbatim from tool response |
-| Qwen 3.6-35B-A3B-4bit | — | 6K-token `<think>` blocks deriving 42 rules from scratch; different behavior |
+| Base Gemma 4 E2B | 5 of 5 | quoted the numbers faithfully, and the pivot word for word |
+| Qwen 3.6-35B-A3B-4bit | — | 6K-token `<think>` blocks deriving the rules of 42 from scratch |
 
-## Significance
+## The larger look
 
-5/5 bot-match from base Gemma with working tools is the clearest evidence that the [[burl]] premise holds — a 2B model can reason effectively about Texas 42 when it can actually see tool outputs. Every prior measurement ([[burl-move3-base]], [[burl-move4-native-spike]], all STaR iterations) was confounded by invisible tool responses.
+The harvests of 24 and 25 April ([[burl-2000-harvest]]) are base Gemma, sighted, on 2,560 decisions in the [[wax-museum]]. It says it
+has no answer in under 1% of them, against 61% in the blind runs of 19 April. How it played, where it committed on its own and at
+least a point was at stake:
 
-The [[iter3-rules-adapter]]'s 90% result remains impressive but now needs reframing: it was achieving near-90% under zero tool-input conditions, not under full tool orchestration. What LoRA learned under the confound is unclear — pattern-match on prompt shape, or genuine tool-orchestration reasoning?
+| Harvest | legal plays | picked the best play | a uniform pick |
+|---|---|---|---|
+| 24 April | two | 32 of 64, 50% [38, 62] | 50% |
+| 24 April | three or more | 47 of 118, 40% [31, 49] | 23% |
+| 25 April | two | 94 of 204, 46% [39, 53] | 50% |
+| 25 April | three or more | 147 of 359, 41% [36, 46] | 23% |
 
-## Open question at this frontier — never answered
+It beats a uniform pick where there are three plays or more, and plays like a coin where there are two. There is no blind run on the
+same positions, so what reading the answers is worth to this model was never measured. ([script and output](https://huggingface.co/datasets/jasonyandell/texas-42-mk5-research-2026-04-07/tree/main/burl-native-loop))
 
-Does iter-3-rules adapter behavior change under the fix? Re-running with working tool responses would decompose "LoRA learned tool orchestration" from "LoRA learned to pattern-match without tool input."
+## Never run
 
-**This question was never resolved.** No re-run appears anywhere in the [[burl]]
-family (checked across all evidence chunks). [[iter3-rules-adapter]]
-(`last_updated: dbadb5f`, predating this page's `54f7776` fix) was never revised to
-carry this caveat until the era-6 audit (2026-07-06) added it directly. The project's
-single headline validated result — 90% bot-match — was measured with the model's
-tool outputs silently invisible to it, and the project never re-ran it after fixing
-that bug 17 commits (one day) later.
+[[iter3-rules-adapter]] with visible answers. Its 90% was measured blind.
 
 ## Related pages
 

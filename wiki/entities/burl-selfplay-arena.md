@@ -2,7 +2,7 @@
 title: Burl Self-Play Arena (4-Claude orchestrator)
 kind: entity
 first_seen: 2026-04-19
-last_updated: 2026-04-19
+last_updated: 2026-12-26
 status: retired
 ---
 
@@ -45,9 +45,9 @@ Tool-use efficiency delta (same 28 decisions):
 
 ## conditional_outcome structural finding
 
-Across 145+ decisions spanning single-decision Haiku, single-decision Opus, Haiku full game,
-and Opus full game, no model has ever called `conditional_outcome` zero-shot. This is the
-4th observation of the pattern. See [[conditional-outcome-structural-nonuse]].
+Across 95 decisions (single-decision runs of Haiku and Opus and these two games) Claude never
+called `conditional_outcome`, with every tool reply readable. See
+[[conditional-outcome-structural-nonuse]].
 (commit messages @ 35c75ff, 39aafaf)
 
 ## Status

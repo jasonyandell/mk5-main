@@ -2,7 +2,7 @@
 title: "The Wall: A Biography"
 kind: trail
 first_seen: 2026-07-06
-last_updated: 2026-10-09
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -137,8 +137,9 @@ instrumental insight, not a goal-change. The goal never moved.
 oracle, and what is the plan that lets them beat it?** Five consumer
 hypotheses, run in sequence, each honestly graded: LEM (a phone-class LLM
 learns and narrates the game — closed clean at 86% comprehension, 55/100
-bot-match, a STaR/capacity ceiling), Burl (LLM-as-tool-user — one real win at
-90% bot-match via [[rules-as-tools]], null on policy against E[Q]),
+bot-match, a STaR/capacity ceiling), Burl (LLM-as-tool-user — null on policy
+against E[Q]; its best score, 90% bot-match via [[rules-as-tools]], came from a loop
+that hid every tool's answer ([[gemma-tool-response-shape]])),
 [[gus|Gus]] (distill the oracle into a fast student — best-known student at
 0.551 regret / 76.07% bot-match, every depth-1 look-ahead variant lost to
 direct π_me), [[w42|W42]] (grade the family canon, Roberson's *Winning 42*,
@@ -306,12 +307,13 @@ answering "what next"; its terse decision-support form is
   correctly diagnosed as STaR/capacity, not gradients. Closed clean, handed
   off. (be7efc4.)
 - **RULED OUT (at this scale): tool-using LLM as a policy that beats the
-  lookup.** [[burl|Burl]] validated the tool surface —
-  [[iter3-rules-adapter]], 90% bot-match via rules-as-tools — and graded null
-  on policy against E[Q]. *"A reasoner that can look things up is not yet a
+  lookup.** [[burl|Burl]] built the tool surface and graded null on policy
+  against E[Q]: with every answer readable, its best adapter disagreed with the bot
+  187 times in 560 and lost 165 of them ([[burl-star-run3]]). *"A reasoner that can look things up is not yet a
   reasoner that out-plays the lookup."* Zero `burl/` commits since 2026-05-07.
-- **RULED IN: rules-as-tools over rules-in-weights.** The one validated Burl
-  win; the adapter chain's terminal lesson. (dbadb5f; [[rules-as-tools]].)
+- **NEVER TESTED: rules-as-tools over rules-in-weights.** [[iter3-rules-adapter]]
+  learned to ask for more rules and matched the bot on 9 of 10, but it could not read
+  one answer. (dbadb5f; [[rules-as-tools]], [[gemma-tool-response-shape]].)
 - **FLAGGED, PRE-REGISTERED, THEN WALKED INTO: self-fed traces plateau.**
   *"LLMs actually get dumber when fed their own content back. How is the
   contradiction resolved?"* (2026-04-04, left open) — then STaR went 30% →
@@ -613,7 +615,7 @@ Here is the frontier, precisely, as of HEAD `afd4802`.
 **The champion is unchanged.** [[expected-q-value|E[Q]]] n=10 — the noisy
 mean over ten exact double-dummy worlds, evaluated per move — is undefeated at
 pure play against every learned challenger since [[zeb|Zeb]]: Zeb (Elo 1579
-vs 1600, neck-and-neck, never past), [[burl|Burl]] (tool surface validated,
+vs 1600, neck-and-neck, never past), [[burl|Burl]] (tool surface built,
 policy null), [[gus|Gus]] (best fast student at 0.551 regret, every look-ahead
 variant lost to its own direct policy head), and now [[w42-jud-v1|jud v1]]'s
 play half. It has no plan, no strategy, no feel. It computes p(make) and EV

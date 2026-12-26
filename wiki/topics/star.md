@@ -2,7 +2,7 @@
 title: STaR — Self-Taught Reasoner
 kind: topic
 first_seen: 2026-04-09
-last_updated: 2026-04-26
+last_updated: 2026-12-26
 status: superseded
 ---
 
@@ -158,7 +158,7 @@ Peak 48% at iter-2 is a new high water mark (previously 42% on v1, 46% on Kerry)
 | `eq_outcome_distribution` calls / 10 decisions | 15 | 2 | 2 |
 | Legal rate | 100% | 100% | 100% |
 
-iter-0 did not improve on Layer 1; it reproduced Layer 1's pathology in the adapter weights. Root cause: Phase 2's K1-win corpus was harvested from the primer+framing base, which was already `eq_outcome_distribution`-shy and `is_legal`-heavy. STaR baked in those habits rather than correcting them (789e14d).
+All three were graded on ten decisions with two legal plays each, where a coin gets 50%, and none could read its tools' answers ([[gemma-tool-response-shape]]), so the scores do not rank them. The tool counts do say something: iter-0 reproduced Layer 1's habits in the adapter weights. Root cause: Phase 2's K1-win corpus was harvested from the primer+framing base, which was already `eq_outcome_distribution`-shy and `is_legal`-heavy. STaR baked in those habits rather than correcting them (789e14d).
 
 **Implication:** STaR on Burl needs a corpus where the WINNING traces are tool-use-broad. If the rollout policy itself is tool-use-narrow, the K1 wins will be narrow too — and STaR amplifies what wins. Planned fix: strip the primer, keep the framing block, re-harvest with the lighter prompt (789e14d). See [[tool-orchestration]] "Primer trade-off" section.
 

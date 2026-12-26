@@ -2,13 +2,13 @@
 title: "Opus vs Haiku: Head-to-Head Seed 900010"
 kind: experiment
 first_seen: 2026-04-19
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
 ## Summary
 
-[[burl-selfplay-arena]] head-to-head on seed 900010. Same deal (bad for team 0), same declaration. Opus salvages 7 points where Haiku was shut out. Opus shows better decision quality AND better tool-use economy at 6.5× the cost.
+[[burl-selfplay-arena]] head-to-head on seed 900010. Same deal (bad for team 0), same declaration. Opus salvages 7 points where Haiku was shut out, with better tool-use economy, at 6.6× the cost. One deal: a direction, not a rate. Both models could read their tools' replies.
 
 ([burl/selfplay/arena.py @ 39aafaf](../sources/39aafaf.md))
 
@@ -34,7 +34,7 @@ Haiku re-queries system-prompt facts on every turn (`trump_declared` 24×); Opus
 
 ## Significance
 
-Confirms Opus's decision quality advantage on bad deals. The `conditional_outcome=0` finding is the session's cleanest single datum: across 145+ decisions and every model tested (base Gemma, Haiku, Opus), no model reaches for the counterfactual tool zero-shot. STaR must synthesize demos to enable this behavior. See [[conditional-outcome-structural-nonuse]].
+Neither model called `conditional_outcome` in these 56 decisions. With the single-decision runs that makes 0 of 95 for Claude, every reply readable: see [[conditional-outcome-structural-nonuse]].
 
 ## Related pages
 

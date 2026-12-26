@@ -2,13 +2,15 @@
 title: "Phase 1: Primer + 42-Aware Framing"
 kind: experiment
 first_seen: 2026-04-19
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
 ## Summary
 
-Layer 1 of Burl's STaR substrate. The rules primer + a 42-aware framing block are prepended to every Burl decision prompt. Bot-match regresses 18.9pp from the spike, but 42-specific vocabulary appears in traces for the first time — providing the domain substrate [[star]] needs to train on.
+Layer 1 of Burl's STaR substrate. The rules primer + a 42-aware framing block are prepended to every Burl decision prompt. 42-specific vocabulary appears in traces for the first time, the domain substrate [[star]] needs to train on, and calls to the outcome tool fall from 15 to 2. Bot-match goes from 8 of 9 to 7 of 10.
+
+The model could not read its tools' answers in this run ([[gemma-tool-response-shape]]), and each decision has two legal plays, so a coin scores 50%. The scores here are within luck of a coin and of each other; the counts of tools called and words used are not affected.
 
 ([SPIKE_REPORT.md @ b8116b5](../sources/b8116b5.md))
 

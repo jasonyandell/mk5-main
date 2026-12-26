@@ -2,13 +2,15 @@
 title: Burl Move 3 — Base Gemma 4 E2B Baseline
 kind: experiment
 first_seen: 2026-04-19
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
 ## Summary
 
-Base [[gemma-4-e2b]] (no fine-tuning) on Burl's XML tool-call harness, evaluated on 10 held-out trick-6 decisions. The premise survives: a 2B model plays legally at 70% K1 via tool-use, zero training required. But tool-use breadth (the key Burl differentiator) does not emerge spontaneously on XML.
+Base [[gemma-4-e2b]] (no fine-tuning) on Burl's XML tool-call harness, evaluated on 10 held-out trick-6 decisions. It played legally every time with no training, and called only `is_legal`: tool-use breadth, the point of Burl, does not appear on XML. It matched the bot on 6 of 10. Each decision has two legal plays, so a coin matches 5, and the score says nothing yet about how well it plays.
+
+Its tools' replies were visible: the XML loop sends them as text in the user message, which Gemma's template prints ([[gemma-tool-response-shape]]).
 
 ([burl/eval/run_move3.py @ 4b3ba3d](../sources/4b3ba3d.md))
 
@@ -44,7 +46,7 @@ Fake `play` tool hallucinated in 80% of trials. Harmless (commit still lands via
 
 ## Significance
 
-Premise survives: base 2B model plays legally at 70% K1 with no fine-tuning. But the tool-use BREADTH that is Burl's whole point — querying `eq_outcome_distribution`, incorporating beliefs about hidden state — does not emerge spontaneously on XML format. This motivates [[burl-move4-native-spike]]: the harness format, not the model, is the bottleneck.
+The harness works end to end. The tool-use BREADTH that is Burl's whole point — querying `eq_outcome_distribution`, incorporating beliefs about hidden state — does not emerge on XML format. This motivates [[burl-move4-native-spike]], where the model's own format brings it out.
 
 ## Related pages
 

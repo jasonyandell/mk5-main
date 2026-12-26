@@ -2,7 +2,7 @@
 title: Candlewax (bimodal/multimodal outcome distributions)
 kind: topic
 first_seen: 2026-04-19
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -18,7 +18,7 @@ The `eq_outcome_distribution` tool surfaces bimodality explicitly via four field
 - `modes`: list of `{center, mass}` per peak
 - `gap_between_modes`: float quantifying separation
 
-In the E3 rollout set (N=500 decisions, 98 `eq_outcome_distribution` calls), 74 returned non-unimodal shapes; 53 had mixed-mode geometry (ceca203).
+In the E3 rollouts (291 decisions, 98 `eq_outcome_distribution` calls), 74 returned non-unimodal shapes; 53 had mixed-mode geometry (ceca203).
 
 The browser visualizer runbook [[eq-browser-visualizers]] is the visual companion:
 `eq_pdf_discs.html` shows the 85-bin PDF shape and win-threshold mass for each
@@ -35,11 +35,9 @@ Three tools make candlewax distributions actionable for [[burl]]:
 
 **`what_would_change_my_mind`** — meta-tool. Returns the top-K unseen-world assumptions that most shift E[Q] of a given play, ranked by |shift|. Surfaces probe candidates directly rather than requiring the model to formulate them from the bimodal hint (7321952).
 
-## Iter-5 E2 null finding
+## Do legible fields change play? Not known
 
-Surfacing bimodality legibly at the tool surface did not change model behavior. In live rollout (base Gemma, N=500, trimmed primer), the model's natural policy remained breadth-first alternative-play evaluation — it would consider `conditional_outcome` in thought prose, then decline in favor of trying another play. The environment-shape lever is validated at its firing site; the blocker is Gemma's policy, not the tool design (ceca203).
-
-This is the candlewax E2 null result. See [[iter5-e2-candlewax-null]] (ceca203).
+The live runs that asked could not answer: base Gemma never saw the fields, because its loop dropped every tool reply. Handed one such reply directly, it called `conditional_outcome` at once and quoted the suggestion. See [[iter5-e2-candlewax-null]] (ceca203).
 
 ## Candlewax spike (multimodal investigation)
 
@@ -73,7 +71,7 @@ structure. Distilling doesn't answer that; it makes the unanswered question run 
 (measured: the Feb 2026 [[full-teacher-eq-experiment|full-teacher capacity-ceiling null]],
 `6081420`). Every era since
 is a successive consumer hypothesis: LLM-as-reasoner (retired, 0545342), this page's
-tool surface (tool validated, policy null), the Lens v1 utilities (EV least-dishonest
+tool surface (never tested: the model could not see it), the Lens v1 utilities (EV least-dishonest
 in aggregate — [[w42-lens-v1-utility-head-to-head]], which needs reading *against* this
 page: EV wins on aggregate while the per-decision candlewax states are exactly where it
 hides risk), [[rank-vs-price]] (route by consumer: play tolerates collapse, bids do

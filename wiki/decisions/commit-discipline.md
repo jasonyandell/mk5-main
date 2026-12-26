@@ -2,12 +2,12 @@
 title: Commit Discipline (primer as behavioral scaffold)
 kind: decision
 first_seen: 2026-04-19
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: superseded
 ---
 
 > **Superseded by [[iter3-rules-adapter]]** (dbadb5f) — the [[rules-as-tools]] approach
-> (no primer, rules content made callable) shipped at 90% bot-match / 0 retry-exhausted,
+> (no primer, rules content made callable) shipped with 0 retry-exhausted,
 > replacing primer-as-behavioral-scaffold. Detail below.
 
 ## Observation
@@ -28,7 +28,7 @@ Three candidate mitigations:
 3. **Drop primer, rely on tool schema + protocol** — re-harvest from spike v2 prompt shape (no framing, no primer). Would need explicit `max_turns` limit.
 
 **Resolved the following week**: [[iter3-rules-adapter]] (dbadb5f) shipped option 3's
-spirit — rules-as-tools, no primer — at 90% bot-match / 0 retry-exhausted. See
+spirit — rules-as-tools, no primer — with 0 retry-exhausted. See
 [[rules-as-tools]].
 
 ## Generalizable principle

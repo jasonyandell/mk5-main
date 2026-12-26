@@ -2,13 +2,15 @@
 title: "Burl iter-1: Trimmed Primer, Mixed Result"
 kind: experiment
 first_seen: 2026-04-19
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
 ## Summary
 
-Full second STaR iteration on [[burl]]. Trimmed the LEM primer from 1549 → ~400 words, ran N=30 corpus rollout, SFT → [[burl-iter1-adapter]], evaluated on the same 10 held-out decisions. Mixed signal: 5/10 retry-exhausted, but the 5 that completed hit 80% bot-match and mean E[Q] delta within 1pp of spike v2. Meaningful scientific finding; not a ship-ready adapter.
+Full second STaR iteration on [[burl]]. Trimmed the LEM primer from 1549 → ~400 words, ran N=30 corpus rollout, SFT → [[burl-iter1-adapter]], evaluated on the same 10 held-out decisions. The clear signal is commit discipline: 5/10 retry-exhausted. The 5 that completed matched the bot 4 times.
+
+The model could not read its tools' answers in this run ([[gemma-tool-response-shape]]), and each decision has two legal plays, so a coin scores 50%. The scores here are within luck of a coin and of each other; the counts of tools called and words used are not affected.
 
 ([SPIKE_REPORT.md @ 09b841e](../sources/09b841e.md))
 

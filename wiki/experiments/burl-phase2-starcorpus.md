@@ -2,13 +2,13 @@
 title: "Phase 2: STaR Corpus (N=50)"
 kind: experiment
 first_seen: 2026-04-19
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
 ## Summary
 
-Layer-1 endpoint rolled over N=50 held-out decisions to produce Burl's first STaR training corpus. 54% K1 pass rate. 100% rationalization convergence — which is suspicious. First real STaR corpus for Burl, but the rationalizations are cheap: Gemma restates the hint rather than deriving it.
+Layer-1 endpoint rolled over N=50 held-out decisions to produce Burl's first STaR training corpus. 27 of 50 pass K1, which is what a coin does on decisions with two legal plays, and the model could not read its tools' answers ([[gemma-tool-response-shape]]). 100% rationalization convergence — which is suspicious. First real STaR corpus for Burl, but the rationalizations are cheap: Gemma restates the hint rather than deriving it.
 
 ([burl/eval/run_move4_star_rollout.py @ fd6032b](../sources/fd6032b.md))
 

@@ -2,7 +2,7 @@
 title: Native Tool-Use Format (not XML)
 kind: decision
 first_seen: 2026-04-19
-last_updated: 2026-04-19
+last_updated: 2026-12-26
 status: superseded
 ---
 
@@ -18,7 +18,7 @@ Burl's harness emits tool calls in Gemma's native `<|tool_call>` format (driven 
 - Hallucinates a fake `play` tool in 80% of trials
 - Expresses commits as `<|tool_call>` envelopes even when XML is expected
 
-When allowed to use native format (`tools=[...]` via chat template), the full tool surface activates: `eq_outcome_distribution` called 15×, `trump_declared` called 9×, zero hallucinations. Bot-match moves from 60% to 88.9% on the same 10 decisions.
+When allowed to use native format (`tools=[...]` via chat template), the full tool surface activates: `eq_outcome_distribution` called 15×, `trump_declared` called 9×, zero hallucinations. (Bot-match was 8 of 9 finished against 6 of 10, a gap within luck, and the native run could not read its tools' answers: [[gemma-tool-response-shape]].)
 
 See [[burl-move4-native-spike]] for the full comparison.
 
@@ -26,7 +26,7 @@ See [[burl-move4-native-spike]] for the full comparison.
 
 - `burl/modal/gemma_serve_native.py` — `skip_special_tokens=False` so `<|tool_call>` reaches the parser
 - `burl/harness/agent_runner_native.py` — passes `tools=[...]` via chat template, includes `commit_play` schema
-- `burl/harness/tool_loop_native.py` — `commit_play` sieve, native `<|tool_call>` parser
+- `burl/harness/tool_loop_native.py` — `commit_play` sieve, native `<|tool_call>` parser; each turn goes back as structured `tool_calls` with its replies
 
 XML path (`gemma_serve.py`, `agent_runner.py`, `tool_loop.py`) is untouched — strictly additive.
 

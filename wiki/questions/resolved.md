@@ -64,7 +64,7 @@ Format:
 - **Q:** Will tool-use let a 2B-class model play competently without the comprehension curriculum LEM required?
   - Raised: `8d26e0d` ([[8d26e0d]])
   - Resolved: `3781dce` ([[3781dce]]) — partial
-  - Answer: Yes on 10-decision eval: 70% K1 base (XML), 88.9% K1 native. Burl premise survives first contact. Needs larger eval before declaring full competency.
+  - Answer: Not shown. It plays legally and calls tools in the right form. On ten decisions with two legal plays each it matched the bot 6 times (XML) and 8 of 9 (native, unable to read its tools' answers); a coin gets 5 of 10. With readable answers its best adapter lost most of its disagreements with the bot ([[burl-star-run3]]).
 
 - **Q:** Is retry-on-illegal cheap enough in practice to be Burl's error-correction strategy?
   - Raised: `8d26e0d` ([[8d26e0d]])
@@ -79,12 +79,12 @@ Format:
 - **Q:** Does the primer tradeoff (commit discipline vs eq-shy) have a clean resolution?
   - Raised: implicitly at `09b841e` (B4 iter-1 mixed — commit discipline lost with trimmed primer)
   - Resolved: `dbadb5f` ([[dbadb5f]])
-  - Answer: Yes. Rules-as-tools + no primer → 90% bot-match and 0 retry-exhausted. Tools cover rules; primer is not needed and actively harmful. Full primer → 70%.
+  - Answer: Yes for commit discipline: rules-as-tools + no primer → 0 retry-exhausted. Whether the tools' answers cover for the primer's rules is untested, since the model could not read them ([[gemma-tool-response-shape]]).
 
 - **Q:** Will native tool-use + rules-as-tools hit the Burl performance target?
   - Raised: implicitly at `b8116b5` (B3 iter-0 pipeline — target was to exceed the 88.9% spike baseline systematically)
   - Resolved: `dbadb5f` ([[dbadb5f]])
-  - Answer: Yes on 10-decision eval: 90% bot-match, 0 retry-exhausted, 100% first-legal. Needs larger eval to confirm at scale.
+  - Answer: 9 of 10 bot-match, 0 retry-exhausted, 100% first-legal, graded blind, and the best of some sixteen variants on the same ten decisions. Never confirmed on more ([[iter3-rules-adapter]]).
 
 - **Q:** When do `SystemSet` / `AdvertisedSet` Move kinds land in burl-lab's `core/transcript.py`, and does `state.json` get fully dropped at that point or does any read path linger?
   - Raised: 2026-05-02 (burl-lab server end-to-end milestone)
@@ -153,8 +153,8 @@ Format:
 
 - **Q:** Does the model use conditional_outcome when tool responses are actually visible (post chat-template fix)?
   - Raised: `54f7776` ([[54f7776]])
-  - Context: The original 0/145 calls finding was a chat-template confound — tool responses were silently dropped. Whether the model calls conditional_outcome in a correctly wired environment is now genuinely unknown.
-  - Resolved: 2026-07-13 — closed by pivot (never answered); Burl's tool-orchestration line was superseded by [[jud]]'s pure-NN direction, so the corrected-harness re-test never ran (see [[conditional-outcome-structural-nonuse]]).
+  - Context: Of the 145 decisions without a call, 95 were Haiku's and Opus's, who could read every reply; 50 were blind Gemma's.
+  - Resolved: for Claude, no: 0 of 95. For Gemma, one hand-placed reply drew the call at once ([[iter5-e2-candlewax-null]]), and no sighted run ever had the tool on its menu; Burl's tool-orchestration line was superseded by [[jud]] (see [[conditional-outcome-structural-nonuse]]).
 
 - **Q:** Does v2's residual −2.4pp gap on `BURL_BREAKS_CONSENSUS` (vs sequential 560) reflect real batched-mode policy drift or sampling noise?
   - Raised: `063fcac` ([[063fcac]])
