@@ -2,10 +2,9 @@
 + final-layer CLS attention for the current decision state.
 
 This is the Gus<->Burl bridge: instead of Burl sampling worlds to guess
-opponents' hands, it reads Gus's calibrated belief head directly. Gus's
-belief is at the Bayes ceiling on the corpus (see
-wiki/topics/belief-bayes-ceiling.md) — so this trajectory is as good as any
-oracle-free belief can be.
+opponents' hands, it reads Gus's calibrated belief head directly. That
+head places about as many hidden dominoes as the rules alone do, and a reader of
+the plays does better (wiki/topics/belief-bayes-ceiling.md).
 
 Return shape is LLM-legible:
   - posterior_by_domino:      per-unseen 3-way posterior + entropy + argmax

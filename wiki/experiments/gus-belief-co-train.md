@@ -2,30 +2,27 @@
 title: Gus Belief Co-Train + q-bootstrap-belief Mode (§21)
 kind: experiment
 first_seen: 2026-04-22
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
 ## Summary
 
-Two findings from §21: (1) belief top-1 is at the Bayes ceiling (39.184%) — the signal
-simply isn't there at early decisions; (2) joint co-training belief + world_encoder +
+Two findings from §21: (1) belief top-1 equals what the rules alone say (39.184%), which
+§21 took for a ceiling and is not one ([[belief-bayes-ceiling]]); (2) joint co-training belief + world_encoder +
 Q_head with distribution target slightly worsens q-bootstrap regret; but sampling worlds
 from belief at inference (q-bootstrap-belief) gives 0.655 — the closest any look-ahead
 has come to the 0.551 direct baseline. (commit messages @ 548d32a, cf8ff79)
 
-## Belief at Bayes ceiling (§21 — 548d32a)
+## Belief at the rules-only line (§21 — 548d32a)
 
-Computed Bayes-optimal belief top-1 from the oracle's own sampled worlds on `corpus_eval_20.pt`:
+The argmax of the oracle's own sampled worlds on `corpus_eval_20.pt` names **39.184%** of the
+hidden dominoes, and Gus v3's belief head names the same 39.184% there. The commit read that
+as a head at its theoretical maximum. The worlds are uniform over the deals the rules allow,
+so the number is what the rules alone say. On 200 fresh deals a reader of the plays passes it
+by 3.6 points and Gus is 2.1 below it ([[gus-clean-deck-2026-12-26]]).
 
-**Bayes ceiling: 39.184%**
-
-Gus v3 belief head is at ~38-39% per §6 — within noise of the theoretical maximum.
-The cause is not architecture or capacity: at decision_idx 0-5, belief is ~33% (pure
-prior) because the hidden information simply hasn't been revealed yet. Top-1 accuracy
-is solved. (commit message @ 548d32a)
-
-**Reorientation**: the remaining lever is posterior *shape* (calibration), not top-1
+**Reorientation taken in April**: work on posterior *shape* (calibration), not top-1
 accuracy. §15 showed distribution-target training closes 47% of the KL gap. The open
 loop is co-training belief + world_encoder + Q_head jointly so that better calibration
 propagates to look-ahead value estimates.
@@ -73,8 +70,8 @@ authoritative for this experiment.
 
 ## §22 — "What you do past belief"
 
-With belief at the Bayes ceiling, the remaining 42-craft is about acting well given
-unresolvable uncertainty. §22 identifies extractable analytics from the existing corpus
+With belief taken to be at its limit, §22 asked what 42-craft remains: acting well given
+uncertainty that will not resolve. §22 identifies extractable analytics from the existing corpus
 (outcome-variance, action-choice fragility, belief-limited high-impact decisions) and the
 research question: π_me commits to one meta-strategy ("play for the mode of the marginal")
 where humans use several (mode, signal, hedge, gamble). A richer student could output a

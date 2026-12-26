@@ -1,8 +1,7 @@
 """Engine-computed auction features for the belief head (rung #24).
 
-The play-evidence belief head sits at its Bayes ceiling (~39% ≈ chance) because
-play alone is a weak signal early in a hand (rung #25's measured null). The
-auction carries the missing information: a seat that *won the bid at 35 declaring
+The play-evidence belief head names about as many hidden dominoes as the rules
+alone allow (~40%; chance is 33%). The auction is news of another kind: a seat that *won the bid at 35 declaring
 fours* almost certainly holds fours-trump strength, which sharpens the posterior
 over where its dominoes are — before a single trick is played.
 

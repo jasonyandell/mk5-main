@@ -2,7 +2,7 @@
 title: Belief-Weighted Jud MCTS
 kind: topic
 first_seen: 2026-07-12
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -37,10 +37,11 @@ sweep did not:
   root action and world;
 - it can carry a continuation beyond the current trick.
 
-The project has also shown bounded positive value from belief-sampled
-aggregation: [[gus-qmean-router]] reduced held-out regret when a Q-mean second
-opinion was used selectively. That result does not establish MCTS, but it keeps
-belief-weighted candidate generation in the positive evidence ledger.
+Belief-sampled aggregation has no standing positive result. [[gus-qmean-router]]'s
+selective second opinion cut regret on April's 20 games and saves nothing on 200
+fresh deals. The belief itself can be better than Gus's: a reader of the plays
+names 3.6 points more hidden dominoes than the rules alone
+([[gus-clean-deck-2026-12-26]]).
 
 ## The decisive fork — what identifies a tree node?
 

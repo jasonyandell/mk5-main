@@ -2,7 +2,7 @@
 title: Partnership Value
 kind: topic
 first_seen: 2026-07-11
-last_updated: 2026-07-12
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -26,7 +26,7 @@ cohorts, so this quantity has not yet been measured.
 
 | dimension | meaning | surviving evidence | required observation |
 |---|---|---|---|
-| Uncertainty | Posterior shape, outcome variance, and action fragility under hidden worlds. It is not itself coordination. | [[belief-bayes-ceiling]] places top-1 belief near its consistency-information ceiling; [[gus-drama-atlas]] finds 26.2% foggy-fragile decisions and localizes most drama to leads. | Calibrated posterior and per-world action consequences before and after public evidence. |
+| Uncertainty | Posterior shape, outcome variance, and action fragility under hidden worlds. It is not itself coordination. | The rules alone name about 40% of hidden dominoes and the plays 3.6 points more ([[belief-bayes-ceiling]]); [[gus-drama-atlas]] finds 26.2% foggy-fragile decisions and localizes most drama to leads. | Calibrated posterior and per-world action consequences before and after public evidence. |
 | Role and order | Bidder, partner, left/right setter, leader/follower/closer, and auction position change the meaning of the same tile. | [[w42-phase2-seat-position-strategy-map]] maps distinct role lenses; removing sequence/seat erased most of the joined W42 gain in [[w42-phase3-joined-claim-row-model-table]]. | Role-composed strata and counterfactual seat/order controls, not raw seat tokens alone. |
 | Partner coordination | Familiar policies make actions mutually legible: a partner can infer likely holdings, priorities, or continuation from how the other partner tends to play. Explicit conventions are one sparse subset, not the whole phenomenon. | Partner-legibility proxies are directional but underpowered; partner-fit residual is design-only in [[w42-style-partnership-concept-buckets]]. | Fixed-versus-shuffled partner marks remain the defining outcome for a partnership-value claim. |
 | Action-derived inference | Voluntary choices change holding or intent likelihoods beyond hard consistency, legal follow, and void evidence. The action may reveal information without having been chosen to send it. | [[w42-book-second-pass]] supplies explicit choice-to-holding hypotheses; auction actions improved [[gus|Gus]] belief in [[w42-champion-auction-belief]]. | Actor-policy likelihood and posterior change are not yet retained by the live harness. |

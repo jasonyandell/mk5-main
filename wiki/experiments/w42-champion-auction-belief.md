@@ -4,7 +4,7 @@ kind: experiment
 status: complete
 task_id: champion-24-auction-belief
 first_seen: 2026-06-13
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 ---
 
 # w42-champion-auction-belief
@@ -57,8 +57,9 @@ This is the first *measured win* in the champion's heavy-training frontier (#24/
 Corpus-level mean **+2.59pp**, 95% CI [+1.41, +3.76] (n=3 corpora); **11/11** corpus×seed
 deltas positive (min +1.41pp). The auction student is also strikingly *consistent* (47.0–47.5%,
 σ≈0.2) where the voids control wanders more (σ≈0.66) — the auction stabilizes belief as well as
-raising it. Both sit well above the play-evidence [[belief-bayes-ceiling]] (~39%), because the
-corpus is oracle-played and voids-aware; the auction adds on top of that.
+raising it. Both sit well above the ~40% the rules alone name on Gus's corpus ([[belief-bayes-ceiling]]).
+This corpus's own line was never measured, so how much of the gap is reading plays is not
+known; the auction adds on top of it.
 
 **Capacity control (decisive):** a *shuffled-auction* arm — the auction student with its
 auction feature sourced from a different game (same BidsEncoder, real feature distribution,
@@ -108,6 +109,6 @@ oracle-play arena. The negative arena result is not a shortfall; it is the same 
 ## Links
 
 - [[jud]] — the player; [[champion-ladder]] — rungs #24 (belief v2) and #26 (self-play bridge)
-- [[belief-bayes-ceiling]] — the ~39% play-evidence ceiling the auction beats
+- [[belief-bayes-ceiling]] — what the rules alone name, ~40%
 - [[arena]] — the marks A/B (null, #25-consistent)
 - [[gus]] — the belief head this conditions

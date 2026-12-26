@@ -2,7 +2,7 @@
 title: Otis Phase R — the clean deck (corpus regen on Vast)
 kind: experiment
 first_seen: 2026-07-15
-last_updated: 2026-07-15
+last_updated: 2026-12-26
 status: complete
 ---
 
@@ -98,8 +98,9 @@ contamination and the #51 mix defect, one instrument, both directions.
 eval corpus: **40.119%** top-1 (was 39.184% contaminated) — inside the
 registered band, direction confirmed, biggest per-d_idx gains early-mid
 hand. The proxy prior (39.949%) was calibrated to within 0.17pp. The old
-number was not the game's information ceiling; it was the ceiling measured
-through a corrupted posterior.
+number was the line measured through a corrupted posterior. Neither is an
+information ceiling: both are what the rules alone say, and a reader of the
+plays passes the line by 3.6 points ([[gus-clean-deck-2026-12-26]]).
 
 ### The referee crash that wasn't a verdict (2026-07-15)
 

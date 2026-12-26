@@ -1,69 +1,55 @@
 ---
-title: Belief Bayes Ceiling
+title: Belief from the rules alone (the old "Bayes ceiling")
 kind: topic
 first_seen: 2026-04-22
-last_updated: 2026-07-15
+last_updated: 2026-12-26
 status: complete
 ---
 
 ## The finding
 
-Gus's belief head has reached the Bayesian optimum for top-1 accuracy given the available information. `gus/eval/belief_ceiling.py` computes the theoretical best top-1 achievable on any eval corpus: for each unseen domino, take `argmax_seat P(seat | oracle sampled worlds)`. Since the oracle's worlds ARE the posterior, this argmax is Bayes-optimal (548d32a).
+A player who reads only the rules names the holder of a hidden domino about 40% of the time. The rules say who is
+void in what and how many dominoes each seat still holds, and every deal that fits is equally likely. That is a line,
+and it is not a ceiling: **a reader of the plays names 44.5% where the rules name 40.8%, +3.6 points [+2.9, +4.4]**
+over 200 fresh deals ([[gus-clean-deck-2026-12-26]]).
 
-**Current number (clean deck, 2026-07-15): 40.119%** on the regenerated
-`corpus_eval_20.pt` ([[otis-phase-r]] R2, registered band [39.3, 41.5]).
-The long-standing 39.184% was measured on the April corpus, whose stored
-worlds were 27–67% malformed per decision (issue #52,
-[[world-sampler-mrv-audit]]) — contamination suppressed the measured
-ceiling by ~0.9pp. History:
+The slug is April's, when the line was taken for the most any belief could score, because "the oracle's worlds ARE the
+posterior" (548d32a). They are the posterior of a player who saw the voids and not the choices: the sampler draws
+uniformly over the deals the rules allow. The true posterior weighs each deal by how likely the table was to play it
+that way ([[belief-policy-value-algebra]]).
 
-| corpus | top-1 |
-|---|---:|
-| Bayes-optimal, clean deck (regen 2026-07-15, 9 decls) | **40.119%** |
-| Bayes-optimal, April corpus (contaminated) | 39.184% |
-| Gus v3 belief head (measured on the April corpus) | ~38-39% |
+| reader | deck | names the holder |
+|---|---|---:|
+| chance | any | 33.3% |
+| the rules | April's 20 games, 18% of stored worlds invalid | 39.184% |
+| the rules | the same 20 deals, clean ([[otis-phase-r]] R2) | 40.119% |
+| the rules | 200 fresh deals | 40.816% [40.3, 41.3] |
+| Gus v3's belief head | 200 fresh deals | 38.684% [38.1, 39.3] |
+| the plays, through Gus v3's policy | 200 fresh deals | **44.452%** [43.7, 45.3] |
 
-Gus matched the contaminated ceiling within noise; whether it also reaches
-the clean 40.1% is an open re-measurement (the belief head itself trained
-on contaminated worlds). Zeb's 39% baseline wasn't a plateau to overcome —
-it was the information ceiling of the game state as then measurable
-(548d32a).
+`gus/eval/clean_deck.py` measures all of these on any joint-world deck. `gus/eval/belief_ceiling.py` prints the
+rules-only line for each decision of a hand.
 
-## Per-decision breakdown
+## Reading it
 
-| d_idx range | Bayes top-1 | interpretation |
-|---|---:|---|
-| 0-5 (pre-first-trick) | ~33% | pure prior — 1-in-3 over 3 opp seats, no play info |
-| 6-15 (mid-hand) | ~36-40% | voids + lead signaling begin to sharpen |
-| 18-25 (endgame) | ~50-75% | played dominoes narrow the field deterministically |
-| 26 (penultimate) | 100% | only one domino unseen |
+- **Below the line, a head is not yet reading the rules.** All thirteen of April's adapters are below it on fresh
+  deals, v3 by 2.1 points. On April's own 20 games v3 named exactly as many dominoes as the line does: a
+  coincidence, and it looked like a limit.
+- **Above it, a head is reading plays.** That takes a good model of how this table plays. With a poor one the gain is
+  zero.
+- **The news grows with the hand**: 0.6 points in trick 1, 5.3 in trick 4, 12.8 in trick 7.
+- **Every deck has its own line.** Compare a head with the line of the deck it was scored on.
 
-Early-hand belief is fundamentally un-sharpenable without more observations. Late-hand belief sharpens because each play rules out seats by void inference and direct exclusion (548d32a, PRACTICALITIES §21).
+## What it is worth
 
-## How this differs from the earlier "propagation gap"
+Naming dominoes is not marks. Zeb, reading plays through a softened model of the table, gained +0.37 marks a game
+[+0.24, +0.51] ([[reads-plays-soft-2026-10-14]]). In the oracle era's arena, belief-weighted play was a null (#25), in
+a room [[champion-design-review]] calls information-blind.
 
-The [[belief-propagation-gap]] (G6) was about Q_head not using the belief signal — Q_head was world-blind, so calibrating belief had no downstream effect. This ceiling finding is a different and stronger claim: even if Q_head perfectly consumed the belief, top-1 accuracy cannot be improved further. The information is not in the visible state.
-
-These are complementary findings: the propagation gap is an architectural problem (fixable), the Bayes ceiling is an information-theoretic constraint (not fixable).
-
-## Architectural implications
-
-**Top-1 accuracy is a dead lever.** Any belief head exceeding ~39.2% on this corpus is overfitting; lower is underfitting. Gus is tuned.
-
-**The remaining lever is posterior shape (calibration).** §15 already showed distribution-target training closed 47% of the KL gap (0.078 → 0.062). That improvement stalled because downstream heads weren't co-trained on the new distribution. This was tested in [[belief-co-train]]; the answer is no — jointly training belief + world_encoder + Q_head with a distribution target did propagate calibration (KL improved) but Q_head was already at a sweet spot for the old belief's distribution, so downstream regret got slightly worse, not better.
-
-**LAMIR / PIMC / BMCS** all consume the full `P(seat | domino)` distribution, not argmax. Better tail calibration → better-weighted world samples → potentially better look-ahead aggregation. But the co-train experiment showed this doesn't propagate additively in the project's distillation pipeline — and the whole LAMIR/PIMC-lookahead line was subsequently abandoned in favor of [[jud]] (see [[lamir1-ceiling]]).
-
-**Corpus-specific caveat**: the ceiling is a property of the eval corpus.
-The 2026-07-15 re-derivation ([[otis-phase-r]]) is the same 20 eval seeds
-under the repaired sampler and the 9-declaration mix (decl 8 purged, issue
-#51) — a diverse-seed re-measurement per the original [[gen-fleet]] intent
-remains not run.
-
-## Diagnostic artifact
-
-`gus/eval/belief_ceiling.py` — ~60 lines, reproducible, reads any eval corpus and reports Bayes-optimal top-1 per-decision-idx. Permanently available as a sanity check (548d32a).
+Two separate obstacles sit downstream. The [[belief-propagation-gap]] is a head that ignores the belief it is given.
+[[belief-co-train]] is a belief made sharper in shape without the play improving.
 
 ## Links
 
-[[belief-propagation-gap]] [[belief-co-train]] [[consistency-regularizer]] [[lamir1-ceiling]] [[student-distillation]] [[gus]] [[gen-fleet]] [[jud]]
+[[gus-clean-deck-2026-12-26]] · [[belief-policy-value-algebra]] · [[convention-aware-blueprint-search]] ·
+[[belief-propagation-gap]] · [[belief-co-train]] · [[lamir1-ceiling]] · [[otis-phase-r]] · [[gus]] · [[jud]]

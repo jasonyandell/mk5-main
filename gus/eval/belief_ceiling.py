@@ -1,21 +1,18 @@
-"""Bayes-optimal belief ceiling on a corpus.
+"""How many hidden dominoes the rules alone can place, decision by decision.
 
 For each decision, use the oracle's own sampled worlds (decision.world_hands,
-shape [M, 3, 7]) to compute the empirical posterior P(seat | domino) for each
-unseen domino. Argmax gives the Bayes-optimal top-1 prediction. Compare to
-truth (the real deal's hand).
+shape [M, 3, 7]) to compute P(seat | domino) for each unseen domino, and
+compare the argmax to the real deal.
 
-This is the ceiling no neural belief head can exceed on this corpus. It
-answers the question "is belief-top-1 hard because of architecture/capacity,
-or hard because the signal isn't there?"
+The worlds are uniform over the deals the rules allow, so this is what a reader
+of the rules scores. It is a line, not a ceiling: a reader of the plays passes
+it (gus/eval/clean_deck.py; wiki/topics/belief-bayes-ceiling.md).
 
 Usage:
     python -u -m gus.eval.belief_ceiling --corpus gus/data/corpus_eval_20.pt
 
-Result on eval_20 (2026-04-22): 39.184% top-1. Gus's belief head matches
-this to within noise (§6 receipts), so top-1 accuracy is at ceiling on this
-corpus. See PRACTICALITIES §21 for the full receipt and reorientation of
-the belief roadmap toward posterior-shape (calibration) work.
+Results: 39.184% on April's eval_20, 40.119% on the clean one, 40.816% on 200
+fresh deals.
 """
 from __future__ import annotations
 import argparse
@@ -118,7 +115,7 @@ def main() -> int:
     overall = total_correct / max(total_slots, 1)
     avg_worlds = sum(worlds_counts) / max(len(worlds_counts), 1)
     print()
-    print(f"=== Bayes-optimal belief top-1 ceiling ===")
+    print("=== What the rules alone place ===")
     print(f"  Overall top-1:        {overall:.3%}")
     print(f"  Total slot preds:     {total_slots:,}")
     print(f"  Avg worlds/decision:  {avg_worlds:.0f}")

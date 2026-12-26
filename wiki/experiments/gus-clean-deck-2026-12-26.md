@@ -1,10 +1,24 @@
 ---
-title: "April's Gus verdicts on a clean deck, and whether the belief ceiling is a ceiling"
+title: "April's Gus verdicts on 200 fresh deals, and a reader of the plays that passes the belief ceiling"
 kind: experiment
 first_seen: 2026-12-26
 last_updated: 2026-12-26
-status: active
+status: complete
 ---
+
+## Summary
+
+Two of April's conclusions fall on 200 fresh deals, and the rest stand.
+
+- **The belief "ceiling" is what a reader of the *rules* scores.** A reader of the *plays* names 44.5% of the hidden
+  dominoes where the rules allow 40.8%: **+3.6 points [+2.9, +4.4]**. It needs a good model of the player. With a poor
+  one it gains nothing.
+- **The second opinion does not replicate.** The hand gate and the learned router each cut regret by about 0.12 in
+  April. Here they save −0.014 [−0.043, +0.016] and −0.004 [−0.032, +0.024].
+- **What stands:** more games help, the consistency loss helps, a bigger net does not, and v3's 0.551 was a fair
+  number (0.562 [0.500, 0.626]).
+
+## The question
 
 Issue #58: every Gus number from April was scored on `corpus_eval_20.pt`, 20 games whose stored worlds were
 18.34% invalid and which held two games of a declaration we no longer have. Only the belief ceiling was
@@ -80,7 +94,7 @@ evidence about what the viewer cannot see. So this is a second attempt, and it s
 40.119% on B.
 
 **2. The recorded weights: fails.** On W (100 deals, 25,200 decisions, 264,600 hidden dominoes), rules-only names
-40.405% and the weighted worlds 40.583%: +0.178 points [-0.113, +0.468].
+40.405% and the weighted worlds 40.583%: +0.178 points [−0.119, +0.463].
 
 **3. Gus never learned to read plays: holds.** On F rules-only names 40.816% [40.3, 41.3] and the v3 belief head 38.684%,
 which is 2.133 points [1.417, 2.864] below. All thirteen adapters are below it, by 1.2 to 6.0 points.
@@ -102,9 +116,76 @@ loses 0.110 points, because it plays for the chance of making the bid and is gra
 
 **6. A fairer reader: holds.** It names 44.452% [43.7, 45.3]: **+3.636 points [+2.906, +4.374]** over rules-only.
 
-The learned router is pending.
+**7. The learned router: holds.** Refitted on April's 100 games, it gives April's four numbers back to the last digit
+on A (0.551 direct, 0.489 always asking, 0.434 and 0.440 for the router at 5% and 7%). On F, at 5%, it saves −0.004
+points [−0.032, +0.024], where April's saved 0.117: it fixes about 12 of 76 blunders and adds about 11. Always asking
+costs 0.059 [0.008, 0.109]. It was trained on 17 blunders and checked on 8.
+
+## Trying to break the reader
+
+A gain of 3.6 points could come from a leak. Each row is a way it could be false, run on the same 5,600 decisions.
+
+| attack | found |
+|---|---|
+| The real deal is slipped into the stored worlds. Every deal the rules allow was counted at every decision. | It was drawn 517,766 times where a uniform draw gives 518,036 (z = −0.45). The worlds are uniform over the rules, and no play was read. |
+| The fast code sees the real hand. Rebuilt the slow way: each world's whole deal, tokenized from scratch, legal moves from the rules. | Same dominoes named and same weights (to 1e-6) at all 180 decisions tried. |
+| The weighting gains by itself. Weights shuffled among the same 200 worlds. | −0.8 [−1.2, −0.4] against the unweighted 200, where the real weights give +4.4 [+3.6, +5.1]. |
+| It names likely places, not real ones. Any stored world stands in for the real deal. | −2.0 [−2.5, −1.5] against rules-only. |
+| It knows something before anyone has played. | +0.9 [−1.0, +2.9] at the first play: nothing shown. |
+| It is right more often than it claims, as a leak would be. | It claims 51.2% and gets 44.5%. |
+
+It also has the better Brier score, 0.615 against 0.624 a domino (−0.010 [−0.016, −0.004]), with 200 worlds against 3,000.
+
+**The gain grows with the plays seen:**
+
+| trick | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| the rules name | 35.1% | 37.0% | 39.7% | 43.8% | 47.9% | 55.3% | 67.7% |
+| the plays name | 35.7% | 39.2% | 43.8% | 49.1% | 54.3% | 64.1% | 80.5% |
+| worlds that keep real weight (median share) | 57% | 29% | 19% | 17% | 23% | 43% | 100% |
+
+The last row is the tilt of [[belief-policy-value-algebra]]: by trick 4, five in six of the deals the rules allow are
+ones this table would hardly have played its way into.
+
+## What it takes: knowing the player
+
+Exploratory, run after prediction 6 was graded. The same reader with different ideas of how the table plays:
+
+| the reader's model of a player | matches the best average move | gain over rules-only |
+|---|---:|---:|
+| any legal play is equally likely (restricted choice only) | – | +0.2 [−0.4, +0.9] |
+| Gus trained on 100 games | 59% | −0.3 [−0.9, +0.4] |
+| Gus trained on 10,000 games | 73% | **+3.6 [+2.9, +4.4]** |
+
+The recorded weights of prediction 2 fit the pattern: they model the player as someone who sees all four hands.
+
+## What changes
+
+- The number stands as a line, 40.1% on B and 40.8% on F, and loses the word ceiling: [[belief-bayes-ceiling]].
+- [[convention-aware-blueprint-search]] had the argument on 2026-07-12: a play's likelihood under a policy is
+  information outside the consistency posterior, "so the figure does not cap action-conditioned inference". This is
+  the measurement.
+- Gus holds the knowledge and does not use it. The reader is built from his own policy head, and it beats his belief
+  head by 5.8 points.
+
+**Scope.** This table is four copies of one player, and the reader learned from the same teacher. Against strangers or
+people the gain is worth what the model of them is worth, which is the book's case for knowing your partner
+([[book-assumptions]]). And naming dominoes is not marks. On marks, the evidence is Zeb's: reading plays through a
+softened model won +0.37 marks a game [+0.24, +0.51] ([[reads-plays-soft-2026-10-14]]).
+
+## Reproduce
+
+`gus/eval/clean_deck.py` scores a deck and reports it. The fresh deck, every per-decision score, the attacks and their
+scripts are on the Hub, CC0, in `clean-deck-2026-12-26/` of
+[texas-42-mk5-research-2026-12](https://huggingface.co/datasets/jasonyandell/texas-42-mk5-research-2026-12).
+
+```bash
+python -u -m gus.eval.clean_deck score DECK.pt --student v3=gus/adapters/v3_consistency_10000g.pt \
+    --reader gus/adapters/v3_consistency_10000g.pt --device mps --out scores.npz
+python -u -m gus.eval.clean_deck report scores*.npz
+```
 
 ## Links
 
-[[gus]] · [[belief-bayes-ceiling]] · [[otis-phase-r]] · [[world-sampler-mrv-audit]] · [[joint-world-tensor]] ·
-[[consistency-regularizer]] · [[gus-scaling-ladder]] · [[strategy-fusion-fence]]
+[[gus]] · [[belief-bayes-ceiling]] · [[gus-qmean-router]] · [[otis-phase-r]] · [[world-sampler-mrv-audit]] ·
+[[joint-world-tensor]] · [[consistency-regularizer]] · [[gus-scaling-ladder]] · [[strategy-fusion-fence]]

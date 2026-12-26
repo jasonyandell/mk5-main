@@ -75,7 +75,7 @@ Grouped by workstream. Route via the family trail first; this is the fallback ca
 
 - [[experiments/jud-v2-retrain-probe|jud-v2-retrain-probe]] — is jud's play badness MRV-corpus contamination or mechanism? Clean-sampler corpus (same-seed drift null) + ε-explore self-play reproduces v1's grade trajectory within CI; 10-agent audit finds no live line-bug; the 0.68 table claim root-caused to the round-0 checkpoint; play wall = 9-of-350-dim ply-1 signal × greedy 1-ply consumer (complete)
 - [[experiments/otis-v0|otis-v0]] — overnight fate-ledger build, all seven registered predictions graded: parser exact across three referees; fate learnability +0.48 nats; tails confirmed correlation-fattened both directions; decomposition wins at matched arms (+0.29 pooled, CI excl. 0) but incumbent parity, no promotion; 3-2 bimodality 86.8%; tied-rollout retention pricing 1 s/decision, fusion gap +2.99; corpus contamination found (#52) (complete)
-- [[experiments/otis-phase-r|otis-phase-r]] — the clean deck: corpus regen on Vast with write-time validity assertions, per-world posterior weights, decl-8 purge; registered bands for the re-derived Bayes ceiling (prior 39.9% vs contaminated 39.184%) (active)
+- [[experiments/otis-phase-r|otis-phase-r]] — the clean deck: corpus regen on Vast with write-time validity assertions, per-world posterior weights, decl-8 purge; the rules-only belief line re-derived at 40.119% (contaminated: 39.184%) (complete)
 - [[experiments/otis-phase-1|otis-phase-1]] — the first lesson consumer (#53): slough override on lens:ev by tied-rollout retention price (V1) and fate-head participation (V2), vacuity pre-gate then paired marks at power; registered median = tie (active)
 - [[experiments/otis-guard-premium|otis-guard-premium]] — matched-pair probe: is the junk two's retention price conditional on holding the 3-2 it guards? Tied + fate-head pricers, powered-null = wrong-test verdict (active)
 - [[experiments/auction-decoder-v0|auction-decoder-v0]] — Lane A instrument validated with pre-registered predictions: hand features decode bids exactly and only for hand-dependent bidder populations (+0.36/+0.28 nats margin/net, ~0 random); population-conditioning +0.24 nats; book bid-semantics fixtures untestable on the bid-thin corpus (complete)
@@ -207,10 +207,11 @@ Grouped by workstream. Route via the family trail first; this is the fallback ca
 
 ## Gus
 
+- [[experiments/gus-clean-deck-2026-12-26|gus-clean-deck-2026-12-26]] — April's thirteen students on 200 fresh deals: more games and the consistency loss help, v3 0.562 [0.500, 0.626], the second opinion does not replicate; a reader of the plays names 44.5% of hidden dominoes where the rules allow 40.8%, +3.6 [2.9, 4.4], so the belief ceiling was never one (complete)
 - [[experiments/gus-4head-baseline|gus-4head-baseline]] — full 4-head student on 100g: π_me 57.9% with no overfit; dense Q supervision is the regularizer (complete)
 - [[experiments/gus-arena-pilot|gus-arena-pilot]] — first game-level eval: 50% contracts made vs 80% all-bot baseline; 1.39 Q-pt regret compounds to ~30pp game gap; V/π decoupling surfaced (complete)
 - [[experiments/gus-belief-calibration-diagnostic|gus-belief-calibration-diagnostic]] — frozen-trunk belief fine-tune: KL −21%, PIMC regressed 1pp; receipt 15; co-train prerequisite (complete)
-- [[experiments/gus-belief-co-train|gus-belief-co-train]] — §21: Bayes ceiling 39.184% confirmed; co-train falsified; q-bootstrap-belief 0.655 best look-ahead; §22 future direction (complete)
+- [[experiments/gus-belief-co-train|gus-belief-co-train]] — §21: belief equals the rules-only line (39.184%) on April's games; co-train falsified; q-bootstrap-belief 0.655 best look-ahead; §22 future direction (complete)
 - [[experiments/gus-blunder-detector|gus-blunder-detector]] — oracle-feature (AUC 0.926) and student-feature (AUC 0.839) blunder classifiers; 20% flag rate → 1.13→0.49 regret; router > ensemble (complete)
 - [[experiments/gus-drama-atlas|gus-drama-atlas]] — pure analytics over the existing `q_per_world` tensors (703 s, no training): tags all 280,560 corpus decisions by outcome-variance / fragility / belief-sharpness (complete)
 - [[experiments/gus-joint-world-tire-kick|gus-joint-world-tire-kick]] — first Gus smoke test: joint-world tensor shape validation and forward-pass sanity check (complete)
@@ -221,7 +222,7 @@ Grouped by workstream. Route via the family trail first; this is the fallback ca
 - [[experiments/gus-pi-opp-training|gus-pi-opp-training]] — frozen trunk + PiOppHead; 68.6% oracle accuracy; NaN bug (0×−∞) found and fixed; Schema v2 loader extended (complete)
 - [[experiments/gus-probe|gus-probe]] — interpretability probes on v3-10k; counterfactual V oracle agreement ±0.5 Q-pts; 6-6 impact trumpness-gated; game structure internalized (complete)
 - [[experiments/gus-q-head-augmentation|gus-q-head-augmentation]] — path (a) postmortem: aug Q_head 2.216 regret, worse than baseline; random ≠ causal depletion; path closed (complete)
-- [[experiments/gus-qmean-router|gus-qmean-router]] — the no-oracle router that works: belief-sampled Q-mean second opinion routes ~5-7% of decisions, blunder tail 8→4, regret 0.551→~0.42; learned router adds zero new blunders at the 5% cutoff (complete)
+- [[experiments/gus-qmean-router|gus-qmean-router]] — the no-oracle second opinion: regret 0.551→~0.42 on April's 20 games, nothing saved on 200 fresh deals (complete)
 - [[experiments/gus-router-pilot|gus-router-pilot]] — detect-and-route end-to-end validation; oracle fallback works (0.49 regret at 25%); PIMC-Q-K50 hurts due to Q_head signal noise (complete)
 - [[experiments/gus-scaling-ladder|gus-scaling-ladder]] — adapter ladder 100g→3000g: best v2_voids_3000g_big at 1.39 Q-pt regret; data dominates capacity; scaling continues without plateau (complete)
 - [[experiments/gus-shine-analysis|gus-shine-analysis]] — characterizes 410/560 perfect decisions; 104 sharp-and-perfect prove genuine mid-game capability; two-stage routing heuristic derived (complete)

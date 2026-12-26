@@ -2,7 +2,7 @@
 title: Blunder Detector (student-feature blunder classifier)
 kind: topic
 first_seen: 2026-04-21
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: retired
 ---
 
@@ -30,8 +30,9 @@ oracle features at inference, only oracle labels at training time.
   every non-oracle fallback tested there hurts.
 - [[gus-shine-analysis]] — the zero-inference pre-filter that removes ~80% of decisions
   from the detector's workload.
-- [[gus-qmean-router]] — the later no-oracle router that works, using disagreement
-  shape between direct π and belief-sampled Q-mean rather than pure confidence.
+- [[gus-qmean-router]] — the later no-oracle router, using disagreement shape between
+  direct π and belief-sampled Q-mean rather than pure confidence. Its gain did not
+  replicate on fresh deals.
 
 ## Retired
 

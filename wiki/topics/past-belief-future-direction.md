@@ -2,13 +2,13 @@
 title: What You Do Past Belief
 kind: topic
 first_seen: 2026-04-22
-last_updated: 2026-07-14
+last_updated: 2026-12-26
 status: complete
 ---
 
 ## The reframe
 
-After [[belief-bayes-ceiling]] showed that belief is at the information limit, the remaining 42-craft is not about *knowing better* — it is about *acting well given unresolvable uncertainty*. The user framed this as "the heart of the game." Human experts call it reading the table, signaling, playing the percentages (94d8646, PRACTICALITIES §22).
+April took belief to be at the information limit. It was not: the plays carry news the rules do not ([[belief-bayes-ceiling]]). Even the best reader so far names fewer than half the hidden dominoes, so the question stands. Beyond *knowing better* there is *acting well given uncertainty that will not resolve*. The user framed this as "the heart of the game." Human experts call it reading the table, signaling, playing the percentages (94d8646, PRACTICALITIES §22).
 
 ## Extractable analytics — run three days later
 

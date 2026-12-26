@@ -2,14 +2,19 @@
 title: Gus Q-mean router (belief-sampled second opinion, no oracle)
 kind: experiment
 first_seen: 2026-04-25
-last_updated: 2026-07-15
+last_updated: 2026-12-26
 status: complete
 ---
 
 ## Summary
 
-A no-oracle router over {direct π, belief-sampled Q-mean} that works: routing
-only ~5-7% of decisions cuts the eval blunder tail from 8 to ~4 per seed and
+**The gain does not replicate.** On 200 fresh deals the hand gate saves −0.014 points
+[−0.043, +0.016], and the learned router, refitted exactly, saves −0.004 [−0.032, +0.024] at its
+5% cut. Asking the second opinion every time costs 0.059 [0.008, 0.109]
+([[gus-clean-deck-2026-12-26]] 5 and 7). April had 17 blunders to train on and 8 to check on.
+
+What April measured, on 20 games: a no-oracle router over {direct π, belief-sampled Q-mean},
+routing only ~5-7% of decisions, cuts the eval blunder tail from 8 to ~4 per seed and
 mean [[regret-eval]] regret from 0.551 to ~0.42-0.43, with the learned router's
 5% cutoff introducing **zero new blunders** across five sampled-world seeds
 (gus/analysis/qmean_router_findings.md @ 233b7dc5;
@@ -17,10 +22,8 @@ also recorded as gus/PRACTICALITIES.md §23 @ 233b7dc5). Adapter: `gus/adapters/
 eval: `gus/data/corpus_eval_20.pt` (20 held-out games, 560 decisions; on HF at
 [corpus_eval_20.pt](https://huggingface.co/datasets/jasonyandell/texas-42-joint-world-corpus/blob/main/corpus_eval_20.pt)); 2026-04-23.
 
-This refines [[router-reality-check]]: every non-oracle *replacement* hurts, but a
-belief-sampled Q-mean *second opinion* — consulted only where direct π is uncertain
-and the two disagree — helps. It is the [[detect-and-route]] shape with no oracle
-fallback required.
+It was read as the exception to [[router-reality-check]]: the [[detect-and-route]] shape
+with no oracle fallback, consulted only where direct π is uncertain and the two disagree.
 
 ## The finding
 

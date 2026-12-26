@@ -2,14 +2,14 @@
 title: Belief Co-Train Experiment
 kind: topic
 first_seen: 2026-04-22
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
 ## Motivation
 
-After [[belief-bayes-ceiling]] showed top-1 accuracy is at the Bayesian limit, the
-remaining lever is posterior shape (calibration). [[gus-belief-calibration-diagnostic]]
+April took belief top-1 to be at its limit, which it was not ([[belief-bayes-ceiling]]),
+and turned to posterior shape (calibration). [[gus-belief-calibration-diagnostic]]
 (§15) showed distribution-target training improves calibration on a frozen ecosystem,
 but downstream play didn't improve because the consuming heads (world_encoder, Q_head)
 weren't co-trained. The proposed fix: train belief + world_encoder + Q_head jointly with

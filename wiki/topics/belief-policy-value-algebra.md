@@ -2,7 +2,7 @@
 title: The Belief/Policy/Value Algebra
 kind: topic
 first_seen: 2026-07-16
-last_updated: 2026-10-18
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -68,8 +68,11 @@ b(ω | h) ∝ u(ω | h) · e^{g(ω)}
 Consistency-sampling is exactly the g ≡ 0 limit; everything meaning-shaped in
 42 lives in g. D(b ‖ u) — in practice, the effective sample size of weights
 e^g on u-samples — measures how much meaning a history carries beyond physics.
-The [[gus]] belief head is an amortization of e^g. Measured once, at one
-mid-game position, in [[jud]]'s 2026-06-14 demo sketch: ESS 128 → 10.5.
+The [[gus]] belief head was meant to amortize e^g and does not: on fresh deals it
+names fewer hidden dominoes than u alone. With Gus's policy as the field, over
+5,600 positions of E[Q] self-play, the median effective share of 200 u-samples is
+57% in trick 1, 17% in trick 4 and 43% in trick 6, and b names 3.6 points more
+than u ([[gus-clean-deck-2026-12-26]]).
 
 ## The coupling theorem ("the tiger")
 

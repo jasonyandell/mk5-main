@@ -6,9 +6,9 @@ perfect belief), but downstream play didn't improve because the consuming
 heads (world_encoder + Q_head) were frozen. This script unfreezes them so
 the improvement can propagate.
 
-§21 showed Gus is already at the Bayes ceiling on top-1 belief accuracy
-(~39.2%), so any belief improvement must come from shape (calibration), not
-argmax. The KL-vs-truth metric is the right evaluator.
+§21 took Gus's top-1 (~39.2%) for a ceiling. It is what the rules alone say
+(wiki/topics/belief-bayes-ceiling.md). This script works on the posterior's
+shape (calibration) and is judged by KL-vs-truth.
 
 Architecture: freeze encoder + voids_encoder + v_head + pi_me. Unfreeze
 belief + world_encoder + q_head. Three heads co-train against two targets:

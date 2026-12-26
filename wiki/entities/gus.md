@@ -2,7 +2,7 @@
 title: Gus (sibling project — neural player + belief + value)
 kind: entity
 first_seen: 2026-04-23
-last_updated: 2026-10-18
+last_updated: 2026-12-26
 status: complete
 ---
 
@@ -42,25 +42,27 @@ seeds 0–99 train, 900000–900099 eval (the LEM/Burl convention); corpora are
 
 ## Headline findings
 
-- **Best fast player**: `v3_consistency_10000g` — 0.551 Q-pt regret, 76.07% bot-match
-  on 560 held-out decisions; first sub-1.0 regret; the [[consistency-regularizer]]
+- **Best fast player**: `v3_consistency_10000g` — 0.562 Q-pt regret [0.500, 0.626] and
+  73.3% bot-match on 200 fresh deals ([[gus-clean-deck-2026-12-26]]; 0.551 and 76.07% on
+  April's 20); first sub-1.0 regret; the [[consistency-regularizer]]
   scales better than plain distillation ([[gus-v3-consistency-full-run]],
   [[gus-scaling-ladder]]). Still the best-known single adapter, cited in [[jud]]'s
   asset map.
 - **Data dominates capacity**; explicit void features are marginal — the transformer
   infers voids attentionally ([[gus-v2-voids-1000g]], [[dense-q-supervision]]).
-- **Belief top-1 is at the Bayes ceiling** (39.184%) — an information limit, not an
-  architecture gap ([[belief-bayes-ceiling]]); calibration improves but doesn't
-  propagate downstream ([[belief-propagation-gap]], [[belief-co-train]]).
+- **The belief head knows less than the rules allow, and far less than Gus does**: it names
+  38.7% of hidden dominoes, the rules alone 40.8%, and a reader built from Gus's own policy
+  head 44.5% ([[belief-bayes-ceiling]], [[gus-clean-deck-2026-12-26]]). Better calibration
+  doesn't propagate downstream ([[belief-propagation-gap]], [[belief-co-train]]).
 - **Look-ahead over distilled heads fails**: all 8 LAMIR-1 modes lose to direct π_me;
   scalar distillation noise flips argmax at decision boundaries ([[lamir1-ceiling]]).
   The pivot taken (option 4, self-play without CFR+) became [[w42-jud-v1]] and [[jud]].
-- **Routing beats ensembling**: a belief-sampled Q-mean second opinion on ~6% of
-  decisions reaches ~0.42-0.43 regret with zero new blunders ([[gus-qmean-router]]);
-  oracle-fallback routing reaches 0.49 ([[gus-router-pilot]], [[blunder-detector]]).
+- **Routing needs the oracle**: oracle-fallback routing reaches 0.49 ([[gus-router-pilot]],
+  [[blunder-detector]]). The no-oracle second opinion that reached ~0.42 on April's 20 games
+  saves nothing on 200 fresh deals ([[gus-qmean-router]]).
 - **q-bootstrap-belief**: worlds sampled from the belief head beat oracle-corpus worlds
-  for Q aggregation (0.655 vs 0.685) — the standing evidence for wiring belief into
-  world sampling ([[gus-belief-co-train]]).
+  for Q aggregation (0.655 vs 0.685 on April's 20 games, not retested) — the evidence
+  cited for wiring belief into world sampling ([[gus-belief-co-train]]).
 - **The craft of 42 is front-loaded**: 26.2% of decisions are fog-of-war drama and 62%
   of drama is the opening lead ([[gus-drama-atlas]], [[past-belief-future-direction]]).
 - **The student is legible**: counterfactual V sensitivity matches oracle E[Q] deltas
@@ -94,9 +96,9 @@ The adapters (`gus/adapters/*.pt`, gitignored) are on the Hub since 2026-10-14 a
 
 - [[gus-line]] — the trail: full arc, all 22 experiments with hooks.
 - Key leaves: [[gus-scaling-ladder]] (the ladder), [[gus-v3-consistency-full-run]] (best
-  adapter), [[lamir1-ceiling]] (the pivot record), [[gus-belief-co-train]] (belief
-  endgame), [[gus-qmean-router]] (last routing word), [[gus-drama-atlas]] (what lies
-  past belief).
+  adapter), [[gus-clean-deck-2026-12-26]] (April re-scored on 200 fresh deals),
+  [[lamir1-ceiling]] (the pivot record), [[gus-belief-co-train]] (belief endgame),
+  [[gus-qmean-router]] (the second opinion), [[gus-drama-atlas]] (what lies past belief).
 - Concepts: [[student-distillation]] · [[dense-q-supervision]] · [[regret-eval]] ·
   [[v-pi-decoupling]] · [[consistency-regularizer]] · [[qmae-plateau]] ·
   [[belief-bayes-ceiling]] · [[joint-world-tensor]] · [[gen-fleet]] (the fleet that

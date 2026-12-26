@@ -2,7 +2,7 @@
 title: The Gus Line (Apr 2026 — neural student, belief, and the look-ahead ceiling)
 kind: trail
 first_seen: 2026-07-13
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
@@ -12,9 +12,8 @@ status: complete
 E[Q] oracle into a multi-head transformer (belief + V + π_me + world-conditioned Q +
 π_opp) and play from the heads directly ([[student-distillation]]). The line ran
 roughly 2026-04-20 to 2026-04-30, produced the project's best single fast player
-(`v3_consistency_10000g`, 0.551 Q-pt regret), proved that belief accuracy is
-information-limited rather than architecture-limited, and closed the look-ahead
-question by measuring it to death. Its belief head is the posterior engine the
+(`v3_consistency_10000g`, 0.551 Q-pt regret), left its belief head just under what the
+rules alone say, and closed the look-ahead question by measuring it to death. Its belief head is the posterior engine the
 [[jud]] line now builds on. This trail walks the whole arc; each
 experiment below carries its finding on its own page.
 
@@ -63,10 +62,9 @@ oracle — is what makes a variance-free student possible.
 - [[gus-router-pilot]] — oracle fallback works (0.49 regret at 25% flag); PIMC-Q and
   next-best-adapter fallbacks both hurt. Concept page: [[blunder-detector]],
   architecture: [[detect-and-route]].
-- [[gus-qmean-router]] (2026-04-25, after the LAMIR ceiling) — the no-oracle router
-  that works: a belief-sampled Q-mean *second opinion* on ~5-7% of decisions cuts
-  regret 0.551 → ~0.42-0.43 with zero new blunders. Standing conclusion: candidate
-  selection, not candidate generation, is the hard problem.
+- [[gus-qmean-router]] (2026-04-25, after the LAMIR ceiling) — a no-oracle router: a
+  belief-sampled Q-mean *second opinion* on ~5-7% of decisions cut regret 0.551 →
+  ~0.42-0.43 on April's 20 games. On 200 fresh deals it saves nothing.
 
 ### 6. Interpretability
 
@@ -100,8 +98,8 @@ the [[jud]] line.
 
 - [[gus-belief-calibration-diagnostic]] — distribution-target fine-tune improves
   calibration but downstream play regresses: the [[belief-propagation-gap]].
-- [[gus-belief-co-train]] — belief top-1 is at the Bayes ceiling (39.184%,
-  [[belief-bayes-ceiling]]); joint co-training ([[belief-co-train]]) is falsified; the
+- [[gus-belief-co-train]] — belief top-1 equals what the rules alone say on April's games
+  (39.184%, [[belief-bayes-ceiling]]); joint co-training ([[belief-co-train]]) is falsified; the
   surprise win is **q-bootstrap-belief** — belief-sampled worlds beat corpus worlds
   (0.655 vs 0.685), the closest look-ahead to the direct baseline.
 - [[gus-drama-atlas]] — the [[past-belief-future-direction]] analytics, run on the full
@@ -114,17 +112,25 @@ the [[jud]] line.
   regret 2.012 → 1.181 (E[Q] N=10 still boss at 0.167). Its "Next" list was executed
   the following day as the [[w42]] workstream — this probe is w42's origin.
 
+### 10. The re-score
+
+- [[gus-clean-deck-2026-12-26]] — thirteen adapters on 200 fresh deals with clean worlds. More
+  games and the consistency loss help, a bigger net does not, and v3 scores 0.562. The second
+  opinion's gain is gone, and a reader of the plays names 3.6 points more hidden dominoes than
+  the line April called a ceiling.
+
 ## What the line concluded
 
-1. **The fast player is real and ceiling-tight.** `v3_consistency_10000g` (0.551
-   regret, 76.07% bot-match) remains the best-known single adapter; ~0.49 with routing.
-2. **Belief accuracy is solved — by information limits.** Top-1 is at the Bayes
-   ceiling; the remaining lever was calibration shape, and even that doesn't propagate
-   additively through a distillation pipeline.
+1. **The fast player is real.** `v3_consistency_10000g` (0.562 regret on 200 fresh deals,
+   0.551 on April's 20) remains the best-known single adapter; ~0.49 with oracle routing.
+2. **Belief accuracy was not solved.** April took the rules-only line for a ceiling and
+   stopped. The plays carry more, given a good model of the player
+   ([[belief-bayes-ceiling]]). Sharper calibration did not propagate through a distillation
+   pipeline.
 3. **Look-ahead over distilled heads is a dead end** at this game scale; the leaf
    evaluator's scalar noise flips argmax at decision boundaries.
-4. **Routing beats ensembling**, and a belief-sampled second opinion beats both — but
-   candidate selection is the residual hard problem.
+4. **Routing beats ensembling when the fallback is the oracle.** Without one, no router has
+   beaten the policy head on fresh deals.
 
 ## Where the value went
 

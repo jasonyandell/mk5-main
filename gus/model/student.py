@@ -507,8 +507,8 @@ class BidsEncoder(nn.Module):
 
     The output is added to the pooled state embedding alongside the void
     evidence — the same explicit-feature injection VoidsEncoder uses, applied to
-    the completed auction (rung #24). The auction is the signal the play-evidence
-    belief head was missing at the Bayes ceiling.
+    the completed auction (rung #24), which the play-evidence belief head never
+    saw.
     """
 
     def __init__(self, d_model: int, hidden_dim: int = 64):

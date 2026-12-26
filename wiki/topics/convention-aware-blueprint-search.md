@@ -2,7 +2,7 @@
 title: Convention-Aware Blueprint Search
 kind: topic
 first_seen: 2026-07-12
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: active
 ---
 
@@ -203,9 +203,11 @@ consistency-information posterior and corpus. An observed action's likelihood
 under a policy supplies information outside that posterior, so the figure does
 not cap action-conditioned inference.
 
-The added information is a genuine route beyond consistency-only belief. Its
-strength will be determined by calibration and policy match rather than by the
-existing ceiling measurement.
+The added information is a genuine route beyond consistency-only belief, and its
+strength goes with policy match. With the table's own kind of player as the
+model, a reader of the plays names 3.6 points more hidden dominoes than the
+rules alone [2.9, 4.4]; with a poor model it names no more
+([[gus-clean-deck-2026-12-26]]).
 
 ### Existing conventions unlock single-agent search
 
