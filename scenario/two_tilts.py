@@ -33,6 +33,18 @@ PREREG, committed before any measured position was read.
            mean u(tilted) - u(A) above 0. Few flips; I expect a wide interval.
   Intervals are 95%, by bootstrap over deals.
 
+ADDENDUM, committed after the 200 deals were read (1 and 2 held; 3 missed, 19.5%
+against 16.1% for shuffled weights; 4 undecided, 2 better and 2 worse of 50
+flips) and before the data below were read.
+  Data     pour_make_s1001_n512_d5000, whole fibers only (--whole): 5,000 deals
+           outside the reading net's training seeds.
+  5        PRIMARY. slope = sum shift * (d_real - gap) / sum shift^2, A against the
+           runner-up. If the real deal is uniform on the fiber it is 0 in
+           expectation; if the reading is the true posterior it is 1. I expect
+           0.3 to 1.0, interval above 0.
+  6        Test 4 again: mean u(tilted) - u(A) on the real deal, over flips, is
+           above 0.
+
     python -u -m scenario.two_tilts --pour DIR --net NET.npz --out OUT.json
 """
 from __future__ import annotations
@@ -65,7 +77,7 @@ def compare(u: np.ndarray, tie: np.ndarray, w: np.ndarray, rng: np.random.Genera
     qs = q + ts @ u.T / n
     null = ts @ d / n
     sd = float(np.sqrt((null ** 2).mean()))
-    return {"a": a, "best": best, "n": n, "pivotal": float((d != 0).mean()), "gap": float(d.mean()), "shift": shift,
+    return {"a": a, "best": best, "n": n, "pivotal": float((d != 0).mean()), "gap": float(d.mean()), "shift": shift, "b": b,
             "z2": (shift / sd) ** 2 if sd > 1e-12 else None, "gain": float(qt[best] - qt[a]),
             "null_flip": float((qs.max(axis=1) > qs[:, a] + 1e-12).mean()),
             "null_gain": float((qs.max(axis=1) - qs[:, a]).mean()), "ess": float(1.0 / (1.0 + (t ** 2).mean()))}
@@ -83,6 +95,8 @@ def _deal(d: int) -> list[dict]:
         u = u if pos.sign > 0 else 1.0 - u
         state = _state(pos.hands, pos.bidder, pos.bid, pos.decl_id, pos.plays, pos.record)
         worlds = [tuple(int(h) for h in r) for r in pos.worlds]
+        if _G["whole"] and len(worlds) >= 512:
+            continue
         w = np.asarray(reader.reading_likelihood(situation_from_state(state, pos.bid), worlds))
         r = compare(u, pos.sign * pos.outcomes.mean(axis=1), w, np.random.default_rng([7, int(p)]))
         r.update(deal=d, trick=len(pos.plays) // 4 + 1, whole=len(worlds) < 512, live=bool(np.ptp(u, axis=0).any()))
@@ -92,6 +106,7 @@ def _deal(d: int) -> list[dict]:
             if len(at) != 1:
                 raise AssertionError(f"the real deal is listed {len(at)} times")
             r["real"] = float(u[r["best"], at[0]] - u[r["a"], at[0]])
+            r["d_real"] = float(u[r["a"], at[0]] - u[r["b"], at[0]])
             r["real_rank"] = float((w < w[at[0]]).mean() + 0.5 * (w == w[at[0]]).mean())
         out.append(r)
     return out
@@ -114,6 +129,18 @@ def ci(rows: list[dict], f, n_boot: int = 2000) -> list[float]:
     return [round(float(v), 5) for v in (x[:, 0].sum() / x[:, 1].sum(), *np.percentile(m, [2.5, 97.5]))]
 
 
+def slope(rows: list[dict], n_boot: int = 4000) -> list[float]:
+    by: dict = {}
+    for r in rows:
+        s = by.setdefault(r["deal"], [0.0, 0.0])
+        s[0] += r["shift"] * (r["d_real"] - r["gap"])
+        s[1] += r["shift"] ** 2
+    x = np.array(list(by.values()), float)
+    s = x[np.random.default_rng(42).integers(0, len(x), (n_boot, len(x)))].sum(axis=1)
+    m = s[:, 0] / s[:, 1]
+    return [round(float(v), 4) for v in (x[:, 0].sum() / x[:, 1].sum(), *np.percentile(m, [2.5, 97.5]))]
+
+
 def summarize(rows: list[dict]) -> dict:
     live = [r for r in rows if r["live"]]
 
@@ -125,6 +152,7 @@ def summarize(rows: list[dict]) -> dict:
                 "z2": ci(rs, lambda r: r["z2"]), "flip": ci(rs, lambda r: float(r["best"] != r["a"])),
                 "null_flip": ci(rs, lambda r: r["null_flip"]), "gain": ci(rs, lambda r: r["gain"]),
                 "excess_gain": ci(rs, lambda r: r["gain"] - r["null_gain"]), "whole": len(whole),
+                "slope": slope(whole) if whole else [],
                 "real_rank": ci(whole, lambda r: r["real_rank"]), "whole_flips": sum(r["whole"] for r in flips),
                 "real_better": sum(r.get("real", 0) > 0 for r in flips), "real_worse": sum(r.get("real", 0) < 0 for r in flips),
                 "real_per_flip": ci([r for r in flips if r["whole"]], lambda r: r["real"])}
@@ -142,9 +170,11 @@ def main() -> None:
     ap.add_argument("--net", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--deals", type=int, default=0)
+    ap.add_argument("--whole", action="store_true")
     ap.add_argument("--jobs", type=int, default=8)
     a = ap.parse_args()
     t0 = time.time()
+    _G["whole"] = a.whole
     _G["pour"] = load(a.pour)
     _G["reader"] = Walt(parse_walt_spec(specs(a.net, "uniform", EPS)).walt.config)
     deals = list(range(a.deals or len(_G["pour"].hands)))
