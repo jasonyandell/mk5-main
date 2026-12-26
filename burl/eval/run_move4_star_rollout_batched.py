@@ -15,13 +15,13 @@ Everything this file does per turn is a parallel replay of one iteration
 of ``NativeHarness.run``'s inner step:
 
   1. Assemble messages (system + user + prior assistant/tool turns,
-     plus any rejection "engine.commit" tool message).
+     plus the engine's reply to an illegal commit).
   2. ``step_batch(active)`` fires one batched generate for all non-done
      decisions.
-  3. Per-decision: parse completion -> append assistant msg -> dispatch
-     each tool call (per-decision, CPU-bound) and append role="tool"
-     messages -> check commit legality -> set done / rejection / final_play
-     accordingly.
+  3. Per-decision: parse completion -> dispatch each tool call
+     (per-decision, CPU-bound) -> append ``turn_messages`` (the calls and
+     their replies) -> check commit legality -> set done / rejection /
+     final_play accordingly.
   4. Repeat until all decisions done or max_turns hit.
 
 Output format mirrors ``run_move4_star_rollout.py``:
@@ -67,7 +67,11 @@ from burl.harness.agent_runner_native import (
     render_native_messages,
 )
 from burl.harness.tool_loop import ToolProtocol
-from burl.harness.tool_loop_native import parse_native_completion
+from burl.harness.tool_loop_native import (
+    parse_native_completion,
+    rejection_message,
+    turn_messages,
+)
 from burl.harness.trace import BurlTrace, ToolCall, TurnStep
 from burl.tools import engine as engine_tools
 
@@ -207,27 +211,11 @@ def _apply_step(
     thought, tool_specs, commit = parse_native_completion(completion)
     st.trace.tokens_out += len(completion)
 
-    assistant_msg: dict[str, Any] = {
-        "role": "assistant",
-        "content": completion,
-    }
-    st.messages.append(assistant_msg)
-
-    executed: list[ToolCall] = []
-    for name, args in tool_specs:
-        tc = _execute_tool(st.decision.game_state, st.tools, name, args)
-        executed.append(tc)
-        tool_body = (
-            {"error": tc.error} if not tc.ok else {"result": tc.result}
-        )
-        st.messages.append({
-            "role": "tool",
-            "name": tc.tool_name,
-            "content": json.dumps(
-                tool_body, default=_json_default,
-                sort_keys=True, separators=(",", ":"),
-            ),
-        })
+    executed = [
+        _execute_tool(st.decision.game_state, st.tools, name, args)
+        for name, args in tool_specs
+    ]
+    st.messages.extend(turn_messages(completion, thought, executed, commit))
 
     # Nudge toward commit_play if the turn produced neither real tools
     # nor a commit (rare — malformed envelope or empty completion).
@@ -292,19 +280,11 @@ def _prepare_step_messages(st: _DecisionState) -> list[dict]:
     """Return the messages list to feed this step's batch_generate.
 
     If a rejection is pending from the previous turn's illegal commit,
-    append a synthetic ``role="tool"`` message named ``engine.commit``
-    before we ask for the next assistant turn. This matches the wire
-    format ``NativeHarness.run`` produces for the single-stream path.
+    append the engine's reply to it before we ask for the next assistant
+    turn, as ``NativeHarness.run`` does on the single-stream path.
     """
     if st.pending_rejection is not None:
-        st.messages.append({
-            "role": "tool",
-            "name": "engine.commit",
-            "content": json.dumps(
-                {"error": f"illegal: {st.pending_rejection}"},
-                separators=(",", ":"),
-            ),
-        })
+        st.messages.append(rejection_message(st.pending_rejection))
         st.pending_rejection = None
     return st.messages
 
@@ -371,7 +351,7 @@ def run_batch_decisions(
 
             # Build per-decision message lists to pass into the batched
             # generator. This handles pending rejections (appends the
-            # engine.commit tool message before the next assistant turn).
+            # engine's reply before the next assistant turn).
             active_payload: list[dict] = []
             for st in wave:
                 if st.done:

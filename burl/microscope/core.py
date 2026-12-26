@@ -573,11 +573,11 @@ class MicroscopeSession:
     ) -> dict[str, Any]:
         """Gemma-native assistant turn carrying tool call + response.
 
-        Gemma 4's chat template silently drops separate role='tool' messages.
-        The native shape it was trained on stores both `tool_calls` and
-        `tool_responses` on the assistant turn. Keeping this shape here is the
-        whole point of routing through the Burl runtime instead of Pi's generic
-        tool loop.
+        Gemma 4's chat template silently drops a role='tool' message that
+        follows no structured `tool_calls`. Storing both `tool_calls` and
+        `tool_responses` on the assistant turn always prints. Keeping this
+        shape here is the whole point of routing through the Burl runtime
+        instead of Pi's generic tool loop.
         """
         try:
             from burl.harness.tool_loop_native import parse_native_completion

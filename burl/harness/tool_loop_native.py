@@ -6,9 +6,9 @@ Differences from the XML path:
    are rendered by the chat template via the ``tools=[...]`` kwarg. Gemma 4
    was post-trained to emit its native shape in response.
 2. Conversation state is a list of ``messages`` (HF chat format), NOT a
-   concatenated text log. Tool observations come back as role=``tool``
-   messages, so the server's chat template can emit them in Gemma's native
-   ``<|tool_response>...<tool_response|>`` wrapper.
+   concatenated text log. A turn goes back as structured ``tool_calls`` with a
+   role=``tool`` reply for each (``turn_messages``), so the chat template can
+   emit Gemma's native ``<|tool_response>...<tool_response|>`` wrapper.
 3. Committing a play is a **native tool call** named ``commit_play``:
    ``<|tool_call>call:commit_play{domino_id:N}<tool_call|>``. The parser
    sieves it out of the regular tool-call list and treats it as the
@@ -245,13 +245,58 @@ def parse_native_completion(
 
 
 # --------------------------------------------------------------------------- #
+# Messages                                                                     #
+# --------------------------------------------------------------------------- #
+
+
+def _tool_message(call_id: str, name: str, body: dict) -> dict:
+    content = json.dumps(body, default=_json_default, sort_keys=True, separators=(",", ":"))
+    return {"role": "tool", "tool_call_id": call_id, "name": name, "content": content}
+
+
+def turn_messages(
+    completion: str, thought: str, executed: list[ToolCall], commit: int | None,
+) -> list[dict]:
+    """One finished turn as chat messages: what the model did, then what each tool answered.
+
+    The calls must be structured. Since Google's update of 10 April 2026 Gemma's
+    template prints a role=``tool`` reply only under an assistant message that has
+    ``tool_calls``. Given the raw text alone it drops the reply without a word and
+    the model plays blind (wiki: gemma-tool-response-shape).
+    """
+    calls = [(f"call_{i}", tc.tool_name, tc.args) for i, tc in enumerate(executed)]
+    if commit is not None:
+        calls.append((COMMIT_TOOL_NAME, COMMIT_TOOL_NAME, {"domino_id": commit}))
+    if not calls:
+        return [{"role": "assistant", "content": completion}]
+    assistant = {
+        "role": "assistant",
+        "content": "",
+        "reasoning": thought,
+        "tool_calls": [
+            {"id": i, "type": "function", "function": {"name": n, "arguments": a}}
+            for i, n, a in calls
+        ],
+    }
+    return [assistant] + [
+        _tool_message(i, tc.tool_name, {"result": tc.result} if tc.ok else {"error": tc.error})
+        for (i, _, _), tc in zip(calls, executed)
+    ]
+
+
+def rejection_message(reason: str) -> dict:
+    """The engine's answer to an illegal ``commit_play``; follows that turn's messages."""
+    return _tool_message(COMMIT_TOOL_NAME, COMMIT_TOOL_NAME, {"error": f"illegal: {reason}"})
+
+
+# --------------------------------------------------------------------------- #
 # Harness                                                                      #
 # --------------------------------------------------------------------------- #
 
 
 class NativeHarness:
     """Like ``Harness`` but keeps a ``messages`` list and renders tool outputs
-    as HF-shaped tool messages (``role="tool"``) instead of inline XML blobs.
+    as HF-shaped tool messages (``turn_messages``) instead of inline XML blobs.
     """
 
     def __init__(
@@ -310,17 +355,7 @@ class NativeHarness:
             turn_idx[0] += 1
 
             if rejection is not None:
-                # Feed engine rejection back as a synthetic tool-style message.
-                messages.append(
-                    {
-                        "role": "tool",
-                        "name": "engine.commit",
-                        "content": json.dumps(
-                            {"error": f"illegal: {rejection}"},
-                            separators=(",", ":"),
-                        ),
-                    }
-                )
+                messages.append(rejection_message(rejection))
 
             # Char count of the serialized messages list — comparable to the
             # XML path's tokens_in (both are char-level approximations).
@@ -331,32 +366,8 @@ class NativeHarness:
 
             thought, tool_specs, commit = parse_native_completion(completion)
 
-            # Append the assistant turn verbatim so the next round has the full
-            # chat history. We keep the raw text in content so the chat template
-            # has *something* to render; native tool_calls are split out below.
-            assistant_msg: dict[str, Any] = {
-                "role": "assistant",
-                "content": completion,
-            }
-            messages.append(assistant_msg)
-
-            executed: list[ToolCall] = []
-            for name, args in tool_specs:
-                tc = self._execute(game_state, name, args)
-                executed.append(tc)
-                tool_body = (
-                    {"error": tc.error} if not tc.ok else {"result": tc.result}
-                )
-                messages.append(
-                    {
-                        "role": "tool",
-                        "name": tc.tool_name,
-                        "content": json.dumps(
-                            tool_body, default=_json_default,
-                            sort_keys=True, separators=(",", ":"),
-                        ),
-                    }
-                )
+            executed = [self._execute(game_state, name, args) for name, args in tool_specs]
+            messages.extend(turn_messages(completion, thought, executed, commit))
 
             # Nudge the model back toward commit_play if the turn produced
             # neither real tools nor a commit (rare, but possible when an

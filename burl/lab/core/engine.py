@@ -21,10 +21,11 @@ MLX's default GPU stream is bound to the thread that touched it. We pin
 both the model load and every generate call to a single-slot
 `ThreadPoolExecutor` so the stream stays valid across calls.
 
-Gemma 4's bundled `chat_template.jinja` silently drops `role="tool"`
-messages. For Gemma we pack tool responses onto the previous assistant
-turn as `tool_responses=[{name, response}]`. Other tokenizers (Qwen,
-OpenAI-style) keep `role="tool"`.
+Gemma 4's bundled `chat_template.jinja` prints a `role="tool"` message only
+after an assistant message with structured `tool_calls`, and drops it
+silently otherwise. For Gemma we pack tool responses onto the previous
+assistant turn as `tool_responses=[{name, response}]`. Other tokenizers
+(Qwen, OpenAI-style) keep `role="tool"`.
 
 Stamp clock: anchored at the moment `EngineStart` is yielded. `t_wall_ms`
 and `t_mono_ns` are zero on EngineStart and grow monotonically through
@@ -101,8 +102,8 @@ def _is_gemma_tokenizer(tokenizer: Any) -> bool:
 
 def _pack_tool_responses_for_gemma(messages: list[dict]) -> list[dict]:
     """Move every `role="tool"` message onto the previous assistant turn as
-    `tool_responses=[{"name": ..., "response": ...}]`. Workaround for Gemma
-    4's bundled chat template silently dropping `role="tool"`.
+    `tool_responses=[{"name": ..., "response": ...}]`, which Gemma 4's chat
+    template always prints (see the module docstring).
     """
     out: list[dict] = []
     for msg in messages:

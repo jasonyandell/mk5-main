@@ -105,11 +105,12 @@ def run_decision_waxed(
     the message list, because chat templates are model-specific:
 
     - ``"gemma_native"`` (default): responses live on the assistant message as
-      ``tool_responses=[{name, response}]``. Gemma 4's chat template drops
-      ``role="tool"`` entirely; this is the native shape it was trained on.
+      ``tool_responses=[{name, response}]``, beside its ``tool_calls``. Gemma
+      4's chat template prints a ``role="tool"`` message only after an
+      assistant message with ``tool_calls``, and drops it silently otherwise.
     - ``"role_tool"``: each response is a ``{"role": "tool", ...}`` message
       following the assistant turn. Qwen3.6 and most OpenAI-template clones
-      accept this; Gemma drops it silently.
+      accept this.
     """
     if on_event is None:
         on_event = lambda _e: None
@@ -245,12 +246,8 @@ def run_decision_waxed(
 
         # We will build ONE assistant message carrying the thought + structured
         # tool_calls + structured tool_responses for this turn. Gemma 4's chat
-        # template (a) ignores role='tool' messages entirely, and (b) expects
-        # tool responses as `tool_responses=[{name, response}]` siblings of
-        # `tool_calls` on the assistant turn. Anything else renders as
-        # `{value:None}` and the model hallucinates because the real response
-        # literally never arrived. This is the native shape the model was
-        # post-trained on.
+        # template always prints `tool_responses`; a role='tool' message with
+        # no `tool_calls` before it vanishes, and the model makes up the answer.
         assistant_turn: dict[str, Any] = {
             "role": "assistant",
             "content": thought,
