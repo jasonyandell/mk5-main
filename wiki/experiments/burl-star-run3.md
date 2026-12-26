@@ -2,7 +2,7 @@
 title: Burl STaR Run-3 (filter-only, strict pool)
 kind: experiment
 first_seen: 2026-04-25
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
@@ -63,7 +63,7 @@ Eval at `scratch/belief_trajectory_rollout/star/eval/run3b_eval_seq560_20260425_
 | Mean \|Δ\| | 2.89 |
 | **Thought-block presence** | **0 / 113 = 0%** |
 
-The north-star failure: the adapter learned to emit tool calls and final commits, but **never** the `<|channel>thought...<channel|>` block that Burl's reasoning lives in. Stripped from training rows by the chat template's `strip_thinking()`, gradient-invisible, and therefore absent at inference.
+The failure that matters: the adapter learned to emit tool calls and final commits, but **never** the `<|channel>thought...<channel|>` block that Burl's reasoning lives in. Stripped from training rows by the chat template's `strip_thinking()`, gradient-invisible, and therefore absent at inference.
 
 ### Run-3c eval (full n=560, 4.1h wall)
 
@@ -85,13 +85,13 @@ Within run-3c, decisions split by whether the model emitted a thought block:
 | Thinking          | 537 | 66.7%     | 2.110     | −1.985        |
 | No-thought        |  23 | 65.2%     | 2.130     | −1.965        |
 
-The thought-vs-no-thought split tightened as the sample grew. At n=304 the gap looked like ~8pp on bot-match; at n=560 it's ~1.5pp on bot-match and indistinguishable on |Δ|. The early-decisions-only signal that "thinking helps" was real but small, and per-decision noise dominates at this sample size.
+At n=304 the gap looked like ~8pp on bot-match; at n=560 it is ~1.5pp, and nothing on |Δ|. With 23 decisions on one side this split cannot say whether thinking helps.
 
-**Honest reading: bot-match alone undersells the picture.** The 66.6% bot-match is mostly the **373 ties** (66.6% of decisions) — agreement with the bot. Among the 187 disagreements, the adapter has **22 wins** and **165 losses** — a 7.5:1 lossy split, with mean signed Δ = −1.98. Run-3c is an adapter that *thinks consistently and plays legally*, but **trades poorly with the baseline bot when it deviates**. This is the [[regret-eval]] reframe applied to Burl evaluation: bot-match is necessary but not sufficient evidence of "playing well." See [[#What's next]] §"Eval-side gaps" — without a same-harness base-model eval and without oracle-relative regret, the adapter-vs-base "this iteration was a STaR win" question remains open even at n=560.
+**Honest reading: bot-match alone undersells the picture.** The 66.6% bot-match is mostly the **373 ties** (66.6% of decisions) — agreement with the bot. Among the 187 disagreements, the adapter has **22 wins** and **165 losses** — a 7.5:1 lossy split, with mean signed Δ = −1.98. Run-3c is an adapter that *thinks consistently and plays legally*, but **trades poorly with the baseline bot when it deviates**. This is the [[regret-eval]] reframe applied to Burl evaluation: bot-match is necessary but not sufficient evidence of "playing well." Against base Gemma, see "Did it play better?" below.
 
 ## Verdict
 
-**The north-star result: `--preserve-thoughts` recovered thought-block emission from 0% to ~95%, and within run-3c the decisions where the adapter actually thought are measurably better than the rare ones where it didn't.** Run-3b confirms what [[preserve-thoughts]] already suspected at iter-5 scale: training a Burl LoRA without preserve-thoughts produces a tool-call-only adapter that has trained reasoning *out* of the model. Run-3c is the cleanest preserve-thoughts vs no-preserve-thoughts A/B in the project to date — same recipe, same corpus, same early-stop, same eval — and the variable flips both the training-time loss target (thought tokens reach gradient) and the inference-time behavior (~95% of decisions emit thoughts).
+**Trained without `--preserve-thoughts` the adapter stops thinking (0% of decisions). Trained with it, it goes on thinking (95.9%; base Gemma, 98.4%), and plays no measurably better than base.** Run-3b confirms what [[preserve-thoughts]] already suspected at iter-5 scale: training a Burl LoRA without preserve-thoughts produces a tool-call-only adapter that has trained reasoning *out* of the model. Run-3c is the cleanest preserve-thoughts vs no-preserve-thoughts A/B in the project to date — same recipe, same corpus, same early-stop, same eval — and the variable flips both the training-time loss target (thought tokens reach gradient) and the inference-time behavior (~95% of decisions emit thoughts).
 
 A 0.27% LoRA can flip whether the model thinks at all. That is the lesson that joins the recipe-lesson canon for [[star]].
 
@@ -99,30 +99,31 @@ Scored against `burl/STAR_RUN3_PLAN.md` §"Success criteria" (@ 233b7dc5):
 
 - run-3: hard fail (no adapter) — see Training §Run-3.
 - run-3b: training succeeded, eval ran on 113/560, **thought-block emission 0%** — degenerate but informative.
-- run-3c: training succeeded, eval complete (n=560), **thought-block emission 95.9%, bot-match 66.6%, |Δ| 2.11, mean signed Δ −1.98** — north-star win on the *reasoning-emission* axis; the *plays-better-Texas-42* axis remains unproven (see eval-side gaps below).
+- run-3c: training succeeded, eval complete (n=560), **thought-block emission 95.9%, bot-match 66.6%, |Δ| 2.11, mean signed Δ −1.98** — a win on the *reasoning-emission* axis, and no measurable gain on the *plays-better-Texas-42* axis (below).
 
 ## What's next
 
-The preserve-thoughts result confirms the iter-5-E1 directional signal ([[iter5-e1-rank-sweep]]: +3.3pp at N=26) at scale (~95pp swing on thought-block presence at N=560). Open questions inherited:
+What the evals say about play, and what they leave to do.
 
-### STaR-shaped rescore (closes the eval-side gaps; see report for full table)
+### Did it play better?
 
-Post-hoc rescore landed 2026-04-26 — `scratch/belief_trajectory_rollout/star/STAR_EVAL_REPORT_2026-04-26.md` and the per-run `star_rescore.json` files alongside each eval dir. Rescorer: `scratch/belief_trajectory_rollout/star/star_eval_report.py` (no GPU; joins existing eval rows to `corpus_index_k200.jsonl` + `per_decision_eval_k200.jsonl`).
+Not measurably. Regret is the E[Q] given up against the best play, K=200 ([[regret-eval]]), and the intervals are 95%.
 
-| Metric                        | base-Burl @ 560 | run-3b @ 130 | run-3c @ 560 |
-|-------------------------------|----------------:|-------------:|-------------:|
-| **k1_pass_rate** (Δ ≥ 0)      | n/a             | 61.5%        | **70.5%**    |
-| **mean_signed_delta**         | n/a             | −2.92        | **−1.98**    |
-| **mean_oracle_regret**        | **2.295**       | 3.02         | **2.165**    |
-| near_tie_rate (regret≤0.5)    | n/a             | 65.4%        | **74.1%**    |
-| Burl-loss buckets total       | 213             | n/a          | **144**      |
-| FORCED_COMMIT count           | 69              | 42 of 130    | **191** (+122) |
+| Comparison | Decisions | Base | Run-3c | Change | Better / worse |
+|---|---:|---:|---:|---|---:|
+| the held-out 560, same harness, 8 turns each | 560 | 2.30 | 2.17 | −0.13 [−0.62, +0.34] | 107 / 91 |
+| of those, the model chose both times | 333 | 2.58 | 2.56 | −0.02 [−0.62, +0.60] | 56 / 54 |
+| the two 2,000-decision harvests, run-3c with 12 turns | 2,000 each | 1.80 | 2.05 | +0.25 [−0.03, +0.54] | |
 
-**On the harness-independent regret axis, run-3c is the first preserve-thoughts adapter to beat naked-Burl on the held-out 560 — 2.165 vs 2.295 (5.7% relative).** The seven Burl-loss buckets shrink 213 → 144 (32% relative). The cost is `FORCED_COMMIT` ballooning from 12.3% → 34.1% of decisions — the adapter sometimes can't terminate cleanly and the harness picks for it. Reference: π regret on the same 560 = 0.551, Q-mean regret = 0.518 — the adapter still has ~1.6 Q-points of headroom against the policy head.
+The harvests played different deals of the same difficulty: the [[gus]] policy head gives up 0.527 on one set and 0.528 on the other. On the held-out 560 it gives up 0.551, and Q-mean 0.518. [Script](https://huggingface.co/datasets/jasonyandell/texas-42-mk5-research-2026-04-07/blob/main/belief_trajectory_rollout/star/did_the_adapter_play_better.py) and [full output](https://huggingface.co/datasets/jasonyandell/texas-42-mk5-research-2026-04-07/blob/main/belief_trajectory_rollout/star/did_the_adapter_play_better.txt).
 
-The carry-forward decision: **run-3c is the carry-forward adapter for [[burl-harvest-2]].** Run-3b is dominated on every metric (k1_pass 61.5% vs 70.5%, regret 3.02 vs 2.17, signedΔ −2.92 vs −1.98). The K=1 keep rule yields ~395 surviving decisions for run-3c vs ~80 for run-3b — only run-3c has a usable carry-forward corpus.
+**Who chose the move.** When a run is out of turns the harness plays the move with the best E[Q] it has seen, and the score counts that move as the adapter's. It made 12% of base's moves and 34% of run-3c's. Every comparison here needs the row where the model chose both times.
 
-Per-bucket regret movement (adapter − base): the adapter pays a small per-decision regret tax on the buckets where base-Burl was already at zero regret (AAC +0.66, BIR +3.20, BFP +2.24) in exchange for large per-decision wins on the Burl-loss buckets (BIW −4.73, QAF −2.58, BBC −1.95, BPP −1.61, BPQ −1.08). On the headline `BURL_BREAKS_CONSENSUS` bucket: of 95 base-BBC decisions, 20 were *recovered* (adapter found oracle, regret = 0), 31 became forced-commits (mean regret 4.11, half-credit win), 44 still-broke (mean regret 7.74, of which 26 picked the same wrong play as base — deeply learned wrong, training didn't shake it loose). **51 of 95 base-BBC decisions are no longer pure-loss BBC under the adapter.**
+**The −39%.** The April report pairs run-3c with a second base run on the first 180 decisions, 3.13 → 1.92, and calls that the same-harness pair. It is the other way round. Run-3c and the first base run played one decision at a time; the second base run played in batches of six. On those 180 decisions base moved +0.52 [−0.36, +1.32] between its own two runs. The other 380 decisions go +0.14 [−0.39, +0.70] for run-3c. And of the −1.22, −0.78 comes from the 50 decisions where only run-3c's move was the harness's.
+
+**Mended mistakes.** On 95 of the 560, base alone broke a right consensus of the policy head and Q-mean. Run-3c finds the best play by itself on 20 of them, 21%. Base, asked a second time, finds it on 10 of 41, 24%. That is what a second try is worth without any training.
+
+Run-3c was carried forward to [[burl-harvest-2]] because it thinks. On the 130 decisions both adapters played, it and run-3b cannot be told apart on play ([[preserve-thoughts]]).
 
 ### FORCED_COMMIT inflation diagnosis (closed)
 
@@ -131,30 +132,13 @@ Full report: `scratch/belief_trajectory_rollout/star/FORCED_COMMIT_DIAGNOSIS_202
 - **`--preserve-thoughts` is NOT the cause.** run-3b (no thoughts) and run-3c (with thoughts) force at the same ~33% rate (vs base 12%). The cause is the LoRA fine-tune itself.
 - **Failure shape: 134 of 158 newly-forced decisions hit exactly n_turns=8** (the default cap), 0 bailed, 0 degenerate. The adapter is doing real strategic exploration (explore_game / probe_best / probe_worst patterns) but never narrowing to a commit. `belief_trajectory` gets called 2.04× per forced decision on average — often duplicate calls back-to-back.
 - **`n_legal=2` ("two trumps to choose between") is over-represented** in newly-forced (33% vs 23% in not-forced). Spot-checks on `n_legal=1` decisions show the adapter sometimes mis-reads the trump declaration, attempts illegal commits, gets rejected, and burns recovery turns.
-- **Root cause hypothesis:** the strict-pool training corpus by construction contained only successful Burl commits. The adapter learned the exploration shape verbatim but lost the discrimination signal for "now is the time to commit."
-
-**Recommendation for harvest-2 (#5) and run-4 (#6):**
-
-1. **Bump rollout turn cap from 8 → 12 before harvest-2 launches.** Smoke 50 decisions with the new cap; if forced-commit rate drops to ≤20%, proceed at n=2000. If it stays at 30%+, the training-side problem dominates and a corpus augmentation (negative-commit-discipline rows) is required first.
-2. **Plan harvest-2 for n=4000 instead of 2000** if running on the same recipe with the same cap — at 34% forced-commit rate, ~1300 decisions will be filtered out of the strict pool by being FORCED_COMMIT, halving the usable training corpus.
-
-**In-distribution paired n=180 (FINAL, landed 2026-04-26 ~07:00):** eval-speeder ran the rescoped n=180 base eval through the same batched harness as run-3c. Paired comparison on identical indices gi 0..179:
-
-| Metric                | base @ 180 | run-3c @ paired 180 | Δ            |
-|-----------------------|-----------:|--------------------:|-------------:|
-| k1_pass_rate          | 60.6%      | **69.4%**           | +8.9 pp      |
-| match_oracle_rate     | 55.6%      | **63.3%**           | +7.8 pp      |
-| **mean_oracle_regret**| **3.132**  | **1.915**           | **−1.217 (−39%)** |
-| mean_signed_delta     | −3.045     | **−1.829**          | +1.216       |
-| forced_commit_rate    | 11.1%      | 33.9%               | +22.8 pp     |
-
-**This is the cleanest possible adapter-vs-base comparison.** A 39% regret reduction on the same 180 decisions, much larger than the cross-harness 5.7% — the cross-harness comparison was confounded by the original harvest's different rollout setup. Per-bucket: BIW −6.21, BOTH_FIX −5.73, FORCED_COMMIT −3.15, AAW −1.67, BBC −0.48, **AAC −0.36** (the cross-harness "AAC tax" was a harness artifact, not the adapter — the adapter is *slightly better* than base on the easy cases too).
+- **It needs more turns; it can still stop.** Given 12 turns, run-3c is forced in 183 of 2,000 decisions (9.2%), as often as base with 8 ([[commit-discipline-collapse]]). Harvest-2 and run-4 used 12.
 
 ### Training-side follow-ups
 
 1. **Why does run-3c skip thinking on ~5% of decisions?** Inspect those traces against the trained corpus — are they multi-turn corrections, forced-commit trips, or genuine "model decided not to think" cases? If the corpus contains rows where Burl committed without thinking (e.g., on forced-commit fallback), the adapter is faithfully reproducing that minority behavior.
 2. **Loss-weighting on thought tokens.** Preserve-thoughts puts thought tokens in the loss with uniform weight against tool-call tokens. Up-weighting thoughts (or down-weighting the verbatim-template tail) may further improve thought-block coverage and match rate.
-3. **[[r1-rationalization]] on the 299-row `BURL_BREAKS_CONSENSUS` bucket** is the next training experiment candidate, gated by [[reasoning-coherence-verification]] (don't ship rationalization without a verifier in the loop, per the [[candlewax]] workstream). Should be run with `--preserve-thoughts` from the start. Eval-side gaps are now closed (see STaR-shaped rescore subsection above + `STAR_EVAL_REPORT_2026-04-26.md`); the gating constraint shifts to (a) verifier in loop and (b) corpus discipline. Target list extracted: `scratch/belief_trajectory_rollout/star/bbc_source_harvest_targets_2026-04-26.jsonl` — 299 rows from source harvest, mean burl_regret 6.04, max 49.06; top-10 highest-regret targets are decisions where Burl played 22+ Q-points worse than oracle. The 26 BBC decisions where run-3c kept the same wrong play as base-Burl are at `scratch/belief_trajectory_rollout/star/deeply_learned_wrong_2026-04-26.jsonl` — these are the highest-priority within-held-out targets (gi=9, 20, 65, 112 are stable across base + run-3b + run-3c).
+3. **[[r1-rationalization]] on the 299-row `BURL_BREAKS_CONSENSUS` bucket** is the next training experiment candidate, gated by [[reasoning-coherence-verification]] (don't ship rationalization without a verifier in the loop, per the [[candlewax]] workstream). Should be run with `--preserve-thoughts` from the start. The gating constraints are (a) verifier in loop and (b) corpus discipline. Target list extracted: `scratch/belief_trajectory_rollout/star/bbc_source_harvest_targets_2026-04-26.jsonl` — 299 rows from source harvest, mean burl_regret 6.04, max 49.06; top-10 highest-regret targets are decisions where Burl played 22+ Q-points worse than oracle. The 26 BBC decisions where run-3c kept the same wrong play as base-Burl are at `scratch/belief_trajectory_rollout/star/deeply_learned_wrong_2026-04-26.jsonl` (gi=9, 20, 65, 112 are stable across base + run-3b + run-3c). Base, asked again, repeats its own lone mistake in 18 of 41, so "deeply learned" takes more than two runs to show.
 4. **Resumable checkpointing on `star_mlx.py`** — **resolved**. `--steps-per-checkpoint N` (default 100) writes the best-val snapshot to `{adapter-out}/checkpoint_iter{N}/adapters.safetensors` and atomically mirrors it at `{adapter-out}/adapters.safetensors`; `--resume` reads `checkpoint_state.json` and trims `total_iters` by the resumed count. LR schedule restarts from zero on resume (crash-recovery, not bit-perfect). Policy: [[resumable-checkpointing]].
 5. **Generic-exception catch in `train_mlx`** — **resolved**. `train_mlx` wraps `train(...)` in `try/except Exception`; on any non-`_EarlyStopSignal` crash, `_save_crash_snapshot` writes `{adapter-out}/best_on_crash/adapters.safetensors` + `crash_info.json` (iter, exc type/msg, traceback) before re-raising. The OOM that took attempt 3 would now leave a recoverable adapter on disk.
 
@@ -172,7 +156,7 @@ Full report: `scratch/belief_trajectory_rollout/star/FORCED_COMMIT_DIAGNOSIS_202
 - Run-3c eval dir: `scratch/belief_trajectory_rollout/star/eval/run3c_eval_seq560_20260425_181016/`
 - Eval harness: `scratch/belief_trajectory_rollout/star/eval_adapter_smoke.py` (flags: `--batch-size N` for batched mode via `GemmaLocalNativeBatched`, default 1 for sequential parity; `--max-tokens N` default 8192; `--resume-dir` to skip already-complete `decision_<gi>/trace_summary.json` for crash recovery; per-wave incremental `summary.json` write so a kill mid-run preserves progress)
 - Eval corpus (held-out): `harvest_20260424_133611/`
-- **Tracked STaR-shaped rescorer**: `burl/eval/star_metrics.py` (CLI: `burl/eval/star_eval_report.py`)
+- **Tracked STaR-shaped rescorer** (it reads thoughts from the event logs; `thought_block_present` in the April rows of base, run-3b and run-3c only says that `belief_trajectory` was called): `burl/eval/star_metrics.py` (CLI: `burl/eval/star_eval_report.py`)
 - **Original STaR-shaped rescorer**: `scratch/belief_trajectory_rollout/star/star_eval_report.py`
 - **STaR-shaped rescore report (run-3b vs run-3c)**: `scratch/belief_trajectory_rollout/star/STAR_EVAL_REPORT_2026-04-26.md`
 - Postmortem of the 71-row collapse: `scratch/belief_trajectory_rollout/star/POSTMORTEM_002918.md`

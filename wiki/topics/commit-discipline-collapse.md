@@ -2,52 +2,44 @@
 title: Commit-discipline collapse
 kind: topic
 first_seen: 2026-04-25
-last_updated: 2026-07-11
-status: active
+last_updated: 2026-12-26
+status: complete
 ---
 
 ## What it is
 
-A failure mode discovered in [[burl-star-run3]] (post-hoc rescore + diagnosis 2026-04-26): when a [[star]] training corpus is filtered to only Burl-already-correct decisions, the resulting LoRA adapter learns the strategic-exploration tool-call sequence verbatim but loses the discrimination signal for *when to stop exploring and commit*. The adapter probes and explores past the turn cap, and the harness force-commits on its behalf.
+A [[burl]] adapter trained by [[star]] on a strict pool (only the decisions base already got right) stops committing within its turns, and the harness has to play for it. With 8 turns, forced commits go from 12% for base to 34% for run-3c ([[burl-star-run3]]).
 
-The full framing matters: **strict-pool training disrupts when-to-commit timing without disrupting what-to-commit quality, because the harness's force-fallback (`forced: highest-E[Q] probed play` / `oracle scan`) substitutes for the missing commit signal and lands near-oracle picks.** The adapter still plays well — it just stops self-determining its commit timing. The cost is decision shape and training-corpus yield, not play quality.
+**It is a longer walk, not a lost ability to stop.** With 12 turns run-3c is forced as often as base is with 8. Of the 1,817 harvest decisions it finished itself, 662 took more than 8 turns.
+
+| Run | Turns allowed | Forced |
+|---|---:|---:|
+| base, held-out 560 | 8 | 69 of 560 (12.3%) |
+| base, harvest-1 | 8 | 219 of 2,000 (10.9%) |
+| run-3b, first 130 | 8 | 42 of 130 (32.3%) |
+| run-3c, the same 130 | 8 | 42 of 130 (32.3%) |
+| run-3c, held-out 560 | 8 | 191 of 560 (34.1%) |
+| run-3c, harvest-2 | 12 | 183 of 2,000 (9.2%) |
+| run-4, first 180 | 12 | 17 of 180 (9.4%) |
+
+Run-4 learned from run-3c's own games and was tested with 12 turns. Run-3c with the same 12 is at 9.2%, so the extra turns account for run-4's 9.4%, not its training.
 
 Distinct from [[primer-tradeoff]] (where commit discipline depends on the rules-primer scaffold) and [[commit-discipline]] (the design decision to keep the primer for that reason). Those are *prompt-time* failure modes; this is a *training-time* one.
 
-## Evidence
+`--preserve-thoughts` is not the cause: of the 130 decisions both played, run-3b (thoughts stripped) and run-3c (kept) are each forced on 42. The adapter explores more: `belief_trajectory` 1.86 times a decision against base's 1.22, `probe_worst_case` 1.69 times as often. Of the 158 newly forced decisions 134 stop at exactly 8 turns; none bailed.
 
-Same-harness same-corpus same-eval on the held-out 560:
+## What a forced commit scores
 
-- **Base (no adapter):** 12% FORCED_COMMIT (or ~17% in batched harness, early signal n=18).
-- **run-3b** (preserve-thoughts OFF): **32.3% FORCED_COMMIT** at n=130 partial.
-- **run-3c** (preserve-thoughts ON): **34.1% FORCED_COMMIT** at n=560.
-- **Paired comparison on the same 130 indices: 32.3% vs 32.3% — identical.**
+The harness plays the probed move with the highest E[Q], and [[regret-eval|regret]] is measured in E[Q]. So forced commits score well whoever was playing (1.60 for run-3c's, against 2.46 for its own moves), and a run with more of them looks better for it. On the 158 decisions where run-3c was forced and base was not, the harness's picks are not measurably better than base's own: 2.15 → 1.81, −0.34 [−1.19, +0.55].
 
-`--preserve-thoughts` is independently confirmed *not* to be the cause; both adapter variants show the same inflation. The driver is the strict-pool corpus filter.
+What a forced commit does cost:
 
-Failure shape: 134 of 158 newly-forced run-3c decisions hit exactly n_turns=8 (the default cap). Zero bailed; zero degenerate completions. The adapter is doing legitimate strategic exploration (`belief_trajectory` 1.86×/dec vs base 1.22×; `probe_worst_case` 1.69× more often) but never narrowing to a commit. See `scratch/belief_trajectory_rollout/star/FORCED_COMMIT_DIAGNOSIS_2026-04-26.md` Q1/Q2/Q3.
+1. **Decision shape.** It is the harness's pick, not the model's. The reasoning stops mid-thought, which is bad for reading traces and for training on them.
+2. **Corpus yield.** Forced decisions are filtered out of the strict pool, since there is no `commit_play` of the model's to learn from.
 
-Counterintuitive sub-finding: among `n_legal=2` decisions (two trumps to choose between), force rate at `eq_gap >= 5` is **47%** vs `eq_gap < 1` at 36%. Wider eq_gap (one obviously-better play) makes the failure *more* likely — the adapter explores both anyway, even when the answer is clear.
+## What it means for the keep rule
 
-## Why it doesn't cost play quality
-
-The 191 forced run-3c decisions have **mean regret 1.60 vs the 369 not-forced 2.46**. The harness's force-fallback scans the adapter's probed plays and picks the highest-E[Q] one — which is often near-oracle because the adapter probed the right candidates. Even on the 158 newly-forced subset (where naked Burl committed naturally), adapter forced regret (1.81) **beats naked-Burl natural-commit regret on those same indices (2.15)**.
-
-So the harness substitutes for the missing commit signal. Play quality is preserved (slightly improved, even, on the newly-forced subset). What's lost is:
-
-1. **Decision shape / interpretability** — a forced commit is a harness pick, not a model pick. Reasoning chains end mid-thought, the model never gets to "decide." Bad for trace inspection and for any downstream training that wants to learn from clean decision traces.
-2. **Training-corpus yield** — FORCED_COMMIT decisions are by-construction filtered *out* of the strict pool (no model-emitted commit_play to train on). At 34% force rate on a 2000-decision harvest, ~680 decisions become unusable for training; usable strict-pool yield drops from ~1700 (cap=12, 15% force) to ~1300 (cap=8, 34% force).
-
-## Implication for STaR keep rule
-
-The [[k1-grading]] keep rule selects on decision *correctness* (Δ ≥ 0). It is silent on commit *timing*. A row where Burl over-explored for 7 turns and then luckily committed to a near-oracle play passes K1, becomes part of the training corpus, and the trained model learns "explore for 7 turns, then commit." A row where Burl committed at turn 3 with the same correctness also passes K1. Both teach exploration, neither teaches commit timing.
-
-Two paths forward:
-
-- **Surface-level fix:** bump rollout turn cap (8 → 12) to push the failure-mode threshold past where most natural commits happen. Doesn't *teach* discipline but recovers training-corpus yield. Cheap; harness-side. Adopted for [[burl-harvest-2]] (see [[burl-star-run3]]'s "What's next" §"FORCED_COMMIT inflation diagnosis (closed)").
-- **Training-side fix:** add explicit negative supervision (FORCED_COMMIT rows formatted as "do NOT do this; instead, commit now"). See `scratch/belief_trajectory_rollout/star/CORPUS_ENRICHMENT_PLAN.md`. ~30 min implementation, drop-in compatible with `star_mlx.py` SFT loop. Insurance in case cap-bump alone isn't enough.
-
-Adjacent: [[ls-mixture]] (the arxiv-2505.03469 short/long trace blend) and [[eq-gate-star]] (gating on E[Q] delta, not just Δ ≥ 0) are both staged training-side workstreams that touch this failure mode.
+[[k1-grading]] selects on *correctness* (Δ ≥ 0) and is silent on *timing*. A decision where Burl explored for 7 turns and then landed on a good play passes, and so does one that committed at turn 3. Both teach exploration; neither teaches when to stop. Allowing 12 turns was enough to bring the rate down. Teaching the timing (forced decisions as negatives, `CORPUS_ENRICHMENT_PLAN.md`, or the [[ls-mixture]] and [[eq-gate-star]] corpora) was staged and never run.
 
 ## Pointers
 
@@ -55,7 +47,7 @@ Adjacent: [[ls-mixture]] (the arxiv-2505.03469 short/long trace blend) and [[eq-
 - Enrichment plan (Format B): `scratch/belief_trajectory_rollout/star/CORPUS_ENRICHMENT_PLAN.md`
 - 100-row dry-run: `scratch/belief_trajectory_rollout/star/enriched_FC_100rows_dryrun.jsonl`
 - Source experiment: [[burl-star-run3]]
-- Companion eval framework: [[regret-eval]] §"Ported to Burl evaluation" (the regret reframe is what surfaced the "no play-quality cost" refinement; without it the headline would still be "FORCED_COMMIT inflation is bad" rather than "FORCED_COMMIT inflation is a yield cost not a quality cost")
+- Companion eval framework: [[regret-eval]] §"Ported to Burl evaluation"
 
 ## Links
 

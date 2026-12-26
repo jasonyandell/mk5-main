@@ -2,7 +2,7 @@
 title: Iter without regression
 kind: topic
 first_seen: 2026-04-26
-last_updated: 2026-04-26
+last_updated: 2026-12-26
 status: superseded
 ---
 
@@ -22,7 +22,7 @@ Harvest-2 + run-4 cleared all of the above with **no analogous regression**: the
 
 The "iter without regression" milestone means **the recipe + infra is now stable enough to iterate on**. Future iterations can A/B specific changes without the noise floor of "did the trainer crash" or "did the rollout truncate" obscuring the signal:
 
-- Comparing run-4 to run-3c is the first STaR-shaped iter-N-vs-iter-(N−1) comparison the project has ever had with both runs trained from corpora generated under the same recipe.
+- Comparing run-4 to run-3c is the first STaR-shaped iter-N-vs-iter-(N−1) comparison the project has ever had with both runs trained from corpora generated under the same recipe. (Their evals were not alike: run-3c played one decision at a time with 8 turns, run-4 in batches of six with 12.)
 - Recipe variations (rank, lr, [[r1-rationalization]] enrichment, [[ls-mixture]]) become cleanly testable without the prior-iteration confounds.
 - The [[backwards-curriculum]] ratchet becomes possible because we trust the iter-N base — moving the rollout target from trick 6 to trick 5 is now an A/B against a stable reference, not an A/B against "did the harness work this time."
 
@@ -36,8 +36,8 @@ The infra prerequisites that quietly enabled the regression-free cycle:
 - **[[batched-eval-resilience]]** (the same pattern ported to eval) — the n=180 base eval and run-3c eval both survived mid-run interruptions thanks to per-wave incremental writes + `--resume-dir`.
 - **[[resumable-checkpointing]]** + crash-snapshot save in `star_mlx.py` — the run-3 OOM that lost a healthy adapter at iter 487 would now leave a recoverable snapshot.
 - **[[preserve-thoughts]]** as a confirmed phase change — without it, run-3b emitted thoughts on 0% of decisions, making the iter-1 → iter-2 comparison meaningless. Defaulted ON.
-- **[[regret-eval]]** ported to Burl — bot-match alone undersold every prior iteration's signal; the regret reframe revealed run-3c's true −39% regret reduction vs naked-Burl on paired n=180.
-- **[[commit-discipline-collapse]]** named and explained — the FORCED_COMMIT inflation discovered in run-3c was originally framed as a regression; the regret-based diagnosis showed it's a decision-shape cost, not a play-quality cost. Cap-bump (8 → 12) recovered training-corpus yield without sacrificing eval quality.
+- **[[regret-eval]]** ported to Burl — bot-match hid that run-3c loses 165 of its 187 disagreements with the bot. By regret neither run-3c nor run-4 plays measurably better than base ([[burl-star-run3]]).
+- **[[commit-discipline-collapse]]** named and explained — the FORCED_COMMIT inflation in run-3c is an adapter that needs more turns. Allowing 12 instead of 8 brought it back to base's rate.
 
 Each of these is a small piece of plumbing. Together they gave the recipe enough stability that the iter-2 cycle could land "boringly" — which is the actual goal at this stage of the project.
 

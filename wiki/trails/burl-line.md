@@ -142,14 +142,14 @@ prompt, not the messages dict.
   1024-token truncation contaminated 11.4% of decisions and moved 43% between
   buckets while aggregate parity looked fine ([[max-tokens-2048-floor]],
   [[batched-harvest-resilience]]). v2: 1062-row strict pool, zero illegal commits.
-- [[burl-star-run3]] — the north-star preserve-thoughts result: run-3b (flag off)
-  emits thoughts on 0% of decisions; run-3c (flag on) on 95.9%, and beats base by
-  −39% oracle regret on the paired n=180 ([[regret-eval]]). Run-3 proper died three
+- [[burl-star-run3]] — the preserve-thoughts result: run-3b (flag off) emits thoughts
+  on 0% of decisions; run-3c (flag on) on 95.9%, base on 98.4%. Run-3c plays no measurably better than
+  base: −0.13 [−0.62, +0.34] regret on 560 paired decisions ([[regret-eval]]). Run-3 proper died three
   times without writing an adapter — the failure that produced
   [[resumable-checkpointing]].
 - [[burl-harvest-2]] — the self-sharpening test: run-3c-in-the-loop harvest + run-4
-  filter-only SFT lands back at base play quality while repairing
-  [[commit-discipline-collapse]]. Filter-only STaR does not compound at this scale;
+  filter-only SFT, still at base's play quality. The forced commits that
+  [[commit-discipline-collapse]] describes went away with 12 turns instead of 8;
   [[r1-rationalization]] on `BURL_BREAKS_CONSENSUS` was the recommended next loss
   target and never ran.
 

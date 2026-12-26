@@ -2,7 +2,7 @@
 title: Preserve Thoughts at SFT
 kind: topic
 first_seen: 2026-04-19
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
@@ -20,7 +20,7 @@ Fix: explicit `max_seq_length=4096` in `SFTConfig`. Local path was fixed first i
 
 This is a parallel to LEM's [[sft-completion-only-loss]] finding: TRL defaults silently trap gradient. The pattern — "we think we're training on X, but a default is preventing it" — has now appeared twice in this project (edf86e9).
 
-**Follow-up:** iter-5 with `max_seq_length=4096` explicit shows preserve_thoughts moves bot-match +3.3pp at N=26 ([[iter5-e1-rank-sweep]]); the [[burl-star-run3]] data point at N=560 (run-3c vs run-3b) confirms the directional signal at scale and is the definitive result — see "Result: confirmed" below. [[iter4-null-preserve-thoughts]] updated accordingly.
+**Follow-up:** [[burl-star-run3]] (run-3c vs run-3b) is the test with the thoughts in the loss — see "Result: confirmed" below. [[iter4-null-preserve-thoughts]] updated accordingly.
 
 ## Implementation
 
@@ -43,7 +43,7 @@ A/B comparison against the stripped baseline (iter-4-thoughts vs iter-3-rules, i
 | Best val loss | 0.238 | 0.268 (~13% higher) |
 | Wall-clock (training) | 32 min | 45 min |
 | Eval n | 113 (killed mid-run) | 560 (full) |
-| **Thought-block emission at inference** | **0 / 113 = 0%** | **537 / 560 = 95.9%** |
+| **Thought-block emission at inference** (base: 551 / 560 = 98.4%) | **0 / 113 = 0%** | **537 / 560 = 95.9%** |
 | Bot-match | 60.2% | 66.6% |
 | Legal | 100% | 100% |
 | Mean \|Δ\| | 2.89 | 2.111 |
@@ -56,25 +56,13 @@ Within run-3c, the thought-vs-no-thought split tightened from the early-sample t
 | Thinking | 537 | 66.7% | 2.110 | −1.985 |
 | No-thought | 23 | 65.2% | 2.130 | −1.965 |
 
-This is a phase change *on the thought-emission axis*, not a knob — without `--preserve-thoughts` a Burl LoRA trains reasoning *out* of the model. The [[iter5-e1-rank-sweep]] +3.3pp signal at N=26 was the directional read; at N=560 it's a 95-pp swing on thought-block presence with bot-match holding or improving. **Default it ON for any [[burl]] STaR or [[r1-rationalization]] run.**
+This is a phase change *on the thought-emission axis*, not a knob — base thinks on nearly every decision, and without `--preserve-thoughts` a Burl LoRA trains that *out* of the model. (The bot-match rows compare different decisions: 113 against 560.) **Default it ON for any [[burl]] STaR or [[r1-rationalization]] run.**
 
-A note of caution surfaced by the n=560 eval: the *thought-emission axis* is conclusively answered, but the *play-quality axis* needed regret-based evaluation to read clearly. The post-hoc rescore lands the play-quality verdict (see below).
+### Play quality: not shown
 
-### Play-quality axis (paired n=130 result, 2026-04-26)
+On the 130 decisions both adapters played, keeping the thoughts takes regret from 3.02 to 2.25: −0.76 [−1.98, +0.31], better on 28 decisions, worse on 23, the same on 79. A coin splits at least that unevenly 58% of the time. The harness made a third of both adapters' moves; on the 63 where both chose for themselves it is −0.39 [−1.65, +0.94].
 
-The 2026-04-26 STaR-shaped post-hoc rescore (`scratch/belief_trajectory_rollout/star/STAR_EVAL_REPORT_2026-04-26.md`) controls for decision difficulty by comparing run-3b and run-3c on the *same 130 indices* run-3b managed to evaluate before being killed:
-
-| Metric                  | run-3b @ 130 | run-3c @ paired 130 |
-|-------------------------|-------------:|--------------------:|
-| k1_pass_rate (Δ ≥ 0)    |   61.5%      |  64.6%              |
-| match_oracle            |   56.9%      |  57.7%              |
-| mean_signed_delta       |   −2.92      |  **−2.16**          |
-| **mean_oracle_regret**  |   **3.02**   |  **2.255 (−25%)**   |
-| forced_commit_rate      |   32.3%      |  **32.3%** (identical) |
-
-**This is the cleanest preserve-thoughts-helps-play-quality result the project has to date.** Per-decision: run-3c beats run-3b on regret on 28/130 decisions, loses on 23, same on 79 — most decisions are unchanged, but the moved subset moves the right way. The identical 32.3% forced-commit rate independently confirms preserve-thoughts is *not* the driver of [[commit-discipline-collapse]] — the FC inflation is a separate, adapter-family-level issue that affects both variants equally.
-
-So the headline becomes: **`--preserve-thoughts` is a phase change on thought-block emission AND a real per-decision improvement on play quality, controlling for FC inflation.** The `--preserve-thoughts` decision is not a tradeoff between "more thinking" and "less play quality" — it is a strict win on both axes once the eval is regret-based ([[regret-eval]] §"Ported to Burl evaluation").
+So the flag decides whether the adapter thinks. Whether thinking makes it play better is open: neither adapter plays measurably better than base ([[burl-star-run3]]). Keep the flag on anyway: without it there is no reasoning to read, or to train on.
 
 ## Links
 

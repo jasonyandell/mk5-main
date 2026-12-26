@@ -66,11 +66,12 @@ legal rate, retry count, bot-match — later upgraded to oracle regret
   decisions, every reply readable ([[conditional-outcome-structural-nonuse]]).
 - **Preserve-thoughts is a phase change, not a knob.** Without `--preserve-thoughts`
   a Burl LoRA trains reasoning *out* of the model (0% thought emission); with it,
-  95.9%, and −39% oracle regret vs base on the paired eval ([[burl-star-run3]],
+  95.9%, against base's 98.4%. The adapter that thinks plays no measurably better than base: −0.13
+  [−0.62, +0.34] regret on 560 paired decisions ([[burl-star-run3]],
   [[preserve-thoughts]], [[sft-max-seq-length]]).
-- **Filter-only STaR plateaus.** The self-sharpening loop (harvest → SFT →
-  re-harvest) lands back at base play quality at this scale; changing the loss
-  target was recommended and never ran ([[burl-harvest-2]]).
+- **Filter-only STaR never left base's play quality** at this scale, in the first
+  round or the second (harvest → SFT → re-harvest → SFT); changing the loss target was
+  recommended and never ran ([[burl-harvest-2]]).
 - **The verifier wall.** The candlewax spike took unchecked reasoning, not the plumbing, to
   be the bottleneck for LLM-as-reasoner, and pivoted the project off that path
   ([[candlewax-spike]], [[reasoning-coherence-verification]], [[candlewax]]). Whether
@@ -92,7 +93,7 @@ four scores are blind runs on ten decisions with two legal plays each, where a c
 | [[burl-iter1-adapter]] | 80% on 5 completions, 5/10 exhausted | [[burl-iter1-mixed]] |
 | [[iter3-rules-adapter]] | 90% — the best of some sixteen variants, never re-run | [[iter3-comparison]] |
 | e1-rank16 | 70% — first real preserve-thoughts adapter | [[iter5-e1-rank-sweep]] |
-| run-3b / run-3c / run-4 | preserve-thoughts A/B + plateau; adapters, corpora, evals and the six harvests on the Hub since 2026-10-14 ([texas-42-mk5-research-2026-04-07](https://huggingface.co/datasets/jasonyandell/texas-42-mk5-research-2026-04-07) `belief_trajectory_rollout/`) | [[burl-star-run3]], [[burl-harvest-2]] |
+| run-3b / run-3c / run-4 | preserve-thoughts A/B; no measurable gain in play over base; adapters, corpora, evals and the six harvests on the Hub since 2026-10-14 ([texas-42-mk5-research-2026-04-07](https://huggingface.co/datasets/jasonyandell/texas-42-mk5-research-2026-04-07) `belief_trajectory_rollout/`) | [[burl-star-run3]], [[burl-harvest-2]] |
 
 ## Instruments and infrastructure
 

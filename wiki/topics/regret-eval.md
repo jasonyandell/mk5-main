@@ -2,7 +2,7 @@
 title: Regret Eval (E[Q] lost vs oracle's best legal)
 kind: topic
 first_seen: 2026-04-21
-last_updated: 2026-07-13
+last_updated: 2026-12-26
 status: complete
 ---
 
@@ -68,27 +68,23 @@ The Burl side started with bot-match as the primary success metric. [[burl-star-
 
 ### Burl-side reading
 
-On the held-out 560 (cross-harness comparison via `corpus_index_k200.jsonl`):
+| Player, on the held-out 560 | Mean oracle regret |
+|---|---:|
+| Q-mean | 0.518 |
+| π (gus policy head) | 0.551 |
+| Run-3c (preserve-thoughts adapter) | 2.17 |
+| Naked Burl (no adapter) | 2.30 |
 
-| Player                  | n   | Mean oracle regret |
-|-------------------------|----:|-------------------:|
-| π (gus policy head)     | 560 | 0.551              |
-| Q-mean                  | 560 | 0.518              |
-| Naked Burl (no adapter) | 560 | 2.295              |
-| Run-3c (preserve-thoughts adapter) | 560 | **2.165** |
+Run-3c is not measurably better than base: −0.13 [−0.62, +0.34] paired on these 560, and +0.25 [−0.03, +0.54] over 2,000 other decisions each. The April report's −39% pairs runs from two different harnesses on the first 180 decisions ([[burl-star-run3]] has the table).
 
-**FINAL paired n=180 (in-distribution batched harness, same indices both runs, landed 2026-04-26 ~07:00):**
+Two things an eval like this has to print:
 
-| Player           | n   | Mean oracle regret |
-|------------------|----:|-------------------:|
-| Naked Burl       | 180 | 3.132              |
-| Run-3c           | 180 | **1.915** (−39%)   |
-
-**Run-3c is meaningfully better at Texas 42 than naked-Burl, not just better at emitting thought blocks.** A 39% relative reduction in oracle regret on the same 180 decisions, much larger than the cross-harness 5.7%. Per-bucket on the in-distribution paired sample: BIW −6.21, BOTH_FIX −5.73, FORCED_COMMIT −3.15, AAW −1.67, BBC −0.48, **AAC −0.36** (the cross-harness "AAC tax" was a harness artifact, not the adapter — the adapter is *slightly better* than base on the easy cases too). The in-distribution paired test is the cleanest possible adapter-vs-base comparison.
+- **Who chose the move.** A run that is out of turns is finished by the harness, which plays the best E[Q] it has seen. Scored in E[Q], those moves look good whoever was playing. They were 34% of run-3c's moves and 12% of base's.
+- **What a second try is worth.** Asked again, base mends 24% of its own lone mistakes; run-3c mends 21%. A count of mended mistakes means nothing without the first number.
 
 ### Adjacent Burl-side findings the regret reframe surfaced
 
-- **`commit-discipline-collapse`** ([[commit-discipline-collapse]]) — refined to "decision-shape cost not play-quality cost" once the regret metric showed FORCED_COMMIT decisions (1.60 mean regret) outperform not-forced (2.46) — the harness's force-fallback picks near-oracle plays from the adapter's probes, so forcing isn't a strategic loss, it's a self-determination loss.
+- **Forced commits score well by construction.** Run-3c's score 1.60 against 2.46 for its own moves, because the harness picks by the E[Q] that grades it ([[commit-discipline-collapse]]).
 - **K=1 keep rule** is uniformly more permissive than zero-regret (run-3c k1_pass 70.5% vs match_oracle 65.4%) — the keep rule passes near-ties as wins, matching the gus near-ties philosophy.
 
 ### Implementation pointers
@@ -97,8 +93,8 @@ On the held-out 560 (cross-harness comparison via `corpus_index_k200.jsonl`):
 - Tracked CLI wrapper: `burl/eval/star_eval_report.py`
 - Original run-3 report builder: `scratch/belief_trajectory_rollout/star/star_eval_report.py`
 - Rescore output: per-eval `star_rescore.json` + `star_rescore_rows.jsonl` alongside each eval dir
-- Comparison report: `scratch/belief_trajectory_rollout/star/STAR_EVAL_REPORT_2026-04-26.md`
-- Triangle script (used to fold the n=180 base eval into the report, reported above): `scratch/belief_trajectory_rollout/star/fold_base_into_report.py`
+- Did the adapter play better: [did_the_adapter_play_better](https://huggingface.co/datasets/jasonyandell/texas-42-mk5-research-2026-04-07/blob/main/belief_trajectory_rollout/star/did_the_adapter_play_better.txt), which corrects `STAR_EVAL_REPORT_2026-04-26.md` beside it
+- Triangle script (folds the n=180 base eval into the April report): `scratch/belief_trajectory_rollout/star/fold_base_into_report.py`
 - Origin experiment: [[burl-star-run3]]
 - Diagnosis spinoff: `scratch/belief_trajectory_rollout/star/FORCED_COMMIT_DIAGNOSIS_2026-04-26.md`
 

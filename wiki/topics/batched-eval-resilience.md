@@ -2,7 +2,7 @@
 title: Batched eval resilience pattern
 kind: topic
 first_seen: 2026-04-26
-last_updated: 2026-04-26
+last_updated: 2026-12-26
 status: superseded
 ---
 
@@ -66,7 +66,7 @@ rest of the family's active window.
 
 ## Why this matters for STaR planning
 
-The first n=560 base eval launch hit the 5h wall projection and squeezed the run-4 chain out of the overnight window — team-lead rescoped to n=180 paired with the run-3c first 180 indices, which is a *better* analysis (paired comparison) at lower cost. That rescope was only safe because the resilience layer guaranteed the partial 18 decisions on disk would be reused on the relaunch (`resume: 18 already done, 162 TODO`), not thrown away. Without the layer, the rescope decision would have cost 25 min of GPU time to start over from scratch — small in absolute terms but compounding across the iteration cadence.
+The first n=560 base eval launch hit the 5h wall projection and squeezed the run-4 chain out of the overnight window — team-lead rescoped to n=180 paired with the run-3c first 180 indices, a paired comparison at lower cost, though against a run made one decision at a time, a mismatch the April report missed ([[burl-star-run3]]). That rescope was only safe because the resilience layer guaranteed the partial 18 decisions on disk would be reused on the relaunch (`resume: 18 already done, 162 TODO`), not thrown away. Without the layer, the rescope decision would have cost 25 min of GPU time to start over from scratch — small in absolute terms but compounding across the iteration cadence.
 
 The same logic that made [[batched-harvest-resilience]] worth its complexity for the harvest pipeline applies to the eval path: turning 4h evals from "all-or-nothing" into "lose at most 3 min on any failure" is the difference between weekly STaR iterations and monthly ones.
 
