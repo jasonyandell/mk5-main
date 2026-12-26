@@ -85,8 +85,8 @@ def compare(u: np.ndarray, tie: np.ndarray, w: np.ndarray, rng: np.random.Genera
 
 def _deal(d: int) -> list[dict]:
     from scenario.atlas import _state, in_plan_units
-    from scenario.planner import situation_from_state
-    pour, reader, out = _G["pour"], _G["reader"], []
+    from scenario.planner import Walt, situation_from_state
+    pour, out = _G["pour"], []
     for p in np.flatnonzero(pour.deal == d):
         pos = pour.position(int(p))
         if not pos.plays or len(pos.actions) < 2:
@@ -97,7 +97,8 @@ def _deal(d: int) -> list[dict]:
         worlds = [tuple(int(h) for h in r) for r in pos.worlds]
         if _G["whole"] and len(worlds) >= 512:
             continue
-        w = np.asarray(reader.reading_likelihood(situation_from_state(state, pos.bid), worlds))
+        # A fresh reader each time: its caches are keyed on seat, hand and record, not on trumps or play order.
+        w = np.asarray(Walt(_G["config"]).reading_likelihood(situation_from_state(state, pos.bid), worlds))
         r = compare(u, pos.sign * pos.outcomes.mean(axis=1), w, np.random.default_rng([7, int(p)]))
         r.update(deal=d, trick=len(pos.plays) // 4 + 1, whole=len(worlds) < 512, live=bool(np.ptp(u, axis=0).any()))
         if r["whole"]:
@@ -163,7 +164,6 @@ def summarize(rows: list[dict]) -> dict:
 def main() -> None:
     from arena.walt_play import parse_walt_spec
     from scenario.atlas import load
-    from scenario.planner import Walt
     from scenario.reads_plays import specs
     ap = argparse.ArgumentParser()
     ap.add_argument("--pour", required=True)
@@ -176,7 +176,7 @@ def main() -> None:
     t0 = time.time()
     _G["whole"] = a.whole
     _G["pour"] = load(a.pour)
-    _G["reader"] = Walt(parse_walt_spec(specs(a.net, "uniform", EPS)).walt.config)
+    _G["config"] = parse_walt_spec(specs(a.net, "uniform", EPS)).walt.config
     deals = list(range(a.deals or len(_G["pour"].hands)))
     with mp.get_context("fork").Pool(a.jobs) as pool:
         rows = [r for rs in pool.imap_unordered(_deal, deals, chunksize=1) for r in rs]
