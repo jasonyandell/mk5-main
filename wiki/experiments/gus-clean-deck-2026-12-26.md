@@ -56,9 +56,27 @@ argmax of the unweighted worlds, which is the published ceiling. Intervals are 9
 
 Not tested here: LAMIR-1, the blunder detector, and the drama atlas.
 
+**Addendum, registered after predictions 1 and 2 were scored and before any score on F.** Prediction 1 held.
+Prediction 2 failed (below). Its reader was a poor one, for reasons that were there to see beforehand: the recorded
+weights judge a play by the values of someone who sees all four hands, and they count the viewer's own plays as
+evidence about what the viewer cannot see. So this is a second attempt, and it should be read as one.
+
+6. **A fairer reader.** For each play a hidden seat has made, take the chance that Gus v3's own policy head makes
+   it, holding that world's hand and seeing only what that seat saw, mixed with 5% uniform over its legal plays.
+   Weight 200 worlds a decision by the product. On F it names more hidden dominoes than rules-only (which keeps
+   every stored world, about 2,700), interval above zero. My guess is +1.5 points, and I expect +0.5 to +4.
+   *Fails* if the interval reaches zero. Then two honest readers have failed to beat the number, and the page's
+   advice stands even if its word "ceiling" does not.
+
 ## Results
 
-Pending.
+**1. The instrument: holds.** Every published number came back to the last digit: 76.071%, 0.551, 39.184% on A;
+40.119% on B.
+
+**2. The recorded weights: fails.** On W (100 deals, 25,200 decisions, 264,600 hidden dominoes), rules-only names
+40.405% and the weighted worlds 40.583%: +0.178 points [-0.113, +0.468].
+
+The rest is pending.
 
 ## Links
 
