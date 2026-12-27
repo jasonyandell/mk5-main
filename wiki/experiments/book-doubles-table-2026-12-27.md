@@ -10,8 +10,8 @@ status: complete
 
 **Our table cannot yet test the chapter's claim, because our menu leaves out the chapter's best hands.** Found
 after the run: `menu_choice` weighs doubles only beside a pip suit of three, so it calls them with exactly four
-doubles, never with five or six, and passes 2,277 of the 4,410 five-double hands (#269). The same gate chose every
-earlier Chapter 9 study's hands ([[ch9-at-the-table-2026-10-17]]). On the 12,000 contracts it did call:
+doubles, never with five or six, and passes 2,277 of the 4,410 five-double hands (#269). The same gate chose the
+hands of #189 and #201 ([[ch9-at-the-table-2026-10-17]]); step C fixed the book's own hands and is not touched. On the 12,000 contracts it did call:
 
 - **The p. 77 repairs help here, and very little:** +0.006 [+0.004, +0.007] of contracts made. Above zero as
   registered, below the +0.01 to +0.05 expected.
@@ -98,19 +98,20 @@ New − pip by the registered splits:
 | neither | −0.300 [−0.328, −0.272] (1,951) | −0.270 [−0.342, −0.198] (263) |
 
 By bid, against the book's setters: −0.046 [−0.059, −0.032] at 30 (7,434), −0.137 [−0.157, −0.117] at 31 (3,841), −0.123
-[−0.172, −0.075] at 32 (705). The split by four doubles or five is empty: every hand held four.
+[−0.172, −0.075] at 32 (705); 20 more were bid 33. The split by four doubles or five is empty: every hand held four.
 
 ## Reading it, under [[book-authority]]
 
 - **The empty split is the finding.** The chapter's bidder holds four or five doubles (p. 75). Ours was never
-  allowed five. 6-6 5-5 4-4 3-3 2-2 with the 6-5 and 4-1 risks 11 points by the book's surface count, and our menu passes it.
+  allowed five. A hand of our own making, 6-6 5-5 4-4 3-3 2-2 with the 6-5 and 4-1 risks 11 points by the book's surface count, and our menu passes it.
 - **The other end of the gate is loose.** The book counts trump losers first (pp. 76-81). Our menu does not, and calls
   doubles with neither top double. `ch9_doubles_loss` holds that count, and no player reads it.
 - **The two contracts are not equally well played.** Most of the encoded rules come from pip chapters. New − pip compares our
   encoding of one with our encoding of the other.
 - **Against field-v3 even the top-double hands favour the pip suit.** So the +0.055 is scoped to setters who play
-  the book's defence. Field-v3 sets more of every contract here.
-- **The repairs are for a rare moment.** Hand 23 meets it often. Ordinary doubles hands meet it 4 times in 100.
+  the book's defence. Every arm makes fewer contracts against field-v3, on its own deals.
+- **The repairs seldom come up here.** They change the play on 4 in 100 of this table's contracts. On the book's Hand 23
+  they were worth 25 makes in 100.
 
 **The restoring measurement (#269):** weigh doubles from four up with a high off, pip suit or none, price them by the
 book's count, and play this table again on fresh seeds.
