@@ -4,24 +4,21 @@
 ; (Winning 42 Ch. 9, the catalog rows W42-p075-b, W42-p079-a: a doubles hand
 ; holds four or five of them, and four is when to weigh the option):
 ;
-; - doubles as trumps when the best suit of three leaves a high off, one with
-;   both pips four or more (W42-p078-b: the off that makes normal trumps too
-;   risky). The call may rise to 42 less the count exposed under the doubles,
-;   where an off's side exposes nothing when the hand holds that suit's top,
-;   the six of it (W42-p075-b: under doubles trump the six-end tops each
-;   suit), or under the best suit, whichever exposes less: the option only
-;   adds (Hands 23, 24);
+; - doubles as trumps when there is no suit of three, or the best leaves a
+;   high off, one with both pips four or more (W42-p078-b: the off that makes
+;   normal trumps too risky), and the hand played out loses 12 points or less,
+;   so it makes 30. The call may rise to 42 less that loss, 31 on Hand 23 and
+;   30 on Hand 24 as the book bids them, and never on the suit's price;
 ; - no trump when the hand holds neither the double-six nor a high off
 ;   (W42-p080-a) and no trump exposes less than every suit of three, where an
 ;   off's side exposes nothing when the hand holds that suit's double (each
 ;   double tops its own suit, W42-p079-d; Hand 25's doubles guard its offs);
 ; - else the best suit, as bid-only-enough declares it.
 ;
-; The book prices these hands by their play lines, not one formula (Hands
-; 23-25 bid 31, 30 and 30); the protection by a suit's top is our reading,
-; applied to the two Ch. 9 declarations only. tests/bidding.rs holds this file
-; to MenuBidder on every hand of four doubles or more, by a digest the arena's
-; test pins too.
+; The book prices a doubles hand by playing its line out (pp. 76-79), which
+; doubles-loss reads as a count; which offs the line makes safe is our reading.
+; tests/bidding.rs holds this file to MenuBidder on every hand of four doubles
+; or more, by a digest the arena's test pins too.
 (include bidding)
 
 ; Pip u is higher than pip t: the tile of the two has u for its high pip
@@ -37,25 +34,54 @@
   (none (roles u) (suit-at-least u 3) (less-exposed u t))
   (none (roles u) (suit-at-least u 3) (not (less-exposed t u)) (higher-pip u t)))
 
-; Doubles as trumps: the best suit leaves a high off.
+; Off o is safe to lead under doubles trump. It leads its high pip, and the
+; viewer holds every tile above it there (5-4 behind the 6-5); or it is a six
+; behind his 6-5, which draws the sixes; or it is the 6-4, another off leads
+; fives and draws the 6-5, and he holds the 6-6, so no trump is lost first.
+(define safe-off (roles (domino o))
+  (or
+    (some (roles p) (high-pip o p) (none (roles x) (ranks-above x o p) (not (double x)) (not (mine x))))
+    (and (bears o q6) (mine 6-5))
+    (and (bears o q6) (bears o q4) (mine 6-6) (some (roles x) (mine x) (not (double x)) (high-pip x q5)))))
+
+; Off o is lost under doubles trump.
+(define lost-off (roles (domino o))
+  (mine o)
+  (not (double o))
+  (not (safe-off o)))
+
+; Count tile c goes with a lost off: it is one, or the viewer lacks it and it is
+; in the suit one leads. The 6-4 is no risk to a holder of the 6-5.
+(define doubles-risk (roles (domino c))
+  (count-tile c)
+  (or
+    (lost-off c)
+    (and
+      (not (mine c))
+      (not (double c))
+      (some (roles o p) (lost-off o) (high-pip o p) (bears c p))
+      (not (and (bears c q6) (bears c q4) (mine 6-5))))))
+
+; What the hand loses with doubles as trumps, in points: a trick and a
+; five without the 6-6 (the least the book fears, p. 80), a trick and its ten without the 5-5, a trick for each lost off, and the
+; count that goes with them.
+(define doubles-loss (roles)
+  (+
+    (card (roles) (not (mine 6-6)))
+    (points (roles c) (not (mine 6-6)) (bears c q5) (bears c q0))
+    (card (roles) (not (mine 5-5)))
+    (points (roles c) (double c) (bears c q5) (not (mine c)))
+    (card (roles o) (lost-off o))
+    (points (roles c) (doubles-risk c))))
+
+; Doubles as trumps: no suit of three, or the best leaves a high off, and a
+; loss that makes 30. A hand with neither the 6-6 nor a high off is no trump's.
 (define doubles-hand (roles)
   (four-doubles)
-  (some (roles t o) (best-suit t) (off-under o t) (high-off o)))
-
-; The viewer holds suit p's top under doubles trump: 6-5 for the sixes, the
-; six of any other suit.
-(define doubles-top-held (roles (context p))
   (or
-    (and (context p q6) (mine 6-5))
-    (and (not (context p q6)) (some (roles x) (mine x) (not (double x)) (bears x p) (bears x q6)))))
-
-; Count tile c is exposed under doubles trump: the viewer lacks it, it is no
-; double, and it bears the pip p of an off's side whose top he lacks.
-(define doubles-exposed (roles (domino c))
-  (count-tile c)
-  (not (mine c))
-  (not (double c))
-  (some (roles o p) (mine o) (not (double o)) (bears o p) (bears c p) (not (doubles-top-held p))))
+    (and (mine 6-6) (none (roles t) (suit-at-least t 3)))
+    (some (roles o) (mine o) (high-off o) (none (roles t) (best-suit t) (bears o t))))
+  (<= (doubles-loss) 12))
 
 ; Count tile c is exposed under no trump: the viewer lacks it, and it bears
 ; the pip p of an off's side whose double he lacks.
@@ -77,12 +103,13 @@
 (policy menu
   (bidding
     (rule raise (bid least-raise)
+      (not (doubles-hand))
       (some (roles t)
         (suit-at-least t 3)
         (<= (+ (least-raise) (points (roles c) (exposed c t))) 42)))
     (rule raise-on-the-doubles (bid least-raise)
       (doubles-hand)
-      (<= (+ (least-raise) (points (roles c) (doubles-exposed c))) 42))
+      (<= (+ (least-raise) (doubles-loss)) 42))
     (rule raise-at-no-trump (bid least-raise)
       (no-trump-hand)
       (<= (+ (least-raise) (points (roles c) (no-trump-exposed c))) 42)))

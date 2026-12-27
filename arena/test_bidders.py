@@ -218,7 +218,7 @@ def menu_lines() -> list[str]:
 
 # The digest of `menu_lines`; silas/tests/bidding.rs pins the same number for
 # silas/examples/book/bidding/menu.silas.
-MENU_DIGEST = 0x8308_F0F1_62A2_DC1B
+MENU_DIGEST = 0x19CF_56B9_48D0_8A75
 
 
 def test_the_menu_digest_on_every_hand_of_four_doubles():

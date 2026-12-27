@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Jason Yandell
 # SPDX-License-Identifier: CC0-1.0
 
-"""A table that declares doubles, played by the book ([[book-doubles-table-2026-12-27]]).
+"""A table that declares doubles, played by the book ([[book-doubles-gate-2026-12-27]]).
 
 All four seats bid by the book's full menu (`arena.bidders.MenuBidder`). A deal
 is kept when the auction ends in doubles as trumps. The kept contract is then
@@ -10,12 +10,10 @@ are the same in every arm. No planner sits behind the book's rules: where no
 rule fires, the lowest legal tile goes.
 
 Declaring side:
-  new     the book's rules as they stand
-  old     the same, with the bidder's rules of 64ecc6cf, before the two repairs
-          from p. 77 (an off's guard; the trick whose loss sets him)
-  pip     the rules as they stand, the bidder calling his best pip trump at the
-          same bid instead of doubles
-  lowest  the lowest legal tile, both partners: the chance baseline
+  doubles the book's rules, the contract as called
+  pip     the book's rules, the bidder calling his best pip trump at the same
+          bid instead of doubles: a suit of three, or his best of any length
+  lowest  the lowest legal tile, both partners, in doubles: the chance baseline
 Setters:
   book    the book's rules (the opponents the book describes)
   v3      Zeb's search on Lem's field-v3 net, which knows doubles (#201)
@@ -28,36 +26,12 @@ from __future__ import annotations
 import argparse
 import json
 import random
-import subprocess
-import tempfile
-from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
-from scenario.small_n import ROOT
-
-OLD_COMMIT = "64ecc6cf"
-OLD_RULES = ("bidders-plan", "helper-stretch")
 DOUBLES = 7
-ARMS = ("new", "old", "pip", "lowest")
-
-
-@lru_cache(maxsize=None)
-def old_rules() -> dict[str, str]:
-    """`BookPlay`'s swap for the bidder's rules of `OLD_COMMIT`. The engine
-    carries today's `book` library, so each old file has its own written into it."""
-    def then(path: str) -> str:
-        return subprocess.run(["git", "show", f"{OLD_COMMIT}:{path}"], cwd=ROOT, check=True,
-                              capture_output=True, text=True).stdout
-
-    library, where = then("silas/lib/book.silas"), Path(tempfile.mkdtemp(prefix="old-book-"))
-    for name in OLD_RULES:
-        text = then(f"silas/examples/book/{name}.silas")
-        if text.count("(include book)") != 1:
-            raise ValueError(f"{name} at {OLD_COMMIT} does not include the book library once")
-        (where / f"{name}.silas").write_text(text.replace("(include book)", library))
-    return {name: str(where / name) for name in OLD_RULES}
+ARMS = ("doubles", "pip", "lowest")
 
 
 def deal(rng: random.Random) -> tuple[tuple[int, ...], ...]:
@@ -107,7 +81,7 @@ def batch(setters: str, seed: int, deals: int, out: Path) -> None:
     from arena.play import LowestPlay
 
     book = BookPlay("lowest", "least")
-    declarers = {"new": book, "old": BookPlay("lowest", "least", swap=old_rules()), "pip": book, "lowest": LowestPlay()}
+    declarers = {"doubles": book, "pip": book, "lowest": LowestPlay()}
     if setters == "book":
         against = book
     else:
@@ -115,9 +89,9 @@ def batch(setters: str, seed: int, deals: int, out: Path) -> None:
         against = v3_player()
     rows = []
     for (index, hands, shaker, a), _ in zip(contracts(seed), range(deals)):
-        pip = best_trump(hands[a.winner], 3)
+        pip = best_trump(hands[a.winner], 3) or best_trump(hands[a.winner])
         row = {"seed": seed, "deal": index, "hands": hands, "shaker": shaker, "bids": list(a.bids),
-               "bidder": a.winner, "bid": a.high_bid, "pip": pip.trump, "arms": {}}
+               "bidder": a.winner, "bid": a.high_bid, "pip": pip.trump, "pip trumps": pip.trump_count, "arms": {}}
         for arm in ARMS:
             s = play(start(hands, shaker, a.bids, a.winner, a.high_bid, pip.trump if arm == "pip" else DOUBLES),
                      a.high_bid, declarers[arm], against)
@@ -147,22 +121,19 @@ def read(runs: Path) -> dict:
             continue
         made = {arm: np.array([r["arms"][arm]["made"] for r in rows], dtype=float) for arm in ARMS}
         points = {arm: np.array([r["arms"][arm]["points"] for r in rows], dtype=float) for arm in ARMS}
-        differ = np.array([r["arms"]["new"]["plays"] != r["arms"]["old"]["plays"] for r in rows])
         mine = [set(r["hands"][r["bidder"]]) for r in rows]
         splits = {"of 6-6 and 5-5 he holds": np.array([len(top & h) for h in mine]),
                   "doubles he holds": np.array([sum(DOMINO_IS_DOUBLE[t] for t in h) for h in mine]),
+                  "trumps in his pip suit": np.array([r["pip trumps"] for r in rows]),
                   "bid": np.array([r["bid"] for r in rows])}
-        pairs = {"new - old": ("new", "old"), "new - pip": ("new", "pip"), "new - lowest": ("new", "lowest")}
+        pairs = {"doubles - pip": ("doubles", "pip"), "doubles - lowest": ("doubles", "lowest")}
         out[setters] = {
             "bids": {b: sum(r["bid"] == b for r in rows) for b in sorted({r["bid"] for r in rows})},
             "made": {arm: interval(made[arm], rng) for arm in ARMS},
             "made, paired": {k: interval(made[a] - made[b], rng) for k, (a, b) in pairs.items()},
             "points, paired": {k: interval(points[a] - points[b], rng) for k, (a, b) in pairs.items()},
-            "new - old": {"play differs": interval(differ, rng),
-                          "set -> made": int(((made["new"] > made["old"])).sum()),
-                          "made -> set": int(((made["new"] < made["old"])).sum())},
-            "splits of new - old and new - pip": {
-                f"{name} {k}": {c: interval((made["new"] - made[c])[by == k], rng) for c in ("old", "pip")}
+            "splits of doubles - pip": {
+                f"{name} {k}": interval((made["doubles"] - made["pip"])[by == k], rng)
                 for name, by in splits.items() for k in sorted(set(by.tolist())) if (by == k).sum() > 1},
         }
     return out

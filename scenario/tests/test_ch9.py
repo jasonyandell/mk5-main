@@ -22,7 +22,7 @@ def test_the_menu_changes_a_census_of_the_four_double_hands():
     others = [t for t in range(28) if not DOMINO_IS_DOUBLE[t]]
     kinds = Counter(ch9.menu_kind(ds + rest) for k in range(4, 8)
                     for ds in combinations(doubles, k) for rest in combinations(others, 7 - k))
-    assert kinds == {"same": 41744, "NT": 5840, "DT": 3524}
+    assert kinds == {"same": 42928, "NT": 5840, "DT": 2340}
 
 
 def test_every_seat_plays_the_same_menu_walt():
