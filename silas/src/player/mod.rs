@@ -19,22 +19,30 @@
 //! Every budget is a count (kernel reads, atoms), and a budget that would be exceeded
 //! refuses; nothing is truncated.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
+use std::fmt;
+use std::sync::Arc;
 
 use num_rational::BigRational;
-use num_traits::{One, Zero};
+use num_traits::{One, Signed, Zero};
 
+use crate::auction::Auction;
+use crate::eval::Budget as EvalBudget;
 use crate::family::{Affine, Choice, Family};
 use crate::frame::{Frame, World};
 use crate::nouns::{Domino, DominoSet, Seat};
 use crate::physics::Physics;
+use crate::policy::CompiledPolicy;
 use crate::quotient::Block;
 use crate::{Result, error};
 
+pub mod orders;
 pub mod recount;
 pub mod trick1;
 
 type Q = BigRational;
+type Law = Vec<(Domino, Q)>;
+type LikelihoodCache = HashMap<(usize, usize, DominoSet), Law>;
 
 /// What the viewer sees between two of its decisions: the other seats' plays, in order.
 pub type Seen = Vec<Domino>;
@@ -86,17 +94,312 @@ impl SeatLaw {
     }
 }
 
-/// One type of the table: a kernel for each other seat, indexed by seat.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// How a [`CompiledPolicy`] turns its decision at a frame into an exact probability
+/// distribution over legal plays.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum PolicyMode {
+    /// Deterministic: probability 1 on [`CompiledPolicy::choose`] (the least tile allowed
+    /// by the deciding layer).
+    Deterministic,
+    /// Uniform over [`CompiledPolicy::permits`]: equal probability on every tile the
+    /// deciding layer allows, or on every legal tile when only the fallback decides.
+    PermitsUniform,
+}
+
+/// A seat kernel: a pure function of the seat's own [`Frame`] (its own dealt hand and the
+/// public record — never another seat's hidden hand; STRATEGY-FUSION FENCE) returning an
+/// exact rational probability distribution over its legal plays.
+///
+/// Every returned tile must be legal at `frame`, every probability strictly positive, and
+/// the probabilities must sum to one.
+pub trait SeatKernel: Send + Sync {
+    fn name(&self) -> &str;
+    fn law(&self, frame: &Frame) -> Result<Vec<(Domino, Q)>>;
+}
+
+/// Default per-decision query-evaluation budget for [`CompiledPolicy`] seat models.
+pub const DEFAULT_POLICY_EVAL_BUDGET: u64 = 1_000_000;
+
+/// How one other seat plays, from its own remaining hand and the public record alone.
+///
+/// Extends [`SeatLaw`] (the five built-in hand-and-lead laws) with real Silas
+/// [`CompiledPolicy`] instances, arbitrary [`SeatKernel`] implementations, and
+/// exact-rational tremble mixtures `(1 - eps) * inner + eps * uniform(legal)`.
+#[derive(Clone)]
+pub enum SeatModel {
+    /// One of the five built-in hand-and-lead laws.
+    Law(SeatLaw),
+    /// A compiled Silas policy evaluated on the seat's own [`Frame`].
+    Policy { policy: Arc<CompiledPolicy>, mode: PolicyMode, eval_budget: u64 },
+    /// An arbitrary deterministic or probabilistic kernel reading only the seat's own [`Frame`].
+    Kernel(Arc<dyn SeatKernel>),
+    /// Exact tremble: `(1 - eps) * inner + eps * uniform(legal)`, with `0 <= eps <= 1`.
+    /// When `eps > 0`, every legal play has positive probability and no record is impossible.
+    #[non_exhaustive]
+    Tremble { inner: Box<SeatModel>, eps: Q },
+}
+
+impl From<SeatLaw> for SeatModel {
+    fn from(law: SeatLaw) -> SeatModel {
+        SeatModel::Law(law)
+    }
+}
+
+impl fmt::Debug for SeatModel {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            SeatModel::Law(law) => f.debug_tuple("Law").field(law).finish(),
+            SeatModel::Policy { policy, mode, eval_budget } => f
+                .debug_struct("Policy")
+                .field("name", &policy.source().name)
+                .field("mode", mode)
+                .field("eval_budget", eval_budget)
+                .finish(),
+            SeatModel::Kernel(k) => f.debug_tuple("Kernel").field(&k.name()).finish(),
+            SeatModel::Tremble { inner, eps } => {
+                f.debug_struct("Tremble").field("inner", inner).field("eps", eps).finish()
+            }
+        }
+    }
+}
+
+impl SeatModel {
+    /// A deterministic Silas policy (`CompiledPolicy::choose`, probability 1).
+    pub fn policy(policy: impl Into<Arc<CompiledPolicy>>) -> SeatModel {
+        SeatModel::policy_with(policy, PolicyMode::Deterministic, DEFAULT_POLICY_EVAL_BUDGET)
+    }
+
+    /// A probabilistic Silas policy drawing uniformly from [`CompiledPolicy::permits`].
+    pub fn permits(policy: impl Into<Arc<CompiledPolicy>>) -> SeatModel {
+        SeatModel::policy_with(policy, PolicyMode::PermitsUniform, DEFAULT_POLICY_EVAL_BUDGET)
+    }
+
+    /// A Silas policy with an explicit [`PolicyMode`] and per-decision query-evaluation budget.
+    pub fn policy_with(policy: impl Into<Arc<CompiledPolicy>>, mode: PolicyMode, eval_budget: u64) -> SeatModel {
+        SeatModel::Policy { policy: policy.into(), mode, eval_budget }
+    }
+
+    /// An arbitrary deterministic or probabilistic [`SeatKernel`].
+    pub fn kernel(kernel: impl SeatKernel + 'static) -> SeatModel {
+        SeatModel::Kernel(Arc::new(kernel))
+    }
+
+    /// Mix this seat model with a uniform tremble: `(1 - eps) * self + eps * uniform(legal)`.
+    pub fn tremble(self, eps: Q) -> Result<SeatModel> {
+        if eps.is_negative() || eps > Q::one() {
+            return Err(error("tremble epsilon must lie in [0, 1]"));
+        }
+        if eps.is_zero() {
+            return Ok(self);
+        }
+        Ok(SeatModel::Tremble { inner: Box::new(self), eps })
+    }
+
+    pub fn name(&self) -> String {
+        match self {
+            SeatModel::Law(law) => law.name().to_string(),
+            SeatModel::Policy { policy, mode: PolicyMode::Deterministic, .. } => policy.source().name.clone(),
+            SeatModel::Policy { policy, mode: PolicyMode::PermitsUniform, .. } => {
+                format!("{}:permits", policy.source().name)
+            }
+            SeatModel::Kernel(k) => k.name().to_string(),
+            SeatModel::Tremble { inner, eps } => format!("{}~{eps}", inner.name()),
+        }
+    }
+
+    /// If this model is a plain built-in [`SeatLaw`], return it.
+    pub fn as_law(&self) -> Option<SeatLaw> {
+        match self {
+            SeatModel::Law(law) => Some(*law),
+            _ => None,
+        }
+    }
+
+    /// Whether evaluating this model requires constructing the seat's [`Frame`].
+    pub(crate) fn uses_frame(&self) -> bool {
+        match self {
+            SeatModel::Law(_) => false,
+            SeatModel::Tremble { inner, .. } => inner.uses_frame(),
+            SeatModel::Policy { .. } | SeatModel::Kernel(_) => true,
+        }
+    }
+
+    /// Fast path for models that depend only on `(physics, hand, lead)`.
+    fn law_hand(&self, physics: &Physics, hand: DominoSet, lead: Option<Domino>) -> Vec<(Domino, Q)> {
+        match self {
+            SeatModel::Law(law) => law.law(physics, hand, lead),
+            SeatModel::Tremble { inner, eps } => {
+                let legal = physics.legal_plays(hand, lead);
+                let n = legal.len() as i64;
+                let one_minus_eps = Q::one() - eps;
+                let base = if one_minus_eps.is_zero() { Vec::new() } else { inner.law_hand(physics, hand, lead) };
+                let mut dist: BTreeMap<Domino, Q> = BTreeMap::new();
+                if !eps.is_zero() {
+                    let uniform_share = eps / Q::from_integer(n.into());
+                    for d in legal.iter() {
+                        dist.insert(d, uniform_share.clone());
+                    }
+                }
+                if !one_minus_eps.is_zero() {
+                    for (d, q) in base {
+                        *dist.entry(d).or_insert_with(Q::zero) += &one_minus_eps * q;
+                    }
+                }
+                dist.into_iter().filter(|(_, q)| !q.is_zero()).collect()
+            }
+            SeatModel::Policy { .. } | SeatModel::Kernel(_) => unreachable!("uses_frame() is true"),
+        }
+    }
+
+    /// The exact law of the seat's play at `frame`, ascending by tile, every probability
+    /// positive and summing to one.
+    pub fn law_at(&self, frame: &Frame) -> Result<Vec<(Domino, Q)>> {
+        if frame.next_actor() != Some(frame.viewer()) {
+            return Err(error("a seat model acts only when its seat is next"));
+        }
+        let legal = frame.physics().legal_plays(frame.kernel().viewer_hand(), frame.lead());
+        match self {
+            SeatModel::Law(law) => Ok(law.law(frame.physics(), frame.kernel().viewer_hand(), frame.lead())),
+            SeatModel::Policy { policy, mode, eval_budget } => {
+                let mut budget = EvalBudget::new(*eval_budget);
+                match mode {
+                    PolicyMode::Deterministic => {
+                        let d = policy.choose(frame, &mut budget)?;
+                        Ok(vec![(d, Q::one())])
+                    }
+                    PolicyMode::PermitsUniform => {
+                        let permitted = policy.permits(frame, &mut budget)?;
+                        let n = permitted.len() as i64;
+                        if n == 0 {
+                            return Err(error("policy permitted no legal tile"));
+                        }
+                        let share = Q::new(1.into(), n.into());
+                        Ok(permitted.iter().map(|d| (d, share.clone())).collect())
+                    }
+                }
+            }
+            SeatModel::Kernel(k) => {
+                let raw = k.law(frame)?;
+                let mut dist: BTreeMap<Domino, Q> = BTreeMap::new();
+                let mut total = Q::zero();
+                for (d, q) in raw {
+                    if !legal.contains(d) {
+                        return Err(error(format!("seat kernel {} returned illegal tile {d}", k.name())));
+                    }
+                    if !q.is_positive() {
+                        return Err(error(format!("seat kernel {} returned non-positive weight {q}", k.name())));
+                    }
+                    if dist.insert(d, q.clone()).is_some() {
+                        return Err(error(format!("seat kernel {} returned duplicate tile {d}", k.name())));
+                    }
+                    total += q;
+                }
+                if total != Q::one() {
+                    return Err(error(format!("seat kernel {} probabilities sum to {total}, expected 1", k.name())));
+                }
+                Ok(dist.into_iter().collect())
+            }
+            SeatModel::Tremble { inner, eps } => {
+                let n = legal.len() as i64;
+                if n == 0 {
+                    return Err(error("no legal play"));
+                }
+                let one_minus_eps = Q::one() - eps;
+                let base = if one_minus_eps.is_zero() { Vec::new() } else { inner.law_at(frame)? };
+                let mut dist: BTreeMap<Domino, Q> = BTreeMap::new();
+                if !eps.is_zero() {
+                    let uniform_share = eps / Q::from_integer(n.into());
+                    for d in legal.iter() {
+                        dist.insert(d, uniform_share.clone());
+                    }
+                }
+                if !one_minus_eps.is_zero() {
+                    for (d, q) in base {
+                        *dist.entry(d).or_insert_with(Q::zero) += &one_minus_eps * q;
+                    }
+                }
+                Ok(dist.into_iter().filter(|(_, q)| !q.is_zero()).collect())
+            }
+        }
+    }
+}
+
+/// One type of the table: a seat model for each other seat, indexed by seat.
+#[derive(Clone, Debug)]
 pub struct TableType {
     pub name: String,
     pub seats: [SeatLaw; Seat::COUNT],
+    models: [Option<SeatModel>; Seat::COUNT],
 }
 
 impl TableType {
     /// Every other seat played by `law`.
     pub fn all(law: SeatLaw) -> TableType {
-        TableType { name: law.name().to_string(), seats: [law; Seat::COUNT] }
+        TableType { name: law.name().to_string(), seats: [law; Seat::COUNT], models: [None, None, None, None] }
+    }
+
+    /// Every other seat played by `model`.
+    pub fn all_model(name: impl Into<String>, model: impl Into<SeatModel>) -> TableType {
+        let model = model.into();
+        let seats = std::array::from_fn(|_| model.as_law().unwrap_or(SeatLaw::Lowest));
+        let models = std::array::from_fn(|_| model.as_law().is_none().then(|| model.clone()));
+        TableType { name: name.into(), seats, models }
+    }
+
+    /// One [`SeatModel`] per seat, indexed by seat.
+    pub fn new(name: impl Into<String>, seats: [SeatModel; Seat::COUNT]) -> TableType {
+        let laws = std::array::from_fn(|i| seats[i].as_law().unwrap_or(SeatLaw::Lowest));
+        let models = seats.map(|m| if m.as_law().is_some() { None } else { Some(m) });
+        TableType { name: name.into(), seats: laws, models }
+    }
+
+    /// Replace one seat's model in this table type.
+    pub fn with_seat(mut self, seat: Seat, model: impl Into<SeatModel>) -> TableType {
+        let model = model.into();
+        if let Some(law) = model.as_law() {
+            self.seats[seat.index()] = law;
+            self.models[seat.index()] = None;
+        } else {
+            self.models[seat.index()] = Some(model);
+        }
+        self
+    }
+
+    /// The seat model for `seat`.
+    pub fn seat_model(&self, seat: Seat) -> SeatModel {
+        match &self.models[seat.index()] {
+            Some(m) => m.clone(),
+            None => SeatModel::Law(self.seats[seat.index()]),
+        }
+    }
+
+    pub(crate) fn uses_frame(&self) -> bool {
+        self.models.iter().flatten().any(SeatModel::uses_frame)
+    }
+
+    pub(crate) fn seat_uses_frame(&self, seat: Seat) -> bool {
+        self.models[seat.index()].as_ref().is_some_and(SeatModel::uses_frame)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn seat_law_at(
+        &self,
+        seat: Seat,
+        physics: &Physics,
+        auction: &Auction,
+        dealt: DominoSet,
+        hand: DominoSet,
+        plays: &[Domino],
+        lead: Option<Domino>,
+    ) -> Result<Vec<(Domino, Q)>> {
+        match &self.models[seat.index()] {
+            None => Ok(self.seats[seat.index()].law(physics, hand, lead)),
+            Some(model) if !model.uses_frame() => Ok(model.law_hand(physics, hand, lead)),
+            Some(model) => {
+                let seat_frame = Frame::new(auction.clone(), physics.clone(), seat, dealt, plays.to_vec())?;
+                model.law_at(&seat_frame)
+            }
+        }
     }
 }
 
@@ -183,6 +486,8 @@ struct Table {
     trick: Vec<Domino>,
     leader: Seat,
     banked: [u32; 2],
+    /// Full play history when any seat model reads a [`Frame`]; empty otherwise.
+    plays: Vec<Domino>,
 }
 
 impl Table {
@@ -190,10 +495,13 @@ impl Table {
         self.leader.plus(self.trick.len())
     }
 
-    fn play(&self, physics: &Physics, d: Domino) -> Table {
+    fn play(&self, physics: &Physics, d: Domino, track_plays: bool) -> Table {
         let mut t = self.clone();
         t.played.insert(d);
         t.trick.push(d);
+        if track_plays {
+            t.plays.push(d);
+        }
         if let Ok(plays) = <[Domino; 4]>::try_from(t.trick.as_slice()) {
             let w = physics.trick_winner(t.leader, plays);
             t.banked[w.team().index()] += physics.trick_points(plays);
@@ -237,6 +545,7 @@ impl Belief {
         let worlds: Vec<World> = physics.worlds(frame.kernel()).collect();
         let mut atoms = Vec::new();
         let mut reads = 0u64;
+        let mut law_cache: LikelihoodCache = HashMap::new();
         for (w, world) in worlds.iter().enumerate() {
             for (k, t) in library.types.iter().enumerate() {
                 let prior = &library.prior[k];
@@ -245,7 +554,7 @@ impl Belief {
                 }
                 let like = match root {
                     Root::FiberUniform => Q::one(),
-                    Root::Posterior => likelihood(frame, world, t, &mut reads),
+                    Root::Posterior => likelihood(frame, world, k, t, &mut reads, &mut law_cache)?,
                 };
                 if !like.is_zero() {
                     atoms.push(Atom { world: w as u32, kind: k as u16, weight: scaled(prior, &like) });
@@ -273,29 +582,64 @@ impl Belief {
 }
 
 /// The probability, under type `t` in `world`, of every play the other seats made.
-fn likelihood(frame: &Frame, world: &World, t: &TableType, reads: &mut u64) -> Q {
+fn likelihood(
+    frame: &Frame,
+    world: &World,
+    kind: usize,
+    t: &TableType,
+    reads: &mut u64,
+    cache: &mut LikelihoodCache,
+) -> Result<Q> {
     let physics = frame.physics();
     let viewer = frame.viewer();
-    let mut held: [DominoSet; Seat::COUNT] = Seat::ALL.map(|s| world.hand(s));
+    let mut dealt: [DominoSet; Seat::COUNT] = Seat::ALL.map(|s| world.hand(s));
     for &(s, d) in frame.history() {
-        held[s.index()].insert(d);
+        dealt[s.index()].insert(d);
     }
+    let mut held = dealt;
     let mut like = Q::one();
+    let mut play_idx = 0usize;
     for trick in frame.tricks() {
         let lead = trick.first().map(|(_, d)| *d);
         for (i, &(s, d)) in trick.iter().enumerate() {
             if s != viewer {
                 *reads += 1;
-                let law = t.seats[s.index()].law(physics, held[s.index()], if i == 0 { None } else { lead });
-                match law.iter().find(|(x, _)| *x == d) {
-                    Some((_, q)) => like *= q,
-                    None => return Q::zero(),
+                let seat_lead = if i == 0 { None } else { lead };
+                let q_opt = if !t.seat_uses_frame(s) {
+                    let law = match &t.models[s.index()] {
+                        None => t.seats[s.index()].law(physics, held[s.index()], seat_lead),
+                        Some(m) => m.law_hand(physics, held[s.index()], seat_lead),
+                    };
+                    law.into_iter().find(|(x, _)| *x == d).map(|(_, q)| q)
+                } else {
+                    let key = (kind, play_idx, dealt[s.index()]);
+                    let law = match cache.get(&key) {
+                        Some(cached) => cached,
+                        None => {
+                            let computed = t.seat_law_at(
+                                s,
+                                physics,
+                                frame.auction(),
+                                dealt[s.index()],
+                                held[s.index()],
+                                &frame.plays()[..play_idx],
+                                seat_lead,
+                            )?;
+                            cache.entry(key).or_insert(computed)
+                        }
+                    };
+                    law.iter().find(|(x, _)| *x == d).map(|(_, q)| q.clone())
+                };
+                match q_opt {
+                    Some(q) => like *= q,
+                    None => return Ok(Q::zero()),
                 }
             }
             held[s.index()].remove(d);
+            play_idx += 1;
         }
     }
-    like
+    Ok(like)
 }
 
 /// The solved decision: the course for every `p`, its root, and what it cost.
@@ -337,9 +681,12 @@ impl Solved {
 
 struct Builder<'a> {
     physics: &'a Physics,
+    auction: &'a Auction,
     viewer: Seat,
     worlds: &'a [World],
+    played_by: [DominoSet; Seat::COUNT],
     types: &'a [TableType],
+    needs_frame: bool,
     settle: Settle,
     need: u32,
     declaring: usize,
@@ -367,19 +714,46 @@ impl Builder<'_> {
         let s = t.actor();
         let lead = t.trick.first().copied();
         let mut out: BTreeMap<Domino, Vec<Atom>> = BTreeMap::new();
+        let mut cache: HashMap<(u16, DominoSet), Vec<(Domino, Q)>> = HashMap::new();
         for a in atoms {
             self.reads += 1;
             if self.reads > self.budget.reads {
                 return Err(error(format!("the decision needs more than {} kernel reads", self.budget.reads)));
             }
             let hand = self.worlds[a.world as usize].hand(s).difference(t.played);
-            let law = self.types[a.kind as usize].seats[s.index()].law(self.physics, hand, lead);
-            if let [(d, _)] = law.as_slice() {
-                out.entry(*d).or_default().push(a);
-                continue;
-            }
-            for (d, q) in law {
-                out.entry(d).or_default().push(Atom { world: a.world, kind: a.kind, weight: scaled(&a.weight, &q) });
+            let table_type = &self.types[a.kind as usize];
+            if !table_type.seat_uses_frame(s) {
+                let law = match &table_type.models[s.index()] {
+                    None => table_type.seats[s.index()].law(self.physics, hand, lead),
+                    Some(m) => m.law_hand(self.physics, hand, lead),
+                };
+                if let [(d, _)] = law.as_slice() {
+                    out.entry(*d).or_default().push(a);
+                    continue;
+                }
+                for (d, q) in law {
+                    out.entry(d).or_default().push(Atom { world: a.world, kind: a.kind, weight: scaled(&a.weight, &q) });
+                }
+            } else {
+                let dealt = self.worlds[a.world as usize].hand(s).union(self.played_by[s.index()]);
+                let key = (a.kind, dealt);
+                let law = match cache.get(&key) {
+                    Some(cached) => cached,
+                    None => {
+                        let computed =
+                            table_type.seat_law_at(s, self.physics, self.auction, dealt, hand, &t.plays, lead)?;
+                        cache.entry(key).or_insert(computed)
+                    }
+                };
+                if let [(d, _)] = law.as_slice() {
+                    out.entry(*d).or_default().push(a);
+                    continue;
+                }
+                for (d, q) in law {
+                    out.entry(*d)
+                        .or_default()
+                        .push(Atom { world: a.world, kind: a.kind, weight: scaled(&a.weight, q) });
+                }
             }
         }
         Ok(out)
@@ -392,7 +766,7 @@ impl Builder<'_> {
         }
         let mut total = Affine::zero();
         for (d, sub) in self.split(t, atoms)? {
-            total = total.plus(&self.playout(&t.play(self.physics, d), sub)?);
+            total = total.plus(&self.playout(&t.play(self.physics, d, self.needs_frame), sub)?);
         }
         Ok(total)
     }
@@ -412,7 +786,7 @@ impl Builder<'_> {
         for (d, sub) in self.split(&t, atoms)? {
             let mut s = seen.clone();
             s.push(d);
-            self.observe(t.play(self.physics, d), sub, s, out)?;
+            self.observe(t.play(self.physics, d, self.needs_frame), sub, s, out)?;
         }
         Ok(())
     }
@@ -430,7 +804,7 @@ impl Builder<'_> {
         }
         let (mut payoff, mut blocks) = (Vec::with_capacity(menu.len()), Vec::new());
         for &a in &menu {
-            let after = t.play(self.physics, a);
+            let after = t.play(self.physics, a, self.needs_frame);
             let mut left = hand;
             left.remove(a);
             if left.is_empty() {
@@ -460,18 +834,27 @@ pub fn solve(frame: &Frame, library: &Library, belief: &Belief, settle: Settle, 
     let contract = frame.contract();
     let declaring = contract.declarer().team().index();
     let viewer_bidding = frame.viewer().team() == contract.declarer().team();
+    let needs_frame = library.types.iter().any(TableType::uses_frame);
+    let mut played_by = [DominoSet::EMPTY; Seat::COUNT];
+    for &(s, d) in frame.history() {
+        played_by[s.index()].insert(d);
+    }
     let table = Table {
         played: frame.played(),
         trick: frame.prefix().to_vec(),
         leader: frame.leader(),
         banked: frame.banked(),
+        plays: if needs_frame { frame.plays().to_vec() } else { Vec::new() },
     };
     let hand = frame.kernel().viewer_hand();
     let mut b = Builder {
         physics,
+        auction: frame.auction(),
         viewer: frame.viewer(),
         worlds: &belief.worlds,
+        played_by,
         types: &library.types,
+        needs_frame,
         settle,
         need: contract.threshold(),
         declaring,
@@ -551,7 +934,16 @@ pub fn play_hand(
         let decided = settle == Settle::Decided && (to_make == 0 || to_set == 0);
         let tile = if actor != viewer {
             let hand = truth.hand(actor).difference(frame.played());
-            let d = draw(&kind.seats[actor.index()].law(physics, hand, frame.lead()), seed, frame.plays().len());
+            let law = kind.seat_law_at(
+                actor,
+                physics,
+                frame.auction(),
+                truth.hand(actor),
+                hand,
+                frame.plays(),
+                frame.lead(),
+            )?;
+            let d = draw(&law, seed, frame.plays().len());
             seen.push(d);
             d
         } else if decided {
@@ -634,7 +1026,11 @@ pub mod file {
                 for (i, s) in seats.iter().enumerate() {
                     out[i] = law(s.as_str().unwrap_or(""))?;
                 }
-                Ok(TableType { name: t.get("name").and_then(Value::as_str).unwrap_or("").to_string(), seats: out })
+                Ok(TableType {
+                    name: t.get("name").and_then(Value::as_str).unwrap_or("").to_string(),
+                    seats: out,
+                    models: [None, None, None, None],
+                })
             })
             .collect::<Result<Vec<_>>>()?;
         let prior = v

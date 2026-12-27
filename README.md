@@ -39,11 +39,12 @@ seats, compiled to WebAssembly. Current work is Walt bidding for itself
 **Silas and the exact player.** Silas is a typed relational language over the worlds a seat
 cannot tell apart, in Rust. On top of it sits an exact information-state player: under a fixed
 model of how the other three play, what is the best move here, computed exactly rather than
-sampled. `silas-metal/` moves the counting onto Apple GPUs, byte-equal to the CPU; the
-trick-1 ladder is the current frontier.
+sampled. For seats that rank their tiles by what the table can see, the opening lead is solved exactly,
+in minutes on a laptop; seats that also read their own hand are the frontier. `silas-metal/`
+moves the older world-by-world counting onto Apple GPUs, byte-equal to the CPU.
 [`silas/`](silas/README.md) · [`silas-metal/`](silas-metal/) ·
 [silas](wiki/entities/silas.md) · [exact-gpu](wiki/experiments/exact-gpu-2026-10-22.md) ·
-[trick-1 ladder](wiki/experiments/trick1-ladder-2026-10-22.md)
+[trick 1, exact](wiki/experiments/exact-trick1-2026-12-27.md)
 
 **Lem: interpretability.** Can a net that plays 42 well be read? Lem trains small nets and
 reads them: neuron audits of Zeb's field net, a field net written by hand where every weight

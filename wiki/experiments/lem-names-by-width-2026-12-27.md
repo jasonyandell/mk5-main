@@ -32,7 +32,7 @@ spotless. They fill the gap the last study named: its known units were on or off
    join two separate patterns by OR. It is not told there are several nets, widths, untrained twins or controls.
 2. **The writer** (a second blind call) sees only the names. It turns each into a true/false predicate, one for each pole, and ten positions that should
    drive the unit and five near misses. The predicate language now has 15 of the list's own derived words ("I hold the highest live trump"), so that a
-   name is not lost for want of a verb. No far positions this time: the last study's were quiet.
+   name is not lost for want of a verb. No far positions this time: the last study's were quiet (added later, below).
 3. **The grade.** *Strong* means at least half the unit's 99.9th percentile on the fit deals.
    - **Name**: the *level score* of the predicate against *strong* on the unseen deals: MCC, with the rows reweighted so that every unit is strong in 5% of
      them. 1 is perfect, 0 is chance. It asks for precision, and it does not move with how rare *strong* is. Plain MCC, hit rate and false-alarm rate are beside it.
@@ -112,7 +112,33 @@ without it the gaps are +0.056 and +0.041. The untrained widths differ by +0.024
 - **The narrow units are where our reading is weakest**: 0.43, and six names of 24 offer two patterns (four of 24 on the wide net). Broad, or mixed, or badly read: this test cannot say. Watching
   them grow can.
 
-**Evidence.** Rows, prompts, answers, scripts and grades are in the team store as `lem-width-names-2026-12-27.tar.gz` (sha256 6a4aef5e7961e20b…). The Hub upload
+## Added after the results: AUC, coverage and far positions
+
+Roster job 0069 asked for the last study's columns too. The names, predicates and cuts are the sealed run's, and the AUC and coverage means were already in its log, so
+those are post hoc. The far positions are new: a blind writer saw only the names and wrote five for each, "as distant from the name as you can invent". Before any was written we
+sealed one bar for the trained units (at most 0.15 strong) and one for the controls (none). All 400 were legal.
+
+| | AUC | swapped names | coverage | said true | drive strong | near | far |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| control dials, our rules (8) | 0.990 [0.989, 0.990] | 0.50 | 0.542 [0.539, 0.544] | 0.064 | 1.00 | 0.00 | 0.00 |
+| trained, 24 neurons (24) | 0.863 [0.863, 0.864] | 0.50 | 0.369 [0.368, 0.370] | 0.118 | 0.56 | 0.08 | 0.01 |
+| trained, 192 neurons (24) | 0.894 [0.893, 0.894] | 0.48 | 0.469 [0.468, 0.470] | 0.086 | 0.45 | 0.03 | 0.01 |
+| untrained, 24 neurons (12) | 0.712 [0.711, 0.714] | 0.50 | 0.337 [0.334, 0.339] | 0.195 | 0.34 | 0.07 | 0.03 |
+| untrained, 192 neurons (12) | 0.770 [0.769, 0.771] | 0.50 | 0.313 [0.311, 0.315] | 0.138 | 0.53 | 0.12 | 0.00 |
+
+Means over units. Brackets are 200 resamples of the 12,500 unseen deals (217,404 rows), with the units held fixed. They are narrow because deals are plentiful; units and nets are
+the scarce thing. AUC ranks the raw input. Coverage is the share of all the unit's activation that falls where the predicate is true, so chance is "said true".
+
+- **Far: held.** 2 of 240 positions on trained units were strong, none of 40 on the controls. Real rows are strong 5% to 9% of the time. Untrained units are as quiet (2 of 120), so
+  this shows the names have an outside. It is not evidence that training made the units clean.
+- **On these two scores the width gap is open.** 192 minus 24 is +0.030 in AUC and +0.100 in coverage. Both clear zero over deals, and neither does over units
+  ([−0.023, +0.089] and [−0.006, +0.206]) or nets ([−0.046, +0.121] and [−0.047, +0.237]). W1 is about the gain over our words, which these do not measure.
+- **A right name does not cover everything.** The controls' names cover 0.54, because a name says when a dial is *strong* and a dial is also weakly on elsewhere. Read the trained
+  0.37 and 0.47 beside that, not beside 1.
+- **The gate was not a separate run.** Controls were shuffled in with the trained units, and the rule was to leave the trained names unread if the controls failed. They passed.
+- The dials now live in `lem/probe/names.py` (`CONTROLS`, `control`, `clutter`), with a test that each one's own rule reads it best.
+
+**Evidence.** Rows, prompts, answers, scripts and grades are in the team store as `lem-width-names-2026-12-27.tar.gz` (sha256 6a4aef5e7961e20b…). The added section is `lem-width-names-far-2026-12-27.tar.gz` (sha256 bf7020e49be251fb…). The Hub upload
 (`lem/width-names-2026-12-27/`) is waiting on a login; the rows and nets it reads are already public there.
 
 ## What this can and cannot show
@@ -120,7 +146,7 @@ without it the gaps are +0.056 and +0.041. The untrained widths differ by +0.024
 - It asks whether units have words, and whose words. It does not ask why a unit's things are together, which is the essay's thesis.
   A gain at 192 would not be "the thesis winning"; none would not break it.
 - A failed name is a bad reading before it is a bad unit. The namer sees rows, not the circuit in or out.
-- The score leans on one cut for *strong*, stricter than the essay's 30% of maximum, so an offshoot may land in `weak`. AUC on the raw input and coverage are printed beside it.
+- The score leans on one cut for *strong*, stricter than the essay's 30% of maximum, so an offshoot may land in `weak`. AUC on the raw input and coverage are in the added section.
 - Many units turn on *which tiles carry count*, which changes with the trump suit. Written positions are all sixes trump, so such a unit gets no strong drive: its 0.0 is ours.
 - 24 units a width can see a difference in mean gain of about 0.15, not one of 0.05.
 
