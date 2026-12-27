@@ -1,0 +1,76 @@
+// SPDX-FileCopyrightText: Jason Yandell
+// SPDX-License-Identifier: CC0-1.0
+
+//! The exact player (`silas::player::orders`) at the trick-1 decisions of a recorded pour:
+//! every legal tile's exact value, one line per root. Reads the same `.npy` columns as
+//! `trick1_roots`.
+//!
+//! ```text
+//! cargo run --release --example exact_root -- DIR --deals 0,1 --viewer 0 --order lowest --threads 8
+//! ```
+
+use std::time::Instant;
+
+use silas::player::Root;
+use silas::player::orders::{Order, Solver};
+use silas::reference::Straight42;
+use silas::{Auction, Bid, Domino, DominoSet, Frame, Seat};
+
+fn npy(path: &str) -> Vec<u8> {
+    let bytes = std::fs::read(path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    assert_eq!(&bytes[..6], b"\x93NUMPY", "{path} is not .npy");
+    let header = u16::from_le_bytes([bytes[8], bytes[9]]) as usize;
+    bytes[10 + header..].to_vec()
+}
+
+fn arg<'a>(args: &'a [String], name: &str, default: &'a str) -> &'a str {
+    args.iter().position(|a| a == name).map_or(default, |i| args[i + 1].as_str())
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let dir = &args[1];
+    let hands: Vec<u32> =
+        npy(&format!("{dir}/hands.npy")).chunks(4).map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect();
+    let decls = npy(&format!("{dir}/decl.npy"));
+    let plays = npy(&format!("{dir}/plays.npy"));
+    let viewer = Seat::ALL[arg(&args, "--viewer", "0").parse::<usize>().unwrap()];
+    let threads: usize = arg(&args, "--threads", "8").parse().unwrap();
+    let log2: u32 = arg(&args, "--table", "24").parse().unwrap();
+    let budget: u64 = arg(&args, "--budget", "1000000000000").parse().unwrap();
+    let order = match arg(&args, "--order", "lowest") {
+        "lowest" => Order::Lowest,
+        "highest" => Order::Highest,
+        "table" => Order::Table,
+        x => panic!("unknown order {x}"),
+    };
+    for d in arg(&args, "--deals", "0").split(',').map(|s| s.parse::<usize>().unwrap()) {
+        let decl = usize::from(decls[d]);
+        assert!(decl < 7, "deal {d} declares {decl}, not a pip suit");
+        let record: Vec<(usize, Domino)> = (0..4)
+            .map(|i| {
+                let at = 56 * d + 2 * i;
+                (usize::from(plays[at]), Domino::from_index(usize::from(plays[at + 1])).unwrap())
+            })
+            .collect();
+        let at = record.iter().position(|(s, _)| *s == viewer.index()).expect("the viewer plays in trick 1");
+        let auction = Auction::won_by(Seat::S0, Bid::Points(30)).unwrap();
+        let dealt = DominoSet::from_bits(hands[4 * d + viewer.index()]).unwrap();
+        let prefix = record[..at].iter().map(|r| r.1).collect();
+        let frame = Frame::new(auction, Straight42::ALL[decl].physics(), viewer, dealt, prefix).unwrap();
+        // A follower's belief reads the recorded lead through its voids alone, as `trick1_roots` does.
+        let root = if at == 0 { Root::Posterior } else { Root::FiberUniform };
+        let solver = Solver::new(&frame, [order; 4], root).unwrap();
+        let t = Instant::now();
+        match solver.solve(threads, log2, budget) {
+            Ok(x) => {
+                let values: Vec<String> = x.actions.iter().map(|(a, v)| format!("{a}={v}")).collect();
+                println!(
+                    "deal {d} P{decl} viewer {} {order:?} worlds {} | {} | choice {} | walt {} | states {} hits {} wall {:?}",
+                    viewer.index(), x.mass, values.join(" "), x.choice(), record[at].1, x.cost.nodes, x.cost.hits, t.elapsed()
+                );
+            }
+            Err(e) => println!("deal {d} P{decl} viewer {} {order:?} {} wall {:?}", viewer.index(), e.0, t.elapsed()),
+        }
+    }
+}
