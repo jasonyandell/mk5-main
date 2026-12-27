@@ -1,0 +1,134 @@
+---
+title: "Trick 1 solved exactly, under a declared public order"
+kind: experiment
+first_seen: 2026-12-27
+last_updated: 2026-12-27
+status: complete
+---
+<!-- SPDX-FileCopyrightText: Jason Yandell -->
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+
+## Question
+
+[[trick1-ladder-2026-10-22]] left the bidder's opening lead 75–295‰ from proved on five of
+seven leads, and named the memory for public histories as the wall. Can the lead be solved
+outright: every legal tile's exact value, for a fixed model of how the other three play?
+
+**Yes, for models of one kind.** All seven leads are solved, on a laptop CPU.
+
+## The idea: the belief is three masks
+
+A **public order** ranks the tiles using only what the table can see (the trick so far and the
+contract). The seat plays its first legal tile in that ranking. The ladder's `Lowest` is one.
+
+When a seat with a public order plays tile *t*, the viewer learns exactly this: the seat held
+*t*, and held no legal tile ranked before it (and, if *t* is off suit, nothing in the suit).
+Every part of that only crosses a seat off a tile's list of possible holders. So the exact
+posterior, whatever has been played, is "every deal that respects one mask of possible tiles per
+seat", all equally likely. Its mass is a short closed count. No world is listed.
+
+Three things follow:
+
+- **No 399,072,960-world loop.** The cost is in information states, not worlds.
+- **Histories merge.** Between tricks the masks, the viewer's hand, the leader and the points taken
+  are the whole state. They pack into 120 bits, so the table's key is the state itself, not a hash
+  of it.
+- **No bound is needed.** The answer is the information-state optimum: a sum over what cannot be
+  told apart, then a maximum over the viewer's tiles. The ladder's clairvoyant upper side is gone.
+  The only cut is that a branch cannot win more worlds than it holds.
+
+Code: `silas/src/player/orders.rs`; driver `silas/examples/exact_root.rs`.
+
+## Checks (Rust only)
+
+- **A second construction** (`silas/tests/orders.rs`), written from the rules with nothing shared:
+  list every deal, keep those whose seats would have played the record, group by what the viewer
+  sees. On 150 seeded endgames (two to four tricks left; six declarations; three orders, alone and
+  mixed across seats; both readings of the record) every tile's count and every mass are equal.
+- **A third**: the horizon ladder at full horizon gives the same counts wherever its two laws apply.
+- **At trick 1**, where nothing else can finish: every value lies inside the interval the Metal
+  ladder recorded for that tile in October.
+- A table of any size and any number of threads gives the same values.
+
+## Results: the seven leads, every other seat `Lowest`
+
+The ladder's own roots: S0 leads to trick 1 bidding 30, 399,072,960 worlds each. The value is the
+share of worlds in which S0's side makes 30 under its best plan. Best first; the counts are exact and
+printed here to four places.
+
+| deal | every legal lead, exact | the ladder's pick at its top rung | Walt's recorded lead |
+|---|---|---|---|
+| 0 (P4) | 6-5 0.2268 · 5-4 0.2147 · 3-2 0.2033 · 5-0 0.1918 · 5-1 0.1893 · 2-1 0.1845 · 4-0 0.1637 | 6-5 | 4-0 |
+| 1 (P6) | 2-2 1.0000 · 3-3 1.0000 · 5-5 1.0000 · 6-5 1.0000 · 6-6 1.0000 · 4-0 0.9902 · 6-3 0.9639 | 2-2 | 6-5 |
+| 2 (P5) | 6-4 0.5005 · 3-3 0.5004 · 6-6 0.4933 · 5-3 0.4427 · 5-1 0.4161 · 2-0 0.3889 · 3-0 0.3570 | 6-4 | 6-4 |
+| 5 (P2) | 6-4 0.9005 · 4-3 0.8930 · 4-2 0.8893 · 1-1 0.8886 · 2-2 0.8842 · 2-0 0.8810 · 3-2 0.8125 | 6-4 | 2-2 |
+| 12 (P3) | 1-1 0.9582 · 3-3 0.9569 · 4-3 0.9569 · 6-6 0.9417 · 3-0 0.9412 · 4-4 0.9382 · 6-4 0.9208 | 4-3 | 3-0 |
+| 15 (P0) | 0-0 0.8897 · 6-0 0.8897 · 5-3 0.8648 · 5-1 0.8374 · 2-1 0.8364 · 4-0 0.7808 · 2-0 0.7425 | 6-0 | 0-0 |
+| 39 (P1) | 1-0 0.7864 · 2-1 0.7864 · 1-1 0.7841 · 6-2 0.7801 · 4-4 0.7233 · 4-2 0.7187 · 6-4 0.6799 | 2-1 | 1-0 |
+
+- **The ladder's intervals hold.** All 49 values lie inside the k = 2 interval recorded for that tile.
+- **One provisional pick was wrong.** On deal 12 the ladder's 4-3 is third. The best lead is 1-1, the
+  law's own tile, by 553,015 worlds (1.4‰).
+- **Half the ladder's apparent gains were not there.** It credited its pick with a better *guarantee*
+  than the law's own tile by 10‰ or more on six leads. The exact gain is 42.2‰, 111.6‰ and 11.9‰
+  on deals 0, 2 and 5, and zero on the other four, where the law's own tile is a best lead.
+- **Exact ties are common:** five leads win every world on deal 1; 0-0 and 6-0 tie on deal 15, 1-0
+  and 2-1 on deal 39.
+- **Where the ladder's gap was wide, its lower side was the looser one** (#252). At k = 2, averaged over
+  a lead's seven tiles, in ‰ of worlds:
+
+  | deal | lower bound below exact | upper bound above exact |
+  |---|---|---|
+  | 0 | 31.7 | 40.5 |
+  | 1 | 2.0 | 1.4 |
+  | 2 | 52.2 | 57.8 |
+  | 5 | 59.2 | 46.1 |
+  | 12 | 75.2 | 45.1 |
+  | 15 | 123.9 | 66.8 |
+  | 39 | 195.9 | 114.5 |
+
+## Results: change the model, and the lead changes
+
+The point of the exact player is to vary the model of the others. `Table` is a second model: feed
+partner when partner is winning, else win as cheaply as possible, else throw the least away. It is our own
+invention, not a fit to anybody's play. The same deals, exact:
+
+| deal | every legal lead, exact | Walt's recorded lead |
+|---|---|---|
+| 0 (P4) | 4-0 0.1700 · 6-5 0.1602 · 2-1 0.1431 · 3-2 0.1428 · 5-4 0.1424 · 5-1 0.1401 · 5-0 0.1364 | 4-0 |
+| 1 (P6) | 6-5 0.9481 · 6-6 0.9481 · 2-2 0.9349 · 3-3 0.9347 · 4-0 0.9116 · 5-5 0.8383 · 6-3 0.6638 | 6-5 |
+| 2 (P5) | 6-4 0.3114 · 5-1 0.2760 · 5-3 0.2721 · 3-3 0.2678 · 6-6 0.2560 · 2-0 0.2316 · 3-0 0.2187 | 6-4 |
+
+- **The best lead moves.** On deal 0 it goes from 6-5 to 4-0, which was the *worst* of the seven against
+  `Lowest`. On deal 1 five leads were certain; against `Table` none is, and two of the five tie for best.
+- **The contract is harder** against seats that help each other: 0.2268 falls to 0.1700 on deal 0,
+  0.5005 to 0.3114 on deal 2, although the bidder's partner helps too.
+- **Walt's recorded lead is a best lead on all three** against `Table` (tied on deal 1), and on four of
+  seven against `Lowest`. Three deals are an observation, not a rate: seven tiles and a tie make that
+  agreement easy to get by luck.
+- Deals 5, 12, 15 and 39 were not finished under `Table`, and the 21 follow roots were not run. The machine was
+  busy and the shift ended; nothing refused them.
+
+## Cost
+
+One opening lead takes 0.4 to 5 billion information states, about one to nine CPU-minutes, with a table of 2²⁷
+states (3.2 GB). A whole root solved in one run shares its table between leads: deal 1 took
+1.0 billion states and 114 CPU-seconds, deal 0 3.9 billion and 407, deal 5 7.4 billion and 813. The
+ladder spent 0.6–2.8 × 10¹² plays a root on Metal to reach k = 2 of 6.
+
+## What it does not do
+
+- **A public order is not a player.** It cannot say "lead your longest suit", because that depends
+  on the seat's own hand. Zeb's field net and most of the book's leads are policies of that kind. For
+  them the posterior is still three separate sets of hands with no tile shared, but each set is a list
+  rather than a mask. That is the next step, with #251's policies as the seat models.
+- One order per seat, known to the viewer. A mixture of orders is a sum of such beliefs, one per
+  combination, so the state grows with the number still possible.
+- The value is make-or-set for a bid of 30, not marks. The deal prior is uniform and the auction is
+  not read.
+- Seven deals, the first of each pip declaration in one pour. They are not a sample, and nothing
+  here is a rate over deals. How often the best lead changes with the model needs a drawn sample.
+- A `Lowest` seat still never makes the recorded lead, so the follow roots read the record through its
+  voids alone, as the ladder did.
+
+Wall times are from a shared, busy machine and are descriptive.

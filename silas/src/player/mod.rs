@@ -36,6 +36,7 @@ use crate::policy::CompiledPolicy;
 use crate::quotient::Block;
 use crate::{Result, error};
 
+pub mod orders;
 pub mod recount;
 pub mod trick1;
 

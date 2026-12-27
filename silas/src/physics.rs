@@ -18,7 +18,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use crate::frame::{HIDDEN_SEATS, Kernel, World};
+use crate::frame::{HIDDEN_SEATS, Kernel, MAX_CAPACITY, World};
 use crate::nouns::{Context, Domino, DominoSet, Seat};
 use crate::{Result, error};
 
@@ -184,7 +184,9 @@ impl Physics {
     /// its pool to the hidden seats that meet every capacity and respect every
     /// shown void.
     pub fn count_worlds(&self, kernel: &Kernel) -> u128 {
-        PreparedFiber::new(self, kernel).count()
+        let capacities = kernel.hidden().map(|h| h.capacity);
+        let allowed = std::array::from_fn(|slot| kernel.allowed(self, slot));
+        Allocation::<HIDDEN_SEATS>::count_only(kernel.pool(), capacities, allowed)
     }
 
     /// Those worlds, each exactly once, lazily, in a fixed order.
@@ -318,17 +320,50 @@ pub(crate) struct Allocation<const N: usize> {
     ways: Vec<u128>,
 }
 
-impl<const N: usize> Allocation<N> {
-    pub(crate) fn new(pool: DominoSet, capacities: [usize; N], allowed: [DominoSet; N]) -> Self {
-        debug_assert!((2..=4).contains(&N));
+impl Allocation<HIDDEN_SEATS> {
+    fn count_only(pool: DominoSet, capacities: [usize; 3], allowed: [DominoSet; 3]) -> u128 {
         debug_assert_eq!(capacities.iter().sum::<usize>(), pool.len());
-        debug_assert!(capacities.iter().all(|c| *c <= 7));
-        let tiles: Vec<_> = pool.iter().collect();
+        let ([stride, _, _], width) = Self::layout(capacities);
+        // Same recurrence as the suffix table, counting prefixes instead.
+        // Descending indices keep both predecessors in the previous row.
+        // The implied third seat contributes the old entry itself.
+        let mut ways = [0u128; (MAX_CAPACITY + 1).pow(2)];
+        ways[0] = 1;
+        for tile in pool.iter() {
+            let [first, second, third] = allowed.map(|set| set.contains(tile));
+            for base in (0..width).step_by(stride).rev() {
+                for at in (base..base + stride).rev() {
+                    let mut count = if third { ways[at] } else { 0 };
+                    if first && base > 0 {
+                        count += ways[at - stride];
+                    }
+                    if second && at > base {
+                        count += ways[at - 1];
+                    }
+                    ways[at] = count;
+                }
+            }
+        }
+        ways[width - 1]
+    }
+}
+
+impl<const N: usize> Allocation<N> {
+    fn layout(capacities: [usize; N]) -> ([usize; N], usize) {
         let (mut strides, mut width) = ([0; N], 1);
         for j in (0..N - 1).rev() {
             strides[j] = width;
             width *= capacities[j] + 1;
         }
+        (strides, width)
+    }
+
+    pub(crate) fn new(pool: DominoSet, capacities: [usize; N], allowed: [DominoSet; N]) -> Self {
+        debug_assert!((2..=4).contains(&N));
+        debug_assert_eq!(capacities.iter().sum::<usize>(), pool.len());
+        debug_assert!(capacities.iter().all(|c| *c <= 7));
+        let tiles: Vec<_> = pool.iter().collect();
+        let (strides, width) = Self::layout(capacities);
         // Row `i` is the sum, over the slots tile `i` may go to, of row `i + 1`
         // with that slot's part one lower. An entry that would overfill the
         // last slot is never reached from the start, so it needs no test.

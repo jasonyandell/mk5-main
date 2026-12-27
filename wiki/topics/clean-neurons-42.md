@@ -359,6 +359,10 @@ dials we wrote, one an unrelated OR it called two jobs. On trained nets its name
 0.39. So the wide net's units take a sentence better, and the clean-share gap is not a sign that the narrow net is easier to understand. With three nets a width it is borderline. The
 missing words are mostly particular tiles in a particular seat.
 
+**A namer that revises, 2026-12-27** ([[lem-names-loop-2026-12-27]]). Three rounds of seeing its own misses and false alarms lift the names from 0.48 to 0.62 on 48 trained units, and past the best pair of our words on
+38 of them (17 before). More rows and second tries alone give most of that; seeing the errors adds about 0.04. The width gap above shrinks to +0.043 [−0.041, +0.126], so treat it as open. The idea most often
+missing was which tiles are count, which tells the net which pip was trump. Some revised names are patched lists: leads, not jobs.
+
 **Companion method paper, translated for Lem, 2026-12-27** ([[neurons-basis-for-lem]]; a design, nothing run). What *"Neurons as an Interpretable Basis"* (Goodfire, 2026-11-10) would add to our
 probe: find which activations matter by ablation, grade a dial's name by how much ablation damage its predicted *degree* repairs, and count a unit's jobs by clustering its firings by circuit and weighing them by damage.
 
