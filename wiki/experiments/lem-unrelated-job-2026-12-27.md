@@ -3,10 +3,19 @@ title: "Can a 42 net be made to pack? A second, unrelated job in the same units 
 kind: experiment
 first_seen: 2026-12-27
 last_updated: 2026-12-27
-status: active
+status: complete
 ---
 
-Part of THE ALREADY-CLEAN TEST. This one tries to break it.
+Part of THE ALREADY-CLEAN TEST ([[clean-neurons-42]]). This one tries to break it.
+
+**The short answer: yes, a net can be made to pack.** We gave one small net two jobs that have nothing to do with each other: choosing a domino, and naming a piece of clothing from a photo.
+
+- **If the two never appear together**, units do both, about as often as shuffling would give, at both widths. Which 42 job shares a unit with which photo job is arbitrary.
+- **If every row carries both**, a roomy net parts them by itself. A squeezed one cannot.
+- **Units that already have a trained job** still take on the other one when room is short. With plenty of room they mostly do not in the first layer, and do some in the second.
+
+So "a squeeze makes units coarser, never mixed" does not hold without conditions. The essay itself says packing happens in a toy's world, where things are related to nothing else, and we built a world close to that. Whether 42's own ideas are ever packed is untouched.
+The results come after the sealed plan.
 
 ## The question
 
@@ -81,3 +90,82 @@ Adam moves a weight by about 0.001 a step whatever its size, so a crossing weigh
 - **U7 (established units are colonised).** glued, narrow: crossed share at least 0.10 for both jobs in both layers at the end. If it stays under 0.05, growth is local once a unit has a job, and that is a win for the essay.
 - **U8.** glued-trio, both widths, layer 1: at least 0.75 of the translation's share is on units from the 42 half.
 - Descriptive: how much each job's held-out loss falls after gluing.
+
+## Results
+
+Shares and ratios are means over seeds (8 narrow, 4 wide), with intervals that resample seeds. Four wide seeds make a thin interval. **Ratio**: 1 is what shuffling gives, 0 is every unit on one side.
+
+### From an ordinary random start
+
+| 42 with photos | layer 1 | layer 2 |
+|---|---|---|
+| 16×8, apart | 1.03 [0.89, 1.19] | 0.95 [0.87, 1.04] |
+| 128×64, apart | 0.95 [0.89, 1.01] | 0.95 [0.91, 0.97] |
+| 16×8, together | 0.92 [0.70, 1.15] | 0.91 [0.52, 1.38] |
+| **128×64, together** (run late, no prediction) | **0.08** [0.06, 0.09] | **0.09** [0.03, 0.15] |
+| frozen 16×8 | 1.25 [1.01, 1.58] | 1.20 [1.02, 1.42] |
+
+The wide net whose rows carry both jobs began as mixed as any other and ended with almost every unit on one side. So the measure can see sides, and it takes both room and collision to get them.
+
+**Related jobs shared units because they shared a reader.** In the trio, 42 and its translation met in one unit more often than chance. A reviewer pointed out that they also share the move head. So we gave the translation a head of its own, and the preference went away:
+
+| narrow, 42 with its translation | ratio, layer 1 | ratio, layer 2 | pairing, layer 1 | pairing, layer 2 |
+|---|---|---|---|---|
+| same move head (trio) | 1.42 [1.22, 1.70] | 1.53 [1.30, 1.78] | 0.40 [0.27, 0.51] | 0.53 [0.34, 0.71] |
+| a head of its own (added after) | 1.13 [0.97, 1.32] | 1.04 [0.91, 1.17] | 0.13 [0.04, 0.22] | 0.12 [−0.04, 0.29] |
+
+With photos, pairing is −0.03 and −0.01. A little pairing with the translation may survive in layer 1 (shuffled units reach 0.10).
+
+### From two trained halves, glued
+
+How much of each job ends up on the other job's units after 100,000 more steps (0 at the start, 0.5 if sides are forgotten):
+
+| glued | layer | 42 on photo units | photos on 42 units |
+|---|---|---|---|
+| 16×8 | 1 | **0.20** [0.16, 0.25] | 0.09 [0.07, 0.11] |
+| | 2 | **0.32** [0.23, 0.40] | 0.13 [0.08, 0.20] |
+| 128×64 | 1 | 0.02 [0.01, 0.03] | 0.01 [0.01, 0.01] |
+| | 2 | 0.20 [0.16, 0.23] | 0.04 [0.03, 0.06] |
+
+- **It was still climbing when we stopped**, at both widths.
+- **These are working units, not idle ones being reused.** In the narrow nets, 77 to 96 in 100 of the crossed share sits on units that kept at least half of their own job's worth.
+- **It pays when room is short.** Narrow, 42's loss falls from 0.214 to 0.181 and the photos' from 0.527 to 0.446. The same halves trained as long again by themselves reach only 0.211 and 0.520. Wide, 42 falls from 0.109 to 0.094 and photos stay at 0.318; there we did not run the longer halves.
+- **Work moved as well as grew.** Hold every photo unit at its mean on 42 rows and 42's loss goes from 0.181 to 0.297, worse than the 0.214 it had before gluing. The 42 half now leans on units it once did without.
+
+### The sealed predictions
+
+| | | |
+|---|---|---|
+| U1 packing grows, split start | crossed 0.50, 0.51 (layer 1), 0.62, 0.47 (layer 2) | holds, but see below |
+| U2 more when narrow | gap +0.05 [−0.04, +0.13]; +0.10 [+0.01, +0.19] | right direction, open in layer 1 |
+| U3 more when the jobs never collide, narrow | +0.03 [−0.13, +0.19]; +0.22 [+0.01, +0.40] | right direction, open in layer 1 |
+| U4 the translation goes home, split | 0.55 narrow, 0.52 wide; 0.75 was needed | **fails** |
+| U5 ordinary ratio stays within 0.2 of frozen | 0.22 and 0.25 below it | **fails**, narrowly; the intervals overlap, so training may not have parted anything |
+| U6 pairs with photos are arbitrary, with the translation not | −0.03, −0.01; 0.40, 0.53 | holds, but through the shared head |
+| U7 established narrow units are colonised, at least 0.10 everywhere | three cells of four; photos in layer 1 reach 0.09 | **fails**, by one cell |
+| U8 the translation goes home, glued | 0.32 narrow, 0.58 wide | **fails** |
+
+**The split start was a bad test.** By step 300 narrow nets had moved 42 almost wholly (0.95) onto the units that were *not* meant for it. Weights that start tiny learned faster than large random ones, so our "sides" invited crossing. (In the narrow split nets the crossed share is not 0 at the start either, since
+nothing has been learned yet and the shares are noise.) U1 to U4 lean on that start; trust the glued arms.
+
+### After seeing results (exploratory)
+
+- **Spare units did not stop it.** Glued narrow halves with as many blank units beside them (32×16) still crossed. In layer 1, 0.16 of 42 went to the 8 photo units and 0.19 to the 16 blanks: about 1.6 times as much per unit for a working photo unit as for a blank. In layer 2, 0.21 on 4 photo units and 0.28 on 8 blanks.
+  Those blanks had ordinary random weights; blanks with tiny weights took less still.
+- **Being awake matters.** In the glued narrow nets, a unit that is on when nothing is fed in took 0.030 of 42 on average, a silent one 0.002; for photos 0.021 and 0.001; for the translation 0.089 and 0.011. A silent ReLU unit gets no gradient, so part of this is arithmetic. More photo units than 42 units
+  were awake (0.77 against 0.58), and the next layer read them with about twice the weight, which may be why the translation settled on the photo half when narrow. In the wide nets it did lean toward 42's units (ratio 1.35 and 1.70, against 1.05 and 0.99 with photos), again under the shared head.
+
+## What we make of it
+
+- **What it counts against.** The unconditional claim that a net short on room gets coarser units and not mixed ones. Units took on a job unrelated to the one they had, and the pairs show no reason.
+- **What it does not.** Sharing at the rate of chance is indifference. It is not a second learning principle that seeks out unrelated things. And the essay names this kind of world as the one where packing happens.
+- **What fits the essay.** It explains where a job lands as a race, won by whatever is already active and connected. Our awake units look like that, and so does the shared head: jobs met where one reader used both. Our guess is that in ordinary data related things share inputs, rows and readers, and that this is
+  what makes growth look local. We have not tested it.
+- **For reading Lem.** A unit doing two things is not by itself a sign of a hidden shared idea. When a name comes out as a list of jobs, ask whether they are ever on in the same rows, and whether anything downstream reads both. This stays below the other rungs of the ladder: inside 42 the jobs do share inputs, rows and readers.
+
+**Scope.** Two structured jobs that we glued together, in a small plain ReLU net with no residuals or normalization, trained by Adam. The essay warns that real data has little that is unrelated to everything, and that poor architecture makes messier units. Units were read by what they are worth to each
+job, not by what they mean: no reader looked at the two-job units, so "no reason for the pair" rests on the pairing measure and on the two data sets being independent. A second fresh Opus reader checked this page against the essay, the grades and the code; it asked for the separate head and the longer halves.
+
+**Next.** The same glued test inside 42, where it could say something about Zeb: two halves of the *game* that never meet in one row, such as leading and following. And these nets again with residuals and normalization.
+
+**Evidence:** `scratch/lem/unrelated-2026-12-27` on Jason's Mac (scripts, every checkpoint, grades, the sealed plan). The public upload waits on a Hugging Face login.
