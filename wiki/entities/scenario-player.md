@@ -46,7 +46,7 @@ of (rung, seat, remaining hand, record) and is cached as such.
   algebraically a strict subset of exact decided-by-points (`ours >= 30 || theirs >= 13`), which
   `scenario_core::planner::Inv::settled()` already implements. Exact cutoff drops 45.7% of worlds
   by trick 5 and 74.8% by trick 6 (vs 34.0% and 53.8% count-flow), saves 29.5% of root planner
-  nodes (33.0% across tricks 1–6), and leaves every `pmake` estimate bit-identical (`max |dq| = 0.0`
+  nodes (33.0% across tricks 1–6), and preserves opening `pmake` estimates exactly (`max |dq| = 0.0`
   at root; [[count-flow-zeb-drop-2026-12-27]]).
 - **The standing ladder** (2026-10-14): production Walt, Zeb 0.1.0 and 0.2.0 and the fenced
   E[Q] n=10, rated by Bradley–Terry over append-only faceoff records on Hugging Face; Zeb 0.3.0

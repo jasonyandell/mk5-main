@@ -31,7 +31,7 @@ seed 0) and closes open loop #21 (`~/code/_survey-2026-12-24/open-loops.md`).
    count-flow at tricks 2–6 (e.g. trick 6: **53.8%** Zeb vs **59.9%** uniform). Random play dumps
    count to defenders early (`dead` at trick 6: 28.4% uniform vs 18.2% Zeb), whereas Zeb and the
    field net protect count and pull trump first.
-4. **Early cutoff never changes `pmake` (`q`), saves 29.5%–33.0% of planner nodes, and only shifts
+4. **Early cutoff preserves `pmake` to within 1.1e-16 in this sample, saves 29.5%–33.0% of planner nodes, and can shift
    `Tie::Margin` tie-breaks.** Across all 44 root decisions (308 legal leads), `max |q_cutoff - q_none| = 0.0`
    bit-for-bit for both count-flow and exact-points cutoffs. Planner nodes drop **24.5%** under
    count-flow (3,462,161 vs 4,586,683) and **29.5%** under exact-points (3,233,207 vs 4,586,683);
