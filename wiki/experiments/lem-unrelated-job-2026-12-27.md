@@ -70,3 +70,14 @@ else. It says nothing about whether 42's own ideas are packed.
 A fresh Opus reader read the essay whole and then the first draft. It said that a ratio near 1 is indifference and not packing, that random units share from the start, that our first scope sentence
 misread "ends in themselves", and that our null had an unstable range. We added the split starts, the step-0 and frozen comparisons, the attainable range and the three outcomes, and demoted pairing. It also asked for a blind reader over the two-job units with
 mismatched pairs; that is **not in this run**.
+
+## Addendum, sealed before any share of a real run was computed
+
+Adam moves a weight by about 0.001 a step whatever its size, so a crossing weight that starts at a hundredth is back at full size in a few hundred steps. A split start is therefore a weak kind of side. So two more arms:
+
+- **glued**: the two *trained* halves of the same seed (100,000 steps each) are set side by side in one net of full width, crossing weights fresh and at a hundredth, and training goes on for 100,000 steps on both jobs, apart. Every unit has an established job.
+- **glued-trio**: the same, plus the translation, with nowhere to live yet.
+
+- **U7 (established units are colonised).** glued, narrow: crossed share at least 0.10 for both jobs in both layers at the end. If it stays under 0.05, growth is local once a unit has a job, and that is a win for the essay.
+- **U8.** glued-trio, both widths, layer 1: at least 0.75 of the translation's share is on units from the 42 half.
+- Descriptive: how much each job's held-out loss falls after gluing.
