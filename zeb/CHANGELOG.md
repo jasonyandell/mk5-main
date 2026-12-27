@@ -31,9 +31,14 @@ no chance of making it still outbid a pass. A 41 over an opponent, with one or t
 has its own price: it stands 94% of the time (33 of 35 in #170's games). Over a 40, Zeb raises when its
 calibrated chance at 41 is above about 0.36 (one seat after it) or 0.31 (two), and passes otherwise.
 Without `overcall`, nothing changes. Against the Demon that opens or raises to 40, game wins went from 6.3% to
-65.4% (+59.2 points [+54.9, +63.5], 256 duplicate pairs); against 0.4.1 the two are level. A hopeless hand can
-still bid 38 to 40 over an opponent, where the pooled price remains. `wiki/experiments/zeb-early-40-2026-12-27.md` in the repository has the
-measurements.
+65.4% (+59.2 points [+54.9, +63.5], 256 duplicate pairs); against 0.4.1 the two are level.
+
+**Nor does it raise a 37, 38 or 39 on one.** A 38, 39 or 40 over an opponent, with one or two seats still to
+speak, stands 57% of the time (121 of 211 in the same games) and now has that price. Against the same Demon
+opening at 39, game wins went from 14.6% to 52.0% (+37.3 points [+33.2, +41.6], 256 duplicate pairs); against
+the 40 nothing changed, and against the build before it wins 50.4% [50.0, 51.0]. Bids of 35 to 37 keep the pooled
+price, so a hopeless hand still raises a 36. `wiki/experiments/zeb-early-40-2026-12-27.md` and
+`zeb-early-39-2026-12-27.md` in the repository have the measurements.
 
 ## 0.4.1 - 2026-10-15
 

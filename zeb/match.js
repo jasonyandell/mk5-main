@@ -40,6 +40,7 @@ const ZEB_LAW = [
  * same numbers as ZEB_ODDS in arena/zeb_bid.py (fitted on the same FIT block
  * of wiki/experiments/match-aware-bidding-2026-10-14.md). Keys are
  * `${holder}:${after}`, and for KEEP `:low` (bids 30..34) or `:high` (35..41).
+ * A model may price 38..40 (`:38`) and 41 (`:41`) apart from `:high`.
  */
 const KEEP = {
   'none:0:low': 1.0, 'none:0:high': 1.0, 'none:1:low': 0.9212, 'none:1:high': 0.9913,
@@ -59,9 +60,8 @@ function take(call, pMake, holder, after, model = FROZEN_MODEL) {
   const key = `${holder}:${after}`;
   if (!(key in model.passOurs)) throw new RangeError(`no odds for holder ${holder}, passesAfter ${after}`);
   if (call === 0) return model.passOurs[key];
-  // A 41 has its own price where the model has one: only a 42 or a mark bid can follow it.
-  const keep = call >= ONE_MARK ? 1.0
-    : (call === 41 ? model.keep[`${key}:41`] : undefined) ?? model.keep[`${key}:${call < 35 ? 'low' : 'high'}`];
+  const band = call < 35 ? 'low' : call < 38 ? 'high' : call < 41 ? '38' : '41';
+  const keep = call >= ONE_MARK ? 1.0 : model.keep[`${key}:${band}`] ?? model.keep[`${key}:high`];
   if (keep === undefined) throw new RangeError(`no odds for a point bid of ${call} with holder ${holder} (behind a partner the hand-only call is a pass)`);
   return keep * pMake + (1.0 - keep) * model.overSet;
 }
@@ -82,8 +82,9 @@ const CONTESTED_KEEP = {
   'none:2:low': 0.0117, 'none:2:high': 0.2566, 'none:3:low': 0.0, 'none:3:high': 0.1128,
   'opp:0:low': 1.0, 'opp:0:high': 1.0, 'opp:1:low': 0.019, 'opp:1:high': 0.2437,
   'opp:2:low': 0.03, 'opp:2:high': 0.2438, 'opp:3:low': 0.5172, 'opp:3:high': 0.5172,
-  // A 41 stands where a 35 does not: 33 of 35 over an opponent in #170's games (#268).
-  'opp:1:41': 0.9429, 'opp:2:41': 0.9429,
+  // High bids stand where a 35 does not. Over an opponent in #170's games a 38, 39 or 40 stood
+  // 121 times in 211 (wiki/experiments/zeb-early-39-2026-12-27.md) and a 41 33 in 35 (#268).
+  'opp:1:38': 0.5735, 'opp:2:38': 0.5735, 'opp:1:41': 0.9429, 'opp:2:41': 0.9429,
 };
 const CONTESTED_PASS_OURS = {
   'none:0': 0.5005, 'none:1': 0.4349, 'none:2': 0.5363, 'none:3': 0.4639,
