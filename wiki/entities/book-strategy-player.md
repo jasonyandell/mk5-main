@@ -2,21 +2,21 @@
 title: BookStrategyPlayer - strategy algebra
 kind: entity
 first_seen: 2026-05-03
-last_updated: 2026-07-13
+last_updated: 2026-12-27
 status: superseded
-phase: algebraic Phase 1 contract (never built)
+phase: algebraic Phase 1 contract (built once, 2026-06-06; not on main)
 supersedes: BookStrategyPlayer - amended Phase 1 design
 ---
 
 ## What it is
 
-**Superseded before build.** BookStrategyPlayer was the W42 player
+**Built once, then superseded.** BookStrategyPlayer was the W42 player
 architecture proposed for testing book advice that is plan-shaped instead of
 one-domino-shaped. The chassis was redirected from play-time strategy to the
 auction by Fable's 2026-06-09 design review (see [[champion-design-review]]);
-this Phase 1 design was never implemented — bead `t42-zrf9` froze
-`in_progress` on 2026-05-04 and no `w42/book_strategy*` directory ever
-appeared on disk. The project's best-player energy moved instead to the
+Phase 1 had been built three days earlier, on 2026-06-06, and played one match
+with one strategy: no measurable difference ([[w42-bookstrat-v1-singleton-lead-to-void]]).
+It was never committed, so this page said until 2026-12-27 that it did not exist. The project's best-player energy moved instead to the
 auction-first [[jud]] value-net line, an unrelated mechanism.
 BSP may still run someday as a cheap epilogue measurement, not a live plan —
 the algebra below is preserved as a design record, not a build in progress.

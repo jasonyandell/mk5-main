@@ -82,7 +82,7 @@ for the champion's auction work.
 belief adapter (per-domino posterior, shift-since-last, V, CLS attention @ d858781) —
 Burl consumed a Gus checkpoint before Gus's own development was documented here.
 
-**[[book-strategy-player]]** (designed 2026-05-03; build pending): Gus as input encoder —
+**[[book-strategy-player]]** (designed 2026-05-03; superseded): Gus as input encoder —
 belief tensor + V_head + world_encoder feeding a strategy-selector model. Feeding
 decision-time models is what Gus was originally designed for; the consumer turned out
 not to be the LLM.

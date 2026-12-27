@@ -227,7 +227,7 @@ purely a naming coincidence.
 
 ## Potential role for [[book-strategy-player]] (2026-05-03)
 
-The book-strategy-player architecture (designed 2026-05-03; build pending) opens two
+The book-strategy-player architecture (designed 2026-05-03; since superseded) opened two
 candidate roles for Zeb:
 
 1. **Training-data generator.** Zeb's self-play infrastructure could supply structured
