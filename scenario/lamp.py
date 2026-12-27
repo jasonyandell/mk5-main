@@ -36,6 +36,31 @@ PREREG, stage 2, committed before any of its positions was planned.
   Only if 1 holds is it played in the arena. 95% bootstrap over deals.
 
     python -u -m scenario.lamp decide --pour DIR --out OUT.json
+
+STAGE 2 PASSED (commit 94531bb4; 6,172 positions, 3,723 deals): the explorer's edge
++0.00046 [+0.00023, +0.00069]; over the coin +0.00126 [+0.00107, +0.00146]; over the
+schedule +0.00049 [+0.00025, +0.00073]. It spent 50.7 worlds a live decision.
+
+PREREG, stage 3 (games), committed before any measured batch; seed 6000 is a pilot.
+  Clock    worlds are not time. Reading the plays before the first world is over half of
+           Zeb's time at 60 worlds, and a dig pays for it again. On one core, 437
+           positions: fixed 60 takes 5.3 s, 96 takes 6.7, 128 takes 7.8; the explorer
+           takes 7.1, the time of a fixed 106. (Reading once would make it about 80.)
+  Players  the explorer (planner seed 2) against the same Zeb at a fixed size, twice:
+           `worlds`, at 60, whose mean worlds matched the explorer's in stage 2; and
+           `clock`, at 106. Both bid by the arena's rule. Games to 7 marks, mirrored:
+           each pair plays the same deals from both sides. `control` is the fixed 60 at
+           planner seed 1 against itself.
+  1  PRIMARY at equal worlds the explorer's marks per game > 0.
+  2  at equal time it loses, < 0: stage 2 already puts a fixed 96 ahead of it.
+  Report   the worlds and planner seconds per live decision each side really spent.
+  Size     stage 2's edge is worth about 0.1 marks a game by the known price of worlds
+           (64 against 160 costs 0.35). At a pair SD near 1.4 that needs about 1,600
+           pairs for 80% power, so each match has 2,000 pairs; the control has 500.
+           Every batch runs before any effect is read; no top-up. 95% bootstrap over pairs.
+
+    python -u -m scenario.lamp play --arm worlds|clock|control --seed S --out DIR
+    python -u -m scenario.lamp games --out DIR
 """
 from __future__ import annotations
 
@@ -50,6 +75,8 @@ GLANCE, DIG, SMOOTH, CUT = 32, 96, 0.25, 0.0065
 SCHEDULE = {1: 64, 2: 96, 3: 64, 4: 32, 5: 64, 6: 32, 7: 32}
 FIXED, SEEDS, JUDGES, JUDGE_N, CHUNK = (32, 64, 96), (0, 1), (101, 102, 103, 104), 1024, 500
 DIG_SEED = 50
+EQUAL, CLOCK, PAIRS = 60, 106, 100
+MATCHES = {"worlds": range(7701, 7721), "clock": range(7721, 7741), "control": range(7801, 7806)}
 
 
 def make_line(bid: int) -> int:
@@ -80,6 +107,103 @@ def pooled(a, b, sign: int) -> int:
     q = {t: sign * (GLANCE * a.q[t] + DIG * b.q[t]) / (GLANCE + DIG) for t in b.q}
     top = max(q.values())
     return b.tile if q[b.tile] >= top - 1e-9 else max(q, key=q.get)
+
+
+class Meter:
+    """The plan at a fixed `worlds`, as an arena play policy that meters its own cost."""
+
+    def __init__(self, worlds: int, seed: int):
+        from scenario.small_n import player
+        self.name, self.look = f"fixed {worlds}/{seed}", player(worlds, seed).walt.analyze_batch
+        self.live = self.worlds = 0
+        self.seconds = 0.0
+
+    def think(self, states, bids) -> list:
+        """The tile to play in each state."""
+        looks = self.look(states, bids)
+        self.live += sum(len(a.outcomes) > 1 for a in looks)
+        self.worlds += sum(len(a.worlds) for a in looks)
+        return [a.tile for a in looks]
+
+    def choose(self, states, bid_values, marks=None, marks_to_win=7, auctions=None) -> list[int]:
+        from arena.walt_play import contract_points
+        t0 = time.time()
+        tiles = self.think(states, [contract_points(int(b)) for b in bid_values])
+        self.seconds += time.time() - t0
+        return [list(s.hands[(s.trick_leader + len(s.current_trick)) % 4]).index(t) for s, t in zip(states, tiles)]
+
+    def spent(self) -> dict:
+        return {"live": self.live, "worlds": self.worlds, "seconds": self.seconds}
+
+    def __repr__(self) -> str:
+        return f"Meter({self.name})"
+
+
+class Explorer(Meter):
+    """Glance, ask what could change its mind, then play or dig."""
+
+    def __init__(self, seed: int):
+        from scenario.small_n import player
+        super().__init__(GLANCE, seed)
+        self.name, self.dig, self.digs = f"explorer/{seed}", player(DIG, DIG_SEED + seed).walt.analyze_batch, 0
+
+    def think(self, states, bids) -> list:
+        looks = self.look(states, bids)
+        self.live += sum(len(a.outcomes) > 1 for a in looks)
+        self.worlds += sum(len(a.worlds) for a in looks)
+        tiles = [a.tile for a in looks]
+        signs = [1 if (s.trick_leader + len(s.current_trick) - s.bidder) % 2 == 0 else -1 for s in states]
+        go = [i for i, a in enumerate(looks) if voc(a, bids[i], signs[i]) > CUT]
+        if go:
+            for i, b in zip(go, self.dig([states[i] for i in go], [bids[i] for i in go])):
+                tiles[i] = pooled(looks[i], b, signs[i])
+                self.worlds += len(b.worlds)
+        self.digs += len(go)
+        return tiles
+
+    def spent(self) -> dict:
+        return {**super().spent(), "digs": self.digs}
+
+
+def play(arm: str, seed: int, pairs: int, out: str) -> dict:
+    """One batch of mirrored game pairs, written to out/<arm>-<seed>.json."""
+    from pathlib import Path
+
+    from arena.bidders import HeuristicBidder
+    from arena.engine import ArenaConfig
+    from arena.match import run_match
+    a, b = Meter(EQUAL, 1) if arm == "control" else Explorer(2), Meter(CLOCK if arm == "clock" else EQUAL, 0)
+    t0 = time.time()
+    r = run_match(bid_a=HeuristicBidder(), bid_b=HeuristicBidder(), play_a=a, play_b=b,
+                  n_games=2 * pairs, cfg=ArenaConfig(base_seed=seed), fast_batching=True)
+    margin: dict[int, list] = {}
+    for g in r.games:
+        margin.setdefault(g.game_idx, []).append([g.a_marks - g.b_marks, int(g.a_won)])
+    assert len(margin) == pairs and all(len(v) == 2 for v in margin.values())
+    got = {"arm": arm, "seed": seed, "wall_s": round(time.time() - t0, 1), "a": a.spent(), "b": b.spent(),
+           "pairs": [np.mean(v, 0).tolist() for v in margin.values()]}
+    Path(out).mkdir(parents=True, exist_ok=True)
+    (Path(out) / f"{arm}-{seed}.json").write_text(json.dumps(got) + "\n")
+    return got
+
+
+def games(out: str) -> dict:
+    """The registered read, once every batch is in."""
+    from pathlib import Path
+    res = {}
+    for arm, seeds in MATCHES.items():
+        runs = [json.loads((Path(out) / f"{arm}-{s}.json").read_text()) for s in seeds]
+        x = np.array([p for r in runs for p in r["pairs"]])
+        i = np.random.default_rng(42).integers(0, len(x), (10_000, len(x)))
+        lo, hi = np.percentile(x[i].mean(1), [2.5, 97.5], axis=0)
+        res[arm] = {"pairs": len(x), "marks_per_game": [round(float(v), 4) for v in (x[:, 0].mean(), lo[0], hi[0])],
+                    "games_won": [round(float(v), 4) for v in (x[:, 1].mean(), lo[1], hi[1])], "sd": round(float(x[:, 0].std()), 2)}
+        for side in "ab":
+            tot = {k: sum(r[side][k] for r in runs) for k in runs[0][side]}
+            res[arm][side] = {"worlds_per_choice": round(tot["worlds"] / tot["live"], 2),
+                              "ms_per_choice": round(1000 * tot["seconds"] / tot["live"], 3),
+                              "dug": round(tot.get("digs", 0) / tot["live"], 4)}
+    return res
 
 
 def measure(pour_dir: str, want: int) -> list[dict]:
@@ -157,7 +281,21 @@ def main() -> None:
     p.add_argument("--pour", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--positions", type=int, default=6000)
+    p = sub.add_parser("play")
+    p.add_argument("--arm", choices=tuple(MATCHES), required=True)
+    p.add_argument("--seed", type=int, required=True)
+    p.add_argument("--pairs", type=int, default=PAIRS)
+    p.add_argument("--out", required=True)
+    p = sub.add_parser("games")
+    p.add_argument("--out", required=True)
     a = ap.parse_args()
+    if a.cmd == "games":
+        print(json.dumps(games(a.out), indent=1))
+        return
+    if a.cmd == "play":
+        r = play(a.arm, a.seed, a.pairs, a.out)
+        print(a.arm, a.seed, r["wall_s"], "s", {k: round(r[k]["worlds"] / r[k]["live"], 1) for k in "ab"}, flush=True)
+        return
     t0 = time.time()
     rows = measure(a.pour, a.positions)
     s = report(rows)
