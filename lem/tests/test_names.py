@@ -4,7 +4,7 @@
 import numpy as np
 import pytest
 
-from lem.probe.names import SEATS, SUIT, Facts, auc, compile_position, midranks, tile_id
+from lem.probe.names import SEATS, SUIT, Facts, auc, compile_position, mcc, midranks, tile_id
 from scenario.field import features
 from scenario.record import empty_record
 from scenario.rules import mask_of, rules_for, tiles_of
@@ -84,3 +84,21 @@ def test_auc():
     assert auc(midranks(z), np.array([False, False, True, True])) == 0.875
     assert np.isnan(auc(midranks(z), np.zeros(4, bool)))
     assert tile_id("4-6") == tile_id("6-4")
+
+
+def test_a_row_is_shown_and_words_are_read():
+    follow = OPEN | dict(trick=["4-2", "6-0"])
+    f = Facts(np.stack([compile_position(OPEN), compile_position(follow)]), {"holds-master": np.array([True, False])})
+    assert f.eval('word("holds-master") & lead').tolist() == [True, False]
+    with pytest.raises(ValueError):
+        f.eval('word("made")')
+    assert "I lead" in f.show(0) and "we bid 30, need 30, slack 12" in f.show(0)
+    line = f.show(1)
+    assert "open trick: partner 4-2, right 6-0 (right winning)" in line
+    assert "my hand: 6-6 6-5 5-5** 4-1* 3-3 2-0 1-0" in line and "played: 6-0 4-2" in line
+
+
+def test_mcc():
+    a = np.array([True, True, False, False])
+    assert mcc(a, a) == 1 and mcc(a, ~a) == -1 and mcc(a, np.ones(4, bool)) == 0
+    assert mcc(a, np.array([True, False, True, False])) == 0
