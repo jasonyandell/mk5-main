@@ -13,8 +13,8 @@ worlds are expected to put on that gap,
 
 If voc exceeds CUT it plans DIG fresh worlds and plays the move with the best q over
 both looks. The rule is the classic one of metareasoning (Russell and Wefald), not
-new. Cost is worlds planned; planner time is close to linear in worlds. Values are
-the plan's own; none is a perfect-information value.
+new. Cost is worlds planned, which is not time (stage 3). Values are the plan's own;
+none is a perfect-information value.
 
 STAGE 1 (commit 2228863d) FAILED as sealed: regret 0.0013 [0.0007, 0.0020] worse than
 a fixed 64. Two faults: the rule dug where the glance had already seen every deal,
@@ -58,6 +58,10 @@ PREREG, stage 3 (games), committed before any measured batch; seed 6000 is a pil
            (64 against 160 costs 0.35). At a pair SD near 1.4 that needs about 1,600
            pairs for 80% power, so each match has 2,000 pairs; the control has 500.
            Every batch runs before any effect is read; no top-up. 95% bootstrap over pairs.
+
+STAGE 3 (commit d075dc8e; every batch ran). 1 NOT SHOWN: equal worlds +0.062
+[-0.004, +0.127] marks a game. 2 HELD: equal time -0.109 [-0.169, -0.046]. Control
++0.050 [-0.081, +0.183]. The rule is not adopted: fixed effort is better by the clock.
 
     python -u -m scenario.lamp play --arm worlds|clock|control --seed S --out DIR
     python -u -m scenario.lamp games --out DIR

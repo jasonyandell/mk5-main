@@ -208,6 +208,7 @@ Grouped by workstream. Route via the family trail first; this is the fallback ca
 ## Gus
 
 - [[experiments/two-tilts-2026-12-26|two-tilts-2026-12-26]] — the belief's tilt against the deals that decide the move: on whole fibers the soft reading's slope on the real deal is 0.80 [0.72, 0.88] (0 knows nothing, 1 calibrated); changed moves do better 105 to 49; Gus's reading names more dominoes than the rules and is aimed worse than them; a reader cache trap
+- [[experiments/lamp-2026-12-26|lamp-2026-12-26]] — glance at 32 worlds, dig 96 more only if they could change the move: beats fixed effort per world on 6,172 decisions, not shown in games (+0.062 [-0.004, +0.127] marks), loses at equal time (-0.109 [-0.169, -0.046]), because reading the plays is over half the cost of a small Zeb; that reading made 25% faster
 - [[experiments/gus-clean-deck-2026-12-26|gus-clean-deck-2026-12-26]] — April's thirteen students on 200 fresh deals: more games and the consistency loss help, v3 0.562 [0.500, 0.626], the second opinion does not replicate; a reader of the plays names 44.5% of hidden dominoes where the rules allow 40.8%, +3.6 [2.9, 4.4], so the belief ceiling was never one (complete)
 - [[experiments/gus-4head-baseline|gus-4head-baseline]] — full 4-head student on 100g: π_me 57.9% with no overfit; dense Q supervision is the regularizer (complete)
 - [[experiments/gus-arena-pilot|gus-arena-pilot]] — first game-level eval: 50% contracts made vs 80% all-bot baseline; 1.39 Q-pt regret compounds to ~30pp game gap; V/π decoupling surfaced (complete)
