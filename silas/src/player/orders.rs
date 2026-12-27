@@ -369,13 +369,27 @@ impl Solver {
         deals(&self.start.may, &self.start.cap)
     }
 
+    /// The viewer's legal tiles at the root, as bits.
+    pub fn menu(&self) -> u32 {
+        self.legal(self.start.hand, &self.start)
+    }
+
     /// Every legal tile's exact value, on `threads` threads, with a table of `2^log2` states
     /// (24 bytes each). Refused past about `budget` information states.
     pub fn solve(&self, threads: usize, log2: u32, budget: u64) -> Result<Exact> {
+        self.solve_among(self.menu(), threads, log2, budget)
+    }
+
+    /// [`Solver::solve`] for the legal tiles in `tiles` (bits) alone: a long root spans several
+    /// runs. The choice is then among those tiles.
+    pub fn solve_among(&self, tiles: u32, threads: usize, log2: u32, budget: u64) -> Result<Exact> {
+        if tiles == 0 || tiles & !self.menu() != 0 {
+            return Err(error("the tiles to solve are some of the legal ones"));
+        }
         let table = Table::new(log2);
         let (spent, stop) = (AtomicU64::new(0), AtomicBool::new(false));
         let mass = self.mass();
-        let menu: Vec<u8> = bits(self.legal(self.start.hand, &self.start)).collect();
+        let menu: Vec<u8> = bits(tiles).collect();
         // The other seats' next replies split each root tile into parts whose values add.
         let mut parts: Vec<(usize, St, u64)> = Vec::new();
         for (i, t) in menu.iter().enumerate() {

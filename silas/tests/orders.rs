@@ -179,6 +179,9 @@ fn the_masks_solve_what_listing_every_deal_solves() {
         let tiny = solver.solve(3, 0, u64::MAX).unwrap();
         assert_eq!((&x.actions, x.mass), (&tiny.actions, tiny.mass));
         assert_eq!(x.mass, worlds.len() as u64, "i {i}: the mass is the deals the record allows");
+        let one = x.actions[i % x.actions.len()];
+        let alone = solver.solve_among(1 << one.0.index(), 2, 16, u64::MAX).unwrap();
+        assert_eq!(alone.actions, [one], "a tile solved alone");
         let legal = p.legal_plays(worlds[0].hands[viewer.index()], frame.lead());
         assert_eq!(x.actions.iter().map(|a| a.0).collect::<DominoSet>(), legal);
         let banked = frame.banked();

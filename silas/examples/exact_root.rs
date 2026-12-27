@@ -9,7 +9,7 @@
 //! cargo run --release --example exact_root -- DIR --deals 0,1 --viewer 0 --order lowest --threads 8
 //! ```
 //!
-//! `--within A.txt,B.txt` checks each value against the horizon ladder's recorded intervals
+//! `--root 6-5` solves one tile, for a root too long for one run. `--within A.txt,B.txt` checks each value against the horizon ladder's recorded intervals
 //! (`deal [viewer [k]] tile L U mass ...`, whole tiles only) and stops at the first outside.
 
 use std::time::Instant;
@@ -88,7 +88,11 @@ fn main() {
         let root = if at == 0 { Root::Posterior } else { Root::FiberUniform };
         let solver = Solver::new(&frame, [order; 4], root).unwrap();
         let t = Instant::now();
-        match solver.solve(threads, log2, budget) {
+        let tiles = match arg(&args, "--root", "") {
+            "" => solver.menu(),
+            tile => 1 << tile.parse::<Domino>().unwrap().index(),
+        };
+        match solver.solve_among(tiles, threads, log2, budget) {
             Ok(x) => {
                 let values: Vec<String> = x.actions.iter().map(|(a, v)| format!("{a}={v}")).collect();
                 println!(
@@ -104,12 +108,13 @@ fn main() {
                 );
                 let recorded = intervals(arg(&args, "--within", ""), d, viewer.index());
                 for (tile, [lower, upper, mass]) in &recorded {
-                    let v = x.actions.iter().find(|a| a.0 == *tile).expect("a recorded tile is legal").1;
+                    let Some(&(_, v)) = x.actions.iter().find(|a| a.0 == *tile) else { continue };
                     assert_eq!(*mass, x.mass, "{tile}: the ladder counted other worlds");
                     assert!((*lower..=*upper).contains(&v), "{tile}: {v} is outside [{lower}, {upper}]");
                 }
-                if !recorded.is_empty() {
-                    println!("  inside all {} recorded intervals", recorded.len());
+                let checked = recorded.iter().filter(|r| x.actions.iter().any(|a| a.0 == r.0)).count();
+                if checked > 0 {
+                    println!("  inside all {checked} recorded intervals");
                 }
             }
             Err(e) => println!("deal {d} P{decl} viewer {} {order:?} {} wall {:?}", viewer.index(), e.0, t.elapsed()),
