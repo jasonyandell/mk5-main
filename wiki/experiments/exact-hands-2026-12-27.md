@@ -58,13 +58,14 @@ record is one the model makes. The value is the number of deals S0's side wins u
 | 1 | 6 | not finished in 90 s | | | | |
 | 0 | 5 | 426 of 41,580 | 4-0, 0.6643 | 4-0 | 6.0 k | 5 ms |
 | 1 | 5 | 3,472 of 26,460 | all five, 1.0000 | 6-5, 1.0000 | 22 k | 49 ms |
+| 2 | 5 | 240 of 6,930 | already set, 27 points to 0 | | 0 | |
 | 5 | 5 | 1,290 of 25,872 | 4-3, 0.8558 | 2-0, 0.8310 | 54 k | 64 ms |
 | 12 | 5 | 169,716 of 756,756 | 1-1, 0.9730 | 3-0, 0.9625 | 8.3 M | 8.4 s |
 | 15 | 5 | 156,861 of 756,756 | 4-0, 0.6691 | 2-1, 0.5794 | 9.1 M | 7.7 s |
 | 39 | 5 | 56,246 of 252,252 | 6-2, 0.2089 | 4-4, 0.1983 | 1.8 M | 1.7 s |
 
-Two threads at six tiles, three at five, on a shared machine; wall is descriptive. Deal 2 was already lost at five
-tiles; deals 2, 12 and 15 were not run at six. With four tiles left the slowest of the seven took 0.11 s.
+Two threads at six tiles, three at five, on a shared machine; wall is descriptive. Deals 2, 12
+and 15 were not run at six. With four tiles left the slowest of the seven took 0.11 s.
 
 - **What the others played says a lot.** In the table, the plays leave between 1% and 28% of the deals the voids allow.
 - **The net's tile is not always the best answer to the net.** At these positions it gives up between nothing and nine points
@@ -72,8 +73,9 @@ tiles; deals 2, 12 and 15 were not run at six. With four tiles left the slowest 
 
 ## What it does not do
 
-- **Trick 1.** Each list starts at 116,280 hands, and joining lists that long pair by pair would take hours. The join
-  needs a better count first. After that the wall is the number of states.
+- **Trick 1.** Each list starts at 116,280 hands, and the join compares the two shortest
+  lists pair by pair. Deal 1 at the opening lead with a budget of 2,000 states had not come back after 90 s. The join needs a
+  better count first; after that the wall is the number of states.
 - **Policies that mix.** A list holds one play per hand. A mixture needs a weight on each hand; the join would then add
   products. Refused for now, not approximated.
 - **Zeb as shipped.** These seats play the field net, which is what Zeb imagines the others play. Zeb itself plans, and is far

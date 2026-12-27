@@ -503,7 +503,8 @@ impl<'a> Solver<'a> {
         }
     }
 
-    /// The whole state between tricks. The viewer's hand is its deal less the tiles played.
+    /// The whole state between tricks. The viewer's hand is its deal less the tiles played, and
+    /// one side's points give the other's: the tiles played fix the sum.
     fn key(&self, node: &Node, run: &Run) -> Box<[u32]> {
         let t = &node.table;
         let mut key = Vec::with_capacity(8 + node.lists.iter().map(|l| l.1).sum::<usize>());
