@@ -49,7 +49,7 @@ LEDGERS = {
 MENU_FIELD = ("heuristic+lowest",) * 4
 MENU_A, MENU_B = "menu+lowest", "heuristic+lowest"
 MENU = "ledger-menu.json"
-MENU_ARGS = dict(n=10, seed=20261017, seats=0, scoring="marks", target=7, score=(0, 0))
+MENU_ARGS = dict(n=10, seed=20261023, seats=0, scoring="marks", target=7, score=(0, 0))
 NAMES = (*LEDGERS, MENU)
 
 

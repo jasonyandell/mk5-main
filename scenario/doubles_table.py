@@ -126,12 +126,14 @@ def read(runs: Path) -> dict:
                   "doubles he holds": np.array([sum(DOMINO_IS_DOUBLE[t] for t in h) for h in mine]),
                   "trumps in his pip suit": np.array([r["pip trumps"] for r in rows]),
                   "bid": np.array([r["bid"] for r in rows])}
+        real_suit = np.array([r["pip trumps"] >= 3 for r in rows])
         pairs = {"doubles - pip": ("doubles", "pip"), "doubles - lowest": ("doubles", "lowest")}
         out[setters] = {
             "bids": {b: sum(r["bid"] == b for r in rows) for b in sorted({r["bid"] for r in rows})},
             "made": {arm: interval(made[arm], rng) for arm in ARMS},
             "made, paired": {k: interval(made[a] - made[b], rng) for k, (a, b) in pairs.items()},
             "points, paired": {k: interval(points[a] - points[b], rng) for k, (a, b) in pairs.items()},
+            "doubles - pip, a pip suit of three or more": interval((made["doubles"] - made["pip"])[real_suit], rng),
             "splits of doubles - pip": {
                 f"{name} {k}": interval((made["doubles"] - made["pip"])[by == k], rng)
                 for name, by in splits.items() for k in sorted(set(by.tolist())) if (by == k).sum() > 1},
