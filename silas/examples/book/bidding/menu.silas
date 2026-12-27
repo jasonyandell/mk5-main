@@ -40,9 +40,15 @@
 ; fives and draws the 6-5, and he holds the 6-6, so no trump is lost first.
 (define safe-off (roles (domino o))
   (or
-    (some (roles p) (high-pip o p) (none (roles x) (ranks-above x o p) (not (double x)) (not (mine x))))
+    (some (roles p)
+      (high-pip o p)
+      (none (roles x) (ranks-above x o p) (not (double x)) (not (mine x))))
     (and (bears o q6) (mine 6-5))
-    (and (bears o q6) (bears o q4) (mine 6-6) (some (roles x) (mine x) (not (double x)) (high-pip x q5)))))
+    (and
+      (bears o q6)
+      (bears o q4)
+      (mine 6-6)
+      (some (roles x) (mine x) (not (double x)) (high-pip x q5)))))
 
 ; Off o is lost under doubles trump.
 (define lost-off (roles (domino o))
