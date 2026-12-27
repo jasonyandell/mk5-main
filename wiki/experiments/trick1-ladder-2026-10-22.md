@@ -2,13 +2,17 @@
 title: "The trick-1 ladder: how far the first trick is from exact"
 kind: experiment
 first_seen: 2026-10-22
-last_updated: 2026-10-22
+last_updated: 2026-12-27
 status: complete
 ---
 <!-- SPDX-FileCopyrightText: Jason Yandell -->
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 
 ## Question
+
+**Superseded for its own model, 2026-12-27:** the seven leads below are now solved exactly, by
+carrying the belief as masks instead of listing worlds ([[exact-trick1-2026-12-27]]). The exact
+values lie inside every interval on this page that was checked there.
 
 The trick-1 session of the exact-player track (Exact-T1, 2026-10-22), the other end from
 [[exact-player-s0-2026-10-22]]. At trick 1 the bidder (S0, 30, a pip declaration) is not

@@ -559,6 +559,12 @@ exact counted belief. Gathers are bytes that merge by shard and join by root til
 in plays. At the bidder's lead, k = 2 leaves 75–295‰ unproved on five of seven leads
 ([[trick1-ladder-2026-10-22]]).
 
+`silas::player::orders` solves trick 1 outright when the other seats play by a *public order* (a
+ranking of the tiles that depends only on what the table can see). The posterior is then one mask
+of possible tiles per seat, never a list of worlds, and the information state between tricks packs
+into 120 bits. All seven leads the ladder left open are solved, every legal tile exact
+([[exact-trick1-2026-12-27]]).
+
 `silas-metal/` is the track's Metal crate on Silas. It holds the field epoch, M3's h8 gate (H
 and C equal texas-42's audit) and the trick-1 ladder gather. Each is equal to its CPU twin bit
 for bit, and the gather's bytes are the ones Exact-T1's ladder loads. The seven trick-1 lead
