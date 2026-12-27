@@ -169,7 +169,11 @@ ZEB_ODDS_CONTESTED = Odds(
           ("none", 3, "low"): 0.0, ("none", 3, "high"): 0.1128, ("opp", 0, "low"): 1.0,
           ("opp", 0, "high"): 1.0, ("opp", 1, "low"): 0.019, ("opp", 1, "high"): 0.2437,
           ("opp", 2, "low"): 0.03, ("opp", 2, "high"): 0.2438, ("opp", 3, "low"): 0.5172,
-          ("opp", 3, "high"): 0.5172},
+          ("opp", 3, "high"): 0.5172,
+          # #268: a 41 stands where a 35 does not. 33 of the 35 41s bid over an opponent with one
+          # or two seats to speak stood in #170's FIT, C and CR games; pooled "high" cells said 0.24
+          # and priced a hopeless 41 above a pass (wiki/experiments/zeb-early-40-2026-12-27.md).
+          ("opp", 1, "41"): 0.9429, ("opp", 2, "41"): 0.9429},
     over_set=0.571,
     pass_ours={("none", 0): 0.5005, ("none", 1): 0.4349, ("none", 2): 0.5363, ("none", 3): 0.4639,
                ("partner", 0): 0.6367, ("partner", 1): 0.6893, ("partner", 2): 0.6602,

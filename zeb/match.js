@@ -59,7 +59,9 @@ function take(call, pMake, holder, after, model = FROZEN_MODEL) {
   const key = `${holder}:${after}`;
   if (!(key in model.passOurs)) throw new RangeError(`no odds for holder ${holder}, passesAfter ${after}`);
   if (call === 0) return model.passOurs[key];
-  const keep = call >= ONE_MARK ? 1.0 : model.keep[`${key}:${call < 35 ? 'low' : 'high'}`];
+  // A 41 has its own price where the model has one: only a 42 or a mark bid can follow it.
+  const keep = call >= ONE_MARK ? 1.0
+    : (call === 41 ? model.keep[`${key}:41`] : undefined) ?? model.keep[`${key}:${call < 35 ? 'low' : 'high'}`];
   if (keep === undefined) throw new RangeError(`no odds for a point bid of ${call} with holder ${holder} (behind a partner the hand-only call is a pass)`);
   return keep * pMake + (1.0 - keep) * model.overSet;
 }
@@ -80,6 +82,8 @@ const CONTESTED_KEEP = {
   'none:2:low': 0.0117, 'none:2:high': 0.2566, 'none:3:low': 0.0, 'none:3:high': 0.1128,
   'opp:0:low': 1.0, 'opp:0:high': 1.0, 'opp:1:low': 0.019, 'opp:1:high': 0.2437,
   'opp:2:low': 0.03, 'opp:2:high': 0.2438, 'opp:3:low': 0.5172, 'opp:3:high': 0.5172,
+  // A 41 stands where a 35 does not: 33 of 35 over an opponent in #170's games (#268).
+  'opp:1:41': 0.9429, 'opp:2:41': 0.9429,
 };
 const CONTESTED_PASS_OURS = {
   'none:0': 0.5005, 'none:1': 0.4349, 'none:2': 0.5363, 'none:3': 0.4639,
