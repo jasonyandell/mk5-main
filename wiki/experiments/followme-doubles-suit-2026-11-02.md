@@ -49,8 +49,8 @@ with since 0.1.0 and plans by the same configuration?
 
 **400 deals per declaration** (seeds 70001–70400, the same deals under 8 and 9), contract 30, the
 bidder at seat 0, every seat the package's non-pip plan at 160 worlds, planner seed = deal seed.
-Rows: `scratch/followme/{8,9}-0*.jsonl` (not on Hugging Face yet: this machine has no login); summary
-`scratch/followme/summary.json`; script `zeb/scripts/forecast_calibration.py` (its docstring is the
+Rows: `scratch/followme-calibration-2026-11-02/{8,9}-0*.jsonl` (not on Hugging Face yet: this machine has no login); summary
+`scratch/followme-calibration-2026-11-02/summary.json`; script `zeb/scripts/forecast_calibration.py` (its docstring is the
 pre-registration).
 
 | | declaration 8 (doubles a suit) | declaration 9 (no-trump, the reference) |
@@ -75,17 +75,18 @@ Reliability (bin of pmake30: n, mean forecast → realized [Wilson 95%]):
 Descriptive only (the play-out targets 30, not 42): pmake42 averages .036 under 8 against an
 all-42 rate of .043 [.027, .067]; under 9, .075 against .120 [.092, .156]. Mean forecast margin
 +3.0 against a realized −0.7 under 8; +3.6 against +3.0 under 9. Cost, descriptive: 400 deals of 8
-took 581 CPU-s (50 s wall on 12 threads, 4.9e12 instructions), 9 took 484 CPU-s (42 s, 4.3e12).
+took 618 CPU-s (55 s wall on 12 threads, 5.2e12 instructions), 9 took 513 CPU-s (45 s, 4.5e12).
 
 
-**Declaration 10 (doubles low), the same 400 deals, run after the merge** (`scratch/followme/10-00.jsonl`):
+**Declaration 10 (doubles low), the same 400 deals, run after the merge** (`scratch/followme-calibration-2026-11-02/10-00.jsonl`):
 base rate 24.5% [20.5, 28.9]; mean forecast 31.1%; forecast − realized **+6.6 [+2.8, +10.5] points**;
 Brier 0.157 [0.141, 0.174] against the base rate's 0.185; skill +0.028 [+0.012, +0.043]. Reliability:
 [0, .2) 94: .154 → .043 [.017, .104]; [.2, .4) 211: .280 → .223 [.172, .284]; [.4, .6) 69: .466 → .420
 [.311, .538]; [.6, .8) 21: .680 → .619 [.409, .792]; [.8, 1] 5: .859 → 1.000 [.566, 1.0]. Descriptive:
 pmake42 .024 against an all-42 rate of .025 [.014, .045]; mean forecast margin +2.5 against −0.0 realized;
 579 CPU-s, 51 s wall on 12 threads, 5.0e12 instructions. The same picture as 8: skill over the base rate,
-and a forecast hot by six or seven points in the low bins, where no-trump's is hot by two.
+and a forecast hot by six or seven points overall, where no-trump's is hot by two. In the lowest bin 8 is hot by
+10 points and 10 by 11, while 9 runs 7 cold; in the next, 5, 6 and 2 hot.
 
 **Reading.** All three forecasts carry skill over the base rate, and the skills are
 indistinguishable at this size. Under 8 the forecast is **hot by about 6 points at contract 30**,

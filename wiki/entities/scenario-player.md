@@ -744,7 +744,7 @@ legal tile's tails, for hints), and the receipts `version` / `netId`. Built
 by an Opus agent, reviewed by a second one cold; both reports and the fixes
 are in the session. What made it possible: `scenario/core` is now a plain
 Rust library — the rules tables derived in Rust and held equal to
-`forge.oracle.tables` for all ten declarations by a test, the canon a
+`forge.oracle.tables` for every declaration by a test, the canon a
 function of the declaration, the net one blob (`FieldNet.to_bytes`, magic
 `FNET`, layout `field-v2`, int16 weights, int64 biases) — with pyo3 behind a
 `python` feature, so the WASM and the Python referee compile the same
@@ -757,7 +757,7 @@ position and changes the wasm bytes; "Foundation repair" below):
 | wasm | 207,640 bytes (137 KB gzipped), 110 KB of it the net; the build reproduces byte-for-byte from a clean target (toolchain 1.95.0 and wasm-pack 0.15.0 pinned, paths remapped) |
 | latency, Node 24, M5 | 7 pip declarations 0.30 s at 160 worlds / 1.2 s at 512; doubles 0.30 s; no-trump 0.23 s; an opening lead 44 ms |
 | input | every play replayed and checked, then the fiber's completion count must be nonzero; the reviewer fuzzed ~1,800 games and ~9,000 mutated records through the WASM with no reachable panic |
-| plans | pip trumps `k0,n<worlds>,F=net` (floor 16, on sampled fibers only from 0.2.0); doubles and no-trump `k1,n<worlds>,m8`, since the net is pip-only; declaration 8 (nello's algebra) refused |
+| plans | pip trumps `k0,n<worlds>,F=net` (floor 16, on sampled fibers only from 0.2.0); doubles and no-trump `k1,n<worlds>,m8`, since the net is pip-only; declaration 8 (nello's algebra) refused until 0.5.0 |
 | default | 160 worlds is a phone budget, not the graded setting (512 for pips); the README says so and names the lean it buys |
 
 Publishing (0.2.0 is current, 2026-10-12): 0.1.0 went out by hand from this

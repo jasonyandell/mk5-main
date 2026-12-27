@@ -60,13 +60,13 @@ Changes on Shaker's side (all in `src/players/`, none in the engine):
 
 1. **Declaration mapping, Zeb only.** Where Zeb's requests are built (`zebPosition` in `zeb/zeb.ts` reads
    `requestOf(obs)` → `playRequestOf` → `waltDeclId`), map `{ type: 'no-trump' }` to **8** when
-   `obs.config.noTrumpDoubles === 'own-suit'`, to 9 when `'high'`. `playRequestOf` today returns null for any
+   `obs.config.noTrumpDoubles === 'own-suit'`, to 9 when `'high'`, to 10 when `'low'`. `playRequestOf` today returns null for any
    no-trump rule other than `'high'`; that guard is Walt's and must not fire for Zeb's path. The inverse
    mapping (`waltDeclarationOf(8)` → `{ type: 'no-trump' }`) is needed where a forecast row is matched to a
    legal declare action (`zebAuctionAction`, `auction-advice.ts`).
-2. **Forecast request.** Pass `declarations: [0, 1, 2, 3, 4, 5, 6, 7, D]` with D = 8 under own-suit and 9
-   otherwise (the package default stays the nine straight ones). The `ZebSurvey.decl` recorded in receipts
-   then carries 8.
+2. **Forecast request.** Pass `declarations: [0, 1, 2, 3, 4, 5, 6, 7, D]` with D = 8 under own-suit, 10 under
+   low and 9 under high (the package default stays the nine straight ones). The `ZebSurvey.decl` recorded in receipts
+   then carries that id.
 3. **Capabilities.** Split Walt's straight-42 clause from Zeb's:
 
    ```ts
@@ -75,15 +75,14 @@ Changes on Shaker's side (all in `src/players/`, none in the engine):
    // Walt plays a person's own-suit Nel-O.
    export const waltNello = (c: GameConfig) => !nelloPossible(c) || c.nelloDoubles === 'own-suit';
    export const waltPlays = (c: GameConfig) => straight42(c) && waltNello(c);
-   // Zeb 0.5.0: follow-me doubles high or a suit; Nel-O still Walt's.
+   // Zeb 0.5.0: every follow-me rule; Nel-O still Walt's.
    export const zebPlays = (c: GameConfig) =>
-     !c.plunge && !c.splash && c.sevens === 'off' && c.noTrumpDoubles !== 'low' && waltNello(c);
+     !c.plunge && !c.splash && c.sevens === 'off' && waltNello(c);
    ```
 
    `tests/variants.test.ts` then expects `'no-trump-doubles-own-suit'` and `'no-trump-doubles-low'` to be
    `played` for Zeb and `refused` for Walt (the table's rule: a config the computer player refuses hands the
-   chairs to one that plays it). With 10 in 0.5.0, `zebPlays` needs no `noTrumpDoubles` clause at all:
-   map `'high'` → 9, `'own-suit'` → 8, `'low'` → 10.
+   chairs to one that plays it).
 4. **Version pin.** Zeb's `version` is the package version, so tables pinned to 0.4.1 refuse 0.5.0's moves
    until a player vote or a fresh table; that is the existing rule.
 5. **Hints.** `bidding-hint.ts` gates on `noTrumpDoubles !== 'high'` for Walt's book; Zeb's hint path can use
@@ -112,8 +111,8 @@ export const zebDeclarations = (config: GameConfig) => [0, 1, 2, 3, 4, 5, 6, 7, 
 //   guard is Walt's; give Zeb a request builder that does not apply it); zebAuctionAction(): match forecast
 //   rows to declare actions with zebDeclarationOf(f.decl, obs.config); the survey's `decl` stays the id.
 // src/players/zeb/auction-advice.ts — the selected row: zebDeclId(action.decl, obs.config).
-// src/players/zeb/info.ts — capabilities as in item 3 above (noTrumpDoubles !== 'low').
-// tests/variants.test.ts — 'no-trump-doubles-own-suit': refused for Walt, played for Zeb; the gate test then
+// src/players/zeb/info.ts — capabilities as in item 3 above.
+// tests/variants.test.ts — both follow-me variants: refused for Walt, played for Zeb; the gate test then
 //   needs a per-player expectation instead of one shared `walt`/`zeb` verdict.
 ```
 

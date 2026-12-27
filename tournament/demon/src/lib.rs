@@ -66,7 +66,8 @@ pub struct Request {
     pub seat: u8,
     /// The seat's remaining tiles, a mask over Zeb's tile ids.
     pub hand: u32,
-    /// Zeb's declaration id: 0..=6 pip trump, 7 doubles trump, 8 doubles as a suit, 9 no trump.
+    /// Zeb's declaration id: 0..=6 pip trump, 7 doubles trump, 8 doubles as a suit, 9 no trump,
+    /// 10 no trump with the doubles low.
     pub decl: u8,
     /// The bid as the table calls it: 30..=41 points, 42 per mark.
     pub bid: u32,
