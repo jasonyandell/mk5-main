@@ -733,11 +733,7 @@ impl Builder<'_> {
                     continue;
                 }
                 for (d, q) in law {
-                    out.entry(d).or_default().push(Atom {
-                        world: a.world,
-                        kind: a.kind,
-                        weight: scaled(&a.weight, &q),
-                    });
+                    out.entry(d).or_default().push(Atom { world: a.world, kind: a.kind, weight: scaled(&a.weight, &q) });
                 }
             } else {
                 let dealt = self.worlds[a.world as usize].hand(s).union(self.played_by[s.index()]);
@@ -755,11 +751,9 @@ impl Builder<'_> {
                     continue;
                 }
                 for (d, q) in law {
-                    out.entry(*d).or_default().push(Atom {
-                        world: a.world,
-                        kind: a.kind,
-                        weight: scaled(&a.weight, q),
-                    });
+                    out.entry(*d)
+                        .or_default()
+                        .push(Atom { world: a.world, kind: a.kind, weight: scaled(&a.weight, q) });
                 }
             }
         }

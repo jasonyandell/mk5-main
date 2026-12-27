@@ -1262,8 +1262,7 @@ fn menu_declares_the_books_ch9_hands() {
     let (menu_policy, enough) = (policy("menu.silas"), policy("bid-only-enough.silas"));
     let menu = full_menu();
     let declares = |hand: &[&str]| {
-        let choice =
-            menu_policy.declare(&won(Seat::S0, tiles(hand), Bid::Points(30), &menu), &mut unlimited()).unwrap();
+        let choice = menu_policy.declare(&won(Seat::S0, tiles(hand), Bid::Points(30), &menu), &mut unlimited()).unwrap();
         (Trump::of(&choice.choice), choice.provenance)
     };
     let rule = |name: &str| DecisionProvenance::RelationalRule { name: name.to_owned() };

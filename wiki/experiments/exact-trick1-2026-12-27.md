@@ -121,7 +121,7 @@ ladder spent 0.6–2.8 × 10¹² plays a root on Metal to reach k = 2 of 6.
 - **A public order is not a player.** It cannot say "lead your longest suit", because that depends
   on the seat's own hand. Zeb's field net and most of the book's leads are policies of that kind. For
   them the posterior is still three separate sets of hands with no tile shared, but each set is a list
-  rather than a mask. That is the next step, with #251's policies as the seat models.
+  rather than a mask. [[exact-hands-2026-12-27]] plays them that way, from trick 2.
 - One order per seat, known to the viewer. A mixture of orders is a sum of such beliefs, one per
   combination, so the state grows with the number still possible.
 - The value is make-or-set for a bid of 30, not marks. The deal prior is uniform and the auction is

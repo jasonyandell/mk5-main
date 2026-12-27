@@ -589,6 +589,10 @@ of possible tiles per seat, never a list of worlds, and the information state be
 into 120 bits. All seven leads the ladder left open are solved, every legal tile exact
 ([[exact-trick1-2026-12-27]]).
 
+`silas::player::hands` does the same for seats that *read their own hand* (a `Reader`: Zeb's field net, a
+book policy). The posterior is one list of hands per seat, joined by counting disjoint triples. With the
+net in the other seats, S0 is exact from trick 3 in seconds ([[exact-hands-2026-12-27]]).
+
 `silas-metal/` is the track's Metal crate on Silas. It holds the field epoch, M3's h8 gate (H
 and C equal texas-42's audit) and the trick-1 ladder gather. Each is equal to its CPU twin bit
 for bit, and the gather's bytes are the ones Exact-T1's ladder loads. The seven trick-1 lead
