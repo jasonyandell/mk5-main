@@ -2,7 +2,7 @@
 title: The book's implicit assumptions — what Winning 42 assumes, what our arena omits, and the ledger to completion
 kind: topic
 first_seen: 2026-10-14
-last_updated: 2026-10-22
+last_updated: 2026-12-27
 status: active
 ---
 
@@ -102,7 +102,7 @@ trick.
   direction. The sets cost a bounded player on defense, not on its own contracts. Every #154
   fallback still planned over sampled worlds; #161 seated the reader the book writes for, who plans
   over none ([[no-plan-2026-10-14]]): the rules are worth +2.47 [2.28, 2.65] marks/game to the reader and
-  recover about 61% of what a 16-world plan is worth. Inside a 16-world plan they are worth −0.10;
+  recover about 61% of what a 16-world plan is worth. The same on the repaired stack (2026-12-27, #245). Inside a 16-world plan they are worth −0.10;
   the book is worth the most exactly where its reader lives.
 - **A8:** every residual disagreement between an encoding and the book is presumed to be the
   encoding's until a reason report finds no condition in the header that would reconcile them.
