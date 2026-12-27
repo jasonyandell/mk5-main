@@ -316,12 +316,14 @@ def tally(text):
 def main():
     ap = argparse.ArgumentParser(description="Run every mk5-main test suite this machine can run.")
     ap.add_argument("suites", nargs="*", help="run only these suites")
+    ap.add_argument("--suite", action="append", default=[], help="select a suite (repeatable)")
     ap.add_argument("--fast", action="store_true", help="only suites touched by the diff against origin/main")
     ap.add_argument("--list", action="store_true", help="list the suites and stop")
     ap.add_argument("-j", "--jobs", type=int, default=4, help="suites run at once (default 4)")
     args = ap.parse_args()
 
     branch, head = guard()
+    args.suites.extend(args.suite)
     unknown = [s for s in args.suites if s not in BY_NAME]
     if unknown:
         die(f"no suite named {', '.join(unknown)}; suites: {', '.join(BY_NAME)}")
