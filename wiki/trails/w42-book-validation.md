@@ -131,7 +131,7 @@ Use these leaves by question shape:
 | What hidden tiles drive branch shape? | [[w42-phase2-hidden-domino-threat-attribution]], [[w42-powered-branch-atlas-v1]], [[w42-branch-atlas-scaled-v0]], [[w42-bookval-v1-wave1-hidden-threat-impact-ranker]] |
 | Which utility wins at one-step play? | [[w42-bookval-v2-utility-lens-synthesis]], [[w42-bookval-v3-utility-argmax-divergence]], [[w42-lens-v1-utility-head-to-head]] |
 | Which book claims need plans, not one-step probes? | [[w42-book-claim-synthesis-and-ai-directions]], [[book-strategy-player]] |
-| What must the planning framework obey? | [[book-strategy-player]] — the compact algebra plus absorbed recording/build contracts (design record; never built) |
+| What must the planning framework obey? | [[book-strategy-player]] — the compact algebra plus absorbed recording/build contracts (design record; built once, [[w42-bookstrat-v1-singleton-lead-to-void]]) |
 | What data exists? | [[w42-claim-data-inventory]], [[w42-dataset-manifest]], [[w42-wandb-run-comparison-dashboard]], [[w42-wandb-series-logging-standard]] |
 | What baseline should a model probe beat? | [[w42-eq-n10-comparison-slice]] — the reusable `E[Q] N=10` boss-baseline slice |
 

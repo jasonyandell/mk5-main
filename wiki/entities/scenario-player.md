@@ -744,7 +744,7 @@ legal tile's tails, for hints), and the receipts `version` / `netId`. Built
 by an Opus agent, reviewed by a second one cold; both reports and the fixes
 are in the session. What made it possible: `scenario/core` is now a plain
 Rust library — the rules tables derived in Rust and held equal to
-`forge.oracle.tables` for all ten declarations by a test, the canon a
+`forge.oracle.tables` for every declaration by a test, the canon a
 function of the declaration, the net one blob (`FieldNet.to_bytes`, magic
 `FNET`, layout `field-v2`, int16 weights, int64 biases) — with pyo3 behind a
 `python` feature, so the WASM and the Python referee compile the same
@@ -757,7 +757,7 @@ position and changes the wasm bytes; "Foundation repair" below):
 | wasm | 207,640 bytes (137 KB gzipped), 110 KB of it the net; the build reproduces byte-for-byte from a clean target (toolchain 1.95.0 and wasm-pack 0.15.0 pinned, paths remapped) |
 | latency, Node 24, M5 | 7 pip declarations 0.30 s at 160 worlds / 1.2 s at 512; doubles 0.30 s; no-trump 0.23 s; an opening lead 44 ms |
 | input | every play replayed and checked, then the fiber's completion count must be nonzero; the reviewer fuzzed ~1,800 games and ~9,000 mutated records through the WASM with no reachable panic |
-| plans | pip trumps `k0,n<worlds>,F=net` (floor 16, on sampled fibers only from 0.2.0); doubles and no-trump `k1,n<worlds>,m8`, since the net is pip-only; declaration 8 (nello's algebra) refused |
+| plans | pip trumps `k0,n<worlds>,F=net` (floor 16, on sampled fibers only from 0.2.0); doubles and no-trump `k1,n<worlds>,m8`, since the net is pip-only; declaration 8 (nello's algebra) refused until 0.5.0 |
 | default | 160 worlds is a phone budget, not the graded setting (512 for pips); the README says so and names the lean it buys |
 
 Publishing (0.2.0 is current, 2026-10-12): 0.1.0 went out by hand from this
@@ -1165,6 +1165,24 @@ account for about a third of that; upgrading 42s to 84s accounts for half. Again
 priced by expected marks it still wins 51.4% [50.6, 52.2]. Over an opponent's bid the hand-only
 forecast runs 3–8 points hot. Nothing ships; the option is proposed for the next zeb version
 ([[match-aware-bidding-2026-10-14]], #160).
+
+## Zeb 0.5.0: the family game's two follow-me rules, doubles a suit and doubles low (built 2026-11-02, merged 2026-12-27, not on npm)
+
+Shaker (the family app, `~/code/plunge-next`) refuses a rule variant its computer player cannot
+truthfully play, and Jason's rule is that the players are Walt and Zeb, nothing heuristic. The
+cheapest of its twelve refused variants, "follow me: doubles a suit" (no trump, the seven doubles a
+suit of their own with the 6-6 on top), is the core's **declaration 8**, derived in `rules.rs` and
+held equal to `forge.oracle.tables` since the package's 0.1.0; the package refused it only because
+nello shares the algebra. 0.5.0 accepts 8 in `forecast`, `play`
+and `analyze` and plans it as it plans 9 (`walt:k1,n<worlds>,m8`, uniform worlds, never read);
+declarations 0..7 and 9 answer as 0.4.1 did. The second rule, "follow me: doubles low", is a new
+table, **declaration 10** (no-trump's leads and follow sets, each double the lowest of its suit), in
+`forge.oracle.tables` (forge's `N_DECLS` stays 10 so the oracle era's draws, one-hots and feature
+names do not move; `N_RULE_DECLS = 11`) and in the core (`N_DECLS = 11`, Silas name `NL`), every
+entry for 0..9 unchanged. Seven parity positions under 8 and 10 join the fixture (45 positions; the
+38 old ones byte-identical). The calibration of both forecasts against 9's is
+[[followme-doubles-suit-2026-11-02]]; the survey of all twelve variants against the core's tables,
+and the exact Shaker-side interface, is [[shaker-variants]]. The npm release is Jason's call.
 
 ## Links
 

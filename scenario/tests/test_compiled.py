@@ -10,6 +10,7 @@ import random
 import pytest
 import scenario_core
 
+from forge.oracle.declarations import N_RULE_DECLS
 from forge.zeb.game import is_terminal, legal_actions
 
 from arena.walt_play import parse_walt_spec
@@ -49,8 +50,10 @@ def _same(a, b):
 
 def test_the_core_tables_are_the_rules_authority():
     """The core derives its own rules tables; they are `forge.oracle.tables`'s,
-    entry for entry, under all ten declarations."""
-    for d in range(10):
+    entry for entry, under every declaration the rules play, and no more."""
+    with pytest.raises(ValueError):
+        scenario_core.rules(N_RULE_DECLS)
+    for d in range(N_RULE_DECLS):
         r = rules_for(d)
         led_suit, follow_bits, rank, count = scenario_core.rules(d)     # byte tables arrive as bytes
         assert list(led_suit) == list(r.led_suit), d

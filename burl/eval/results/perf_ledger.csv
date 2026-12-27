@@ -29,3 +29,18 @@ timestamp,sha,branch,variant_label,subset,batch,max_tokens_policy,n_decisions,wa
 20260428_020047,e9f1e6c,perf/aggressive,iter13-kernel-audit,5,5,default,5,56.485,45.894,56.483,25747.1,36.3,12.39,60.0,-100.0,lever#7 kernel-class audit on bf16 cont batch=5 (no .gputrace)
 20260428_020959,b3f68e0,perf/aggressive,iter14-baseline-batch5-cont-N50,560,5,default,50,883.667,776.471,858.911,13912.2,3.0,13.08,,,
 20260428_022535,b3f68e0,perf/aggressive,iter14-variant-batch8-cont-N50,560,8,default,50,664.226,567.593,649.773,14507.5,4.2,13.51,,,
+20260428_114311,ed23d47,perf/aggressive,iter30-calib-subset5,5,8,default,5,151.881,115.706,151.861,7964.3,13.4,12.46,80.0,-46.43,iter30 calibration pass full lm_head log argmax winners
+20260428_114611,ed23d47,perf/aggressive,iter30-calib-subset560-50,560,8,default,50,1931.33,1613.893,1832.431,4328.6,1.5,13.68,,,iter30 calibration pass full lm_head log argmax winners subset 560 first 50
+20260428_121950,ed23d47,perf/aggressive,iter30-smoke-corrected,5,8,default,5,143.488,127.527,143.475,8306.5,15.0,11.25,80.0,-12.17,iter30 phase 2 redo smoke test corrected keep_set
+20260428_122248,ed23d47,perf/aggressive,iter30-baseline-bf16,5,8,default,5,153.171,131.018,153.162,8578.9,14.0,12.46,80.0,-31.1,iter30 paired baseline bf16 unpruned
+20260428_122545,ed23d47,perf/aggressive,iter30-variant-prune,5,8,default,5,142.242,124.86,142.222,8114.5,14.2,11.21,80.0,-46.43,iter30 paired variant lever 16 phase 2 redo corrected keep_set
+20260428_172525,9f52ed0,perf/aggressive,iter33-smoke-subproc,5,8,default,5,80.05,61.889,71.892,16082.1,28.9,12.6,60.0,-30.92,
+20260428_180051,bea9976,HEAD,iter34-rss-bisect-bea9976,5,5,default,5,62.597,55.495,62.595,24418.8,32.6,12.48,80.0,-12.17,
+20260428_180203,ed23d47,HEAD,iter34-rss-bisect-ed23d47,5,5,default,5,71.163,60.378,71.16,21278.9,29.5,12.6,80.0,-46.43,
+20260428_180323,19ba103,HEAD,iter34-rss-bisect-19ba103,5,5,default,5,64.966,53.612,64.964,22321.8,32.5,12.57,60.0,-11.99,
+20260428_180438,9f52ed0,HEAD,iter34-rss-bisect-9f52ed0,5,5,default,5,62.958,55.912,62.956,23202.3,34.0,12.49,80.0,-12.17,
+20260428_181239,eac40bc,perf/aggressive,iter35-validate-fix,560,5,default,10,105.181,39.319,57.197,26859.2,56.6,10.5,,,
+20260428_181716,eac40bc,perf/aggressive,iter36-baseline-inproc,560,5,default,20,422.457,363.364,422.015,14902.8,7.2,13.22,,,
+20260428_182932,eac40bc,perf/aggressive,iter37-A-inproc-b5,560,5,default,10,185.912,164.82,185.892,15087.4,14.7,13.05,,,
+20260428_183247,eac40bc,perf/aggressive,iter37-B-subproc-b5,560,5,default,10,178.739,58.548,107.476,24192.6,36.5,12.47,,,
+20260428_183555,eac40bc,perf/aggressive,iter37-C-inproc-b8,560,8,default,10,136.213,89.055,136.195,19788.8,24.2,13.38,,,

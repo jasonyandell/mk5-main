@@ -8,22 +8,22 @@
 //! identities); and Zeb's own legality, winner, points and fiber (the code its
 //! planner runs) must agree with Silas's on everything Silas can ask. The
 //! tables are compared exhaustively; plays, tricks and fibers on seeded random
-//! positions. The tenth declaration, the doubles as their own unpowered suit,
-//! has no reference and is held to its facts. (Built only with the `silas`
-//! feature: `required-features` in Cargo.toml.)
+//! positions. The doubles as their own unpowered suit and no trump with the
+//! doubles low have no reference and are held to their facts. (Built only
+//! with the `silas` feature: `required-features` in Cargo.toml.)
 
 use std::collections::BTreeSet;
 
 use scenario_core::physics::{context, domino, dominoes, led_suit, mask, seat, seat_id, tile, ZebPhysics, DECL_NAMES};
 use scenario_core::planner::SplitMix;
-use scenario_core::rules::{self, Rules, DOUBLES_SUIT, DOUBLES_TRUMP, NO_TRUMP, N_DECLS};
+use scenario_core::rules::{self, Rules, DOUBLES_SUIT, DOUBLES_TRUMP, NO_TRUMP, NO_TRUMP_DOUBLES_LOW, N_DECLS};
 use silas::reference::{Decl, Straight42};
 use silas::{
     Auction, Belief, Bid, Budget, Context, ContextSet, Declaration, Domino, DominoSet, Frame, Hidden, Kernel, Physics,
     Pip, Query, Registry, Seat, Team, World,
 };
 
-/// Silas's reference for a Zeb declaration; none for the doubles suit.
+/// Silas's reference for a Zeb declaration; none for the doubles suit or the doubles low.
 fn reference(decl: u8) -> Option<Straight42> {
     let decl = match decl {
         0..=6 => Decl::PipTrump(Pip::ALL[decl as usize]),
@@ -107,7 +107,7 @@ fn led_suits_are_contexts_with_seven_the_called_suit() {
             let (high, low) = rules::pips(t);
             let called = match decl {
                 DOUBLES_TRUMP | DOUBLES_SUIT => high == low,
-                NO_TRUMP => false,
+                NO_TRUMP | NO_TRUMP_DOUBLES_LOW => false,
                 p => high == p || low == p,
             };
             assert_eq!(rules.led_suit[t as usize] == 7, called, "decl {decl} tile {t}");
@@ -134,10 +134,10 @@ fn seats_play_clockwise_and_pair_across() {
 }
 
 #[test]
-fn ten_declarations_ten_identities() {
+fn eleven_declarations_eleven_identities() {
     let ids: BTreeSet<String> =
         (0..N_DECLS).map(|d| ZebPhysics::new(d).unwrap().physics().identity().to_owned()).collect();
-    assert_eq!(ids.len(), 10);
+    assert_eq!(ids.len(), 11);
     assert!(ZebPhysics::new(N_DECLS).is_none());
     assert_eq!(ZebPhysics::new(5).unwrap().name(), "zeb/P5");
     assert_eq!(ZebPhysics::new(DOUBLES_SUIT).unwrap().physics().name(), "zeb/DS");
@@ -151,8 +151,10 @@ fn ten_declarations_ten_identities() {
     }
     assert_eq!(shared().len(), 9);
     assert_eq!(DECL_NAMES[DOUBLES_SUIT as usize], "DS");
-    // The doubles as their own suit have no trump.
+    assert_eq!(ZebPhysics::new(NO_TRUMP_DOUBLES_LOW).unwrap().physics().name(), "zeb/NL");
+    // The doubles as their own suit, and the doubles low, have no trump.
     assert_eq!(ZebPhysics::new(DOUBLES_SUIT).unwrap().physics().trump(), None);
+    assert_eq!(ZebPhysics::new(NO_TRUMP_DOUBLES_LOW).unwrap().physics().trump(), None);
 }
 
 // -- the tables, exhaustively ---------------------------------------------------
@@ -459,6 +461,55 @@ fn the_doubles_have_no_trump_power() {
     // Under doubles trump, by contrast, the 6-6 takes the same trick.
     let dt = ZebPhysics::new(DOUBLES_TRUMP).unwrap().physics();
     assert_eq!(dt.trick_winner(Seat::S2, trick), Seat::S3);
+}
+
+// -- no trump with the doubles low ------------------------------------------------
+
+#[test]
+fn the_doubles_low_are_no_trump_with_each_double_under_its_suit() {
+    let zeb = ZebPhysics::new(NO_TRUMP_DOUBLES_LOW).unwrap();
+    let (nl, nt) = (zeb.physics(), reference(NO_TRUMP).unwrap().physics());
+    // Leads and follows are no trump's, and so is the count.
+    for t in Domino::ALL {
+        assert_eq!((nl.led_context(t), nl.count(t)), (nt.led_context(t), nt.count(t)), "{t}");
+    }
+    assert!(Context::ALL.iter().all(|q| nl.incidence(*q) == nt.incidence(*q)));
+    // A led double is beaten by every other tile of its suit; the suit's top
+    // non-double, beaten under no trump by the double, is the boss.
+    assert_eq!(nl.threat(d("6-6")), set(&["6-0", "6-1", "6-2", "6-3", "6-4", "6-5"]));
+    assert_eq!(nl.threat(d("0-0")), set(&["0-1", "0-2", "0-3", "0-4", "0-5", "0-6"]));
+    assert_eq!((nl.threat(d("6-5")), nt.threat(d("6-5"))), (DominoSet::EMPTY, set(&["6-6"])));
+    // 6-6 led loses to the 6-5; 5-0 led holds against the 5-5 following.
+    let trick = [d("6-6"), d("6-5"), d("4-4"), d("3-0")];
+    assert_eq!((nl.trick_winner(Seat::S0, trick), nt.trick_winner(Seat::S0, trick)), (Seat::S1, Seat::S0));
+    let trick = [d("5-0"), d("5-5"), d("2-1"), d("6-6")];
+    assert_eq!((nl.trick_winner(Seat::S0, trick), nt.trick_winner(Seat::S0, trick)), (Seat::S0, Seat::S1));
+    assert_eq!(nl.trick_points(trick), 1 + 5 + 10);
+    // Zeb's own legal plays, winners and points are Silas's on whole random hands,
+    // and its legal plays are no trump's.
+    let mut rng = SplitMix::new(10);
+    for _ in 0..2_000 {
+        let deck = shuffled(&mut rng);
+        let mut hands: [DominoSet; 4] = std::array::from_fn(|s| deck[7 * s..7 * s + 7].iter().copied().collect());
+        let mut leader = Seat::ALL[below(&mut rng, 4)];
+        for _ in 0..7 {
+            let mut plays = Vec::new();
+            for i in 0..4 {
+                let s = leader.plus(i);
+                let legal = zeb_legal(&zeb, hands[s.index()], plays.first().copied());
+                assert_eq!(legal, nl.legal_plays(hands[s.index()], plays.first().copied()));
+                assert_eq!(legal, nt.legal_plays(hands[s.index()], plays.first().copied()));
+                let t = random_member(&mut rng, legal);
+                hands[s.index()].remove(t);
+                plays.push(t);
+            }
+            let plays: [Domino; 4] = plays.try_into().unwrap();
+            let winner = leader.plus(zeb.rules().winner_offset(&plays.map(tile)) as usize);
+            assert_eq!(winner, nl.trick_winner(leader, plays), "{leader} {plays:?}");
+            assert_eq!(u32::from(zeb.rules().trick_points(&plays.map(tile))), nl.trick_points(plays));
+            leader = winner;
+        }
+    }
 }
 
 // -- Silas, end to end on Zeb's physics ------------------------------------------

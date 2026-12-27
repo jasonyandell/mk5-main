@@ -25,6 +25,20 @@ SAME_PLAY: dict[str, tuple[str, dict[str, str]]] = {
             "89dc6c76b7892ef32e62d1cfc47b53fc89afb756910c0a2bbea5c2c8f37641f3":
                 "adds ch9_doubles_loss and FIVE_FIVE, which no player reads (#230)",
         }),
+    "arena/auction.py": (
+        "7ab3f9cf368fdf979f99fbf9d4ae3b5036472a306330fd4f7cf5d6ae0f2949fe",
+        {
+            # fac58fbd
+            "fd5b5abc663ed0c906eed95f3736821de3e6013bdbe2739cdd1c3ad59bdc12ab":
+                "the declaration guard also lets 10 through, which no pinned bidder declares (#255)",
+        }),
+    "forge/oracle/tables.py": (
+        "c0e63703c29956782439567ff37c807a96964f85936b322f236695f22eb6557d",
+        {
+            # 2ab1a825
+            "fd4d2d7b618ae5a189fdf9a7693c8177a6e355c8fe0bf3b2f820092a6fefd268":
+                "adds declaration 10; every table entry for 0..9 compared equal (#255)",
+        }),
     "tournament/gus_seat.py": (
         "eed5db33cb7c8fc46f08104257fad17a31f811eb6df21503a4c46628abfc9407",
         {
