@@ -167,6 +167,7 @@ ZEB_ODDS_CONTESTED = Odds(
     keep={("none", 0, "low"): 1.0, ("none", 0, "high"): 1.0, ("none", 1, "low"): 0.0049,
           ("none", 1, "high"): 0.1916, ("none", 2, "low"): 0.0117, ("none", 2, "high"): 0.2566,
           ("none", 3, "low"): 0.0, ("none", 3, "high"): 0.1128, ("opp", 0, "low"): 1.0,
+          # Over opponents, 35–37 stood 952/2084 with one seat left and 199/1142 with two (zeb-early-36-2026-12-27).
           ("opp", 0, "high"): 1.0, ("opp", 1, "low"): 0.019, ("opp", 1, "high"): 0.4568,
           ("opp", 2, "low"): 0.03, ("opp", 2, "high"): 0.1743, ("opp", 3, "low"): 0.5172,
           ("opp", 3, "high"): 0.5172,
