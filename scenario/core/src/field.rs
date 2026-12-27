@@ -193,6 +193,119 @@ pub struct FieldNet {
     b3: Vec<i64>,
     s1: u32,
     s2: u32,
+    narrow: Option<Narrow>,
+}
+
+/// The same net in narrow integers, about ten times the speed. It exists only when no decision
+/// can carry a sum out of its width, bounded over every row [`FieldNet::features`] can make
+/// ([`Narrow::of`]), so it gives the wide net's scores exactly.
+#[derive(Clone)]
+struct Narrow {
+    w1: Vec<i16>,
+    b1: Vec<i32>,
+    w2: Vec<i16>,
+    b2: Vec<i32>,
+    w3: Vec<i32>,
+}
+
+/// The blocks of the feature row as (start, end, most active at once). Tiles gone, voids and
+/// thermometers may all be on.
+const BLOCKS: [(usize, usize, usize); 12] = [
+    (HAND, GONE, HELD),
+    (GONE, TRICK, N),
+    (TRICK, TRICK + N, 1),
+    (TRICK + N, TRICK + 2 * N, 1),
+    (TRICK + 2 * N, VOID, 1),
+    (VOID, COUNT, 3 * N),
+    (COUNT, SIDE, 2 * N),
+    (SIDE, OPEN, 1),
+    (OPEN, WINNING, 1),
+    (WINNING, NEED, 1),
+    (NEED, BID, 2 * STEPS),
+    (BID, KIND, 1),
+];
+
+/// The most tiles a hand holds.
+const HELD: usize = 7;
+
+impl Narrow {
+    /// The narrow net, or None when some sum might not fit. Each bound also covers every partial
+    /// sum: it starts at the bias and takes only terms of one sign.
+    fn of(net: &FieldNet) -> Option<Narrow> {
+        let narrow16 = |v: &[i64]| v.iter().map(|&x| i16::try_from(x).ok()).collect::<Option<Vec<i16>>>();
+        let narrow32 = |v: &[i64]| v.iter().map(|&x| i32::try_from(x).ok()).collect::<Option<Vec<i32>>>();
+        // The furthest unit `j` of the first layer goes in the direction of `sign`.
+        let first = |j: usize, sign: i64| {
+            let mut total = net.b1[j].checked_mul(sign)?;
+            let kinds = (KIND, net.layout.n_features(), 1);
+            for (from, to, most) in BLOCKS.into_iter().chain([kinds]) {
+                let mut terms: Vec<i64> = (from..to).map(|i| (net.w1[i * net.h1 + j] * sign).max(0)).collect();
+                terms.sort_unstable_by_key(|t| std::cmp::Reverse(*t));
+                total = total.checked_add(terms.iter().take(most).sum())?;
+            }
+            Some(total)
+        };
+        let mut h1 = Vec::with_capacity(net.h1);
+        for j in 0..net.h1 {
+            let top = first(j, 1)?;
+            i32::try_from(first(j, -1)?).ok()?;
+            h1.push(i64::from(i16::try_from((i64::from(i32::try_from(top).ok()?) >> net.s1).max(0)).ok()?));
+        }
+        // The furthest a row goes, over inputs from zero to `most`, in the direction of `sign`.
+        let row = |w: &[i64], most: &[i64], b: i64, sign: i64| {
+            w.iter().zip(most).try_fold(b.checked_mul(sign)?, |total, (w, m)| {
+                total.checked_add((w * sign).max(0).checked_mul(*m)?)
+            })
+        };
+        let mut h2 = Vec::with_capacity(net.h2);
+        for j in 0..net.h2 {
+            let w = &net.w2[j * net.h1..(j + 1) * net.h1];
+            i32::try_from(row(w, &h1, net.b2[j], -1)?).ok()?;
+            h2.push((i64::from(i32::try_from(row(w, &h1, net.b2[j], 1)?).ok()?) >> net.s2).max(0));
+        }
+        // The scores are summed in 64 bits.
+        for t in 0..N {
+            let w = &net.w3[t * net.h2..(t + 1) * net.h2];
+            row(w, &h2, net.b3[t], 1)?;
+            row(w, &h2, net.b3[t], -1)?;
+        }
+        Some(Narrow {
+            w1: narrow16(&net.w1)?,
+            b1: narrow32(&net.b1)?,
+            w2: narrow16(&net.w2)?,
+            b2: narrow32(&net.b2)?,
+            w3: narrow32(&net.w3)?,
+        })
+    }
+
+    /// Adds the active rows to the first layer's sums.
+    #[inline]
+    fn first(&self, sums: &mut [i32], active: impl IntoIterator<Item = usize>) {
+        let h1 = sums.len();
+        for i in active {
+            for (a, w) in sums.iter_mut().zip(&self.w1[i * h1..(i + 1) * h1]) {
+                *a += i32::from(*w);
+            }
+        }
+    }
+
+    /// The second layer into `h2`, from the first layer's sums, by way of `h1`.
+    #[inline]
+    fn second(&self, net: &FieldNet, first: &[i32], h1: &mut [i16], h2: &mut [i32]) {
+        for (h, a) in h1.iter_mut().zip(first) {
+            *h = (a >> net.s1.min(31)).max(0) as i16;
+        }
+        for ((h, row), b) in h2.iter_mut().zip(self.w2.chunks_exact(net.h1)).zip(&self.b2) {
+            let acc = b + row.iter().zip(&*h1).map(|(w, h)| i32::from(*w) * i32::from(*h)).sum::<i32>();
+            *h = (acc >> net.s2.min(31)).max(0);
+        }
+    }
+
+    #[inline]
+    fn score(&self, net: &FieldNet, t: usize, h2: &[i32]) -> i64 {
+        let row = &self.w3[t * net.h2..(t + 1) * net.h2];
+        net.b3[t] + row.iter().zip(h2).map(|(w, h)| i64::from(*w) * i64::from(*h)).sum::<i64>()
+    }
 }
 
 impl FieldNet {
@@ -222,7 +335,9 @@ impl FieldNet {
         if !b.0.is_empty() {
             return Err(BlobError("field net blob has trailing bytes"));
         }
-        Ok(FieldNet { layout, h1, h2, w1, b1, w2, b2, w3, b3, s1, s2 })
+        let mut net = FieldNet { layout, h1, h2, w1, b1, w2, b2, w3, b3, s1, s2, narrow: None };
+        net.narrow = Narrow::of(&net);
+        Ok(net)
     }
 
     /// The feature layout the net was trained on.
@@ -335,18 +450,51 @@ impl FieldNet {
     /// `out`. What the table shows is summed once.
     #[allow(clippy::too_many_arguments)]
     pub fn decide_each(&self, rules: &Rules, seat: u8, hands: &[u32], rec: &Rec, bid: i32, bt: usize, out: &mut Vec<u8>) {
+        self.legal_scores(rules, seat, hands, rec, bid, bt, |scores| {
+            // The first of the best: ties to the lowest tile id.
+            let best = scores.iter().copied().reduce(|best, s| if s.1 > best.1 { s } else { best });
+            out.push(best.expect("a legal play exists").0);
+        });
+    }
+
+    /// Gives `each` the legal tiles of each of `hands` with their scores, tiles ascending.
+    #[allow(clippy::too_many_arguments)]
+    fn legal_scores(
+        &self,
+        rules: &Rules,
+        seat: u8,
+        hands: &[u32],
+        rec: &Rec,
+        bid: i32,
+        bt: usize,
+        mut each: impl FnMut(&[(u8, i64)]),
+    ) {
         let canon = self.layout.canon(rules.decl).expect("the field net does not play this declaration");
-        let table = self.first(self.b1.clone(), self.features(rules, seat, 0, rec, bid, bt));
-        for &own in hands {
-            let h2 = self.second(&self.first(table.clone(), tiles(own).map(|t| HAND + canon[t] as usize)));
-            let mut best: Option<(usize, i64)> = None;
-            for t in tiles(rules.legal(own, rec.led())) {
-                let v = self.score(canon[t] as usize, &h2);
-                if best.is_none_or(|(_, b)| v > b) {
-                    best = Some((t, v));
-                }
+        let table = self.features(rules, seat, 0, rec, bid, bt);
+        let held = |own: u32| tiles(own).map(|t| HAND + canon[t] as usize);
+        let legal = |own: u32| tiles(rules.legal(own, rec.led()));
+        let mut scores = Vec::with_capacity(HELD);
+        if let Some(net) = &self.narrow {
+            let mut sums = net.b1.clone();
+            net.first(&mut sums, table);
+            let (mut first, mut h1, mut h2) = (sums.clone(), vec![0; self.h1], vec![0; self.h2]);
+            for &own in hands {
+                assert!(own.count_ones() as usize <= HELD, "a hand holds at most seven tiles");
+                first.copy_from_slice(&sums);
+                net.first(&mut first, held(own));
+                net.second(self, &first, &mut h1, &mut h2);
+                scores.clear();
+                scores.extend(legal(own).map(|t| (t as u8, net.score(self, canon[t] as usize, &h2))));
+                each(&scores);
             }
-            out.push(best.expect("a legal play exists").0 as u8);
+        } else {
+            let sums = self.first(self.b1.clone(), table);
+            for &own in hands {
+                let h2 = self.second(&self.first(sums.clone(), held(own)));
+                scores.clear();
+                scores.extend(legal(own).map(|t| (t as u8, self.score(canon[t] as usize, &h2))));
+                each(&scores);
+            }
         }
     }
 
@@ -356,11 +504,12 @@ impl FieldNet {
     /// legal tile.
     #[allow(clippy::too_many_arguments)]
     pub fn allowed(&self, rules: &Rules, seat: u8, own: u32, rec: &Rec, bid: i32, bt: usize, margin: i64) -> u32 {
-        let z = self.scores(&self.features(rules, seat, own, rec, bid, bt));
-        let canon = self.layout.canon(rules.decl).expect("the field net does not play this declaration");
-        let legal = rules.legal(own, rec.led());
-        let best = tiles(legal).map(|t| z[canon[t] as usize]).max().expect("a legal play exists");
-        tiles(legal).filter(|&t| z[canon[t] as usize] >= best.saturating_sub(margin)).fold(0, |a, t| a | 1 << t)
+        let mut set = 0;
+        self.legal_scores(rules, seat, &[own], rec, bid, bt, |scores| {
+            let best = scores.iter().map(|s| s.1).max().expect("a legal play exists");
+            set = scores.iter().filter(|s| s.1 >= best.saturating_sub(margin)).fold(0, |a, s| a | 1 << s.0);
+        });
+        set
     }
 }
 
@@ -453,6 +602,60 @@ mod tests {
                 let v2_on = v2.features(&rules, 1, 0b1111111, &rec, 30, 0);
                 assert_eq!(v2_on, v3_on[..v3_on.len() - 1].to_vec(), "a v2 row is the v3 row without its kind bit");
             }
+        }
+    }
+
+    /// The shipped net plays narrow, and at every seat of random play its scores are the wide net's.
+    #[test]
+    fn narrow_scores_are_the_wide_scores() {
+        let net = FieldNet::from_bytes(include_bytes!("../../../zeb/net/margin_d250k_h128x64.fnet")).unwrap();
+        assert!(net.narrow.is_some());
+        let mut wide = net.clone();
+        wide.narrow = None;
+        let mut state = 0x2545_f491_4f6c_dd1du64;
+        let mut draw = |n: usize| {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            (state % n as u64) as usize
+        };
+        for game in 0..140 {
+            let rules = Rules::new(game % 7).unwrap();
+            let mut deck: [u8; N] = std::array::from_fn(|t| t as u8);
+            (1..N).rev().for_each(|i| deck.swap(i, draw(i + 1)));
+            let hands: [u32; 4] = std::array::from_fn(|s| deck[7 * s..7 * s + 7].iter().fold(0, |m, t| m | 1 << t));
+            let (mut rec, bid, bt) = (Rec::opening(draw(4) as u8), 30 + draw(13) as i32, draw(2));
+            for _ in 0..N {
+                let (seat, own) = (rec.seat(), hands[rec.seat() as usize] & !rec.played);
+                let of = |net: &FieldNet| {
+                    let mut all = Vec::new();
+                    net.legal_scores(&rules, seat, &[own], &rec, bid, bt, |s| all.extend_from_slice(s));
+                    all
+                };
+                let scores = of(&net);
+                assert_eq!(scores, of(&wide));
+                let full = net.scores(&net.features(&rules, seat, own, &rec, bid, bt));
+                let canon = net.layout.canon(rules.decl).unwrap();
+                assert!(scores.iter().all(|(t, v)| full[canon[*t as usize] as usize] == *v));
+                rec = rec.advance(scores[draw(scores.len())].0, &rules);
+            }
+        }
+    }
+
+    /// Every row the net can be shown keeps inside the counts [`Narrow::of`] bounds it by, and a
+    /// net whose sums might not fit stays wide.
+    #[test]
+    fn blocks_cover_the_row_and_big_nets_stay_wide() {
+        let ends: Vec<usize> = BLOCKS.iter().map(|b| b.1).collect();
+        let starts: Vec<usize> = BLOCKS.iter().map(|b| b.0).collect();
+        assert_eq!((starts[0], ends[ends.len() - 1]), (0, KIND));
+        assert_eq!(starts[1..], ends[..ends.len() - 1]);
+        let mut bytes = blob(Layout::V2, 3, 2);
+        assert!(FieldNet::from_bytes(&bytes).unwrap().narrow.is_some());
+        let b1 = MAGIC.len() + 1 + Layout::V2.name().len() + 16 + Layout::V2.n_features() * 3 * 2;
+        for bias in [i64::from(i32::MAX), i64::from(i16::MAX), i64::MIN] {
+            bytes[b1..b1 + 8].copy_from_slice(&bias.to_le_bytes());
+            assert!(FieldNet::from_bytes(&bytes).unwrap().narrow.is_none(), "bias {bias}");
         }
     }
 }
