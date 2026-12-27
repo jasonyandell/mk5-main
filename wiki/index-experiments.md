@@ -5,6 +5,8 @@ Grouped by workstream. Route via the family trail first; this is the fallback ca
 
 ## Tournament
 
+- [[experiments/decisions-per-hand-2026-12-27|decisions-per-hand-2026-12-27]] — testing the <3 real decisions per player per hand hypothesis on pour40 and a 20-chunk sample (10,000 deals) of pour-a: 1.22 (pip) and 1.08 (dtnt) >2*SE decisions/player/hand (85.6% and 89.8% of seat-hands <3), 0.77/0.80 at gap>0.05 (complete)
+
 - [[experiments/demon-drop30-2026-11-17|demon-drop30-2026-11-17]] — 80 weighted draws beat the 100-world Demon at fixed bid 30, using 79.3% of the instructions (complete).
 
 - [[experiments/zeb-early-40-2026-12-27|zeb-early-40-2026-12-27]] — a 41 priced by itself stops Zeb raising every early 40: 6.3% to 65.4% of games against the counter-40 Demon, level against shipped Zeb (complete)
