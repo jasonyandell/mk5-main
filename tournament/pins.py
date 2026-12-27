@@ -23,7 +23,7 @@ SAME_PLAY: dict[str, tuple[str, dict[str, str]]] = {
         {
             # 25cdffc0
             "2a02ef6d55ff0cd0c9379a3d5ba55f62b42c665b596ddef3c704c0bb96f8b64f":
-                "changes menu_choice, which only MenuBidder reads (roster 0167)",
+                "changes menu_choice, which no pinned player reads (roster 0167)",
             # deb7c803
             "8622d98bd5b5655b6ee000dabe15bc74c5970b30432c30f2eabd113d2bf804d2":
                 "adds two_trump_choice and calls it in menu_choice, which only MenuBidder reads (roster 0159)",

@@ -19,7 +19,7 @@ A player is `<bidder>+<play>`:
 | `heuristic` | Roberson risk-budget: bid the minimum legal raise while it stays within `42 − unique_exposed_points` for the best ≥3-tile trump; never bids marks. `heuristic:<min_trumps>,<caution>` to tune. |
 | `bid30` | Opens 30 if nothing has been bid, else passes — the arena analogue of the historical forced-bid-30 evals, with a sane declaration. |
 | `random` | Bids a uniform legal point bid with probability p (`random:<p>`); noise floor. |
-| `menu` | `heuristic` with the book's Ch. 9 menu (#155): from four doubles it may declare doubles as trumps or no trump (`arena.hand_metrics.menu_choice`); below four it is `heuristic` call for call. It sits only with play policies that can play those contracts: a net Zeb seat needs `DTNT=random`. `menu:<min_trumps>,<caution>` to tune. |
+| `menu` | `heuristic` with the book's Ch. 9 menu (#155): from four doubles it may declare doubles as trumps, no trump or a suit of two trumps (`arena.hand_metrics.menu_choice`); below four it is `heuristic` call for call. It sits only with play policies that can play those contracts: a net Zeb seat needs `DTNT=random`. `menu:<min_trumps>,<caution>` to tune. |
 | `silas[:<policy>]` | A bid policy of `silas/examples/book/bidding/` (`risk-budget`, the default; `bid-only-enough` is `heuristic` call for call). |
 
 | play | what it does |

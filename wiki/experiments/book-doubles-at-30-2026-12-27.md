@@ -52,10 +52,10 @@ Share of contracts made, every bid 30, 95% bootstrap over deals.
 
 | hands, setters | doubles | two trumps | **doubles − two trumps** | lowest tiles, doubles | lowest tiles, two trumps | deals |
 |---|---|---|---|---|---|---|
-| **five doubles, book (primary)** | 0.833 | 0.927 | **−0.093 [−0.109, −0.078]** | 0.821 | 0.449 | 3,292 |
-| five doubles, field-v3 | 0.796 | 0.854 | −0.058 [−0.093, −0.022] | 0.761 | 0.292 | 815 |
-| four doubles, book | 0.932 | 0.876 | +0.056 [+0.025, +0.086] | 0.847 | 0.477 | 708 |
-| four doubles, field-v3 | 0.876 | 0.584 | +0.292 [+0.211, +0.373] | 0.773 | 0.308 | 185 |
+| **five doubles, book (primary)** | 0.833 | 0.927 | **−0.093 [−0.109, −0.078]** | 0.821 [0.808, 0.834] | 0.449 [0.432, 0.466] | 3,292 |
+| five doubles, field-v3 | 0.796 | 0.854 | −0.058 [−0.093, −0.022] | 0.761 [0.731, 0.790] | 0.292 [0.261, 0.324] | 815 |
+| four doubles, book | 0.932 | 0.876 | +0.056 [+0.025, +0.086] | 0.847 [0.821, 0.873] | 0.477 [0.441, 0.514] | 708 |
+| four doubles, field-v3 | 0.876 | 0.584 | +0.292 [+0.211, +0.373] | 0.773 [0.708, 0.832] | 0.308 [0.243, 0.378] | 185 |
 
 How often five doubles on two trumps, played for 30, take the points of their own price:
 
