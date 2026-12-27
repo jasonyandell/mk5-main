@@ -14,7 +14,7 @@ status: complete
 player is like that: a player looks at its own hand. Can the exact player sit down with seats that answer
 "what would you do here?" from their own hand, such as Zeb's field net or the book's policies?
 
-**Yes, from trick 2 on the deals tried.** Trick 1 has not been tried.
+**Yes, from trick 2 on the deals tried.** The opening lead remains unsolved.
 
 ## The idea: the belief is three lists
 
@@ -24,7 +24,13 @@ no tile shared", every such deal equally likely. The policy is asked once per ha
 deal: with five tricks to go, 3,003 hands stand for 756,756 deals.
 
 After each play the lists are joined: the mass is the number of disjoint triples, and a hand in no triple is
-dropped. If the policy does not care in what order past tricks were played, histories that reach the same state are solved
+dropped. For each hand in the shortest list, compare the second list's length with the number of ways to
+split the remaining tiles between the other seats. When splits win, pack the pool into consecutive bits
+and look up both halves by mask. Otherwise scan the second list and binary-search the third for the
+complement. At the opening this takes 3,432 splits per hand instead of 116,280 comparisons. The full
+join test counts 399,072,960 deals and keeps every hand in all three lists.
+
+If the policy does not care in what order past tricks were played, histories that reach the same state are solved
 once, keyed by the whole state. Zeb's net qualifies: it sees the tiles gone, the open trick, the
 suits shown out and the points. A Silas policy may read the order, so it is never merged.
 
@@ -73,9 +79,11 @@ and 15 were not run at six. With four tiles left the slowest of the seven took 0
 
 ## What it does not do
 
-- **Trick 1.** Each list starts at 116,280 hands, and the join compares the two shortest
-  lists pair by pair. Deal 1 at the opening lead with a budget of 2,000 states had not come back after 290 s. The join needs a
-  better count first; after that the wall is the number of states.
+- **Trick 1.** Deal 1 at seven tiles with two threads and a 2,000-state budget built the belief in
+  2.0 s and refused past the budget after 354.4 s of search (shared machine, release build).
+  The earlier pair scan had not returned in 290 s. The budget starts counting only after the solver
+  splits every opening lead into parts reaching S0's next turn or a decision. A sample during that
+  split showed repeated net calls and joins. The total number of states remains unknown.
 - **Policies that mix.** A list holds one play per hand. A mixture needs a weight on each hand; the join would then add
   products. Refused for now, not approximated.
 - **Zeb as shipped.** These seats play the field net, which is what Zeb imagines the others play. Zeb itself plans, and is far
