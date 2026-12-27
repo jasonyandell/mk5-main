@@ -211,15 +211,61 @@ fn join(
     let list = |i: usize| &stack[lists[i].0..lists[i].0 + lists[i].1];
     let (la, lb, lc) = (list(a), list(b), list(c));
     let mut mass = 0;
-    for (i, x) in la.iter().enumerate() {
-        for (j, y) in lb.iter().enumerate() {
-            if x & y == 0
-                && let Ok(k) = lc.binary_search(&(pool & !(x | y)))
-            {
-                mass += 1;
-                seen[a][i] = true;
-                seen[b][j] = true;
-                seen[c][k] = true;
+    // Each seat's hands have fixed size. Every split is a possible second hand
+    // and its unique complement. Avoid building indexes for short lists.
+    let b_size = lb.first().map_or(0, |h| h.count_ones());
+    let remaining = b_size + lc.first().map_or(0, |h| h.count_ones());
+    let count = (1..=b_size).fold(1, |ways, k| ways * (remaining + 1 - k) / k);
+    if !la.is_empty() && (count as usize) < lb.len() {
+        let splits = subsets((1 << remaining) - 1, b_size as usize);
+        // Pack the pool (at most 21 tiles) so each lookup fits in 2^21 entries.
+        let pack = |hand: u32| bits(pool).enumerate().fold(0u32, |mask, (i, t)| mask | ((hand >> t & 1) << i));
+        let index = |hands: &[u32]| {
+            let mut at = vec![u32::MAX; 1 << pool.count_ones()];
+            for (i, &hand) in hands.iter().enumerate() {
+                at[pack(hand) as usize] = i as u32;
+            }
+            at
+        };
+        let (second, third) = (index(lb), index(lc));
+        let all = (1 << pool.count_ones()) - 1;
+        for (i, &x) in la.iter().enumerate() {
+            let rest = all ^ pack(x);
+            // Spread each half of a split through at most seven positions.
+            let mut positions = bits(rest).map(|t| 1 << t);
+            let mut low = [0u32; 128];
+            let mut high = [0u32; 128];
+            for table in [&mut low, &mut high] {
+                for (shift, tile) in positions.by_ref().take(7).enumerate() {
+                    let width = 1 << shift;
+                    for k in 0..width {
+                        table[width + k] = table[k] | tile;
+                    }
+                }
+            }
+            for &split in &splits {
+                let y = low[(split & 127) as usize] | high[(split >> 7) as usize];
+                let j = second[y as usize];
+                let k = third[(rest ^ y) as usize];
+                if j != u32::MAX && k != u32::MAX {
+                    mass += 1;
+                    seen[a][i] = true;
+                    seen[b][j as usize] = true;
+                    seen[c][k as usize] = true;
+                }
+            }
+        }
+    } else {
+        for (i, x) in la.iter().enumerate() {
+            for (j, y) in lb.iter().enumerate() {
+                if x & y == 0
+                    && let Ok(k) = lc.binary_search(&(pool & !(x | y)))
+                {
+                    mass += 1;
+                    seen[a][i] = true;
+                    seen[b][j] = true;
+                    seen[c][k] = true;
+                }
             }
         }
     }
@@ -670,4 +716,73 @@ fn ask(
 fn shard(key: &[u32]) -> usize {
     let h = key.iter().fold(0u64, |h, w| (h ^ u64::from(*w)).wrapping_mul(0x9e37_79b9_7f4a_7c15).rotate_left(23));
     (h >> 32) as usize % SHARDS
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn check_join(pool: u32, hands: [Vec<u32>; 3], mass: u64, flags: [Vec<bool>; 3]) {
+        let mut stack = vec![u32::MAX];
+        let mut lists = core::array::from_fn(|i| {
+            let start = stack.len();
+            stack.extend_from_slice(&hands[i]);
+            (start, hands[i].len())
+        });
+        let mut seen = Default::default();
+        assert_eq!(join(&mut stack, &mut lists, pool, &mut seen), mass);
+        assert_eq!(seen, flags);
+        let mut end = 1;
+        for i in 0..3 {
+            let kept: Vec<_> = hands[i].iter().zip(&flags[i]).filter_map(|(&h, &ok)| ok.then_some(h)).collect();
+            assert_eq!(lists[i], (end, kept.len()));
+            assert_eq!(stack[end..end + kept.len()], kept);
+            end += kept.len();
+        }
+        assert_eq!(stack.len(), end);
+        assert_eq!(stack[0], u32::MAX);
+    }
+
+    #[test]
+    fn sparse_and_dense_joins_match_triples() {
+        let pool = 0b10110101 | (1 << 27);
+        let pairs = subsets(pool, 2);
+        let mut restricted = pairs.clone();
+        restricted.retain(|h| h & 1 == 0);
+        for hands in [
+            [pairs.clone(), vec![pairs[0]], restricted.clone()],
+            [restricted.clone(), pairs.clone(), restricted.clone()],
+            [pairs.clone(), restricted.clone(), Vec::new()],
+            [subsets(pool, 3), pairs, vec![1, 2]],
+        ] {
+            let mut flags: [Vec<bool>; 3] = core::array::from_fn(|i| vec![false; hands[i].len()]);
+            let mut mass = 0;
+            for (i, x) in hands[0].iter().enumerate() {
+                for (j, y) in hands[1].iter().enumerate() {
+                    for (k, z) in hands[2].iter().enumerate() {
+                        if x | y | z == pool && x & y == 0 && (x | y) & z == 0 {
+                            mass += 1;
+                            flags[0][i] = true;
+                            flags[1][j] = true;
+                            flags[2][k] = true;
+                        }
+                    }
+                }
+            }
+            check_join(pool, hands, mass, flags);
+        }
+    }
+
+    #[test]
+    fn opening_join_covers_every_hand() {
+        let pool = ((1 << 21) - 1) << 7;
+        let hands = subsets(pool, 7);
+        assert_eq!(hands.len(), 116_280);
+        check_join(
+            pool,
+            core::array::from_fn(|_| hands.clone()),
+            116_280 * 3432,
+            core::array::from_fn(|_| vec![true; hands.len()]),
+        );
+    }
 }
