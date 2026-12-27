@@ -311,6 +311,10 @@ pub(crate) struct Allocation<const N: usize> {
     tiles: Vec<Domino>,
     allowed: [DominoSet; N],
     capacities: [usize; N],
+    /// The entry of `c` before tile `i` is `i * width + sum(c[j] * strides[j])`;
+    /// the last stride is zero, its capacity being implied.
+    strides: [usize; N],
+    width: usize,
     ways: Vec<u128>,
 }
 
@@ -320,58 +324,54 @@ impl<const N: usize> Allocation<N> {
         debug_assert_eq!(capacities.iter().sum::<usize>(), pool.len());
         debug_assert!(capacities.iter().all(|c| *c <= 7));
         let tiles: Vec<_> = pool.iter().collect();
-        let width: usize = capacities[..N - 1].iter().map(|c| c + 1).product();
-        let mut a = Self { ways: vec![0; (tiles.len() + 1) * width], tiles, capacities, allowed };
-        let end = a.at(a.tiles.len(), [0; N]);
-        a.ways[end] = 1;
-        for i in (0..a.tiles.len()).rev() {
-            a.fill(i, 0, a.tiles.len() - i, &mut [0; N]);
+        let (mut strides, mut width) = ([0; N], 1);
+        for j in (0..N - 1).rev() {
+            strides[j] = width;
+            width *= capacities[j] + 1;
         }
-        a
-    }
-
-    fn fill(&mut self, i: usize, slot: usize, left: usize, c: &mut [usize; N]) {
-        if slot == N - 1 {
-            if left <= self.capacities[slot] {
-                c[slot] = left;
-                let total = (0..N).filter_map(|j| self.after(i, *c, j)).map(|next| self.ways[next]).sum();
-                let here = self.at(i, *c);
-                self.ways[here] = total;
-            }
-        } else {
-            for n in 0..=self.capacities[slot].min(left) {
-                c[slot] = n;
-                self.fill(i, slot + 1, left - n, c);
+        // Row `i` is the sum, over the slots tile `i` may go to, of row `i + 1`
+        // with that slot's part one lower. An entry that would overfill the
+        // last slot is never reached from the start, so it needs no test.
+        let mut ways = vec![0u128; (tiles.len() + 1) * width];
+        ways[tiles.len() * width] = 1;
+        for (i, tile) in tiles.iter().enumerate().rev() {
+            let (here, next) = ways[i * width..(i + 2) * width].split_at_mut(width);
+            for j in (0..N).filter(|j| allowed[*j].contains(*tile)) {
+                let block = if j == N - 1 { width } else { strides[j] * (capacities[j] + 1) };
+                for (here, next) in here.chunks_exact_mut(block).zip(next.chunks_exact(block)) {
+                    here[strides[j]..].iter_mut().zip(next).for_each(|(w, n)| *w += n);
+                }
             }
         }
+        Self { tiles, allowed, capacities, strides, width, ways }
     }
 
-    fn at(&self, i: usize, c: [usize; N]) -> usize {
-        (0..N - 1).fold(i, |at, j| at * (self.capacities[j] + 1) + c[j])
+    /// The entry after giving tile `i` to slot `j` from entry `at` of `c`, if
+    /// that is allowed.
+    fn after(&self, i: usize, at: usize, c: &[usize; N], j: usize) -> Option<usize> {
+        (c[j] > 0 && self.allowed[j].contains(self.tiles[i])).then(|| at + self.width - self.strides[j])
     }
 
-    fn after(&self, i: usize, mut c: [usize; N], j: usize) -> Option<usize> {
-        if c[j] == 0 || !self.allowed[j].contains(self.tiles[i]) {
-            return None;
-        }
-        c[j] -= 1;
-        Some(self.at(i + 1, c))
+    /// The entry of the whole problem: every capacity still to fill.
+    fn start(&self) -> usize {
+        (0..N).map(|j| self.capacities[j] * self.strides[j]).sum()
     }
 
     pub(crate) fn count(&self) -> u128 {
-        self.ways[self.at(0, self.capacities)]
+        self.ways[self.start()]
     }
 
     pub(crate) fn unrank(&self, mut k: u128) -> [DominoSet; N] {
         debug_assert!(k < self.count());
         let mut hands = [DominoSet::EMPTY; N];
-        let mut c = self.capacities;
+        let (mut at, mut c) = (self.start(), self.capacities);
         for (i, tile) in self.tiles.iter().enumerate() {
             for j in 0..N {
-                if let Some(next) = self.after(i, c, j) {
+                if let Some(next) = self.after(i, at, &c, j) {
                     if k < self.ways[next] {
                         hands[j].insert(*tile);
                         c[j] -= 1;
+                        at = next;
                         break;
                     }
                     k -= self.ways[next];
