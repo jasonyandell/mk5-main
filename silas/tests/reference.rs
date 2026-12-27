@@ -220,3 +220,36 @@ fn the_identity_is_the_tables_and_the_trump_is_derived() {
     }
     assert!(Physics::new(&Broken).is_err());
 }
+
+#[test]
+fn count_only_matches_prepared_for_all_small_called_voids() {
+    let rules = physics("P6");
+    let pool = tiles(&["6-5", "6-4", "3-2", "1-0"]);
+    for a in 0..=4 {
+        for b in 0..=4 - a {
+            for mask in 0..8 {
+                let mut hidden = open_hidden([a, b, 4 - a - b]);
+                for (slot, seat) in hidden.iter_mut().enumerate() {
+                    if mask & (1 << slot) != 0 {
+                        seat.voids.insert(Context::Called);
+                    }
+                }
+                let kernel = Kernel::new(Seat::S0, DominoSet::EMPTY, pool, hidden).unwrap();
+                let count = rules.count_worlds(&kernel);
+                assert_eq!(count, rules.prepare_worlds(&kernel).count());
+                if mask == 7 {
+                    assert_eq!(count, 0);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn count_only_matches_prepared_on_full_hands() {
+    let rules = Straight42::ALL[0].physics();
+    let pool = DominoSet::FULL.iter().take(21).collect();
+    let kernel = Kernel::new(Seat::S0, DominoSet::EMPTY, pool, open_hidden([7; 3])).unwrap();
+    assert_eq!(rules.count_worlds(&kernel), 399_072_960);
+    assert_eq!(rules.count_worlds(&kernel), rules.prepare_worlds(&kernel).count());
+}
