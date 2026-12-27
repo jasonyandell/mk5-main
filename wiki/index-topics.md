@@ -127,3 +127,4 @@ Concepts, methods, and synthesized findings.
 
 - [[topics/gus-continuation-teaching-tools|gus-continuation-teaching-tools]] — native contingent solvers, Silas generation, field adapters and richer Gus teaching data (active)
 - [[topics/gus-historical-choice-wish|gus-historical-choice-wish]] — IDEATED: teach Gus from history-conditioned choice values and consequential contingent forks (active)
+- [[topics/shaker-variants|shaker-variants]] — the family app's twelve refused rule variants against the core's tables; two played by Zeb 0.5.0, designs for Plunge/Splash, Sevens and Nel-O (active)

@@ -29,6 +29,8 @@ import random
 from dataclasses import dataclass
 from typing import Protocol
 
+from forge.oracle.declarations import N_RULE_DECLS
+
 PASS = 0
 MIN_BID = 30
 ONE_MARK = 42
@@ -173,7 +175,7 @@ def run_auction(
             high_seat=high_seat, legal=(), marks=marks, marks_to_win=marks_to_win, points=points,
             points_to_win=points_to_win,
         ), rng)
-    if not 0 <= decl_id <= 9:
+    if not 0 <= decl_id < N_RULE_DECLS:
         raise ValueError(f"Illegal declaration {decl_id} from seat {high_seat}")
 
     return AuctionResult(

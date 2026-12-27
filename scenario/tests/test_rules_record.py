@@ -6,6 +6,7 @@ import random
 
 import pytest
 
+from forge.oracle.declarations import NOTRUMP, NOTRUMP_DOUBLES_LOW
 from forge.oracle.tables import resolve_trick
 from forge.zeb.game import apply_action, current_player, is_terminal, legal_actions, new_game
 from forge.zeb.types import GamePhase
@@ -16,12 +17,12 @@ from scenario.rules import ALL_TILES, mask_of, rules_for, tiles_of
 DECLS = [d for d in range(10) if d != 8]  # decl 8 (doubles-suit) is purged from play
 
 
-def random_playing_states(n_games: int, seed: int):
+def random_playing_states(n_games: int, seed: int, decls=DECLS):
     """Yield every PLAYING state along random-play games with varied declarations."""
     rng = random.Random(seed)
     for g in range(n_games):
         state = new_game(seed * 1000 + g)
-        decl = DECLS[g % len(DECLS)]
+        decl = decls[g % len(decls)]
         state = state.__class__(**{**state.__dict__, "decl_id": decl})
         assert state.phase == GamePhase.PLAYING
         while not is_terminal(state):
@@ -30,8 +31,9 @@ def random_playing_states(n_games: int, seed: int):
         yield state
 
 
-def test_legal_mask_matches_engine():
-    for state in random_playing_states(40, seed=1):
+@pytest.mark.parametrize("decls", [DECLS, [NOTRUMP_DOUBLES_LOW]], ids=["straight", "doubles-low"])
+def test_legal_mask_matches_engine(decls):
+    for state in random_playing_states(40, seed=1, decls=decls):
         if is_terminal(state):
             continue
         rules = rules_for(state.decl_id)
@@ -44,7 +46,7 @@ def test_legal_mask_matches_engine():
 
 def test_trick_resolution_matches_engine():
     rng = random.Random(7)
-    for decl in DECLS:
+    for decl in DECLS + [NOTRUMP_DOUBLES_LOW]:
         rules = rules_for(decl)
         for _ in range(500):
             trick = tuple(rng.sample(range(28), 4))
@@ -53,8 +55,9 @@ def test_trick_resolution_matches_engine():
             assert rules.trick_points(trick) == out.points
 
 
-def test_record_replays_engine_history_and_voids_are_sound():
-    for state in random_playing_states(40, seed=3):
+@pytest.mark.parametrize("decls", [DECLS, [NOTRUMP_DOUBLES_LOW]], ids=["straight", "doubles-low"])
+def test_record_replays_engine_history_and_voids_are_sound(decls):
+    for state in random_playing_states(40, seed=3, decls=decls):
         if is_terminal(state):
             continue
         rec = record_from_state(state)  # asserts played/leader/trick/banked internally
@@ -79,6 +82,33 @@ def test_record_advance_reaches_terminal_with_engine_points():
         assert rec.finished and rec.played == ALL_TILES
         assert rec.banked == tuple(state.team_points)
         assert sum(rec.banked) == 42
+
+
+def _tile(high: int, low: int) -> int:
+    return high * (high + 1) // 2 + low
+
+
+def test_doubles_low_is_no_trump_with_each_double_under_its_suit():
+    nl, nt = rules_for(NOTRUMP_DOUBLES_LOW), rules_for(NOTRUMP)
+    # 6-6 leads the sixes and the 6-5 takes it; under no trump the 6-6 holds.
+    trick = (_tile(6, 6), _tile(6, 5), _tile(4, 4), _tile(3, 0))
+    assert (resolve_trick(trick[0], trick, NOTRUMP_DOUBLES_LOW).winner_offset, nt.winner_offset(trick)) == (1, 0)
+    # 5-0 leads the fives and holds against the 5-5 following.
+    trick = (_tile(5, 0), _tile(5, 5), _tile(2, 1), _tile(6, 6))
+    assert (resolve_trick(trick[0], trick, NOTRUMP_DOUBLES_LOW).winner_offset, nt.winner_offset(trick)) == (0, 1)
+    assert nl.trick_points(trick) == 1 + 5 + 10
+    # Leads, follows and the count are no trump's: every legal set is.
+    assert (nl.led_suit, nl.follow_bits, nl.count) == (nt.led_suit, nt.follow_bits, nt.count)
+    for lead in range(28):
+        led = nl.led_suit[lead]
+        for t in range(28):
+            if not nl.follows(t, lead):
+                assert nl.rank[led][t] == 0 < nl.rank[led][lead]  # a slough never takes the trick
+            elif t == _tile(led, led):
+                assert (nl.rank[led][t], nt.rank[led][t]) == (16, 30)
+                assert all(nl.rank[led][u] > nl.rank[led][t] for u in range(28) if u != t and nl.follows(u, lead))
+            else:
+                assert nl.rank[led][t] == nt.rank[led][t]
 
 
 def test_tiles_of_roundtrip():
