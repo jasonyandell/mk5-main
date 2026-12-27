@@ -82,7 +82,7 @@ class Odds:
 
     `keep[(holder, after, band)]`: P(our point bid below 42 stands to the end
     of the auction), band "low" for 30..34 and "high" for 35..41. A model may
-    price a 41 apart (band "41"): only a 42 or a mark bid can follow it (#268).
+    price 38..40 (band "38") and 41 (band "41") apart: fewer bids can follow them (#268).
     `over_set`: P(an overcaller over our point bid is set).
     `pass_ours[(holder, after)]`: P(our side takes the hand's mark when we
     pass here; a pass-out's reshake included, its mark is the next deal's).
@@ -99,10 +99,9 @@ class Odds:
             return self.pass_ours[key]
         if call >= 42:
             keep = 1.0
-        elif call == 41 and (*key, "41") in self.keep:
-            keep = self.keep[(*key, "41")]
         else:
-            keep = self.keep[(*key, "low" if call < 35 else "high")]
+            band = "low" if call < 35 else "high" if call < 38 else "38" if call < 41 else "41"
+            keep = self.keep[(*key, band if (*key, band) in self.keep else "high")]
         return keep * p_make + (1.0 - keep) * self.over_set
 
 
