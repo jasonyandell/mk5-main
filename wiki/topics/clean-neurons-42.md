@@ -349,6 +349,11 @@ the thesis. Its biggest miss looked like a gate the net lacked (Walt stops feedi
 contract is decided). It was ours: Walt has no gate, only a tie-break on the lowest tile
 ([[lem-decided-gate-2026-12-25]]).
 
+**Names that can lose, 2026-12-27** ([[lem-names-that-can-lose-2026-12-27]], `lem/probe/names.py`). A blind writer sees only a name and writes
+positions and a predicate. On the hand-written net 19 of 20 true names hold, so this ruler passes where the clean share could not. On the shipped
+net 4 of the reader's own 5 circuits hold and 8 of 20 names drawn by seed. Most failures know when a unit is open and miss what drives it hard.
+Read AUC with coverage: AUC forgives a name that is too narrow.
+
 **The instrument, calibrated on a net we wrote (2026-11-02,
 [[lem-hand-written-field-net-2026-11-02]]).** A field net written by hand, every unit one named rule,
 reads 0.360 clean under read R. That is below a structure-matched random net (0.378) and just above an

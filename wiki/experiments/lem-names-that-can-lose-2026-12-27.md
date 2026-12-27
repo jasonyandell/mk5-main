@@ -3,7 +3,7 @@ title: "Names that can lose: a ruler that passes on a net we wrote, then the bli
 kind: experiment
 first_seen: 2026-12-27
 last_updated: 2026-12-27
-status: active
+status: complete
 ---
 
 Issue #260, items 1 and 2, with Jason's first inbox point (2026-12-25) put in front of them: **fix the
@@ -83,6 +83,73 @@ rates (0.996 and 0.277) make those four AUCs close to settled; T1 is mostly conf
 positions. For the drawn units the audit's `poles.md` and the reader's own correlations (in its simulator)
 exist; neither was opened while choosing the bars, but `neurons.csv` was, for the names, and its top
 correlations are in the same rows.
+
+## Results
+
+Run 2026-12-27 as sealed. All 675 written positions were legal 42 after one repair round (one call of nine needed it), and every predicate parsed.
+
+| | units | names that hold | median AUC | swapped names | drive strong | near | far | other names' drives |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| hand net, true names | 20 | **19** | 0.997 | 0.51 | 0.95 | 0.06 | 0.00 | 0.13 |
+| shipped, the reader's five circuits | 5 | **4** | 0.953 | 0.51 | 0.56 | 0.12 | 0.00 | 0.16 |
+| shipped, drawn by seed | 20 | **8** | 0.795 | 0.52 | 0.22 | 0.09 | 0.05 | 0.10 |
+| shipped, `−` names (predicate only) | 24 | — | 0.863 | 0.52 | | | | |
+
+**The ruler passes** (R1, R2 held), where the old clean share could not tell this net from random conjunctions. Two things it said about our own net:
+- The one name that failed, "opponent winning, 4s led, the 4-0 would take it", belongs to **a rule that never matters**. No other four is lower than
+  the 4-0, so the unit fires only when an opponent led the 4-0 itself. Nobody could write a position for it from the name, and nobody should.
+- Coverage caught the loose names. Six of the "would take it" and "cannot be beaten" names cover only 0.05 to 0.10 of their unit, because the
+  writer read "I hold the tile" into them and the unit does not ask that. Their AUC still reads 0.89 to 0.995. **AUC forgives a name that is
+  too narrow; coverage does not.** Read both.
+
+**The reader's names do not carry over to units it did not pick.** 8 of 20 hold [Wilson 0.22, 0.61], against 4 of its own 5.
+
+| prediction | result |
+|---|---|
+| R1 median AUC ≥ 0.95, 16 of 20 hold | **held** (0.997; 19) |
+| R2 drive ≥ 0.80, near ≤ 0.20, swapped 0.35–0.65 | **held** (0.95, 0.06, 0.51) |
+| T1 at least 4 of 5 circuits hold | **held** (4; L1 53's near misses fire as hard as its drives, 0.6 each) |
+| T2 9 to 15 drawn names hold; median AUC ≥ 0.75 | **missed** on the count (8), held on AUC (0.795) |
+| T3 circuits' median AUC above the drawn names' | **held** (0.953 against 0.795) |
+| T4 far positions strong ≤ 0.15 | **held** (0.04) |
+| T5 blind maximum beats the held-out maximum on ≤ 5 of 25 | **held** (0 of 25; the best reached 0.78) |
+| T6 the median drawn name leaves a third of the activation outside it | **held** (coverage 0.615) |
+| T7 `−` names' median AUC ≥ 0.75 | **held** (0.863) |
+
+**How the 12 fail.**
+- **Five have the edge right and miss the centre** (L1 7 and 123, L2 23, 35 and 58: AUC 0.79 to 0.998, not one strong drive position in 25). "Leading"
+  says when L2 35 is open almost perfectly, and does not say what drives it hard.
+- **Seven are weak on the edge too** (AUC below 0.75). One is backwards: L2 61, named "leading", has AUC 0.272. The reader had put 0.2 on it.
+- 12 of the 20 beat the best of all the untrained units of their layer (384 or 192) for the same predicate; all 5 circuits do.
+
+**Post hoc: what the names leave out** (`posthoc.py`, not registered). Among rows where a name holds, the one extra fact that most separates the strong ones:
+
+| unit | the reader's name | where it is strong |
+|---|---|---|
+| L1 123 | leading or 2nd | 95% are second seat, 95% with trump led (11% of the name's rows) |
+| L1 117 | playing 2nd / leading | 98% second seat (39%) |
+| L1 81 | leading or 2nd, holding doubles | 90% second seat (39%) |
+| L1 10 | leading (or 2nd) early | 75% hold the 4-4 (24%) |
+| L1 7 | I hold trumps while few have been played | 95% not leading (54%), 74% hold the 6-6 (34%) |
+| L2 16 | leading → pushes trumps up | 91% hold two trumps or more (32%) |
+
+The reader named these from correlations over all rows, which find where a unit is *open*. Its hardest firing is narrower: L1 123 reads
+"right led a trump and I am next". This is the unit papers' lesson again (the pole is not the job), from the other side. These one-fact completions
+are leads. Each came from the same rows it describes, so none is a tested name.
+
+## Reading it
+
+- **For the ruler.** Ask a blind writer for a predicate and read AUC, coverage and swapped names together. It recognised true names, refused swapped
+  ones, and found two faults in a net we wrote. **Its gap:** the hand units are on or off (only one is a dial), so it proves the edge columns, not the
+  centre column, on trained dials.
+- **For the names.** The 192 names in `neurons.csv` are leads, not labels. Do not cite one without a check like this. The five circuits stand.
+- **For the thesis:** almost nothing. The far positions stayed quiet (0.04 strong), which is what the essay expects, from 125 positions and one
+  writer. The names that fail are a gap in the reader's words. No unit here is called mixed.
+- **Small numbers.** Five positions a unit is coarse: a unit strong on 0.18 of its name's rows gives no strong drive in five more than a third of the
+  time. Read the pooled rates (100 drives: 0.22 against 0.10 for other names' drives), not one unit's.
+
+**Evidence.** Every prompt, answer, script and grade is in the team store as `lem-names-2026-12-27.tar.gz` (sha256 6a97b7d4acc54b1f…). The Hub upload
+(`lem/names-2026-12-27/`) is waiting on a login; the rows and nets it reads are already public there.
 
 ## What this can and cannot show
 

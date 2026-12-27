@@ -2,7 +2,7 @@
 title: "A blind weight read of the shipped field net, graded on real rows (Lem)"
 kind: experiment
 first_seen: 2026-11-03
-last_updated: 2026-12-25
+last_updated: 2026-12-27
 status: complete
 ---
 
@@ -209,6 +209,8 @@ both tails, with no bar; L1+106 already reads 6-4 as count (precision 1.00). Not
 "mixed": a unit the reader's words do not fit is not named in its list.
 
 ## Follow-ups (parked, not graded here)
+
+> **Both done 2026-12-27** ([[lem-names-that-can-lose-2026-12-27]]): 4 of the 5 circuits hold, and 8 of 20 names drawn by seed.
 
 - A blind maximum for the P1–P4 units: an agent that sees only the reader's name writes positions
   that should drive the unit, near misses and distant ones, scored by the net. That is the cell that
