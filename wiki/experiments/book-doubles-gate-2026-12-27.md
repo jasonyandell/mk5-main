@@ -3,8 +3,23 @@ title: Doubles called as the book calls them, then played (#269, 2026-12-27)
 kind: experiment
 first_seen: 2026-12-27
 last_updated: 2026-12-27
-status: registered
+status: complete
 ---
+
+## Summary
+
+**The menu now calls doubles as the chapter does, five and six of them included, and the hands it calls make their bid 85 times in 100**
+(0.847 [0.841, 0.854], 11,500 contracts, the book's rules in every seat). Under the old gate it was 66, on that menu's own hands.
+
+- **Primary, as registered:** doubles − pip is +0.190 [+0.180, +0.200] of contracts made. Above zero.
+- **Most of that comes from hands with no pip suit to call.** In 69% of the deals his best pip suit had two trumps or fewer, and our rules
+  have no line for a two-trump hand. There even the lowest tile, played in doubles, does well: over all deals it makes 0.671 against
+  the pip arm's 0.657. So the primary says these are doubles hands, not how well our rules play them.
+- **Against a real pip suit, three trumps, it is level:** +0.004 [−0.010, +0.019], 3,604 deals. The old gate's hands, all of this kind, read
+  −0.080 [−0.091, −0.069] on other deals. A tie is not agreement.
+- **Field-v3 setters:** +0.162 [+0.133, +0.192] over all, but −0.077 [−0.124, −0.030] against a pip suit of three (469 deals).
+
+Data: `~/code/shared/28b13431e7549b4dc04b449a/book-doubles-gate-2026-12-27.tar.gz`; Hugging Face waits on a login.
 
 ## The gate
 
@@ -62,6 +77,41 @@ The menu has no two-trump call, so it still passes Hand 26, where the book bids 
 **Scope.** The price assumes the book's line, and our rules leave it on Hands 23 and 24 (#245). The chapter does not say doubles beat pip
 suits, only that they do on such hands; the five-double hands it works out go elsewhere (Hands 25, 26). Violated as ever: A1 and A2
 ([[book-assumptions]]).
+
+## Results (62 of 64 batches)
+
+Two batches were dropped, book seed 7217 and field-v3 seed 7339: a book rule asked about a belief with no worlds left and the engine stopped
+(#270). Share of contracts made, paired by deal, 95% bootstrap.
+
+| read | book setters (11,500) | field-v3 setters (1,560) |
+|---|---|---|
+| doubles | 0.847 [0.841, 0.854] | 0.702 [0.679, 0.724] |
+| pip, his best pip trump | 0.657 [0.648, 0.666] | 0.540 [0.515, 0.565] |
+| lowest tile in doubles, the chance baseline | 0.671 [0.662, 0.680] | 0.546 [0.522, 0.571] |
+| **primary: doubles − pip** | **+0.190 [+0.180, +0.200]** | +0.162 [+0.133, +0.192] |
+| **doubles − pip, a pip suit of three** | **+0.004 [−0.010, +0.019]** (3,604) | −0.077 [−0.124, −0.030] (469) |
+| doubles − lowest | +0.176 [+0.167, +0.185] | +0.156 [+0.130, +0.181] |
+
+Doubles − pip against the book's setters, by the registered splits:
+
+| split | | |
+|---|---|---|
+| doubles held | four +0.160 [+0.148, +0.172] (8,332) | five +0.269 [+0.249, +0.290] (2,628) |
+| | six +0.258 [+0.219, +0.298] (534) | seven: 6 deals |
+| top doubles | 6-6 and 5-5 +0.211 [+0.199, +0.222] (8,656) | one of them +0.128 [+0.107, +0.148] (2,844) |
+| his pip suit | two trumps +0.237 [+0.224, +0.251] (7,023) | one +0.578 [+0.541, +0.615] (860) |
+| bid | 30 +0.196 [+0.185, +0.208] (9,294) | 31 +0.155 [+0.131, +0.180] (1,900) |
+
+## Reading it, under [[book-authority]]
+
+- **The gap in our menu was real.** Five and six doubles make 28% of the hands it now calls, and the old menu called none of them.
+- **The pip arm is a weak rival on most deals, by our own doing.** It is ranked by exposure, so with no suit of three it sometimes names a
+  suit shorter than his longest, and it plays two trumps without the book's two-trump line (pp. 91-93). Hand 26 is the book's warning
+  that such a hand can be the better call. Encoding that line is what would make this a contest.
+- **Where he has a suit of three, our tools see no edge for doubles.** The book calls doubles on two such hands for a line of play, and our rules
+  leave that line (#245). How often they follow it here was not measured.
+- **Field-v3 still plays doubles badly as a setter** (#201), and doubles still trail a suit of three against it.
+- The old and new gates were read on different deals chosen by different menus, so their difference has no paired interval.
 
 ## Links
 
