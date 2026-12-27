@@ -2,7 +2,7 @@
 title: Clean neurons for 42 — reading Zeb's own net, concept by concept, as it grows
 kind: topic
 first_seen: 2026-10-15
-last_updated: 2026-10-20
+last_updated: 2026-12-27
 status: active
 ---
 
@@ -353,6 +353,8 @@ contract is decided). It was ours: Walt has no gate, only a tie-break on the low
 positions and a predicate. On the hand-written net 19 of 20 true names hold, so this ruler passes where the clean share could not. On the shipped
 net 4 of the reader's own 5 circuits hold and 8 of 20 names drawn by seed. Most failures know when a unit is open and miss what drives it hard.
 Read AUC with coverage: AUC forgives a name that is too narrow.
+
+**Companion method paper translated for Lem, 2026-12-27** ([[neurons-basis-for-lem]]). Full read of *"Neurons as an Interpretable Basis"* (Goodfire, 2026-11-10) mapped onto our 24- and 192-unit ReLU field nets: measure within-unit activation-band sparsity first, stratify `lem/probe/names.py` by activation band, add graded causal simulation recovery (level 0–9 + isotonic table spliced via `lem/probe/causal.py:downstream`) to grade dials, and run exact input/reader subcircuit clustering weighted by ablation policy-KL and regret damage to count effective modes (`N_eff`) and separate coarse generalization from multiplexed packing.
 
 **The instrument, calibrated on a net we wrote (2026-11-02,
 [[lem-hand-written-field-net-2026-11-02]]).** A field net written by hand, every unit one named rule,
