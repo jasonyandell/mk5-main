@@ -6,7 +6,7 @@
 //! The Python side tabulates `forge.oracle.tables`, the rules authority;
 //! this module derives the same tables from the same definitions, so the
 //! core needs nothing from Python to play. `scenario/tests/test_compiled.py`
-//! holds the two equal, entry for entry, for all ten declarations.
+//! holds the two equal, entry for entry, for every declaration.
 //!
 //! Tiles are the double-six set in triangular order: (high, low) with
 //! high ≥ low has id high·(high+1)/2 + low, so 0-0 is 0 and 6-6 is 27.
@@ -18,8 +18,12 @@ pub const DOUBLES_TRUMP: u8 = 7;
 pub const DOUBLES_SUIT: u8 = 8;
 /// No trump: a tile leads its high pip.
 pub const NO_TRUMP: u8 = 9;
-/// Declarations are the ids 0..N_DECLS.
-pub const N_DECLS: u8 = 10;
+/// No trump with the doubles low (the family game's "follow me, doubles
+/// low"): no trump, except that a pip suit's double ranks below the rest of
+/// its suit (forge's `NOTRUMP_DOUBLES_LOW`).
+pub const NO_TRUMP_DOUBLES_LOW: u8 = 10;
+/// Declarations are the ids 0..N_DECLS (forge's `N_RULE_DECLS`).
+pub const N_DECLS: u8 = 11;
 
 /// The led suit of a called-suit lead (pip suits are 0..=6).
 const CALLED: u8 = 7;
@@ -62,7 +66,7 @@ impl Rules {
             let (high, low) = pips(t);
             match decl {
                 DOUBLES_TRUMP | DOUBLES_SUIT => high == low,
-                NO_TRUMP => false,
+                NO_TRUMP | NO_TRUMP_DOUBLES_LOW => false,
                 pip => high == pip || low == pip,
             }
         };
@@ -74,15 +78,18 @@ impl Rules {
                 (high == led || low == led) && !called(t)
             }
         };
-        // Within a pip suit the double is highest, then the pip sum; within
-        // the doubles (as a led suit, or as trumps under doubles-trump) the
-        // high pip. Trumps outrank followers, which outrank everything else.
+        // Within a pip suit the double is highest (lowest when the doubles
+        // are low), the others by pip sum; within the doubles (as a led suit,
+        // or as trumps under doubles-trump) the high pip. Trumps outrank
+        // followers, which outrank everything else.
         let in_pips = |t: u8| {
             let (high, low) = pips(t);
-            if high == low {
-                14
-            } else {
+            if high != low {
                 high + low
+            } else if decl == NO_TRUMP_DOUBLES_LOW {
+                0
+            } else {
+                14
             }
         };
         let rank = |t: u8, led: u8| {
@@ -170,7 +177,7 @@ mod tests {
     }
 
     #[test]
-    fn ten_declarations_and_no_more() {
+    fn eleven_declarations_and_no_more() {
         assert!((0..N_DECLS).all(|d| Rules::new(d).is_some_and(|r| r.decl == d)));
         assert!(Rules::new(N_DECLS).is_none());
     }
@@ -197,5 +204,49 @@ mod tests {
         let trick = [tile(5, 5), tile(5, 1), tile(6, 0), tile(5, 2)];
         assert_eq!(Rules::new(6).unwrap().winner_offset(&trick), 2);
         assert_eq!(Rules::new(NO_TRUMP).unwrap().winner_offset(&trick), 0);
+    }
+
+    #[test]
+    fn doubles_low_tricks() {
+        let (nl, nt) = (Rules::new(NO_TRUMP_DOUBLES_LOW).unwrap(), Rules::new(NO_TRUMP).unwrap());
+        // 6-6 leads the sixes, and 6-5 takes it; under no trump 6-6 holds.
+        let trick = [tile(6, 6), tile(6, 5), tile(4, 4), tile(3, 0)];
+        assert_eq!((nl.winner_offset(&trick), nt.winner_offset(&trick)), (1, 0));
+        // 5-0 leads the fives and holds against 5-5 following, which takes it under no trump.
+        let trick = [tile(5, 0), tile(5, 5), tile(2, 1), tile(6, 6)];
+        assert_eq!((nl.winner_offset(&trick), nt.winner_offset(&trick)), (0, 1));
+        // A double led alone in its suit holds: the sloughs cannot beat it.
+        let trick = [tile(4, 4), tile(6, 5), tile(3, 3), tile(2, 0)];
+        assert_eq!(nl.winner_offset(&trick), 0);
+        assert_eq!(nl.trick_points(&[tile(5, 5), tile(5, 0), tile(6, 4), tile(0, 0)]), 26);
+    }
+
+    #[test]
+    fn doubles_low_is_no_trump_with_each_double_under_its_suit() {
+        let (nl, nt) = (Rules::new(NO_TRUMP_DOUBLES_LOW).unwrap(), Rules::new(NO_TRUMP).unwrap());
+        // Leads, follows and the count are no trump's, so every legal set is.
+        assert_eq!((nl.led_suit, nl.follow_bits, nl.count), (nt.led_suit, nt.follow_bits, nt.count));
+        for lead in 0..28u8 {
+            assert_eq!(nl.followers(lead), nt.followers(lead), "lead {lead}");
+            let led = nl.led_suit[lead as usize] as usize;
+            for t in 0..28u8 {
+                let (rl, rt) = (nl.rank[led][t as usize], nt.rank[led][t as usize]);
+                if nl.followers(lead) >> t & 1 == 0 {
+                    // A tile off the led suit sloughs: it never takes the trick.
+                    assert!(rl == 0 && rl < nl.rank[led][lead as usize], "lead {lead} slough {t}");
+                } else if t == tile(led as u8, led as u8) {
+                    // The suit's double is its lowest follower...
+                    assert_eq!((rl, rt), (16, 30), "lead {lead} double {t}");
+                    let others = nl.followers(lead) & !(1 << t);
+                    assert!((0..28u8).filter(|&u| others >> u & 1 == 1).all(|u| nl.rank[led][u as usize] > rl));
+                } else {
+                    // ...and every other follower ranks as under no trump.
+                    assert_eq!(rl, rt, "lead {lead} tile {t}");
+                }
+            }
+        }
+        // No tile leads the called suit, so nothing follows it or ranks under it.
+        assert!(nl.led_suit.iter().all(|&s| s < CALLED));
+        assert_eq!((nl.follow_bits[CALLED as usize], nl.rank[CALLED as usize]), (0, [0; 28]));
     }
 }

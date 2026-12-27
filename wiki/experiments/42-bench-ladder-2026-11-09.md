@@ -2,7 +2,7 @@
 title: The 42 Bench on the bid30 ladder — clean-room walt1 builds and Zeb rated against walt-wasm (2026-11-09)
 kind: experiment
 first_seen: 2026-11-09
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 status: complete
 ---
 
@@ -128,6 +128,23 @@ How to read it:
 Harness fix: `materialize` now takes a per-participant lock. Two parallel games had built
 zeb-native into one cargo target dir at once.
 
+## Round 3 (2026-11-15 08:52Z–10:58Z): the packaged `walt1` build (`fable52`)
+
+A fresh clean-room build from `WALT.md` v1.0 (`walt1-fable52-f9982c9e`, the Rust source packaged
+in `walt1/` for `@jasonyandell/walt`), played 475 duplicate pairs (950 games) head-to-head against
+`walt1-ref-86ab0d3c` on the same `marks7-bid30` ladder. Total store: 2613 faceoffs, 5226 games.
+
+| player | Elo | 95% CI | games | vs walt-ref, marks/game (pairs) | CPU/decision |
+|---|---|---|---|---|---|
+| fable52 (`walt1`) | 1507 | [1491, 1522] | 950 | +0.005 [−0.12, +0.13] (475) | 27 ms |
+
+How to read it:
+
+- **Equivalent to walt-ref, ~17.6× faster.** 484–466 in games, 5291–5286 in marks; the whole
+  95% Elo interval [1491, 1522] sits well inside the 1500 ± 50 bar. Over those 950 games,
+  `fable52` used 4.16 s of CPU a game (26.7 ms/decision) versus `walt-ref`'s 73.2 s a game
+  (469 ms/decision). No illegal or malformed replies.
+
 ## What was learned about the tournament
 
 - The information-gain scheduler starved Sol (14 games, gain 0.000) and later Qwen: from a few
@@ -143,7 +160,9 @@ zeb-native into one cargo target dir at once.
 Published 2026-11-09, public, CC0:
 [jasonyandell/texas-42-bench](https://huggingface.co/datasets/jasonyandell/texas-42-bench)
 (round 1: 9 participants and 1011 faceoffs; round 2 adds 6 participants and 1127 faceoffs,
-data commit `0f7078f0`; append-only, the canonical record format). It is a separate dataset from the canonical store because `participants/` there
+data commit `0f7078f0`; append-only, the canonical record format). **Round 3 is not on the Hub
+yet** (checked 2026-12-27: 2138 faceoffs there): `walt1-fable52-f9982c9e` and its 475 faceoffs
+are staged for upload and will bring it to 2613. It is a separate dataset from the canonical store because `participants/` there
 is shared by every ladder. Re-derive the table with
 `python -u -m tournament --store hf:jasonyandell/texas-42-bench table --ladder marks7-bid30 --anchor walt1-ref-86ab0d3c`.
 Derived copy: `~/code/local/walt-corpus/elo.json`.

@@ -220,10 +220,10 @@ same oracle inherit it; the remedy was an imperfect-information evaluator,
 later used in [[book-study-2026-10-12]]. Detail in
 [[w42-book-claim-synthesis-and-ai-directions#methodology-insight-strategy-fusion-not-a-single-decision-blind-spot]].
 
-None of the three proposed planning architectures (MCTS over forge,
-Lookahead-Lens, book-strategy player) was built. [[book-strategy-player]]
-was designed (2026-05-03/04) but never implemented — superseded before build
-by the auction-first [[jud]] redirection ([[champion-design-review]],
+Of the three proposed planning architectures (MCTS over forge, Lookahead-Lens,
+book-strategy player), only the last was built. [[book-strategy-player]]
+played one strategy in one match on 2026-06-06, with no measurable difference
+([[w42-bookstrat-v1-singleton-lead-to-void]]), and was then superseded by the auction-first [[jud]] redirection ([[champion-design-review]],
 2026-06-09). The Wave 5 probe that actually ran, [[w42-champion-teaching-battery]]
 (2026-06-13), checks book claims against the champion's own realized
 self-play trajectories, scored by the same E[Q] the champion plays by.

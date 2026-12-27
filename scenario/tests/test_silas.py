@@ -12,6 +12,7 @@ from scenario_core import (
     Core, SilasAuthority, SilasBelief, SilasError, SilasFrame, SilasPolicy, SilasQuery, silas_compare,
 )
 
+from forge.oracle.declarations import N_RULE_DECLS
 from forge.zeb.game import is_terminal, legal_actions
 
 from scenario.planner import Situation, situation_from_state
@@ -212,12 +213,12 @@ def test_text_compiles_or_is_refused_with_silas_message():
     policy = ("(policy doubles (fallback lowest-legal)"
               " (rule lead-double (select answer)"
               "  (guard (query (roles (domino d)) (out d) (pattern (own-legal d) (double d))))))")
-    for decl in range(10):
+    for decl in range(N_RULE_DECLS):
         assert SilasPolicy(policy, decl).identity
     with pytest.raises(SilasError, match="world predicate holds"):
         SilasPolicy(policy.replace("(double d)", "(holds S1 d)"), 5)
     with pytest.raises(SilasError, match="no declaration"):
-        SilasPolicy(policy, 10)
+        SilasPolicy(policy, N_RULE_DECLS)
     with pytest.raises(SilasError, match="no modes"):
         SilasPolicy(policy.replace("(fallback lowest-legal)", "(initial a) (fallback lowest-legal)"), 5)
     # A parse or compile error points at its line and column, with a caret.

@@ -564,6 +564,8 @@ and C equal texas-42's audit) and the trick-1 ladder gather. Each is equal to it
 for bit, and the gather's bytes are the ones Exact-T1's ladder loads. The seven trick-1 lead
 roots run at k = 1 in 27–110 s each ([[exact-gpu-2026-10-22]]).
 
+On Apple silicon, `scripts/check --suite silas-metal` runs the crate’s locked release tests. Changes to either `silas/` or `silas-metal/` select them in fast mode (#248).
+
 ## Where it sits
 
 - **Origin.** Moved from texas-42 `1c15cc51` (CC0), where it was written as the
