@@ -354,6 +354,11 @@ positions and a predicate. On the hand-written net 19 of 20 true names hold, so 
 net 4 of the reader's own 5 circuits hold and 8 of 20 names drawn by seed. Most failures know when a unit is open and miss what drives it hard.
 Read AUC with coverage: AUC forgives a name that is too narrow.
 
+**Names from the strongest rows, at two widths, 2026-12-27** ([[lem-names-by-width-2026-12-27]]). A blind namer that sees strong, weak and silent rows named all eight control
+dials we wrote, one an unrelated OR it called two jobs. On trained nets its names score 0.54 at 192 neurons and 0.43 at 24, where the best single word of list v2 scores 0.40 and
+0.39. So the wide net's units take a sentence better, and the clean-share gap is not a sign that the narrow net is easier to understand. With three nets a width it is borderline. The
+missing words are mostly particular tiles in a particular seat.
+
 **The instrument, calibrated on a net we wrote (2026-11-02,
 [[lem-hand-written-field-net-2026-11-02]]).** A field net written by hand, every unit one named rule,
 reads 0.360 clean under read R. That is below a structure-matched random net (0.378) and just above an

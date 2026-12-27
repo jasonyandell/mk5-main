@@ -4,7 +4,7 @@
 import numpy as np
 import pytest
 
-from lem.probe.names import SEATS, SUIT, Facts, auc, compile_position, midranks, tile_id
+from lem.probe.names import CONTROLS, SEATS, SUIT, Facts, auc, clutter, compile_position, control, mcc, midranks, tile_id
 from scenario.field import features
 from scenario.record import empty_record
 from scenario.rules import mask_of, rules_for, tiles_of
@@ -84,3 +84,42 @@ def test_auc():
     assert auc(midranks(z), np.array([False, False, True, True])) == 0.875
     assert np.isnan(auc(midranks(z), np.zeros(4, bool)))
     assert tile_id("4-6") == tile_id("6-4")
+
+
+def test_a_row_is_shown_and_words_are_read():
+    follow = OPEN | dict(trick=["4-2", "6-0"])
+    f = Facts(np.stack([compile_position(OPEN), compile_position(follow)]), {"holds-master": np.array([True, False])})
+    assert f.eval('word("holds-master") & lead').tolist() == [True, False]
+    with pytest.raises(ValueError):
+        f.eval('word("made")')
+    assert "I lead" in f.show(0) and "we bid 30, need 30, slack 12" in f.show(0)
+    line = f.show(1)
+    assert "open trick: partner 4-2, right 6-0 (right winning)" in line
+    assert "my hand: 6-6 6-5 5-5** 4-1* 3-3 2-0 1-0" in line and "played: 6-0 4-2" in line
+
+
+def test_mcc():
+    a = np.array([True, True, False, False])
+    assert mcc(a, a) == 1 and mcc(a, ~a) == -1 and mcc(a, np.ones(4, bool)) == 0
+    assert mcc(a, np.array([True, False, True, False])) == 0
+
+
+@pytest.fixture(scope="module")
+def dealt():
+    x = np.zeros((3000, len(compile_position(OPEN))), np.uint8)
+    for i in range(len(x)):
+        seat, own, rec, bidder = _deal(i)
+        x[i, features(RULES, seat, mask_of(own), rec, 31, bidder % 2, "field-v2")] = 1
+    return x, Facts(x)
+
+
+@pytest.mark.parametrize("name", CONTROLS)
+def test_the_ruler_knows_its_controls(dealt, name):
+    """Its own rule reads a control as true through the clutter, and no other control's rule does as well."""
+    x, facts = dealt
+    v = control(name, facts)
+    assert len(np.unique(v)) == 2 if name.startswith("unrelated OR") else len(np.unique(v)) > 2     # the rest are dials
+    rank = midranks(clutter(v, x, np.random.default_rng(0)))
+    own = auc(rank, facts.eval(CONTROLS[name][1]))
+    assert own > 0.9
+    assert all(auc(rank, facts.eval(key)) < own for other, (_, key) in CONTROLS.items() if other != name)

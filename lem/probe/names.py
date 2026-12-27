@@ -5,8 +5,10 @@
 
 A blind writer sees only a unit's name. It writes positions (`compile_position`) that should
 drive the unit, near misses that should not, and distant ones; and it writes the name as a
-predicate (`Facts.eval`) that is then read on every held-out row. The net scores both. A
-name's chance level is what the other units' names score on the same unit.
+predicate (`Facts.eval`) that is then read on every held-out row. The net scores both.
+`CONTROLS` are made-up units whose rule we wrote; the ruler must name them before it is read. A
+name's chance level is what the other units' names score on the same unit. `Facts.show`
+prints a row for whoever writes the names.
 
 Everything is in the net's own frame, where trump is always the sixes (`scenario.field.canon`);
 written positions therefore declare sixes. Only the viewer's information is ever read.
@@ -80,9 +82,12 @@ def compile_position(p: dict) -> np.ndarray:
 
 
 class Facts:
-    """The words a written predicate may use, read off feature rows `x` ([N, F])."""
+    """The words a written predicate may use, read off feature rows `x` ([N, F]).
 
-    def __init__(self, x: np.ndarray):
+    `words`: further yes/no columns by name (say, concepts of `lem.probe.concepts`), said `word("...")`.
+    """
+
+    def __init__(self, x: np.ndarray, words: dict[str, np.ndarray] | None = None):
         def block(k, w=N_TILES, at=0):
             return x[:, OFFSET[k] + at:OFFSET[k] + at + w].astype(bool)
         tiles = {"hand": block("hand"), "gone": block("gone"), "ten": block("count"), "five": block("count", at=N_TILES)}
@@ -96,7 +101,8 @@ class Facts:
         # a tile leads its high pip's suit; a six-tile leads trump
         high = np.array(DOMINO_HIGH)
         doubles = [TILE[f"{p}-{p}"] for p in range(7)]
-        self.tiles = tiles
+        self.tiles, self.words = tiles, words or {}
+        self.bid = 30 + block("bid", 13).argmax(1)
         self.names = {
             "lead": opened[:, 0], "second": opened[:, 1], "third": opened[:, 2], "last": opened[:, 3],
             "left_wins": win[:, 0], "partner_wins": win[:, 1], "right_wins": win[:, 2],
@@ -126,6 +132,8 @@ class Facts:
                     return self.tiles[n][:, tile_id(t)]
                 case ast.Call(func=ast.Name(id=n), args=[ast.Constant(value=int() as s)], keywords=[]) if n in self.calls and 0 <= s <= 6:
                     return self.calls[n](s)
+                case ast.Call(func=ast.Name(id="word"), args=[ast.Constant(value=str() as w)], keywords=[]) if w in self.words:
+                    return self.words[w]
                 case ast.UnaryOp(op=ast.Invert(), operand=a):
                     return ~truth(a)
                 case ast.BinOp(left=a, op=ast.BitAnd(), right=b):
@@ -154,6 +162,22 @@ class Facts:
         except (SyntaxError, KeyError) as e:
             raise ValueError(f"cannot read the predicate: {e!r}") from e
 
+    def show(self, i: int) -> str:
+        """Row `i` in a line: my hand, the open trick in play order, what is gone, voids shown, the contract.
+        A ten-count tile is marked `**`, a five-count tile `*`."""
+        mark = [n + ("**" if self.tiles["ten"][i, t] else "*" if self.tiles["five"][i, t] else "") for n, t in TILE.items()]
+        ids = list(TILE.values())
+        said = lambda mask: " ".join(m for m, t in sorted(zip(mark, ids), reverse=True) if mask[t]) or "none"
+        seats = [s for s, r in SEATS.items() if self.tiles[s][i].any()]        # left, partner, right is play order
+        trick = ", ".join(f"{s} {said(self.tiles[s][i])}" for s in seats)
+        winner = next((s for s in seats if self.names[f"{s}_wins"][i]), None)
+        voids = [f"{s} of {q}" for s in SEATS for q in range(7) if self.calls[f"void_{s}"](q)[i]]
+        n = self.names
+        return (f"trick {n['trick_no'][i]}, " + (f"open trick: {trick} ({winner} winning)" if seats else "I lead")
+                + f" | my hand: {said(self.tiles['hand'][i])} | played: {said(self.tiles['gone'][i])}"
+                + (f" | shown out: {', '.join(voids)}" if voids else "")
+                + f" | {'we' if n['bidding'][i] else 'they'} bid {self.bid[i]}, need {n['need'][i]}, slack {n['slack'][i]}")
+
 
 COMPARE = {ast.Eq: np.equal, ast.NotEq: np.not_equal, ast.Lt: np.less, ast.LtE: np.less_equal,
            ast.Gt: np.greater, ast.GtE: np.greater_equal}
@@ -172,3 +196,40 @@ def auc(rank: np.ndarray, mask: np.ndarray) -> float:
     if k in (0, len(mask)):
         return float("nan")
     return float((rank[mask].sum() - k * (k + 1) / 2) / (k * (len(mask) - k)))
+
+
+def mcc(a: np.ndarray, b: np.ndarray) -> float:
+    """The correlation of two yes/no columns: 1 the same, 0 chance; 0 if either never varies."""
+    both, pa, pb = float((a & b).mean()), float(a.mean()), float(b.mean())
+    d = pa * (1 - pa) * pb * (1 - pb)
+    return (both - pa * pb) / d ** 0.5 if d > 0 else 0.0
+
+
+# name -> (activation before clutter from (Facts.names, .tiles, .calls), its rule as a predicate near half height).
+# Seven are dials, strong by degree; the last is two unrelated jobs, which a good namer reports as two.
+CONTROLS = {
+    "lead with trump length": (lambda n, t, c: n["lead"] * np.maximum(c["n_hand"](6) - 1, 0), "lead & (n_hand(6) >= 3)"),
+    "opponent winning a trick with count on it": (
+        lambda n, t, c: (n["left_wins"] | n["right_wins"]) * n["count_on_trick"], "(left_wins | right_wins) & (count_on_trick >= 15)"),
+    "second to a trump lead, more with trump": (
+        lambda n, t, c: (n["second"] & c["led"](6)) * (2 + c["n_hand"](6)), "second & led(6) & (n_hand(6) >= 1)"),
+    "fives led, double with the 5-5 in hand": (lambda n, t, c: c["led"](5) * (1.0 + 2 * t["hand"][:, TILE["5-5"]]), 'led(5) & hand["5-5"]'),
+    "my side bid and is nearly home": (lambda n, t, c: n["bidding"] * np.maximum(16 - n["need"], 0), "bidding & (need <= 6)"),
+    "doubles in hand, early": (lambda n, t, c: (n["trick_no"] <= 3) * n["doubles"], "(trick_no <= 3) & (doubles >= 3)"),
+    "leading after trumps have gone": (lambda n, t, c: n["lead"] * c["n_gone"](6), "lead & (n_gone(6) >= 5)"),
+    "unrelated OR: last with partner winning, or leading with the 4-4": (
+        lambda n, t, c: 4.0 * ((n["last"] & n["partner_wins"]) | (n["lead"] & t["hand"][:, TILE["4-4"]])),
+        '(last & partner_wins) | (lead & hand["4-4"])'),
+}
+
+
+def control(name: str, facts: Facts) -> np.ndarray:
+    """A control's activation on every row, before scaling and clutter."""
+    return np.asarray(CONTROLS[name][0](facts.names, facts.tiles, facts.calls), float)
+
+
+def clutter(v: np.ndarray, x: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """The pre-activation of a control: `v` scaled to 1, plus a random weight on every input bit
+    (one standard deviation is a tenth of its height), less 0.1 so that it is mostly off."""
+    c = x @ rng.normal(size=x.shape[1])
+    return v / v.max() + 0.1 * (c - c.mean()) / c.std() - 0.1

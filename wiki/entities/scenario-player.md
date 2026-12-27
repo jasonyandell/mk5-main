@@ -2,7 +2,7 @@
 title: The scenario player — Walt, rebuilt here from the mathematics
 kind: entity
 first_seen: 2026-10-09
-last_updated: 2026-11-02
+last_updated: 2026-12-27
 status: active
 ---
 
@@ -36,6 +36,11 @@ of (rung, seat, remaining hand, record) and is cached as such.
 
 ## Where it stands (2026-10-12)
 
+- **Real decisions per player per hand (2026-12-27).** Tested Jason's `< 3` hypothesis on
+  `pour40` and a 20-chunk sample (10,000 deals) of [[lem-pour-a-2026-10-16|pour A]]
+  (`scripts/decisions_per_hand.py`): out of ~4.35 non-forced plays per seat, only **1.22** (pip)
+  and **1.08** (dtnt) beat the second-best move by `> 2*SE` (exact-aware; 85.6% / 89.8% of
+  seat-hands `< 3`), and **0.77** / **0.80** exceed `gap > 0.05` ([[decisions-per-hand-2026-12-27]]).
 - **The standing ladder** (2026-10-14): production Walt, Zeb 0.1.0 and 0.2.0 and the fenced
   E[Q] n=10, rated by Bradley–Terry over append-only faceoff records on Hugging Face; Zeb 0.3.0
   joins by `python -m tournament add-zeb 0.3.0` ([[tournament]]). Since 2026-10-14 the ladder

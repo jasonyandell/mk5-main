@@ -20,6 +20,7 @@ use num_rational::BigRational;
 use num_traits::{One, Zero};
 
 use super::{Library, Root};
+use crate::auction::Auction;
 use crate::frame::Frame;
 use crate::nouns::{ContextSet, Domino, DominoSet, Seat};
 use crate::physics::Physics;
@@ -76,7 +77,10 @@ fn subsets(tiles: &[Domino], n: usize) -> Vec<DominoSet> {
 
 struct Walk<'a> {
     physics: &'a Physics,
+    auction: &'a Auction,
     library: &'a Library,
+    played_by: [DominoSet; Seat::COUNT],
+    needs_frame: bool,
     viewer: Seat,
     declaring: usize,
     need: u32,
@@ -89,6 +93,7 @@ struct State {
     trick: Vec<Domino>,
     leader: Seat,
     banked: [u32; 2],
+    plays: Vec<Domino>,
 }
 
 impl Walk<'_> {
@@ -96,6 +101,9 @@ impl Walk<'_> {
         let mut t = s.clone();
         t.played.insert(d);
         t.trick.push(d);
+        if self.needs_frame {
+            t.plays.push(d);
+        }
         if t.trick.len() == Seat::COUNT {
             let plays = [t.trick[0], t.trick[1], t.trick[2], t.trick[3]];
             let w = self.physics.trick_winner(t.leader, plays);
@@ -107,33 +115,40 @@ impl Walk<'_> {
     }
 
     /// The viewer side's best success mass from `s` over `atoms`, all sharing its history.
-    fn value(&self, s: &State, atoms: Vec<Atom>) -> Q {
+    fn value(&self, s: &State, atoms: Vec<Atom>) -> Result<Q> {
         if s.played == DominoSet::FULL {
             let made = s.banked[self.declaring] >= self.need;
-            return if made == self.viewer_bidding { atoms.iter().map(|a| &a.weight).sum() } else { Q::zero() };
+            return Ok(if made == self.viewer_bidding { atoms.iter().map(|a| &a.weight).sum() } else { Q::zero() });
         }
         let seat = s.leader.plus(s.trick.len());
         let lead = s.trick.first().copied();
         if seat == self.viewer {
-            return self.tiles(s, &atoms).into_iter().map(|(_, v)| v).max().expect("a legal tile");
+            return Ok(self.tiles(s, &atoms)?.into_iter().map(|(_, v)| v).max().expect("a legal tile"));
         }
         let mut split: BTreeMap<Domino, Vec<Atom>> = BTreeMap::new();
         for a in atoms {
             let hand = a.hands[seat.index()].difference(s.played);
-            for (d, q) in self.library.types[a.kind].seats[seat.index()].law(self.physics, hand, lead) {
+            let dealt = a.hands[seat.index()].union(self.played_by[seat.index()]);
+            for (d, q) in self.library.types[a.kind]
+                .seat_law_at(seat, self.physics, self.auction, dealt, hand, &s.plays, lead)?
+            {
                 split.entry(d).or_default().push(Atom { weight: &a.weight * q, ..a.clone() });
             }
         }
-        split.into_iter().map(|(d, sub)| self.value(&self.next(s, d), sub)).sum()
+        let mut total = Q::zero();
+        for (d, sub) in split {
+            total += self.value(&self.next(s, d), sub)?;
+        }
+        Ok(total)
     }
 
     /// Each of the viewer's legal tiles at `s`, with its success mass.
-    fn tiles(&self, s: &State, atoms: &[Atom]) -> Vec<(Domino, Q)> {
+    fn tiles(&self, s: &State, atoms: &[Atom]) -> Result<Vec<(Domino, Q)>> {
         let hand = atoms[0].hands[self.viewer.index()].difference(s.played);
         self.physics
             .legal_plays(hand, s.trick.first().copied())
             .iter()
-            .map(|d| (d, self.value(&self.next(s, d), atoms.to_vec())))
+            .map(|d| Ok((d, self.value(&self.next(s, d), atoms.to_vec())?)))
             .collect()
     }
 }
@@ -169,6 +184,10 @@ pub fn values(frame: &Frame, library: &Library, root: Root, p: &Q) -> Result<(Q,
         }
     }
     let played: DominoSet = frame.history().iter().map(|(_, d)| *d).collect();
+    let mut played_by = [DominoSet::EMPTY; Seat::COUNT];
+    for &(s, d) in frame.history() {
+        played_by[s.index()].insert(d);
+    }
     let own = frame.dealt().difference(played);
     let pool = DominoSet::FULL.difference(frame.dealt()).difference(played);
     let others: Vec<(Seat, usize, ContextSet)> =
@@ -189,18 +208,35 @@ pub fn values(frame: &Frame, library: &Library, root: Root, p: &Q) -> Result<(Q,
             }
             let mut like = Q::one();
             if root == Root::Posterior {
-                let mut held = hands;
+                let mut dealt_hands = hands;
                 for &(s, x) in frame.history() {
-                    held[s.index()].insert(x);
+                    dealt_hands[s.index()].insert(x);
                 }
+                let mut held = dealt_hands;
+                let mut play_idx = 0usize;
                 for chunk in frame.history().chunks(Seat::COUNT) {
                     for (i, &(s, x)) in chunk.iter().enumerate() {
                         if s != viewer {
                             let lead = (i > 0).then(|| chunk[0].1);
-                            let law = t.seats[s.index()].law(physics, held[s.index()], lead);
+                            let law = t.seat_law_at(
+                                s,
+                                physics,
+                                frame.auction(),
+                                dealt_hands[s.index()],
+                                held[s.index()],
+                                &frame.plays()[..play_idx],
+                                lead,
+                            )?;
                             like *= law.into_iter().find(|(y, _)| *y == x).map(|(_, q)| q).unwrap_or_else(Q::zero);
+                            if like.is_zero() {
+                                break;
+                            }
                         }
                         held[s.index()].remove(x);
+                        play_idx += 1;
+                    }
+                    if like.is_zero() {
+                        break;
                     }
                 }
             }
@@ -214,15 +250,25 @@ pub fn values(frame: &Frame, library: &Library, root: Root, p: &Q) -> Result<(Q,
         return Err(error("the record has no mass at this parameter"));
     }
     let contract = frame.contract();
+    let needs_frame = library.types.iter().any(super::TableType::uses_frame);
     let walk = Walk {
         physics,
+        auction: frame.auction(),
         library,
+        played_by,
+        needs_frame,
         viewer,
         declaring: contract.declarer().team().index(),
         need: contract.threshold(),
         viewer_bidding: viewer.team() == contract.declarer().team(),
     };
-    let state = State { played, trick: trick.iter().map(|(_, d)| *d).collect(), leader, banked };
-    let tiles = walk.tiles(&state, &atoms).into_iter().map(|(d, v)| (d, v / &mass)).collect();
+    let state = State {
+        played,
+        trick: trick.iter().map(|(_, d)| *d).collect(),
+        leader,
+        banked,
+        plays: if needs_frame { frame.plays().to_vec() } else { Vec::new() },
+    };
+    let tiles = walk.tiles(&state, &atoms)?.into_iter().map(|(d, v)| (d, v / &mass)).collect();
     Ok((mass, tiles))
 }

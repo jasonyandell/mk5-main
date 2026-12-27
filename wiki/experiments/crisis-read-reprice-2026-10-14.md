@@ -2,7 +2,7 @@
 title: The crisis as read, priced in the book player's stack (#162's next step, 2026-10-14)
 kind: experiment
 first_seen: 2026-10-14
-last_updated: 2026-10-22
+last_updated: 2026-12-27
 status: complete
 ---
 
@@ -83,9 +83,49 @@ byte-identical to the published batch. The cap is now 10^9 (`arena.book_play.BUD
 [[book-authority]] · [[book-assumptions]] · [[book-head-to-head-2026-10-13]] · [[silas]] ·
 [[no-plan-2026-10-14]] · [[strategy-fusion-fence]]
 
-## Stack version (#245)
+## Stack version and the re-run (#245)
 
-These numbers were played on the book stack as it stood before #245 (2026-10-22), which
-changed what the bidder counts as an off's guard (`bare-off`, `bidders-plan`; the double or
-the top tile left in the suit, W42 p. 77). They reproduce at commit `64ecc6cf`. Re-runs on
-the repaired stack are tracked on #245.
+The numbers above were played on the book stack as it stood before #245 (2026-10-22) and reproduce at commit `64ecc6cf`.
+Two repairs to the bidder's rules followed: an off's guard is its double or the top tile left in the suit
+(`bidders-plan`, W42 p. 77), and the bidder wins the trump trick whose loss sets him (`helper-stretch`, W42 p. 77).
+On 2026-12-27 all 48 batches were re-run on the stack at `4e42bdd8`, each game pair against its published twin on the same
+deals. The predictions are the ones sealed at 898a58f8 (`scenario/book_rerun.py`): for these arms a change of 0 or more and small,
+perhaps a null, and no registered reading changing sign.
+
+**The repairs leave this study where it was: Q is the same in every game pair.** `crisis-read` stays adopted.
+
+| arm | published | new | change, paired [95%] | game pairs that differ |
+|---|---|---|---|---|
+| C, marks/game | −0.90 | −0.90 | +0.01 [0.00, +0.02] | 7 of 192 |
+| R, marks/game | −0.89 | −0.89 | +0.01 [0.00, +0.02] | 7 of 192 |
+| PC, share of games won | 33.9% | 33.9% | 0, no win changed hands | 2 of 96 |
+| PR, share of games won | 34.4% | 34.4% | 0, no win changed hands | 2 of 96 |
+
+- **Q = R − C is again +0.01 [−0.02, +0.04].** The repairs moved the same seven pairs in both arms by the same marks, and the
+  same two pairs to 250, so every registered contrast is unchanged. C and R are not two independent looks at the repairs.
+- **Where the rules act.** In R, 7 of the 2,100 hands the book declared part from their twins: 2 sets became makes, 5 kept
+  their result. C has the same seven. The change rests on those two hands, so its interval is rough.
+- **The points arms show no change, which is not proof of none.** With no win changed in 96 pairs, a change in up to about 3% of
+  pairs is still possible (the 95% limit).
+- **The control, added for this run.** Both arms seat the book, so the runner's own byte check had nothing to check. Instead one
+  batch of each arm was played at `4e42bdd8` with the book's rule files as of `64ecc6cf`. All 4 match their published games
+  byte for byte, so on those batches the rules are the only thing that moved.
+
+### What this closes: a bound, not a re-run of each study
+
+#245 listed 13 studies. Two were re-run whole, this one and [[no-plan-2026-10-14]]. The narrated hands of
+[[book-line-play-out-2026-10-22]] were already replayed under each repair, and [[light-every-core-2026-10-16]] measures the machine, not play.
+**The other nine were not re-run.** For them we carry this bound: over the three marks arms where Zeb chooses inside the
+rule's set (C, R, F16) and the one over the lowest tile (K0), the repairs changed the book player's score by 0.00 to +0.02
+marks a game, and every 95% interval lies between −0.02 and +0.06. To 250 points (PC, PR, PK0) it moved the share of
+games won by 0 to +0.3 points, PK0's interval reaching +0.8.
+
+- It is measured at one table: pip trumps only, both teams bidding by the heuristic rule, deployed Zeb 0.3.0 opposite.
+- Carrying it to the arms with a reading partner, a reading opponent, or a field that forgets or overbids is our inference. No repaired batch was
+  played there.
+- The bidding arms of [[deviant-field-2026-10-14]] and [[overbidders-2026-10-14]] (`risk-budget` over Zeb's play) use no repaired rule.
+- It says nothing about a table that declares doubles, the trump both lessons were taught under. That table is next
+  ([[book-assumptions]] A10, #201).
+
+Data: every batch, the control, the comparison and the scripts are in one archive, not yet on Hugging Face:
+`~/code/shared/416bb4b9860552ebf1066572/book-crisis-reprice-rerun-245.tar.gz`. The published twins are `book/crisis-read-reprice/` above.

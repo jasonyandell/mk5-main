@@ -2,7 +2,7 @@
 title: Book partners read each other by the book — the receiving half of the conventions, seated; +0.10 [−0.06, +0.26] marks/game, a null at this power (2026-10-14)
 kind: experiment
 first_seen: 2026-10-14
-last_updated: 2026-10-22
+last_updated: 2026-12-27
 status: complete
 ---
 
@@ -286,5 +286,7 @@ shadow), `arena/book_read.py` (`seats`, `calls_weight`), `arena/test_book_read.p
 
 These numbers were played on the book stack as it stood before #245 (2026-10-22), which
 changed what the bidder counts as an off's guard (`bare-off`, `bidders-plan`; the double or
-the top tile left in the suit, W42 p. 77). They reproduce at commit `64ecc6cf`. Re-runs on
-the repaired stack are tracked on #245.
+the top tile left in the suit, W42 p. 77). They reproduce at commit `64ecc6cf`. This study
+was not re-run on the repaired stack. Two others were, and there the repairs changed the book player by 0.00 to +0.02 marks a
+game, every interval within −0.02 to +0.06: a bound carried here, not a measurement of this table
+([[crisis-read-reprice-2026-10-14]] § What this closes).

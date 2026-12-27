@@ -83,7 +83,7 @@ Check the rungs in this order, and write down which one you stopped at.
 | | `concepts --list v2` | labels the sample with Silas concepts |
 | | `list` | prints the concept list |
 | audit | `audit` | precision ≥ 0.9 on the top 1% = clean; shuffled-label chance included |
-| | `lem.probe.names` (a module, no command) | grades a name: a blind writer's predicate and positions, against swapped names; read AUC with coverage |
+| | `lem.probe.names` (a module, no command) | grades a name: a blind writer's predicate and positions, against swapped names; read AUC with coverage. Name from strong rows against weak and silent ones, never from correlations over all rows; score with MCC at a fixed 5% strong share, because plain MCC pays rarity and hit minus false-alarm rate pays loose words ([[lem-names-by-width-2026-12-27]]) |
 | | `cards` + `readers` | a language model names a pole from 12 cards and marks 20 held-out |
 | families | `squeeze-families` | is a pole's best two-concept union within one family? |
 | | `tree` | a narrow unit's counterparts in a wide net |
