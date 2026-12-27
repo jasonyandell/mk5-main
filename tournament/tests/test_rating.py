@@ -111,3 +111,15 @@ def test_schedule_prefers_the_less_measured_pair():
              + [Game("b", "c", k % 2 == 0, f"bc{k}") for k in range(200)])
     ranked = gains(fit(games, ["a", "b", "c"], "a"), 2, ["a", "b", "c"])
     assert (ranked[0].a, ranked[0].b) == ("a", "c")
+
+
+def test_split_start_stays_in_workers_near_best_pairs():
+    # Seven splits against a. The established players trade balanced sweeps.
+    players = ["a", "b", "c", "sol"]
+    games = [Game("sol", "a", win, f"s{k}") for k in range(7) for win in (True, False)]
+    for a, b in [("a", "b"), ("a", "c"), ("b", "c")]:
+        games.extend(Game(a, b, k % 2 == 0, f"{a}{b}{k}") for k in range(12) for _ in range(2))
+    f = fit(games, players, "a")
+    assert f.diff_var("sol", "a") < f.diff_var("b", "c")
+    choice = next_pair(f, 2, players, rng=random.Random(0))
+    assert "sol" in (choice.a, choice.b)
