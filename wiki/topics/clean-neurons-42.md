@@ -2,7 +2,7 @@
 title: Clean neurons for 42 — reading Zeb's own net, concept by concept, as it grows
 kind: topic
 first_seen: 2026-10-15
-last_updated: 2026-10-20
+last_updated: 2026-12-27
 status: active
 ---
 
@@ -358,6 +358,9 @@ Read AUC with coverage: AUC forgives a name that is too narrow.
 dials we wrote, one an unrelated OR it called two jobs. On trained nets its names score 0.54 at 192 neurons and 0.43 at 24, where the best single word of list v2 scores 0.40 and
 0.39. So the wide net's units take a sentence better, and the clean-share gap is not a sign that the narrow net is easier to understand. With three nets a width it is borderline. The
 missing words are mostly particular tiles in a particular seat.
+
+**Companion method paper, translated for Lem, 2026-12-27** ([[neurons-basis-for-lem]]; a design, nothing run). What *"Neurons as an Interpretable Basis"* (Goodfire, 2026-11-10) would add to our
+probe: find which activations matter by ablation, grade a dial's name by how much ablation damage its predicted *degree* repairs, and count a unit's jobs by clustering its firings by circuit and weighing them by damage.
 
 **The instrument, calibrated on a net we wrote (2026-11-02,
 [[lem-hand-written-field-net-2026-11-02]]).** A field net written by hand, every unit one named rule,
