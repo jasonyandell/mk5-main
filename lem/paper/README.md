@@ -399,8 +399,8 @@ missed**, with all five headline circuits surviving in their main claim:
 This grades the reader and our instruments, not the already-clean thesis. Against §4's audit, it
 sharpens the lesson of §7a: the audit labelled L1 39 "holds 6-5" and L1 60 "partner-out-of-trump"
 (nouns), whereas the blind reader's verbs ("hold back 6-5 under a live 6-6", "shut trump leads")
-predicted rank-1 causal use. Circuits 1–5 were the reader's own pick; blind-maximum tests and a
-seeded random sample of the remaining 192 names are parked as open follow-ups (#260).
+predicted ablation effects ranked first for L1 39 and second for L1 60. Circuits 1–5 were the reader's own pick; blind-maximum tests and a
+seeded random sample of the 192 names are parked as open follow-ups (#260).
 
 ## 7c. The decided-gate correction and target dependence
 
