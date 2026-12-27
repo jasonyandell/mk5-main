@@ -1,0 +1,44 @@
+{
+  "experiment": "book-strategy-player-v1-singleton",
+  "team_a": "BSP([singleton_lead_to_void], Lens(ev))",
+  "team_b": "Lens(ev)",
+  "checkpoint": "/Users/jason/intent/workspaces/book-translation/mk5-main/forge/models/domino-qval-large-3.3M-qgap0.071-qmae0.94.ckpt",
+  "checkpoint_sha256": "5f3f00de6215a28bcff76fc80844b53b595f4e98e6bc6ef4c53928bd73b325c1",
+  "device": "mps",
+  "fp_dtype": "fp32",
+  "n_samples_per_decision": 10,
+  "n_hands": 1000,
+  "base_seed": 10000,
+  "bid_value": 30,
+  "gate_hands": 100,
+  "gate_action_diffs": 0,
+  "n_decision_records": 28000,
+  "wall_seconds": 53.6,
+  "verdict_text": "NO DISTINGUISHABLE DIFFERENCE: BSP([singleton_lead_to_void], Lens(ev)) vs Lens(ev) margin -0.582 pts/hand, 95% CI [-1.952, +0.858] spans zero.",
+  "verdict_kind": "no_distinguishable_winner",
+  "mean_margin": -0.582,
+  "margin_ci_95": [
+    -1.95205,
+    0.858
+  ],
+  "diagnostics_aggregate": {
+    "strategies_fired": 528,
+    "plans_committed": 444,
+    "plans_retired": 81,
+    "fallback_invocation_count": 11556,
+    "bail_count": 1916
+  },
+  "plan_completions": {
+    "not_recognized": 1556,
+    "led_no_window": 351,
+    "trumped": 78,
+    "window_missed": 15
+  },
+  "command": "python -u w42/book_strategy_player_v1_singleton/run_singleton_vs_ev.py --n-hands 1000 --n-samples 10 --device mps --base-seed 10000",
+  "artifacts": {
+    "round_robin_csv": "/Users/jason/intent/workspaces/book-translation/mk5-main/w42/book_strategy_player_v1_singleton/results/round_robin.csv",
+    "per_hand_margins_csv": "/Users/jason/intent/workspaces/book-translation/mk5-main/w42/book_strategy_player_v1_singleton/results/per_hand_margins.csv",
+    "decisions_parquet": "/Users/jason/intent/workspaces/book-translation/mk5-main/w42/book_strategy_player_v1_singleton/results/decisions.parquet",
+    "diagnostics_csv": "/Users/jason/intent/workspaces/book-translation/mk5-main/w42/book_strategy_player_v1_singleton/results/diagnostics.csv"
+  }
+}

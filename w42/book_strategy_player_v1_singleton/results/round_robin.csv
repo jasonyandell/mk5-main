@@ -1,0 +1,2 @@
+team_a,team_b,n_hands,n_samples,fp_dtype,mean_margin,margin_ci_lo_95,margin_ci_hi_95,ci_excludes_zero,a_win_rate,decisive_rate,a_pts_mean,b_pts_mean
+"BSP([singleton_lead_to_void], Lens(ev))","Lens(ev) == BSP([], Lens(ev))",1000,10,fp32,-0.582,-1.9521,0.858,0,0.5,0.994,20.709,21.291

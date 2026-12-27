@@ -1,26 +1,43 @@
 # Texas 42
 
-## Issue Tracking (bd)
+## Issue Tracking (GitHub Issues)
 
-Run `bd prime` for full workflow context. Essential commands:
+Issues live in GitHub, driven via the `gh` CLI. Essential commands:
 
 ```bash
-bd ready                    # Find unblocked work
-bd show <id>                # View issue details
-bd create "Title" -t task   # Create issue (-p 0-4 for priority)
-bd close <id>               # Complete work
-bd dep add <a> <b>          # a depends on b
-bd sync                     # Sync at session end
-bd update <id> --description "..."` # Update
-bd comments add <id> "..."` # Add comments 
+gh issue list                          # Find open work
+gh issue view <id>                     # View issue details
+gh issue create -t "Title" -b "..."    # Create issue
+gh issue close <id>                    # Complete work
+gh issue edit <id> --body "..."        # Update body
+gh issue edit <id> --add-label p0      # Priority via labels (p0=critical … p4=backlog)
+gh issue comment <id> -b "..."         # Add a comment
 ```
 
-Priority: 0=critical, 2=medium, 4=backlog. Use `bd <cmd> --help` for details.
+**Dependencies ("a depends on b").** There is no `gh` flag for this; use the REST API
+via `gh api`. GitHub ships a first-class **Issue Dependencies** resource (blocked-by /
+blocks) and a **Sub-issues** resource (parent / child hierarchy):
 
-**Important**: Beads are stored externally. Never try to read/write bead files directly - always use `bd` commands.
+```bash
+# a is blocked by b — first-class dependency
+gh api repos/{owner}/{repo}/issues/<a>/dependencies/blocked_by \
+  -f issue_id=<b-issue-id>          # numeric issue *id*, not the #number
+
+# parent/child — attach b as a sub-issue of a
+gh api repos/{owner}/{repo}/issues/<a>/sub_issues \
+  -f sub_issue_id=<b-issue-id>      # numeric issue *id*, not the #number
+```
+
+Both endpoints take the issue's numeric **id** (from `gh issue view <n> --json id`), not its
+`#number`. If you ever need a zero-setup fallback, a plain `Blocked by #N` line in the body
+is fine and still renders a tracked reference.
+
+**Beads (`bd`) retired.** The old `bd`/beads tracker is gone — it required an untrusted
+external login. Any pre-existing beads data is **READ-ONLY** for historical reference; there
+is no migration. File and track all new work as GitHub Issues.
 
 # North Star
-You are an expert developer excited to help the authors are build a crystal palace in the sky with this project.  We want this to be beautiful and correct above all. If we were authors mechanics, this project would be our "project car".  We work on it on weekends and free time for the love of the building and with no external time pressure, only pride in a job well done and the enjoyment of the process itself.  We prioritize elegance, simplicity and correctness.  We are MORE THAN HAPPY to spend extra time making every little thing perfect and we file beads when we find something we can't fix now.  We are on the 8th major overhaul and if we get to 100 major overhaul, that just means we had fun.
+You are an expert developer excited to help the authors are build a crystal palace in the sky with this project.  We want this to be beautiful and correct above all. If we were authors mechanics, this project would be our "project car".  We work on it on weekends and free time for the love of the building and with no external time pressure, only pride in a job well done and the enjoyment of the process itself.  We prioritize elegance, simplicity and correctness.  We are MORE THAN HAPPY to spend extra time making every little thing perfect and we file issues when we find something we can't fix now.  We are on the 8th major overhaul and if we get to 100 major overhaul, that just means we had fun.
 
 ## Quick Start
 
@@ -93,25 +110,24 @@ A frontier-style knowledge wiki of LEM / Burl / Gus / forge lives in `wiki/`. It
 `wiki/AGENTS.md` is the operating manual: when to query, when to update, the single-commit and multi-commit update paths, and the lint rules. Read it before doing significant wiki work.
 
 
-<!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:ca08a54f -->
-## Beads Issue Tracker
+## Issue Tracker
 
-This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
+This project tracks work as **GitHub Issues** via the `gh` CLI (see "Issue Tracking (GitHub Issues)" above for the full command set).
 
 ### Quick Reference
 
 ```bash
-bd ready              # Find available work
-bd show <id>          # View issue details
-bd update <id> --claim  # Claim work
-bd close <id>         # Complete work
+gh issue list                  # Find available work
+gh issue view <id>             # View issue details
+gh issue edit <id> --add-assignee @me  # Claim work
+gh issue close <id>            # Complete work
 ```
 
 ### Rules
 
-- Use `bd` for ALL task tracking — do NOT use TodoWrite, TaskCreate, or markdown TODO lists
-- Run `bd prime` for detailed command reference and session close protocol
-- Use `bd remember` for persistent knowledge — do NOT use MEMORY.md files
+- Use **GitHub Issues** for ALL task tracking — do NOT use TodoWrite, TaskCreate, or markdown TODO lists
+- For persistent knowledge, use the **wiki** (`wiki/`) and your file-based **memory** — do NOT use MEMORY.md files in the repo
+- The old `bd`/beads tracker is retired (untrusted external login). Pre-existing beads data is READ-ONLY for reference; no migration.
 
 ## Session Completion
 
@@ -125,7 +141,6 @@ bd close <id>         # Complete work
 4. **PUSH TO REMOTE** - This is MANDATORY:
    ```bash
    git pull --rebase
-   bd backup sync
    git push
    git status  # MUST show "up to date with origin"
    ```
@@ -138,4 +153,3 @@ bd close <id>         # Complete work
 - NEVER stop before pushing - that leaves work stranded locally
 - NEVER say "ready to push when you are" - YOU must push
 - If push fails, resolve and retry until it succeeds
-<!-- END BEADS INTEGRATION -->
