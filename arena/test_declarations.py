@@ -264,7 +264,7 @@ def test_a_book_player_on_the_menu_seat_plays_a_doubles_hand():
     assert _check_hand(end.hands, end.play_history, DOUBLES_TRUMP, 0) == end.team_points
 
 
-@pytest.mark.parametrize("base_seed,decl", [(36, NOTRUMP), (52, DOUBLES_TRUMP)])
+@pytest.mark.parametrize("base_seed,decl", [(36, NOTRUMP), (46, DOUBLES_TRUMP)])
 def test_a_menu_match_plays_a_ch9_contract(base_seed, decl):
     """MenuBidder against itself, both teams on the menu seat: a one-mark
     game whose hand the auction declares at doubles trump or no trump."""

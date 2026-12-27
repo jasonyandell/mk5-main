@@ -8,8 +8,9 @@ status: complete
 
 ## Summary
 
-**Scope found 2026-12-27 (#269).** The menu never calls doubles with five or six of them: it weighs them only beside a pip
+**Scope found 2026-12-27 (#269).** This study's menu never called doubles with five or six of them: it weighed them only beside a pip
 suit of three. Every doubles-trump number here is for hands with exactly four doubles ([[book-doubles-table-2026-12-27]]).
+The menu has since been repaired ([[book-doubles-gate-2026-12-27]]); this study has not been re-run on it.
 
 Issue #189, the measurement #155 built for. The book offers two more declarations to a hand
 with four doubles or more (catalog rows W42-p075-b, W42-p079-a): doubles as trumps when a pip

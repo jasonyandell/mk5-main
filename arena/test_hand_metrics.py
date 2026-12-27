@@ -3,6 +3,7 @@
 
 """Hand metrics tests, including equivalence with the original w42 hand_eval."""
 import importlib.util
+import json
 import random
 from pathlib import Path
 
@@ -44,20 +45,34 @@ def test_best_trump_respects_min_trumps():
 
 
 def test_doubles_loss_counts_the_trumps_the_book_counts_first():
-    # Synthetic hands (the book's are private). Every off is its suit's top on both sides.
+    # Synthetic hands. The 6-5 draws the sixes, so no off is lost.
     assert ch9_doubles_loss(hand("6-6", "5-5", "4-4", "3-3", "6-5", "6-4", "6-3")) == 0
     # The 6-6 without the 5-5: the 5-5's trick and its ten.
     assert ch9_doubles_loss(hand("6-6", "2-2", "4-4", "3-3", "6-5", "6-4", "6-3")) == 11
-    # No 6-6: the first trick.
-    assert ch9_doubles_loss(hand("5-5", "2-2", "4-4", "3-3", "6-5", "6-4", "6-3")) == 1
+    # No 6-6: the first trick and a five. Neither: both.
+    assert ch9_doubles_loss(hand("5-5", "2-2", "4-4", "3-3", "6-5", "6-4", "6-3")) == 6
+    assert ch9_doubles_loss(hand("1-1", "2-2", "4-4", "3-3", "6-5", "6-4", "6-3")) == 17
 
 
-def test_doubles_loss_prices_an_off_by_its_worst_count():
-    # 5-4: the five side is safe behind the held 6-5; the four side can lose the 6-4's ten.
-    assert ch9_doubles_loss(hand("6-6", "5-5", "4-4", "3-3", "6-5", "6-3", "5-4")) == 11
-    # Without the 6-5 the held 6-4 can lose itself (a trick and its ten); 6-3 and 6-2
-    # risk a trick each with no count left on the six side.
-    assert ch9_doubles_loss(hand("6-6", "5-5", "4-4", "3-3", "6-4", "6-3", "6-2")) == 13
+def test_doubles_loss_prices_an_off_by_the_suit_it_leads():
+    top = ("6-6", "5-5", "4-4", "3-3")
+    # The 5-4 has only the held 6-5 above it; the 4-1 loses a trick and its five, the 6-4 drawn.
+    assert ch9_doubles_loss(hand(*top, "6-5", "6-3", "5-4")) == 0
+    assert ch9_doubles_loss(hand(*top, "2-2", "6-5", "4-1")) == 6
+    # Without the 6-5 all three sixes lose a trick, and the 6-4 its ten.
+    assert ch9_doubles_loss(hand(*top, "6-4", "6-3", "6-2")) == 13
+    # A five led draws the 6-5 and saves the 6-4, for a bidder who holds the 6-6.
+    assert ch9_doubles_loss(hand(*top, "2-2", "6-4", "5-1")) == 6
+    assert ch9_doubles_loss(hand("5-5", "4-4", "3-3", "1-1", "2-2", "6-4", "5-1")) == 23
+
+
+def test_doubles_loss_on_the_books_hands():
+    """31 and 30 bid on Hands 23 and 24; 18 and 23 lost on Hands 25 and 26, where it calls no trump and fours."""
+    path = Path(__file__).parent.parent / "silas/examples/book/hands.json"
+    hands = {e["id"]: e["seats"][0]["tiles"] for e in json.loads(path.read_text())["examples"]
+             if e["id"] in ("hand-23", "hand-24", "hand-25", "hand-26")}
+    loss = {k: ch9_doubles_loss(hand(*("-".join(sorted(t.split("-"), reverse=True)) for t in v))) for k, v in hands.items()}
+    assert loss == {"hand-23": 11, "hand-24": 12, "hand-25": 18, "hand-26": 23}
 
 
 def test_matches_original_w42_hand_eval():

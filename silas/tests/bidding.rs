@@ -1225,7 +1225,7 @@ fn menu_line(policy: &CompiledPolicy, menu: &Arc<[Physics]>, hand: DominoSet) ->
 }
 
 /// The arena pins the same digest of `MenuBidder` (`MENU_DIGEST`).
-const PINNED_MENU: u64 = 0x8308_f0f1_62a2_dc1b;
+const PINNED_MENU: u64 = 0x19cf_56b9_48d0_8a75;
 
 #[test]
 fn menu_is_the_arenas_menu_bidder_on_every_hand_of_four_doubles() {

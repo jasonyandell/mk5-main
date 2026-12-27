@@ -33,7 +33,7 @@ declares them.
 
 ## The table
 
-`scenario/doubles_table.py`. All four seats bid by `MenuBidder`, the book's full menu, at 0-0, the
+`scenario/doubles_table.py` as of 325fc8ed (later versions drop the old arm). All four seats bid by `MenuBidder`, the book's full menu, at 0-0, the
 shaker rotating. A deal is kept when the auction ends in doubles as trumps (about one in 126). The
 contract is then played once per arm. The arms change the declaring side only:
 
@@ -114,7 +114,7 @@ By bid, against the book's setters: −0.046 [−0.059, −0.032] at 30 (7,434),
   they were worth 25 makes in 100.
 
 **The restoring measurement (#269):** weigh doubles from four up with a high off, pip suit or none, price them by the
-book's count, and play this table again on fresh seeds.
+book's count, and play this table again on fresh seeds. Done the same day: [[book-doubles-gate-2026-12-27]].
 
 ## Links
 
