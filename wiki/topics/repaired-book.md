@@ -1,0 +1,297 @@
+---
+title: The repaired book — each rule, when it speaks, why, and a deal where it fails
+kind: topic
+first_seen: 2026-12-27
+last_updated: 2026-12-27
+status: active
+---
+
+Roberson's *Winning 42* ([[w42]]) as eighteen rules a program can play, on one page: what each rule says,
+when it speaks, the book's reason, how our player Zeb ([[scenario-player]]) prices it, and one deal you can check by hand where another tile
+wins. The book is the authority here and our measurements are the suspect ([[book-authority]]).
+
+**An exception is not a case against a rule.** The mover cannot see the other hands. At every
+position below except the two first leads, the rule's tile wins in more of the deals he cannot rule out than the
+tile set beside it, and the deal shown is one of the rarer ones where it is the other way round. What an exception teaches is the
+condition: which hidden tile decides it. One deal taught us something else, that our own encoding
+had missed a line of the book ([below](#what-the-deals-taught-us)).
+
+The rules are in our words, with the book's page numbers. None of its text is here.
+
+## The rules
+
+"Setters" are the two players against the bid. An *off* is a tile that can lose; a *walker* cannot.
+
+| rule | says | when it speaks | why | pages |
+|---|---|---|---|---|
+| `first-lead` | lead trumps, the top ones if you hold them; with two trumps and two offs, a harmless off first; with the top but not the second, a low trump that is not count | the bidder's first lead | draw trumps while you hold the lead; the trick you may lose should not carry count | 9-10, 23-24, 91-94, 183-184 |
+| `bidders-plan` | draw the trumps out; one more for the partner's count; then the offs, or the double ahead of the off; then the rest | the bidder leading later, not in a crisis | the partner gives count only on a trick he knows is safe; an off goes while a trump can win the lead back | 23-29, 75-81, 91-95 |
+| `crisis` | stop drawing; lead doubles that are count or call for it, from the suit with the most tiles out | a setter has trump the bidder cannot draw, or the bidder is out of trumps | collect count while the trump holder must still follow | 50, 92-96, 106-108 |
+| `dead-double` | throw a double no tile outside your hand can lead to | you cannot follow or win; or the bidder, about to lose the lead, cashes it | it wins only a trick you lead yourself | 65, 95 |
+| `defend-the-84` | throw what can win nothing, then what protects a pair, then a pair; keep a live double longest | a setter discarding against a bid of every trick, or at no trump | only the tile that takes the last trick matters | 69-73, 82 |
+| `donate-when-safe` | give count, the biggest first; none on a trick that can be lost | your partner is winning and nothing can change it | count is worth giving only where your side keeps it | 25, 37-38 |
+| `follow-low` | play the lowest | following trump, or the bidder's lead as his partner, with no win and no count to weigh | higher tiles can still beat something | the played hands, from 98 |
+| `follow-with-the-off` | play the off no double of yours covers | the bidder following a suit he cannot win | lose it the first time the suit is led, while the others still hold tiles of it | 24, 32 |
+| `helper-stretch` | win with the lowest tile sure to win; win the trick that would set you | the bidder's side, on a trick a setter is taking | keep the double for a lead of your own | 37, 40, 77 |
+| `low-from-a-pair` | play the lower of two | a setter following with exactly two of the suit | the higher one catches the off when the suit comes back | 49, 70 |
+| `partner-leads` | a double or the top of a suit; else what calls for no count, then a five, then a ten; never trump | the bidder's partner leading | the bidder can throw an off on a sure winner; if you cannot help, do not hurt | 5, 37-40 |
+| `partner-plays-the-top-trump` | play it | the partner following the bidder's trump lead with the highest trump out, when it wins the trick | take the lead and run his own doubles | 25, 102-103 |
+| `pounce` | put count on now, a ten before a five, or win with the double; no count on a trick already lost | a setter, on a lead his partner may still beat | the bidder's off comes once: play the count or lose it | 43-46, 55 |
+| `protect-the-count` | follow without count | a setter following a bidder's lead that nothing beats | save the count for the off | 49, 54 |
+| `setter-leads` | what brings in enough count to set; else a double that calls for count, else a tile that does | a setter leading | count wins sets, and a count-calling lead makes the bidder spend a trump | 40, 46-49, 95 |
+| `shed-for-a-void` | throw your only tile of a suit; never count, a winner or a count tile's guard | a setter who cannot follow a trump or a double, with one trump or none | be void when the off comes | 43-49 |
+| `take-the-trick` | take it, as cheaply as you can | you play last, or are void and can trump | win any trick you can | 37, 43 |
+| `trump-set` | the setter with the trumps ruffs the big doubles; his partner feeds him count | the bidder led trump and only one setter followed | the bidder has lost control | 49-52, 54 |
+
+## Where Zeb's plan stands on each
+
+Zeb's best tiles against each rule's set, over every position of the 4.3 million where the rule spoke and the bid was
+still open (a bid of 30, [[book-study-2026-10-12]]). *Chance-corrected* is 0 for a player picking legal tiles at random and 1 for
+one always inside the rule's set. *For, indifferent, against*: Zeb's best tiles all inside the
+set, on both sides of it (a tie, which is not agreement), or all outside. The price is the change in Zeb's own estimate of making or setting the
+bid when it must play the rule's best tile. **These were taken on 2026-10-13, before the encodings were repaired** (#146, #153,
+#245), and no re-price of the whole table exists. They price the encoding in an arena where no seat models another across hands
+([[book-assumptions]] A1).
+
+| rule | positions | chance-corrected | for / indifferent / against, % | price |
+|---|---|---|---|---|
+| `helper-stretch` | 4,869 | +0.48 [+0.46, +0.50] | 63 / 19 / 18 | −0.017 [−0.019, −0.015] |
+| `partner-leads` | 241,408 | +0.48 [+0.47, +0.48] | 65 / 11 / 25 | −0.016 [−0.016, −0.015] |
+| `protect-the-count` | 95,394 | +0.45 [+0.44, +0.45] | 66 / 15 / 18 | −0.012 [−0.013, −0.012]† |
+| `take-the-trick` | 421,130 | +0.40 [+0.39, +0.40] | 45 / 29 / 26 | −0.025 [−0.025, −0.025] |
+| `bidders-plan` | 139,137 | +0.33 [+0.33, +0.34] | 38 / 36 / 26 | −0.016 [−0.017, −0.016] |
+| `pounce` | 321,282 | +0.33 [+0.33, +0.33] | 59 / 15 / 26 | −0.016 [−0.016, −0.016] |
+| `crisis` | 206,401 | +0.29 [+0.29, +0.29] | 40 / 4 / 56 | −0.021 [−0.022, −0.021] |
+| `donate-when-safe` | 213,454 | +0.25 [+0.25, +0.25] | 53 / 19 / 28 | −0.022 [−0.023, −0.022] |
+| `follow-with-the-off` | 71,292 | +0.21 [+0.20, +0.22] | 70 / 21 / 9 | −0.006 [−0.006, −0.006]† |
+| `first-lead` | 243,897 | +0.18 [+0.18, +0.19] | 42 / 2 / 56 | −0.024 [−0.024, −0.024] |
+| `setter-leads` | 286,093 | +0.18 [+0.18, +0.18] | 46 / 19 / 36 | −0.028 [−0.029, −0.028] |
+| `follow-low` | 151,096 | +0.14 [+0.14, +0.15] | 47 / 18 / 36 | −0.007 [−0.007, −0.007]† |
+| `partner-plays-the-top-trump` | 49,393 | +0.11 [+0.10, +0.12] | 46 / 8 / 46 | −0.040 [−0.041, −0.039] |
+| `shed-for-a-void` | 473,186 | +0.11 [+0.11, +0.11] | 33 / 27 / 40 | −0.035 [−0.035, −0.034] |
+| `dead-double` | 403,530 | +0.08 [+0.08, +0.08] | 22 / 24 / 54 | −0.024 [−0.024, −0.024] |
+| `trump-set` | 5,718 | +0.06 [+0.05, +0.07] | 17 / 57 / 26 | −0.030 [−0.032, −0.027] |
+| `low-from-a-pair` | 209,369 | +0.00 [−0.00, +0.00] | 41 / 18 / 41 | −0.020 [−0.020, −0.020] |
+| `defend-the-84` | none | | | the pour has no bid of marks |
+
+† Below the noise floor the study set for a price.
+
+Agreeing on a tile is not agreeing on a reason. The reason report ([[scenario-player]]) looked at 44 positions where Zeb's
+price went against five of the older, cruder encodings, and found a nameable reason in 32. Two became repairs, both of the first lead.
+
+## The exceptions
+
+Each deal is a late position with every hand open. A line gives the rest of the play, trick by trick, with
+every seat then playing its best open-handed tile; the number after it is the bidder's side's final points. You can check a deal
+by trying the other plays. The counts weigh every deal that fits the plays equally; a real player reads the auction and the plays and would not.
+
+### first-lead
+
+These two are opening leads, both at a bid of 30, and the full hands are in [[book-study-2026-10-12]] § The repaired book.
+
+- *Four trumps with the top but not the second or third: lead low.* Sixes trump, the bidder holding 6-6 6-2 6-1 6-0. With the
+  6-5 and 6-3 alone in the setters' hands and the 6-4 in the partner's, the 6-6 drops all three and makes, and the 6-0 is set. The low lead can win where the partner holds the
+  6-5, or a setter holds it with another trump. Before the lead that is 194 chances in 285, the same for every such hand, so the bidder cannot use it.
+- *One off and four trumps: the off may go first.* Deuces trump, the off the 5-1. It fails when the partner must follow with a five. It wins
+  when the partner has no five and can trump it. That is never more likely than not, and the bidder leads trump, as the book's own
+  three hands of the shape do. `repaired/one-off-lead-trump.silas` plays it so.
+
+### bidders-plan
+
+Sixes trump, 30 bid, points 8 to 11. The bidder leads.
+
+- *Hands:* bidder 2-1 2-2 6-3; left setter 1-0 2-0 3-2; partner 4-3 5-2 5-3; right setter 1-1 5-0 5-5.
+- *The rule's 2-2:* 2-2 2-0 5-2 5-0, 6-3 1-0 5-3 1-1, 2-1 3-2 4-3 5-5 (15, set).
+- *The 2-1 instead:* 2-1 3-2 5-2 5-5, 5-3 5-0 6-3 2-0, 2-2 1-0 4-3 1-1 (31, made).
+- *Why:* The double pulls the partner's 5-2, the one tile that could catch the 3-2 for the bidder's side. The bare 2-1 is covered by the 3-2, the partner's 5-2 covers that, and the setters' 5-5 falls on the trick: 16 points.
+- *How often:* of the 400 deals the bidder cannot tell apart, only the 2-2 wins in 162 and only the 2-1 in 12. In all 12 the partner holds the 5-2, and in none of the 162.
+
+### crisis
+
+Deuces trump, 30 bid, points 12 to 7. The bidder leads.
+
+- *Hands:* bidder 1-1 2-0 3-2; left setter 1-0 4-4 5-4; partner 3-1 4-1 6-4; right setter 4-2 6-5 6-6.
+- *The rule's 1-1:* 1-1 1-0 4-1 4-2, 6-6 3-2 5-4 6-4, 2-0 4-4 3-1 6-5 (29, set).
+- *The 2-0 instead:* 2-0 5-4 3-1 4-2, 6-6 3-2 4-4 6-4, 1-1 1-0 4-1 6-5 (34, made).
+- *Why:* The setter with the last trump has no ace, so he ruffs the 1-1 at once, and that trick sets the bid. Losing the 2-0 to his 4-2 costs one point and spends his trump; the 1-1 then stands.
+- *How often:* of the 270 deals the bidder cannot tell apart, only the 1-1 wins in 18 and only the 2-0 in 6. In all 6 the right setter is out of aces, and in none of the 18.
+
+### dead-double
+
+Fours trump, 30 bid, points 17 to 12. The bidder led, and the trick so far is 6-4 0-0; the partner plays.
+
+- *Hands:* bidder 3-0 3-1; left setter 6-0 6-5; partner 1-0 2-2 5-3; right setter 1-1 5-1 5-4.
+- *The rule's 2-2:* 2-2 5-4, 3-1 6-5 5-3 5-1, 1-0 1-1 3-0 6-0 (29, set).
+- *The 5-3 instead:* 5-3 5-4, 3-1 6-5 2-2 5-1, 3-0 6-0 1-0 1-1 (30, made).
+- *Why:* The 2-2 is dead, and the live 5-3 is worse to keep: it overtakes the bidder's own 3-1, and the partner's 1-0 cannot hold the lead. With the 5-3 thrown under the trump, the bidder's treys run.
+- *How often:* of the 48 deals the partner cannot tell apart, only the 2-2 wins in 12 and only the 5-3 in 6. In all 6 the bidder holds the 3-1, and in none of the 12.
+
+### defend-the-84
+
+Deuces trump, 84 bid, points 15 to 0. The bidder led, and the trick so far is 3-2 3-0 6-0; the right setter plays.
+
+- *Hands:* bidder 4-0; left setter 4-3; partner 5-4; right setter 5-5 6-4.
+- *The rule's 6-4:* 6-4, 4-0 4-3 5-4 5-5 (42, made).
+- *The 5-5 instead:* 5-5, 4-0 4-3 5-4 6-4 (31, set).
+- *Why:* The 4-4 has been played, so the 6-4 is the top four and takes the 4-0 on the last trick. The 5-5 can take only the 5-4, and the partner holds it. This one is our encoding's miss, not the book's: see below.
+- *How often:* of the 4 deals the right setter cannot tell apart, only the 6-4 wins in 2 and only the 5-5 in 1. In that one the partner holds the 5-4, and in none of the 2.
+
+### donate-when-safe
+
+Treys trump, 30 bid, points 3 to 6. The right setter led, and the trick so far is 5-0 5-5 5-1; the partner plays.
+
+- *Hands:* bidder 0-0 4-2; left setter 2-1 5-2; partner 4-1 6-0 6-4; right setter 3-0 5-4.
+- *The rule's 6-4:* 6-4, 4-2 5-2 4-1 5-4, 3-0 0-0 2-1 6-0 (29, set).
+- *The 4-1 instead:* 4-1, 4-2 5-2 6-4 5-4, 6-0 3-0 0-0 2-1 (35, made).
+- *Why:* The ten is safe on this trick, and it is also the partner's only tile that beats the 5-4 when the bidder leads his 4-2. Given now, it leaves the side one point short; kept, it wins the next trick with 11 on it.
+- *How often:* of the 42 deals the partner cannot tell apart, only the 6-4 wins in 5 and only the 4-1 in 2. In both the right setter is out of deuces, and in none of the 5.
+
+### follow-low
+
+Aces trump, 30 bid, points 18 to 11. The right setter led, and the trick so far is 3-2 1-0 3-0; the partner plays.
+
+- *Hands:* bidder 4-0 4-2; left setter 4-4 5-0; partner 3-3 5-3 6-3; right setter 2-0 6-0.
+- *The rule's 5-3:* 5-3, 4-2 4-4 6-3 6-0, 5-0 3-3 2-0 4-0 (24, set).
+- *The 6-3 instead:* 6-3, 4-2 4-4 3-3 6-0, 5-0 5-3 2-0 4-0 (30, made).
+- *Why:* The lowest trey is not idle: the 5-3 is the partner's guard over the 5-0. Kept, it takes the 5-0 when the setters lead it, for the six points the bid needs.
+- *How often:* of the 60 deals the partner cannot tell apart, only the 5-3 wins in 13 and only the 6-3 in 2. In both the right setter holds the 6-0, and in 1 of the 13.
+
+### follow-with-the-off
+
+Sixes trump, 30 bid, points 23 to 6. The right setter led, and the trick so far is 1-1; the bidder plays.
+
+- *Hands:* bidder 3-1 4-1 6-0; left setter 4-0 4-4 5-0; partner 1-0 2-1 5-4; right setter 5-1 5-2.
+- *The rule's 4-1:* 4-1 5-0 2-1, 5-2 6-0 4-4 5-4, 3-1 4-0 1-0 5-1 (25, set).
+- *The 3-1 instead:* 3-1 5-0 2-1, 5-2 4-1 4-4 5-4, 1-0 5-1 6-0 4-0 (30, made).
+- *Why:* The off is itself a five, and the left setter, out of aces, adds the 5-0. Eleven points set the bid. The 3-1 in its place gives them six and leaves them one point short.
+- *How often:* of the 560 deals the bidder cannot tell apart, only the 4-1 wins in 261 and only the 3-1 in 25. In all 25 the left setter is out of aces, and in 30 of the 261.
+
+### helper-stretch
+
+Treys trump, 30 bid, points 17 to 12. The right setter led, and the trick so far is 4-1; the bidder plays.
+
+- *Hands:* bidder 4-2 4-3 4-4; left setter 1-0 1-1 2-2; partner 5-0 6-0 6-1; right setter 5-4 6-5.
+- *The rule's 4-4:* 4-4 2-2 6-1, 4-3 1-1 5-0 6-5, 4-2 1-0 6-0 5-4 (29, set).
+- *The 4-2 instead:* 4-2 2-2 6-1, 4-4 1-1 6-0 5-4, 4-3 1-0 5-0 6-5 (30, made).
+- *Why:* The right setter has led the 4-1 from the 5-4 and has already played, so the 4-2 wins as surely as the 4-4. The 4-4 is then there to pull the 5-4. Spent now, it leaves the 4-2 to lose to that tile, and one lost trick sets the bid.
+- *How often:* of the 100 deals the bidder cannot tell apart, only the 4-4 wins in 60 and only the 4-2 in 16. In all 16 the right setter holds the 5-4, and in none of the 60.
+
+### low-from-a-pair
+
+Fours trump, 30 bid, points 18 to 12. The right setter led, and the trick so far is 6-6 4-0; the left setter plays.
+
+- *Hands:* bidder 2-0; left setter 6-2 6-5; partner 3-0 3-2; right setter 5-0.
+- *The rule's 6-2:* 6-2 3-2, 2-0 6-5 3-0 5-0 (30, made).
+- *The 6-5 instead:* 6-5 3-2, 2-0 6-2 3-0 5-0 (24, set).
+- *Why:* The lower six is also a deuce, and the bidder's last tile is the 2-0. The 6-2, kept, would have taken it; the 6-5 cannot.
+- *How often:* of the 6 deals the left setter cannot tell apart, only the 6-2 wins in 3 and only the 6-5 in 1. In that one the right setter holds the 5-0, and in none of the 3.
+
+### partner-leads
+
+Deuces trump, 35 bid, points 24 to 1. The partner leads.
+
+- *Hands:* bidder 2-0 5-5; left setter 5-0 5-2; partner 3-3 5-1; right setter 1-0 5-4.
+- *The rule's 3-3:* 3-3 5-4 5-5 5-2, 5-0 5-1 1-0 2-0 (30, set).
+- *The 5-1 instead:* 5-1 5-4 5-5 5-0, 2-0 5-2 3-3 1-0 (40, made).
+- *Why:* The left setter has no trey and a trump over the bidder's: he ruffs the 3-3. He does hold the 5-0, so on the 5-1 he must follow, and the bidder's 5-5 takes 16.
+- *How often:* of the 18 deals the partner cannot tell apart, only the 3-3 wins in 3 and only the 5-1 in 2. In both the left setter holds the 5-0, and in none of the 3.
+
+### partner-plays-the-top-trump
+
+Fives trump, 30 bid, points 12 to 12. The bidder led, and the trick so far is 5-3 5-1; the partner plays.
+
+- *Hands:* bidder 5-0 6-6; left setter 4-4 6-5; partner 4-3 5-2 5-5; right setter 0-0 1-1 6-2.
+- *The rule's 5-5:* 5-5 6-2, 4-3 1-1 5-0 4-4, 6-6 6-5 5-2 0-0 (29, set).
+- *The 5-2 instead:* 5-2 6-2, 6-6 6-5 5-5 1-1, 4-3 0-0 5-0 4-4 (30, made).
+- *Why:* The bidder's 5-3 is already winning. The left setter still has the 6-5, a trump; the 5-5 kept behind him overtrumps it when he ruffs the 6-6. Played now, it leaves nothing over the 6-5, and one lost trick sets the bid.
+- *How often:* of the 50 deals the partner cannot tell apart, only the 5-5 wins in 9 and only the 5-2 in 3. In all 3 the right setter is out of trump, and in none of the 9.
+
+### pounce
+
+Blanks trump, 30 bid, points 19 to 11. The bidder led, and the trick so far is 6-1; the left setter plays.
+
+- *Hands:* bidder 1-1; left setter 6-4 6-6; partner 4-4 6-5; right setter 4-0 6-3.
+- *The rule's 6-4:* 6-4 6-5 6-3, 4-4 4-0 1-1 6-6 (30, made).
+- *The 6-6 instead:* 6-6 6-5 6-3, 6-4 4-4 4-0 1-1 (19, set).
+- *Why:* The partner's 6-5 is still to come, over the right setter's 6-3. The ten goes to the bidder's side and makes the bid. The 6-6 wins the trick, and the 6-4 is then led for the set.
+- *How often:* of the 15 deals the left setter cannot tell apart, only the 6-4 wins in 3 and only the 6-6 in 1. In that one the right setter is out of fives, and in none of the 3.
+
+### protect-the-count
+
+Aces trump, 30 bid, points 20 to 0. The bidder led, and the trick so far is 2-2; the left setter plays.
+
+- *Hands:* bidder 4-0; left setter 3-2 4-2; partner 5-0 5-2; right setter 0-0 5-5.
+- *The rule's 4-2:* 4-2 5-2 5-5, 4-0 3-2 5-0 0-0 (42, made).
+- *The 3-2 instead:* 3-2 5-2 0-0, 4-0 4-2 5-0 5-5 (26, set).
+- *Why:* The bidder's last tile is the 4-0, and the 4-2 is what takes it. Giving up the five on the 2-2 leaves the bid four short, and the last trick is the setters'.
+- *How often:* of the 30 deals the left setter cannot tell apart, only the 4-2 wins in 3 and only the 3-2 in 2. In both the partner holds the 5-2, and in none of the 3.
+
+### setter-leads
+
+Treys trump, 30 bid, points 18 to 12. The left setter leads.
+
+- *Hands:* bidder 5-2 6-3; left setter 2-1 6-6; partner 5-5 6-0; right setter 2-2 5-1.
+- *The rule's 6-6:* 6-6 6-0 5-1 6-3, 5-2 2-1 5-5 2-2 (30, made).
+- *The 2-1 instead:* 2-1 6-0 2-2 5-2, 5-1 6-3 6-6 5-5 (29, set).
+- *Why:* A double is no safer than a ruff allows: the bidder has no six and one trump. He does hold a deuce, so on the 2-1 he must follow with the 5-2, and the right setter's 2-2 takes the point that sets.
+- *How often:* of the 18 deals the left setter cannot tell apart, only the 6-6 wins in 5 and only the 2-1 in 1. In that one the right setter holds the 2-2, and in none of the 5.
+
+### shed-for-a-void
+
+Deuces trump, 30 bid, points 24 to 11. The bidder led, and the trick so far is 4-2; the left setter plays.
+
+- *Hands:* bidder 3-0; left setter 3-1 4-4; partner 0-0 6-1; right setter 4-3 5-0.
+- *The rule's 3-1:* 3-1 6-1 5-0, 3-0 4-4 0-0 4-3 (30, made).
+- *The 4-4 instead:* 4-4 6-1 4-3, 3-0 3-1 0-0 5-0 (25, set).
+- *Why:* The bidder's last tile is the 3-0. With the 3-1 thrown nobody can take it, so the right setter's 5-0 goes to the bidder on this trick or the next. With the 3-1 kept, he holds the 5-0 back for it.
+- *How often:* of the 30 deals the left setter cannot tell apart, only the 3-1 wins in 3 and only the 4-4 in 1. In that one the right setter holds the 4-3, and in none of the 3.
+
+### take-the-trick
+
+Deuces trump, 35 bid, points 25 to 0. The partner led, and the trick so far is 4-1 4-3; the bidder plays.
+
+- *Hands:* bidder 2-0 6-3; left setter 6-5 6-6; partner 4-0; right setter 6-4.
+- *The rule's 2-0:* 2-0 6-6, 6-3 6-5 4-0 6-4 (31, set).
+- *The 6-3 instead:* 6-3 6-6, 6-4 2-0 6-5 4-0 (36, made).
+- *Why:* Trumping in takes six points and leaves the 6-3 to lose. The 6-3 thrown here costs the same six, which does not set the bid, and the 2-0 then trumps the right setter's 6-4 for eleven.
+- *How often:* of the 3 deals the bidder cannot tell apart, only the 2-0 wins in 2 and only the 6-3 in 1. In that one the right setter holds the 6-4, and in none of the 2.
+
+### trump-set
+
+Sixes trump, 30 bid, points 18 to 6. The bidder led, and the trick so far is 4-4; the left setter plays.
+
+- *Hands:* bidder 4-0 4-3; left setter 2-1 3-2 5-3; partner 1-1 3-0 5-5; right setter 5-2 5-4 6-2.
+- *The rule's 3-2:* 3-2 5-5 5-4, 4-3 5-3 3-0 6-2, 5-2 4-0 2-1 1-1 (34, made).
+- *The 5-3 instead:* 5-3 5-5 5-4, 4-3 3-2 3-0 6-2, 5-2 4-0 2-1 1-1 (29, set).
+- *Why:* The trump holder also has the 5-4, so he must follow the 4-4 and cannot trump it. The five fed to him is the bidder's.
+- *How often:* of the 120 deals the left setter cannot tell apart, only the 3-2 wins in 3 and only the 5-3 in 1. In that one the right setter holds the 6-2, and in none of the 3.
+
+## What the deals taught us
+
+- **The defence of the 84 drops a winner it should keep.** Our rule counts a tile as worthless unless it is a live double or
+  half of a pair. A pair is needed only while the suit's double is still to come. Once that double has been played, the top tile left takes the off alone,
+  and p. 69 asks for whichever tile could win the last trick, double or not. The encoding is wrong there and the book is right; the repair is #271.
+- **Several exceptions turn on a tile doing two jobs.** The partner's ten that is also the top four, the lower six that is also a
+  deuce, the trey that guards against the 5-0. The rules look at the trick in hand; the exceptions are about the next one.
+- **A double can hurt its own side.** Under `bidders-plan` it pulls the partner's winner, and under `helper-stretch` it goes on a trick the 4-2 would have won.
+- `follow-with-the-off` shows a silence, not a fault: the book does not say whether an off that is itself count goes on a trick the setters are taking.
+
+## How the deals were found
+
+`silas/examples/book/exceptions.rs` plays random deals by these rules and keeps late decisions where the rule allows exactly one tile, that
+tile wins in more of the mover's possible deals than a rival, and the rival wins in some. We then picked one a rule, by hand, for being short and clear. **They are chosen, not a sample**,
+and say nothing about how often a rule fails. `partner-plays-the-top-trump` was searched after random legal play instead: following the rules, late positions never reached it.
+Each rule was asked by itself, and `crisis` by its first form, not the reading form the book player now uses ([[crisis-read-reprice-2026-10-14]]).
+
+The count of deals uses a solver that sees all four hands ([[strategy-fusion-fence]]). It sorts deals and never stands for a seat's value.
+`silas/tests/book_exceptions.rs` rebuilds every position, asks the rule for its tile, recounts the deals, replays both lines and
+compares this page with the data (`silas/examples/book/exceptions.json`).
+
+## What our model leaves out
+
+Every deal here takes the hidden hands as equally likely and the other seats as perfect. The book's table has neither: partners who read each
+other's plays (A2), opponents who lose track (A3) and an auction that says something (A4). A rule that sends a message to a partner earns nothing on this page. See [[book-assumptions]].
+
+## Links
+
+[[book-authority]] · [[book-assumptions]] · [[book-study-2026-10-12]] · [[book-investigation-2026-10-14]] · [[silas]] · [[w42]] · [[strategy-fusion-fence]] · #121 · #123

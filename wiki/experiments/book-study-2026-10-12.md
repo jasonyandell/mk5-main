@@ -686,6 +686,8 @@ that game (53% of games, replicated).
 
 ## The repaired book (2026-10-13, #121)
 
+The whole book on one page, with an exception deal for every rule: [[repaired-book]] (2026-12-27).
+
 A repaired rule is the book's rule, the condition the reason report omits from it
 ([[scenario-player]] § The reason report), and a deal from the report's own worlds where
 each lead fails, checked double-dummy by the [[silas]] solver and play by play where a

@@ -47,6 +47,11 @@ name = "clairvoyant_grade"
 path = "examples/book/clairvoyant_grade.rs"
 required-features = ["clairvoyant"]
 
+[[example]]
+name = "exceptions"
+path = "examples/book/exceptions.rs"
+required-features = ["clairvoyant"]
+
 [lints.rust]
 unsafe_code = "forbid"
 
