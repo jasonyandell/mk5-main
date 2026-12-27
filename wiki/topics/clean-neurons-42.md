@@ -363,6 +363,10 @@ missing words are mostly particular tiles in a particular seat.
 38 of them (17 before). More rows and second tries alone give most of that; seeing the errors adds about 0.04. The width gap above shrinks to +0.043 [−0.041, +0.126], so treat it as open. The idea most often
 missing was which tiles are count, which tells the net which pip was trump. Some revised names are patched lists: leads, not jobs.
 
+**Watching units grow, 2026-12-27** ([[lem-watch-units-grow-2026-12-27]]). The narrow nets were retrained bit for bit with 90 checkpoints. A unit's new ground is mostly near its old ground through another net's units (unrelated share 0.18 at 24 neurons, 0.11 at 192),
+less so on input bits (0.40, 0.25). Part of that comes free: a step of the same length in another unit's direction reads 0.40 and 0.27 in layer 1, where real steps read 0.15 and 0.11. On input bits real and borrowed steps tie. In seven of eleven units
+whose name is a list, one job came first and another at least four times later in training. **A shared theme is cheap**: a blind reader found a good one in 13 of 40 shuffled pairs.
+
 **Companion method paper, translated for Lem, 2026-12-27** ([[neurons-basis-for-lem]]; a design, nothing run). What *"Neurons as an Interpretable Basis"* (Goodfire, 2026-11-10) would add to our
 probe: find which activations matter by ablation, grade a dial's name by how much ablation damage its predicted *degree* repairs, and count a unit's jobs by clustering its firings by circuit and weighing them by damage.
 

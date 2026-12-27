@@ -3,7 +3,7 @@ title: "Is each growth step local? Following units back through training (Lem)"
 kind: experiment
 first_seen: 2026-12-27
 last_updated: 2026-12-27
-status: registered
+status: complete
 ---
 
 Part of THE ALREADY-CLEAN TEST ([[clean-neurons-42]]). The essay's central test is to watch a neuron grow: generalization takes ground next to what a unit already holds; packing would take
@@ -63,7 +63,8 @@ Steps from 1,000 on (before that, the start is still being overwritten). Interva
 
 ## Results
 
-NOISE_HEAD
+**A unit's new ground is mostly near its old ground, but a good part of that is only the geometry of small steps.** Through another net's units, 0.18 (24 neurons) and 0.11 (192) of new ground looks unrelated, where 1 is another unit's ground. On raw
+input bits it is 0.40 and 0.25, and there a borrowed step does as well as a real one. Four of our six sealed predictions failed or could not be read, and the control we sealed was void.
 
 | nets | seen through | branches (units) | under 0.5 | null under 0.5 | **unrelated share** | nets resampled |
 |---|---|---:|---:|---:|---|---|
@@ -71,22 +72,41 @@ NOISE_HEAD
 | 16×8 | input bits | 535 (68) | 0.232 | 0.583 | **0.40** [0.30, 0.51] | [0.29, 0.52] |
 | 128×64 | another net's units | 1,432 (183) | 0.069 | 0.619 | **0.11** [0.08, 0.15] | [0.06, 0.17] |
 | 128×64 | input bits | 1,432 (183) | 0.151 | 0.615 | **0.25** [0.20, 0.30] | [0.16, 0.33] |
-NOISE_ROWS
+| noise twins | both | none that could be scored | | | void | |
 
 | prediction | | |
 |---|---|---|
 | G1 local, narrow | 0.18 holds through the other net's units; 0.40, up to 0.51, on input bits | **fails** (both spaces were required) |
 | G2 local, wide | 0.11 holds; 0.25 on input bits. Without seed 0: 0.08 and 0.21 | **fails**, on input bits |
-| G4 the noise twin | NOISE_G4 | NOISE_V |
+| G4 the noise twin | no reading: the twins took almost no new ground | **void** |
 | G5 back from the end | median place 0.68 narrow (step 16,384), 0.81 wide (15,270); 10th percentile 0.26 and 0.38 | **fails** |
 | T1 a reader can tell | AUC 0.83 [0.73, 0.91] | holds |
 | T2 themes are cheap | 13 of 40 shuffled pairs rated 5 or more (0.33) | holds, by one pair |
+
+**The noise twin was a bad control.** With random targets there is almost nothing to learn (training loss 1.1895 to 1.1888 over 60 epochs), and weight decay did the rest: every layer-2 unit died, 25 of 48 layer-1 units lived, and
+from step 1,024 on no layer had enough new ground to place. So by our own rule G1 and G2 could not be read as generalization on the sealed evidence.
+
+**Its replacement, designed after the results: a borrowed step.** In layer 1 a unit is one weighted sum of the input. We gave each unit a step of the same length as its real one, in the direction another unit of its net had moved, set its bias so that it was on as
+often, and placed the new ground the same way. If locality were only the geometry of moving a little, a borrowed step would look as local as a real one.
+
+| layer 1 | seen through | real step, unrelated | borrowed step | difference |
+|---|---|---|---|---|
+| 16×8 | another net's units | 0.15 [0.10, 0.22] | 0.40 [0.29, 0.52] | **+0.24 [+0.13, +0.37]** |
+| 16×8 | input bits | 0.41 [0.28, 0.55] | 0.48 [0.35, 0.62] | +0.08 [−0.03, +0.17] |
+| 128×64 | another net's units | 0.11 [0.08, 0.15] | 0.27 [0.23, 0.31] | **+0.16 [+0.11, +0.21]** |
+| 128×64 | input bits | 0.27 [0.20, 0.35] | 0.26 [0.21, 0.32] | −0.01 [−0.08, +0.05] |
+
+- **A borrowed step is already well under 1.** Part of what looks like local growth comes free with a small step.
+- **On input bits that is all of it.** A real step is no nearer than a borrowed one.
+- **Through another net's units a real step is nearer.** Units grow toward positions that a separately trained net also treats as alike, more than their geometry asks. The gap is widest early (steps 1,000 to 4,096), when real and borrowed steps take about
+  as much new ground. Late in training real steps take much less ground (0.01 to 0.03 of strong rows, against 0.06 to 0.13) and the gap narrows; in the narrow net's last step it reverses, on 18 branches.
+- That other net learned from the same kind of target. It may see trained steps as orderly because it was trained the same way. This is exploratory, for layer 1 only, and needs a sealed repeat.
 
 **What we saw.**
 
 - **New ground is usually near old ground, and more so in the wide nets.** Through another net's units, a wide unit's new branch is nearer to its own old ground than 89 in 100 rival homes are (median), a narrow unit's than 85.
 - **Late growth in the narrow nets is the least local.** Their mean place falls from about 0.83 before step 16,384 to 0.60 and 0.54 in the last two steps, on 21 and 19 branches. By then little ground is taken (1 to 2 in a hundred strong rows).
-- **Units wander.** From one doubling to the next a unit keeps about 70 in 100 of its strong rows. So a step can be local and the end still far from the start: the ground a narrow unit ends on is only loosely foretold by where it stood at step
+- **Units wander.** From one doubling to the next a unit keeps 56 to 85 in 100 of its strong rows (median unit). So a step can be local and the end still far from the start: the ground a narrow unit ends on is only loosely foretold by where it stood at step
   16,384. The wide units settle earlier and more firmly (median 0.86 by step 152,700).
 - **Lost ground.** 19 in 100 rows of new ground in the narrow nets and 17 in the wide could not be placed, and 6 in 10 unit-steps had too little to place at all. A rare foreign patch would be there, or hidden inside a branch.
 
@@ -118,12 +138,23 @@ partner's, withhold it if it is the opponents'". A shared theme written by a rea
 ## What this can and cannot show
 
 - High place says new ground is nearer than chance to old ground. A unit can drift by local steps to somewhere far from its start; back-from-the-end is the read on that. It does not say what the unit means, nor that the link is one a player would name.
+- The better control (the borrowed step) was made after the results were seen.
 - A low place is not packing. A real link can look distant to this ruler, which is why such branches are read by hand.
 - Two units may share a concept, so a perfectly local unit can place under 1.
 - These nets are small and see one position, with uniform beliefs and no history. What we learned from this model, not all of 42, yet.
 - Seen before sealing: the October origin counts (sprout 217 of 280 wide, 10 of 27 narrow) and the units' final names. No place and no new checkpoint has been read.
 
+**Evidence.** Checkpoints, scripts, the sealed page, readers' answers and grades are in `scratch/lem/growth-2026-12-27/`. The Hub upload (`lem/growth-2026-12-27/`) is waiting on a login.
+
+## Next
+
+Repeat the borrowed step sealed, on new seeds, with layer 2 and a space from a net trained on another target. Then try to break the thesis: a squeezed net paid for 42 plus something unrelated to it, where packing would have to show as low places.
+
 ## Review before sealing
 
 A fresh-context Opus subagent read the essay whole, then this page and the scripts. Taken: the null is now measured, not assumed to be 0.5; lost ground is counted; planted controls; G4 is judged in both spaces with movement printed;
 the edge prediction dropped as true by construction; G5 scored only on ground not yet held, with its 10th percentile; the shared start with seed 0 disclosed; theme items kept apart; a small bias in place removed.
+
+## Links
+
+[[clean-neurons-42]] · [[lem-unit-origin-2026-10-20]] · [[lem-formation-2026-10-17]] · [[lem-names-loop-2026-12-27]] · [[lem-the-teacher]]
