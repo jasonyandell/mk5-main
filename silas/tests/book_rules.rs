@@ -1227,9 +1227,10 @@ fn s0126c_s0127a_hand_27_played_out_on_two_trumps() {
     // Hand 27 (ours: the tiles the book does not name). The 6-2 loses to the
     // 6-6 and the 6-4 trumps the 5-5. One trump left, five out: he cashes the
     // 0-0 for the 5-0 first, then leads the 4-4 for all the trumps it brings,
-    // then the double whose suit has the most out, the 3-3, for the 3-2.
+    // then the double whose suit has the most out. With the 6-3 gone on trick
+    // 1 that is the 2-2, though the right setter has followed with a deuce.
     let plays = [
-        "6-2", "6-6", "6-1", "6-0", "5-5", "5-3", "5-1", "6-4", "0-0", "5-0", "1-0", "2-0", "4-4", "4-0", "4-2", "4-3",
+        "6-2", "6-6", "6-3", "6-0", "5-5", "5-3", "5-1", "6-4", "0-0", "5-0", "1-0", "2-0", "4-4", "4-0", "4-2", "4-3",
     ];
     let at = hand("hand-27", &plays[..8]);
     assert_eq!(allows(DEAD_DOUBLE, &at, "cash-a-dead-double"), tiles(&["0-0"]));
@@ -1237,7 +1238,12 @@ fn s0126c_s0127a_hand_27_played_out_on_two_trumps() {
     assert_eq!((fires(CRISIS, &at), fires(DEAD_DOUBLE, &at)), (None, None));
     assert_eq!(allows(BIDDERS_PLAN, &at, "draw-the-trumps"), tiles(&["4-4"]));
     let at = hand("hand-27", &plays);
-    assert_eq!(fires(CRISIS, &at).map(|(_, allowed)| allowed), Some(tiles(&["3-3"])));
+    assert_eq!(fires(CRISIS, &at).map(|(_, allowed)| allowed), Some(tiles(&["2-2"])));
+    // Trumps gone with the 0-0 still in hand: it goes ahead of the 2-2.
+    let kept = [
+        "6-2", "6-6", "6-1", "6-0", "3-0", "5-3", "6-3", "3-3", "4-4", "4-0", "4-2", "5-1", "6-4", "4-1", "4-3", "6-5",
+    ];
+    assert_eq!(fires(CRISIS, &hand("hand-27", &kept)).map(|(_, allowed)| allowed), Some(tiles(&["0-0"])));
     // Back in with a double instead, he leads his two trumps at once (p. 95).
     let at = hand("hand-27", &["6-2", "6-6", "6-1", "6-0", "3-0", "5-3", "6-3", "3-3"]);
     assert_eq!((fires(CRISIS, &at), fires(DEAD_DOUBLE, &at)), (None, None));
@@ -1255,12 +1261,20 @@ fn s0121d_with_one_off_the_two_trumps_go_first_and_the_off_last() {
     // Ours: trumps gone and the 4-2 still out, the 3-2 played, so the 1-1 calls
     // no count: it goes before the 5-2.
     let plays = [
-        "4-4", "4-0", "4-1", "4-3", "6-4", "5-4", "6-6", "3-0", "5-5", "5-3", "5-1", "6-5", "2-2", "3-2", "2-0", "2-1",
+        "4-4", "4-0", "4-1", "4-3", "6-4", "5-4", "6-6", "3-0", "5-5", "5-3", "5-1", "5-0", "2-2", "3-2", "2-0", "2-1",
         "3-3", "3-1", "6-3", "6-1",
     ];
     let at = hand("hand-26", &plays);
     assert_eq!(fires(CRISIS, &at), None);
     assert_eq!(allows(BIDDERS_PLAN, &at, "the-winners-before-the-off"), tiles(&["1-1"]));
+    // Ours: the double of the off's own suit stays for next-to-last.
+    let plays = [
+        "4-4", "4-0", "4-2", "4-3", "6-4", "4-1", "5-3", "5-1", "3-3", "3-0", "3-2", "6-3", "0-0", "6-0", "5-0", "1-0",
+    ];
+    let at = position("P4", B, &["4-4", "6-4", "3-3", "0-0", "6-6", "2-2", "2-1"], &plays);
+    assert_eq!(allows(BIDDERS_PLAN, &at, "the-winners-before-the-off"), tiles(&["6-6"]));
+    let at = position("P4", B, &["4-4", "6-4", "3-3", "0-0", "2-2", "2-1"], &[&plays[..], &["6-6", "6-1", "6-5", "6-2"]].concat());
+    assert_eq!(allows(BIDDERS_PLAN, &at, "the-last-winner-before-the-off"), tiles(&["2-2"]));
 }
 
 #[test]

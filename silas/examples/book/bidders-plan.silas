@@ -37,8 +37,8 @@
 ;   off's count from another suit among them), then the double of the off's
 ;   own suit next-to-last (Hands 16, 17, 18, 19, 25, 26, 28, 34, 35).
 ; - with his trumps gone and a setter's perhaps still out, and no double left that
-;   calls for count (crisis.silas): any other winner before the off, which stays
-;   for the last trick (Hand 26, p. 91, S-0121-d);
+;   calls for count (crisis.silas): the other winners, then the winner of the
+;   off's own suit, and the off on the last trick (Hand 26, p. 91, S-0121-d);
 ; - an off whose suit's double is not out of play but whose top tile is the
 ;   viewer's: that tile stands for the double, and the off goes the bid-of-marks
 ;   way even holding trumps: the trumps and other winners first, the top tile
@@ -185,6 +185,14 @@
     (off off)
     (stands-for-the-double lead off))
   (rule the-winners-before-the-off (play lead)
+    (viewer b)
+    (bidder b)
+    (on-lead b)
+    (out-of-trumps)
+    (own-legal lead)
+    (not (can-lose lead))
+    (none (roles o) (off o) (strips-the-suit-of lead o)))
+  (rule the-last-winner-before-the-off (play lead)
     (viewer b)
     (bidder b)
     (on-lead b)

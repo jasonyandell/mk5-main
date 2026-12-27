@@ -25,6 +25,8 @@
 ; doubles-loss reads as a count; which offs the line makes safe is our reading.
 ; The two-trump price leaves out the 40% of deals where a setter holds three
 ; trumps or more, so it is not weighed against a doubles bid of 30.
+; Nor does it bid the 84 the book allows Hand 26 when far behind (p. 92): the
+; score is not in this menu.
 ; tests/bidding.rs holds this file to MenuBidder on every hand of four doubles
 ; or more, by a digest the arena's test pins too.
 (include bidding)

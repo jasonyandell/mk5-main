@@ -31,7 +31,10 @@
 ; and on trick one, where first-lead decides. Hand 27's crisis (S-0127-a) needs no
 ; such showing: the bidder has led his last trump, so there is nothing left to
 ; draw with, and he works his doubles whoever holds what is out (2026-12-27;
-; before, no rule fired there).
+; before, no rule fired there). There a dead double that calls for count goes
+; first, since it wins nothing once he loses the lead (p. 95), and then the
+; suit with the most tiles out decides alone (p. 96): steering away from the
+; trump holder's suit is for a holder who is known, the partner shown out.
 
 (include book)
 
@@ -54,11 +57,20 @@
     (double dd)
     (not (trump-tile dd))
     (count-tile dd))
+  (rule a-dead-double-that-calls-for-count (play dd)
+    (viewer b)
+    (bidder b)
+    (on-lead b)
+    (out-of-trumps)
+    (own-legal dd)
+    (dead-double dd)
+    (calls-for-count dd))
   (rule a-count-double-away-from-his-suit (play dd)
     (viewer b)
     (bidder b)
     (on-lead b)
     (crisis)
+    (some (roles p) (bidders-partner p) (shown-out-of-trump p))
     (own-legal dd)
     (double dd)
     (not (trump-tile dd))

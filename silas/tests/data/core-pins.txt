@@ -1,4 +1,4 @@
-examples/book/bidders-plan.silas 76ea8207627a0bbb
+examples/book/bidders-plan.silas 88742994ad91cd30
 examples/book/bidding/bid-only-enough.silas 871bf4036a292adc
 examples/book/bidding/bidder-holds-two-doubles.silas 58b4a0e33e8f3ce8
 examples/book/bidding/bidder-holds-two-offs.silas 586ae779718800a1
@@ -8,8 +8,8 @@ examples/book/bidding/never-32-or-33.silas 9f8409c2c63c9276
 examples/book/bidding/risk-budget.silas 8849b68678680b4c
 examples/book/cannot-be-set.silas 55d18056a6717dca
 examples/book/claim-the-rest.silas e77b1c9b4080bc6d
-examples/book/crisis-read.silas e9df3c47899e4054
-examples/book/crisis.silas 0dc83180fc69820c
+examples/book/crisis-read.silas 1e2c47453ffc6525
+examples/book/crisis.silas 4b574c86f8464a07
 examples/book/cross-game/bid-only-enough-points.silas 4c2642080e2a8f72
 examples/book/cross-game/bid-only-enough.silas e3fa67dda5342fcb
 examples/book/cross-game/eighty-four-in-marks.silas 1762514c3ddbc4a1
@@ -19,7 +19,7 @@ examples/book/cross-game/two-marks-out.silas b9bd7c118c14819c
 examples/book/dead-double.silas 087f8ca885fd6208
 examples/book/defend-the-84.silas 79f603e50dcac47e
 examples/book/donate-when-safe.silas 3629ffed48140810
-examples/book/first-lead.silas e907cdf421a32447
+examples/book/first-lead.silas fbc7131214b8add1
 examples/book/follow-low.silas 50e561c29d3ffe0b
 examples/book/follow-with-the-off.silas bf767f41175ef7bf
 examples/book/gates/c01a-top-trump-for-the-donation.silas 79d248d51a0d95bc
