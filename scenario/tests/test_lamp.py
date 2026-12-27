@@ -1,23 +1,40 @@
 # SPDX-FileCopyrightText: Jason Yandell
 # SPDX-License-Identifier: CC0-1.0
 
-from scenario.lamp import glance
-
-W = [1.0] * 16
-
-
-def test_equal_moves_are_unsure_but_worth_little():
-    same = glance({1: (42,) * 16, 2: (42,) * 16}, W, 1, 18, 1)
-    split = glance({1: (42,) * 8 + (0,) * 8, 2: (0,) * 8 + (42,) * 8}, W, 1, 18, 1)
-    assert same[1] == split[1] == 0.0 and same[0] < split[0] / 2
+from scenario.lamp import CUT, GLANCE, pooled, voc
+from scenario.planner import Analysis
 
 
-def test_a_clear_winner_is_not_worth_a_look():
-    clear = glance({1: (42,) * 16, 2: (0,) * 16}, W, 1, 18, 1)
-    close = glance({1: (42,) * 9 + (0,) * 7, 2: (42,) * 8 + (0,) * 8}, W, 1, 18, 1)
-    assert clear[0] < 1e-6 < close[0]
+def look(*made, sign=1, n=GLANCE):
+    """A glance at bid 30 where move i makes in made[i]'s worlds."""
+    o = {i: tuple(42 if (r in m) == (sign == 1) else -42 for r in range(n)) for i, m in enumerate(made)}
+    q = {i: sum(x > 0 for x in v) / n for i, v in o.items()}
+    return Analysis(max(q, key=lambda t: sign * q[t]), q, [None] * n, [1.0] * n, o)
 
 
-def test_a_defender_reads_the_same_gap_from_the_other_side():
-    o = {1: (0,) * 12 + (42,) * 4, 2: (42,) * 16}
-    assert glance(o, W, 1, 18, -1) == glance({1: (42,) * 12 + (0,) * 4, 2: (0,) * 16}, W, 1, 18, 1)
+FIRST, SECOND = set(range(16)), set(range(16, 32))
+
+
+def test_close_and_different_is_worth_digging():
+    assert voc(look(FIRST, SECOND), 30, 1) > CUT
+
+
+def test_the_same_move_twice_is_not():
+    assert voc(look(FIRST, FIRST), 30, 1) < CUT
+
+
+def test_a_clear_winner_is_not():
+    assert voc(look(FIRST | SECOND, set()), 30, 1) < 1e-6
+
+
+def test_every_deal_seen_leaves_nothing_to_learn():
+    assert voc(look({0}, {1}, n=2), 30, 1) == 0.0
+
+
+def test_a_defender_reads_the_same_question():
+    assert voc(look(FIRST, SECOND, sign=-1), 30, -1) == voc(look(FIRST, SECOND), 30, 1)
+
+
+def test_pooling_weighs_the_looks_by_their_worlds():
+    a, b = look(FIRST | SECOND, set()), look(FIRST, SECOND | {0, 1})
+    assert b.tile == 1 and pooled(a, b, 1) == 0
