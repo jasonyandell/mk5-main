@@ -112,7 +112,7 @@ Run 2026-12-27 as sealed. Every predicate and position was legal after repair. M
 ## Review before sealing
 
 A fresh-context Opus subagent read the essay, then this page, the briefs and the scripts. Taken: L3 had compared a selected name with an unselected one; far positions; the option to report no pattern (the brief
-had asked for "the one pattern"); the most negative rows; repeated rows in the "fresh" samples; the word limit; the note on the dials. The ruler is `lem/probe/names.py` at 22d3e417.
+had asked for "the one pattern"); the most negative rows; repeated rows in the "fresh" samples; the word limit; the note on the dials. The ruler is `lem/probe/names.py` at e2d3a124 (22d3e417 when sealed, before a rebase; the file is the same).
 
 ## Links
 
