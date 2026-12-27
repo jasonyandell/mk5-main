@@ -185,7 +185,8 @@ Measured against a table that contests (games to 7 marks, duplicate deals),
 constants give back **3.4 [0.8, 6.0] points** compared with 0.4.0's, and both
 still beat the hand-only bidder by 17 points or more. If your opponents rarely
 contest, leave `overcall` off. Without it, `chooseBid` is 0.4.0's, byte for
-byte. The measured bidder used the seven pip trumps only (see
+byte. Since 0.5.0 a 41 has its own price, so a hopeless hand no longer raises
+an opponent's 40; the numbers above were measured before that change. The measured bidder used the seven pip trumps only (see
 `legalDeclarations`), 160 worlds, and
 `wiki/experiments/match-aware-bidding-2026-10-14.md` (#170) has the numbers.
 
