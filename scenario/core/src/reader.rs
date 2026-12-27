@@ -7,24 +7,20 @@
 use silas::player::hands::{Public, Reader};
 use silas::{Contract, Seat};
 
-use crate::field::FieldNet;
+use crate::field::{FieldAt, FieldNet};
 use crate::planner::Rec;
 use crate::rules::Rules;
 
 /// The net in every other seat, under one contract.
 pub struct NetReader {
-    net: FieldNet,
-    rules: Rules,
-    bid: i32,
-    bidders: usize,
+    net: FieldAt,
 }
 
 impl NetReader {
-    /// None when the net does not play the declaration `decl`.
+    /// None when the net does not play the declaration `decl`, or is too big for [`FieldAt`].
     pub fn new(net: FieldNet, decl: u8, contract: &Contract) -> Option<NetReader> {
-        let rules = Rules::new(decl).filter(|_| net.plays(decl))?;
         let bidders = contract.declarer().team().index();
-        Some(NetReader { net, rules, bid: contract.threshold() as i32, bidders })
+        Some(NetReader { net: FieldAt::new(net, Rules::new(decl)?, contract.threshold() as i32, bidders)? })
     }
 }
 
@@ -46,7 +42,7 @@ impl Reader for NetReader {
             forbid: table.lacks,
         };
         debug_assert!(table.actor() < Seat::COUNT);
-        self.net.decide_each(&self.rules, table.actor() as u8, hands, &rec, self.bid, self.bidders, tiles);
+        self.net.decide_each(table.actor() as u8, hands, &rec, tiles);
         Ok(())
     }
 }

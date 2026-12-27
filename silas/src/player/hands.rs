@@ -191,6 +191,33 @@ impl<'a> Run<'a> {
             seen: Default::default(),
         }
     }
+
+    /// Counts a state entered; false when the solve is to stop.
+    #[inline]
+    fn enter(&mut self) -> bool {
+        self.cost.nodes += 1;
+        if self.cost.nodes.is_multiple_of(1 << 10)
+            && self.spent.fetch_add(1 << 10, Ordering::Relaxed) + (1 << 10) > self.budget
+        {
+            self.stop.store(true, Ordering::Relaxed);
+        }
+        !self.stop.load(Ordering::Relaxed)
+    }
+
+    fn fail(&mut self, e: Error) {
+        self.failed.get_or_insert(e);
+        self.stop.store(true, Ordering::Relaxed);
+    }
+
+    /// Remembers a solved state, while there is room and the solve has not been stopped.
+    fn keep(&self, shard: usize, key: Box<[u32]>, value: u64, exact: bool) {
+        let fits = |r: usize| r.checked_sub(key.len());
+        if !self.stop.load(Ordering::Relaxed)
+            && self.memo.room.fetch_update(Ordering::Relaxed, Ordering::Relaxed, fits).is_ok()
+        {
+            self.memo.shards[shard].lock().expect("the memo is unpoisoned").insert(key, (value, exact));
+        }
+    }
 }
 
 /// Counts the ways to deal `pool` as one hand from each ascending list, and drops from each
@@ -413,6 +440,35 @@ impl<'a> Solver<'a> {
 
     /// [`Solver::solve`] for the legal tiles in `tiles` (bits) alone.
     pub fn solve_among(&self, tiles: u32, threads: usize, room: usize, budget: u64) -> Result<Exact> {
+        self.solve_parts(tiles, (0, 1), threads, room, budget)
+    }
+
+    /// Share `share.0` of the `share.1` shares that opening with `tile` splits into: the deals
+    /// won in it, out of the share's own mass. The shares part the belief at the viewer's next turn,
+    /// where each part is solved alone, so their wins and masses add up to the whole solve's. The
+    /// same share always holds the same parts.
+    pub fn solve_share(
+        &self,
+        tile: Domino,
+        share: (usize, usize),
+        threads: usize,
+        room: usize,
+        budget: u64,
+    ) -> Result<Exact> {
+        if share.0 >= share.1 {
+            return Err(error("a share is one of the shares"));
+        }
+        self.solve_parts(1 << tile.index(), share, threads, room, budget)
+    }
+
+    fn solve_parts(
+        &self,
+        tiles: u32,
+        share: (usize, usize),
+        threads: usize,
+        room: usize,
+        budget: u64,
+    ) -> Result<Exact> {
         if tiles == 0 || tiles & !self.menu() != 0 {
             return Err(error("the tiles to solve are some of the legal ones"));
         }
@@ -429,6 +485,13 @@ impl<'a> Solver<'a> {
             self.split(root, &node, self.mass, &mut run, &mut parts);
         }
         parts.sort_by_key(|p| p.mass);
+        // Every share gets heavy parts and light ones.
+        let mut mass = self.mass;
+        if share.1 > 1 {
+            let mut i = 0;
+            parts.retain(|_| (i % share.1 == share.0, i += 1).0);
+            mass = parts.iter().map(|p| p.mass).sum();
+        }
         let parts = Mutex::new(parts);
         let done = Mutex::new((vec![0u64; menu.len()], run.cost, run.failed));
         std::thread::scope(|scope| {
@@ -459,7 +522,7 @@ impl<'a> Solver<'a> {
             return Err(error(format!("refused: past {budget} information states")));
         }
         let actions = menu.iter().zip(won).map(|(t, v)| (Domino::ALL[usize::from(*t)], v)).collect();
-        Ok(Exact { actions, mass: self.mass, cost })
+        Ok(Exact { actions, mass, cost })
     }
 
     /// Whether the viewer's side has its way, once the contract is made or set.
@@ -499,8 +562,7 @@ impl<'a> Solver<'a> {
         match ask(&self.rules, self.reader, &node.table, &run.record, hands, &mut run.asked, &mut run.said) {
             Ok(asked) => run.cost.asked += asked,
             Err(e) => {
-                run.failed.get_or_insert(e);
-                run.stop.store(true, Ordering::Relaxed);
+                run.fail(e);
                 return Vec::new();
             }
         }
@@ -552,16 +614,21 @@ impl<'a> Solver<'a> {
     /// The whole state between tricks. The viewer's hand is its deal less the tiles played, and
     /// one side's points give the other's: the tiles played fix the sum.
     fn key(&self, node: &Node, run: &Run) -> Box<[u32]> {
-        let t = &node.table;
         let mut key = Vec::with_capacity(8 + node.lists.iter().map(|l| l.1).sum::<usize>());
-        key.push(t.played | u32::from(t.leader) << 28);
-        key.push(u32::from(t.banked[0]));
-        key.extend(t.lacks);
-        key.extend([node.lists[0].1 as u32, node.lists[1].1 as u32]);
+        self.open_key(&node.table, [node.lists[0].1 as u32, node.lists[1].1 as u32], &mut key);
         for (from, n) in node.lists {
             key.extend(&run.stack[from..from + n]);
         }
         key.into()
+    }
+
+    /// The part of a key before the lists: the table between tricks, and two lists' lengths.
+    #[inline]
+    fn open_key(&self, t: &Public, lengths: [u32; 2], key: &mut Vec<u32>) {
+        key.push(t.played | u32::from(t.leader) << 28);
+        key.push(u32::from(t.banked[0]));
+        key.extend(t.lacks);
+        key.extend(lengths);
     }
 
     /// The viewer's best count of won deals from `node`, whose belief holds `mass` deals.
@@ -574,13 +641,12 @@ impl<'a> Solver<'a> {
         if floor.is_some_and(|f| mass <= f) {
             return mass;
         }
-        run.cost.nodes += 1;
-        if run.cost.nodes.is_multiple_of(1 << 10)
-            && run.spent.fetch_add(1 << 10, Ordering::Relaxed) + (1 << 10) > run.budget
-        {
-            run.stop.store(true, Ordering::Relaxed);
+        if mass == 1 {
+            // The join has left one hand on each list.
+            let hidden = node.lists.map(|(from, _)| run.stack[from]);
+            return u64::from(self.lone(&node.table, node.hand, hidden, run));
         }
-        if run.stop.load(Ordering::Relaxed) {
+        if !run.enter() {
             return 0;
         }
         // Worth remembering with at least two tricks to go.
@@ -604,24 +670,80 @@ impl<'a> Solver<'a> {
             self.sum(node, mass, floor, run)
         };
         run.stack.truncate(stack);
-        if let Some((shard, k)) = key
-            && !run.stop.load(Ordering::Relaxed)
-            && run.memo.room.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |r| r.checked_sub(k.len())).is_ok()
-        {
-            let exact = floor.is_none_or(|f| v > f);
-            run.memo.shards[shard].lock().expect("the memo is unpoisoned").insert(k, (v, exact));
+        if let Some((shard, k)) = key {
+            run.keep(shard, k, v, floor.is_none_or(|f| v > f));
         }
         v
     }
 
+    /// Whether the viewer's side has its way when one deal is left: the viewer knows it, from what
+    /// it has seen, and every other seat's tile is settled. The search [`Solver::value`] makes,
+    /// without lists; the two share the memory.
+    fn lone(&self, table: &Public, hand: u32, hidden: [u32; HIDDEN_SEATS], run: &mut Run) -> bool {
+        if let Some(won) = self.decided(table) {
+            return won;
+        }
+        if !run.enter() {
+            return false;
+        }
+        let mut key = None;
+        // Closer to the end, solving again is cheaper than looking up.
+        if table.n == 0 && hand.count_ones() >= 3 && !self.reader.reads_record() {
+            let mut k = Vec::with_capacity(8 + HIDDEN_SEATS);
+            self.open_key(table, [1, 1], &mut k);
+            k.extend(hidden);
+            let (shard, k) = (shard(&k), k.into_boxed_slice());
+            if let Some((v, _)) = run.memo.shards[shard].lock().expect("the memo is unpoisoned").get(&k) {
+                run.cost.hits += 1;
+                return *v == 1;
+            }
+            key = Some((shard, k));
+        }
+        let actor = table.actor();
+        let menu = if actor == self.viewer {
+            self.ranked(hand, table)
+        } else {
+            let own = hidden[self.slot[actor]];
+            match ask(&self.rules, self.reader, table, &run.record, &[own], &mut run.asked, &mut run.said) {
+                Ok(asked) => run.cost.asked += asked,
+                Err(e) => {
+                    run.fail(e);
+                    return false;
+                }
+            }
+            vec![run.said[0]]
+        };
+        let won = menu.into_iter().any(|t| {
+            let (mut next, mut own, mut others) = (*table, hand, hidden);
+            next.play(&self.rules, t);
+            if actor == self.viewer {
+                own &= !(1 << t);
+            } else {
+                others[self.slot[actor]] &= !(1 << t);
+            }
+            run.record.push((actor as u8, t));
+            let won = self.lone(&next, own, others, run);
+            run.record.pop();
+            won
+        });
+        if let Some((shard, k)) = key {
+            run.keep(shard, k, u64::from(won), true);
+        }
+        won
+    }
+
+    /// The viewer's legal tiles, the strongest first. It orders the search and changes no value.
+    fn ranked(&self, hand: u32, table: &Public) -> Vec<u8> {
+        let mut tiles: Vec<u8> = bits(self.legal(hand, table)).collect();
+        let strength = |t: u8| self.rules.strength(table.down().first().copied().unwrap_or(t), t);
+        tiles.sort_unstable_by_key(|t| std::cmp::Reverse((strength(*t), *t)));
+        tiles
+    }
+
     /// The viewer's node: one tile for every deal it cannot tell apart.
     fn choose(&self, node: &Node, mass: u64, floor: Option<u64>, run: &mut Run) -> u64 {
-        let mut tiles: Vec<u8> = bits(self.legal(node.hand, &node.table)).collect();
-        // The strongest first. It orders the search and changes no value.
-        let strength = |t: u8| self.rules.strength(node.table.down().first().copied().unwrap_or(t), t);
-        tiles.sort_unstable_by_key(|t| std::cmp::Reverse((strength(*t), *t)));
         let (mut best, mut bound) = (floor, 0);
-        for t in tiles {
+        for t in self.ranked(node.hand, &node.table) {
             let next = self.own(node, t, run);
             let v = self.value(&next, mass, best, run);
             run.record.pop();

@@ -203,6 +203,8 @@ pub struct FieldNet {
 struct Narrow {
     w1: Vec<i16>,
     b1: Vec<i32>,
+    /// [h1][h2], turned from the blob's order: only the live units of the first layer (about a
+    /// quarter of them) are read.
     w2: Vec<i16>,
     b2: Vec<i32>,
     w3: Vec<i32>,
@@ -272,7 +274,7 @@ impl Narrow {
         Some(Narrow {
             w1: narrow16(&net.w1)?,
             b1: narrow32(&net.b1)?,
-            w2: narrow16(&net.w2)?,
+            w2: narrow16(&(0..net.h1 * net.h2).map(|i| net.w2[i % net.h2 * net.h1 + i / net.h2]).collect::<Vec<_>>())?,
             b2: narrow32(&net.b2)?,
             w3: narrow32(&net.w3)?,
         })
@@ -289,16 +291,32 @@ impl Narrow {
         }
     }
 
-    /// The second layer into `h2`, from the first layer's sums, by way of `h1`.
+    /// The second layer into `h2`, from the first layer's sums.
     #[inline]
-    fn second(&self, net: &FieldNet, first: &[i32], h1: &mut [i16], h2: &mut [i32]) {
-        for (h, a) in h1.iter_mut().zip(first) {
-            *h = (a >> net.s1.min(31)).max(0) as i16;
+    fn second(&self, net: &FieldNet, first: &[i32], h2: &mut [i32]) {
+        h2.copy_from_slice(&self.b2);
+        let n = net.h2;
+        // Live units come four at a time, so their columns are added in one pass. The unit is
+        // written whether or not it lives, and kept by moving on: no branch to guess.
+        let (mut live, mut count) = ([(0usize, 0i16); 4], 0);
+        for (i, a) in first.iter().enumerate() {
+            let h = (a >> net.s1.min(31)).max(0) as i16;
+            live[count] = (i, h);
+            count += usize::from(h > 0);
+            if count == 4 {
+                count = 0;
+                let [a, b, c, d] = live.map(|(i, h)| (&self.w2[i * n..(i + 1) * n], i32::from(h)));
+                for ((((acc, x), y), z), w) in h2.iter_mut().zip(a.0).zip(b.0).zip(c.0).zip(d.0) {
+                    *acc += i32::from(*x) * a.1 + i32::from(*y) * b.1 + i32::from(*z) * c.1 + i32::from(*w) * d.1;
+                }
+            }
         }
-        for ((h, row), b) in h2.iter_mut().zip(self.w2.chunks_exact(net.h1)).zip(&self.b2) {
-            let acc = b + row.iter().zip(&*h1).map(|(w, h)| i32::from(*w) * i32::from(*h)).sum::<i32>();
-            *h = (acc >> net.s2.min(31)).max(0);
+        for &(i, h) in &live[..count] {
+            for (acc, w) in h2.iter_mut().zip(&self.w2[i * n..(i + 1) * n]) {
+                *acc += i32::from(*w) * i32::from(h);
+            }
         }
+        h2.iter_mut().for_each(|h| *h = (*h >> net.s2.min(31)).max(0));
     }
 
     #[inline]
@@ -477,12 +495,12 @@ impl FieldNet {
         if let Some(net) = &self.narrow {
             let mut sums = net.b1.clone();
             net.first(&mut sums, table);
-            let (mut first, mut h1, mut h2) = (sums.clone(), vec![0; self.h1], vec![0; self.h2]);
+            let (mut first, mut h2) = (sums.clone(), vec![0; self.h2]);
             for &own in hands {
                 assert!(own.count_ones() as usize <= HELD, "a hand holds at most seven tiles");
                 first.copy_from_slice(&sums);
                 net.first(&mut first, held(own));
-                net.second(self, &first, &mut h1, &mut h2);
+                net.second(self, &first, &mut h2);
                 scores.clear();
                 scores.extend(legal(own).map(|t| (t as u8, net.score(self, canon[t] as usize, &h2))));
                 each(&scores);
@@ -511,6 +529,129 @@ impl FieldNet {
         });
         set
     }
+}
+
+/// A [`FieldNet`] under one contract, its first layer summed ahead: rows for seven tiles at a
+/// time in place of one row a tile. It plays what [`FieldNet::decide_each`] plays, for a caller
+/// that asks millions of times about one contract. It holds about two megabytes.
+pub struct FieldAt {
+    net: FieldNet,
+    rules: Rules,
+    canon: [u8; N],
+    bid: i32,
+    bidders: usize,
+    /// By side of the seat asked: the bias and every row that no play changes.
+    base: [Vec<i32>; 2],
+    /// By which block (hand, gone, void by relative seat), which seven tiles, and which of them.
+    sevens: Vec<i32>,
+    /// By points still needed, then by slack: the thermometers' rows below it.
+    need: Vec<i32>,
+    slack: Vec<i32>,
+}
+
+const SEVEN: usize = 1 << 7;
+
+/// How far a thermometer whose steps are two points apart has risen.
+fn risen(points: i32) -> usize {
+    (points / 2).clamp(0, STEPS as i32) as usize
+}
+
+impl FieldAt {
+    /// None when the net does not play the declaration, or its sums might not fit narrow integers.
+    pub fn new(net: FieldNet, rules: Rules, bid: i32, bidders: usize) -> Option<FieldAt> {
+        let canon = net.layout.canon(rules.decl)?;
+        let narrow = net.narrow.as_ref()?;
+        let sum = |rows: &[usize]| {
+            let mut sums = vec![0; net.h1];
+            narrow.first(&mut sums, rows.iter().copied());
+            sums
+        };
+        let base = std::array::from_fn(|side| {
+            let mut rows = vec![BID + (bid.clamp(30, 42) - 30) as usize];
+            for (&c, &k) in canon.iter().zip(&rules.count) {
+                match k {
+                    10 => rows.push(COUNT + c as usize),
+                    5 => rows.push(COUNT + N + c as usize),
+                    _ => {}
+                }
+            }
+            if side == bidders {
+                rows.push(SIDE);
+            }
+            if net.layout == Layout::V3 {
+                rows.push(KIND + Layout::kind(rules.decl));
+            }
+            let mut sums = narrow.b1.clone();
+            narrow.first(&mut sums, rows);
+            sums
+        });
+        let mut sevens = Vec::with_capacity(5 * 4 * SEVEN * net.h1);
+        for block in [HAND, GONE, VOID, VOID + N, VOID + 2 * N] {
+            for seven in 0..4 {
+                for some in 0..SEVEN as u32 {
+                    let rows: Vec<usize> = tiles(some).map(|t| block + canon[7 * seven + t] as usize).collect();
+                    sevens.extend(sum(&rows));
+                }
+            }
+        }
+        let steps = |block: usize| (0..=STEPS).flat_map(|n| sum(&(block..block + n).collect::<Vec<_>>())).collect();
+        let (need, slack) = (steps(NEED), steps(SLACK));
+        Some(FieldAt { net, rules, canon, bid, bidders, base, sevens, need, slack })
+    }
+
+    /// Adds the rows of block `block` for the tiles of `mask`.
+    #[inline]
+    fn add(&self, sums: &mut [i32], block: usize, mask: u32) {
+        for seven in 0..4 {
+            let some = (mask >> (7 * seven)) as usize % SEVEN;
+            if some != 0 {
+                add(sums, &self.sevens, (block * 4 + seven) * SEVEN + some);
+            }
+        }
+    }
+
+    /// [`FieldNet::decide_each`] under this contract.
+    pub fn decide_each(&self, seat: u8, hands: &[u32], rec: &Rec, out: &mut Vec<u8>) {
+        let narrow = self.net.narrow.as_ref().expect("built only on a narrow net");
+        let (seat, n) = (seat as usize, rec.n as usize);
+        let mut table = self.base[seat % 2].clone();
+        self.add(&mut table, 1, rec.played);
+        for rel in 1..4 {
+            self.add(&mut table, 1 + rel, rec.forbid[(seat + rel) % 4]);
+        }
+        add(&mut table, &self.need, risen(self.bid - rec.banked[self.bidders] as i32));
+        add(&mut table, &self.slack, risen(43 - self.bid - rec.banked[1 - self.bidders] as i32));
+        let trick = (0..n).map(|i| TRICK + ((i + 4 - n) % 4 - 1) * N + self.canon[rec.trick[i] as usize] as usize);
+        narrow.first(&mut table, trick.chain([OPEN + n]));
+        if n > 0 {
+            let ranks = &self.rules.rank[self.rules.led_suit[rec.trick[0] as usize] as usize];
+            let rank = |i: usize| ranks[rec.trick[i] as usize];
+            let best = (1..n).fold(0, |best, i| if rank(i) > rank(best) { i } else { best });
+            narrow.first(&mut table, [WINNING + (best + 4 - n) % 4 - 1]);
+        }
+        let (mut first, mut h2) = (table.clone(), vec![0; self.net.h2]);
+        for &own in hands {
+            assert!(own.count_ones() as usize <= HELD, "a hand holds at most seven tiles");
+            first.copy_from_slice(&table);
+            self.add(&mut first, 0, own);
+            narrow.second(&self.net, &first, &mut h2);
+            let mut best: Option<(usize, i64)> = None;
+            for t in tiles(self.rules.legal(own, rec.led())) {
+                let v = narrow.score(&self.net, self.canon[t] as usize, &h2);
+                if best.is_none_or(|(_, b)| v > b) {
+                    best = Some((t, v));
+                }
+            }
+            out.push(best.expect("a legal play exists").0 as u8);
+        }
+    }
+}
+
+/// Adds row `i` of `rows` to `sums`.
+#[inline]
+fn add(sums: &mut [i32], rows: &[i32], i: usize) {
+    let n = sums.len();
+    sums.iter_mut().zip(&rows[i * n..(i + 1) * n]).for_each(|(a, w)| *a += w);
 }
 
 #[cfg(test)]
@@ -605,7 +746,8 @@ mod tests {
         }
     }
 
-    /// The shipped net plays narrow, and at every seat of random play its scores are the wide net's.
+    /// The shipped net plays narrow, and at every seat of random play its scores are the wide net's,
+    /// and so is the tile it plays with its rows summed ahead.
     #[test]
     fn narrow_scores_are_the_wide_scores() {
         let net = FieldNet::from_bytes(include_bytes!("../../../zeb/net/margin_d250k_h128x64.fnet")).unwrap();
@@ -625,6 +767,7 @@ mod tests {
             (1..N).rev().for_each(|i| deck.swap(i, draw(i + 1)));
             let hands: [u32; 4] = std::array::from_fn(|s| deck[7 * s..7 * s + 7].iter().fold(0, |m, t| m | 1 << t));
             let (mut rec, bid, bt) = (Rec::opening(draw(4) as u8), 30 + draw(13) as i32, draw(2));
+            let at = FieldAt::new(net.clone(), Rules::new(rules.decl).unwrap(), bid, bt).unwrap();
             for _ in 0..N {
                 let (seat, own) = (rec.seat(), hands[rec.seat() as usize] & !rec.played);
                 let of = |net: &FieldNet| {
@@ -637,6 +780,10 @@ mod tests {
                 let full = net.scores(&net.features(&rules, seat, own, &rec, bid, bt));
                 let canon = net.layout.canon(rules.decl).unwrap();
                 assert!(scores.iter().all(|(t, v)| full[canon[*t as usize] as usize] == *v));
+                let (mut said, mut wide_said) = (Vec::new(), Vec::new());
+                at.decide_each(seat, &[own], &rec, &mut said);
+                wide.decide_each(&rules, seat, &[own], &rec, bid, bt, &mut wide_said);
+                assert_eq!(said, wide_said);
                 rec = rec.advance(scores[draw(scores.len())].0, &rules);
             }
         }
@@ -657,5 +804,43 @@ mod tests {
             bytes[b1..b1 + 8].copy_from_slice(&bias.to_le_bytes());
             assert!(FieldNet::from_bytes(&bytes).unwrap().narrow.is_none(), "bias {bias}");
         }
+    }
+}
+#[cfg(test)]
+mod probe {
+    use super::*;
+    #[test]
+    fn probe() {
+        let net = FieldNet::from_bytes(include_bytes!("../../../zeb/net/margin_d250k_h128x64.fnet")).unwrap();
+        let n = net.narrow.as_ref().unwrap();
+        let rules = Rules::new(4).unwrap();
+        let mut rec = Rec::opening(0);
+        for t in [0u8, 7, 14, 21, 3, 9, 11, 20, 1, 2, 5, 26, 8, 13, 16, 19, 23] { rec = rec.advance(t, &rules); }
+        let own = 1 << 4 | 1 << 17 | 1 << 25;
+        let r = 200_000u32;
+        let bb = std::hint::black_box::<u32>;
+        let t = std::time::Instant::now();
+        for _ in 0..r { std::hint::black_box(net.features(&rules, 1, bb(0), &rec, 30, 0)); }
+        println!("features {:?} rows {}", t.elapsed() / r, net.features(&rules, 1, 0, &rec, 30, 0).len());
+        let f = net.features(&rules, 1, own, &rec, 30, 0);
+        let mut s = n.b1.clone();
+        let t = std::time::Instant::now();
+        for _ in 0..r { s.copy_from_slice(&n.b1); n.first(&mut s, std::hint::black_box(&f).iter().copied()); std::hint::black_box(&s); }
+        println!("first {:?}", t.elapsed() / r);
+        let mut h2 = vec![0i32; 64];
+        let t = std::time::Instant::now();
+        for _ in 0..r { n.second(&net, std::hint::black_box(&s), &mut h2); std::hint::black_box(&h2); }
+        println!("second {:?} live {}", t.elapsed() / r, h2.iter().filter(|x| **x > 0).count());
+        let t = std::time::Instant::now();
+        for _ in 0..r { std::hint::black_box(n.score(&net, bb(3) as usize, std::hint::black_box(&h2))); }
+        println!("score {:?}", t.elapsed() / r);
+        let mut out = vec![];
+        let t = std::time::Instant::now();
+        for _ in 0..r { out.clear(); net.decide_each(&rules, 1, &[bb(own)], &rec, 30, 0, &mut out); std::hint::black_box(&out); }
+        println!("whole {:?}", t.elapsed() / r);
+        let at = FieldAt::new(net.clone(), Rules::new(rules.decl).unwrap(), 30, 0).unwrap();
+        let t = std::time::Instant::now();
+        for _ in 0..r { out.clear(); at.decide_each(1, &[bb(own)], &rec, &mut out); std::hint::black_box(&out); }
+        println!("whole at {:?}", t.elapsed() / r);
     }
 }
