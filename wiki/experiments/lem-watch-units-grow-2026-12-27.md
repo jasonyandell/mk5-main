@@ -41,6 +41,12 @@ legal moves, so there is nothing to generalize.
 **The shared theme of shuffled jobs.** A blind reader (`claude-opus-5-6`, no tools) sees 12 rows of old ground and 12 of new. New is the unit's own (40), the same new ground under another unit's old ground of the
 same layer and step (40), or more of the old (16). The two showings of a piece never share a call. Narrow nets only, named units first. It says what joins them, how natural that is (0 to 10), and how likely it is that both belong to one unit. It is told that some are shuffled.
 
+**Calibration, done before sealing on finished nets.** A unit's own rows on other deals place at a median of 0.91 to 0.99, and at the 10th percentile 0.73 or more. When 15, 30 and 50 in a hundred branches are swapped for another unit's, the unrelated share reads
+0.14 to 0.19, 0.29 to 0.33 and 0.46 to 0.52. Foreign rows mixed *inside* a unit are harder. Half of unrelated ground places above 0.5 by luck, so about 0.5 is the most that can be found. At 25 and 50 in a hundred we find 0.38 to 0.67. At 10 in a hundred
+we find 0.25 to 0.37 in layer 2 but only 0.05 to 0.12 in layer 1. **So a small foreign patch, a tenth of a layer-1 unit's new ground, would mostly be missed.**
+
+**Jobs through training.** The 11 narrow units whose revised name joins two or more jobs by OR are followed job by job (`jobs.py`). Descriptive, no prediction.
+
 ## Predictions, sealed before any place is computed
 
 Steps from 1,000 on (before that, the start is still being overwritten). Intervals resample units; nets resampled first are given beside them.
