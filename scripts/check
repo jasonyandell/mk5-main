@@ -78,6 +78,11 @@ def no_cuda():
         "forge is GPU-only and needs CUDA (no nvidia-smi); skipped, not a failure"
 
 
+def apple_silicon():
+    return None if sys.platform == "darwin" and os.uname().machine == "arm64" else \
+        "silas-metal needs a Metal device (Apple silicon); unavailable here, not a failure"
+
+
 def first(*checks):
     for c in checks:
         r = c() if callable(c) else c
@@ -115,6 +120,10 @@ SUITES = [
           what="Playwright, src/tests/e2e, on its own dev-server port"),
     Suite("silas", ("silas/",), [("silas", ["python3", "run-tests", "--locked"])], (),
           lambda: which("cargo"), what="cargo test --release, the test binaries run side by side (silas/run-tests)"),
+    Suite("silas-metal", ("silas-metal/", "silas/"),
+          [("silas-metal", ["cargo", "test", "--release", "--locked"])], (),
+          lambda: first(which("cargo"), apple_silicon),
+          what="cargo test --release: the Metal kernels against their CPU twins (epoch, M3 h8, trick-1 gather) (#248)"),
     Suite("scenario-core", ("scenario/core/", "silas/"),
           [("scenario/core", ["cargo", "test", "--locked"]),
            ("scenario/core", ["cargo", "test", "--locked", "--features", "silas"])], (),
@@ -307,12 +316,14 @@ def tally(text):
 def main():
     ap = argparse.ArgumentParser(description="Run every mk5-main test suite this machine can run.")
     ap.add_argument("suites", nargs="*", help="run only these suites")
+    ap.add_argument("--suite", action="append", default=[], help="select a suite (repeatable)")
     ap.add_argument("--fast", action="store_true", help="only suites touched by the diff against origin/main")
     ap.add_argument("--list", action="store_true", help="list the suites and stop")
     ap.add_argument("-j", "--jobs", type=int, default=4, help="suites run at once (default 4)")
     args = ap.parse_args()
 
     branch, head = guard()
+    args.suites.extend(args.suite)
     unknown = [s for s in args.suites if s not in BY_NAME]
     if unknown:
         die(f"no suite named {', '.join(unknown)}; suites: {', '.join(BY_NAME)}")
