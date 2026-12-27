@@ -545,6 +545,66 @@ impl Config {
     }
 }
 
+/// The seats' factors already computed at one decision, by (seat, hand now).
+/// A hand is a subset of the unseen pool, so for a pool of at most
+/// `Factors::DENSE` tiles it is packed to the pool's bits and indexes a table;
+/// a fiber is read up to a million worlds at a time, three factors each, and
+/// hashing them was a third of the reading. Larger pools keep the hash map.
+struct Factors {
+    bits: u32,
+    /// The packed bits of each 7-tile slice of a hand.
+    pack: [[u32; 128]; 4],
+    /// `f64::to_bits` + 1, so 0 is unset and an untouched page costs nothing.
+    dense: Vec<u64>,
+    sparse: Map<(u8, u32), f64>,
+}
+
+impl Factors {
+    const DENSE: u32 = 18;
+
+    fn new(pool: u32) -> Factors {
+        let bits = pool.count_ones();
+        let mut pack = [[0u32; 128]; 4];
+        let dense = if bits <= Self::DENSE {
+            let mut place = 0;
+            for t in (0..28).filter(|t| (pool >> t) & 1 == 1) {
+                for (m, packed) in pack[t / 7].iter_mut().enumerate() {
+                    *packed |= ((m as u32 >> (t % 7)) & 1) << place;
+                }
+                place += 1;
+            }
+            vec![0; 4 << bits]
+        } else {
+            Vec::new()
+        };
+        Factors { bits, pack, dense, sparse: Map::default() }
+    }
+
+    #[inline]
+    fn slot(&self, seat: u8, hand: u32) -> usize {
+        let packed = (0..4).fold(0, |x, i| x | self.pack[i][(hand >> (7 * i)) as usize & 127]);
+        (seat as usize) << self.bits | packed as usize
+    }
+
+    #[inline]
+    fn get(&self, seat: u8, hand: u32) -> Option<f64> {
+        if self.dense.is_empty() {
+            return self.sparse.get(&(seat, hand)).copied();
+        }
+        let x = self.dense[self.slot(seat, hand)];
+        (x != 0).then(|| f64::from_bits(x - 1))
+    }
+
+    fn set(&mut self, seat: u8, hand: u32, p: f64) {
+        if self.dense.is_empty() {
+            self.sparse.insert((seat, hand), p);
+        } else {
+            let slot = self.slot(seat, hand);
+            self.dense[slot] = p.to_bits() + 1;
+        }
+    }
+}
+
 /// One decision's shared state: the modeled-move cache and the node count.
 struct Ctx<'a> {
     cfg: &'a Config,
@@ -554,7 +614,7 @@ struct Ctx<'a> {
     bidder: u8,
     pi: Map<(u8, u8, u32, Rec), u8>,
     sets: Map<(u8, u32, Rec), u32>,
-    facs: Map<(u8, u32), f64>,
+    facs: Factors,
     nodes: u64,
     drawn: Drawn,
 }
@@ -1251,7 +1311,7 @@ impl<'a> Ctx<'a> {
     /// play order (0 at the first play outside a sharp set). Cached by (seat,
     /// hand now): within one decision the record is fixed.
     fn factor(&mut self, ev: &Evidence, seat: u8, now: u32, reading: Reading) -> f64 {
-        if let Some(&p) = self.facs.get(&(seat, now)) {
+        if let Some(p) = self.facs.get(seat, now) {
             return p;
         }
         let mut p = 1.0f64;
@@ -1269,7 +1329,7 @@ impl<'a> Ctx<'a> {
                 }
             }
         }
-        self.facs.insert((seat, now), p);
+        self.facs.set(seat, now, p);
         p
     }
 
@@ -1318,7 +1378,7 @@ fn live<'a>(cfg: &'a Config, d: &'a Decision, external: Option<&'a [f64]>) -> (C
         bidder: d.bidder,
         pi: Map::default(),
         sets: Map::default(),
-        facs: Map::default(),
+        facs: Factors::new(ALL_TILES & !d.rec.played & !d.own),
         nodes: 0,
         drawn: Drawn::default(),
     };
