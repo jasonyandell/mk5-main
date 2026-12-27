@@ -74,7 +74,7 @@ and 15 were not run at six. With four tiles left the slowest of the seven took 0
 ## What it does not do
 
 - **Trick 1.** Each list starts at 116,280 hands, and the join compares the two shortest
-  lists pair by pair. Deal 1 at the opening lead with a budget of 2,000 states had not come back after 90 s. The join needs a
+  lists pair by pair. Deal 1 at the opening lead with a budget of 2,000 states had not come back after 290 s. The join needs a
   better count first; after that the wall is the number of states.
 - **Policies that mix.** A list holds one play per hand. A mixture needs a weight on each hand; the join would then add
   products. Refused for now, not approximated.
