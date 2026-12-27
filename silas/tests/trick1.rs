@@ -150,3 +150,62 @@ fn the_ladder_contains_nests_and_collapses_onto_the_second_construction() {
     assert!(checked >= 20, "{checked}");
     assert!(open >= 5, "the bound must be open somewhere for the test to bite: {open}");
 }
+
+#[test]
+fn frontier_matches_solve_and_bounds_resident_leaves() {
+    let decls = ["NT", "P5", "P0", "DT", "P3", "P6"];
+    let mut rng = Rng(2026);
+    let (mut checked, mut multi_leaf, mut multi_leaf_par, mut budget_checked) = (0, 0, 0, false);
+    for i in 0..24 {
+        let laws = if i % 3 == 2 {
+            [SeatLaw::Highest, SeatLaw::Lowest, SeatLaw::Highest, SeatLaw::Lowest]
+        } else {
+            [SeatLaw::Lowest; 4]
+        };
+        let viewer = Seat::ALL[i % 4];
+        let n = [12, 13, 14, 16, 18][i % 5];
+        let Some(frame) = position(&mut rng, decls[i % decls.len()], laws, viewer, n) else { continue };
+        let root = if i % 2 == 0 { Root::Posterior } else { Root::FiberUniform };
+        let ladder = Ladder::new(&frame, laws, root).unwrap();
+        let left = frame.kernel().viewer_hand().len();
+        for k in 0..left {
+            let expected = ladder.solve(k, 2, u64::MAX).unwrap();
+            let frontier1 = ladder.solve_frontier(k, 1, u64::MAX).unwrap();
+            let frontier_par = ladder.solve_frontier(k, 3, u64::MAX).unwrap();
+            assert_eq!(frontier1.rung, expected, "i={i} k={k}: single-thread frontier matches solve");
+            assert_eq!(frontier_par.rung, expected, "i={i} k={k}: multi-thread frontier matches solve");
+            assert!(frontier1.peak_leaves <= 1, "i={i} k={k}: single-thread peak leaves {}", frontier1.peak_leaves);
+            assert!(frontier_par.peak_leaves <= 3, "i={i} k={k}: 3-thread peak leaves {}", frontier_par.peak_leaves);
+            if expected.leaves > 1 {
+                assert!(
+                    frontier1.peak_leaves < expected.leaves,
+                    "i={i} k={k}: peak {} not strictly smaller than total {}",
+                    frontier1.peak_leaves,
+                    expected.leaves
+                );
+                multi_leaf += 1;
+            }
+            if expected.leaves > 3 {
+                assert!(
+                    frontier_par.peak_leaves < expected.leaves,
+                    "i={i} k={k}: parallel peak {} not strictly smaller than total {}",
+                    frontier_par.peak_leaves,
+                    expected.leaves
+                );
+                multi_leaf_par += 1;
+            }
+            if !budget_checked && expected.work.total() > 1 {
+                assert!(
+                    ladder.solve_frontier(k, 2, expected.work.total() - 1).is_err(),
+                    "frontier refuses work past budget"
+                );
+                budget_checked = true;
+            }
+        }
+        checked += 1;
+    }
+    assert!(checked >= 20, "{checked}");
+    assert!(multi_leaf >= 20, "expected >= 20 multi-leaf horizons, got {multi_leaf}");
+    assert!(multi_leaf_par >= 20, "expected >= 20 parallel multi-leaf horizons, got {multi_leaf_par}");
+    assert!(budget_checked, "budget refusal must be checked");
+}

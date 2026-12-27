@@ -210,7 +210,7 @@ fn main() {
             None => (kmin..=kmax)
                 .map(|k| {
                     let t = Instant::now();
-                    (k, ladder.solve(k, threads, budget), t.elapsed().as_secs_f64())
+                    (k, ladder.solve_frontier(k, threads, budget).map(|f| f.rung), t.elapsed().as_secs_f64())
                 })
                 .collect(),
         };

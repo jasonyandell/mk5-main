@@ -281,6 +281,14 @@ pub struct Rung {
     pub work: Work,
 }
 
+/// A rung solved by the reduce-as-you-go frontier, together with its peak resident leaves.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FrontierRung {
+    pub rung: Rung,
+    /// Maximum number of horizon leaves held in memory at any point during reduction.
+    pub peak_leaves: usize,
+}
+
 impl Rung {
     /// The best lower count: the executable policy's value (its root tile is the argmax).
     pub fn bar(&self) -> u64 {
@@ -317,6 +325,8 @@ pub struct Ladder {
     game: Game,
     start: St,
     hidden_seats: [usize; HIDDEN_SEATS],
+    /// Maps each seat index `0..4` to its slot in `hidden_seats` (`u8::MAX` for the viewer).
+    seat_slot: [u8; 4],
     /// The hands of the first hidden slot, the shard unit; the rest are enumerated per shard.
     shards: Vec<u32>,
     pool: u32,
@@ -326,6 +336,65 @@ pub struct Ladder {
     played_by: [u32; 4],
     record: Vec<(usize, u8)>,
     root: Root,
+}
+
+/// Public state shared by every world reaching the same public history from the root.
+#[derive(Clone, Copy, Debug)]
+struct PubSt {
+    viewer_hand: u32,
+    /// Tiles played since `Ladder::start` (masked off each world's starting hidden hands).
+    played: u32,
+    trick: [u8; 4],
+    n: u8,
+    leader: u8,
+    banked: [u8; 2],
+}
+
+impl PubSt {
+    #[inline]
+    fn actor(&self) -> usize {
+        (self.leader as usize + self.n as usize) % 4
+    }
+
+    #[inline]
+    fn lead(&self) -> Option<u8> {
+        if self.n == 0 { None } else { Some(self.trick[0]) }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+struct NodeVal {
+    lo: u64,
+    up: u64,
+    mass: u64,
+    leaves: usize,
+}
+
+/// Tracks simultaneously resident leaves across worker threads during frontier reduction.
+struct LeafTracker {
+    resident: AtomicUsize,
+    peak: AtomicUsize,
+}
+
+impl LeafTracker {
+    fn new() -> Self {
+        Self { resident: AtomicUsize::new(0), peak: AtomicUsize::new(0) }
+    }
+
+    #[inline]
+    fn enter(&self) {
+        let now = self.resident.fetch_add(1, Ordering::Relaxed) + 1;
+        self.peak.fetch_max(now, Ordering::Relaxed);
+    }
+
+    #[inline]
+    fn exit(&self) {
+        self.resident.fetch_sub(1, Ordering::Relaxed);
+    }
+
+    fn peak(&self) -> usize {
+        self.peak.load(Ordering::Relaxed)
+    }
 }
 
 /// Every `k`-subset of the bits of `set`, ascending.
@@ -395,13 +464,19 @@ impl Ladder {
             total: physics.total_points() as u8,
         };
         let hidden = kernel.hidden();
+        let hidden_seats: [usize; HIDDEN_SEATS] = core::array::from_fn(|i| hidden[i].seat.index());
+        let mut seat_slot = [u8::MAX; 4];
+        for (i, &s) in hidden_seats.iter().enumerate() {
+            seat_slot[s] = i as u8;
+        }
         let pool = kernel.pool().bits();
         let allowed: [u32; HIDDEN_SEATS] = core::array::from_fn(|i| kernel.allowed(physics, i).bits());
         let capacity = core::array::from_fn(|i| hidden[i].capacity);
         Ok(Ladder {
             game,
             start,
-            hidden_seats: core::array::from_fn(|i| hidden[i].seat.index()),
+            hidden_seats,
+            seat_slot,
             shards: subsets(allowed[0], capacity[0]),
             pool,
             capacity,
@@ -594,6 +669,411 @@ impl Ladder {
     /// The rung at horizon `k` in one run.
     pub fn solve(&self, k: usize, threads: usize, budget: u64) -> Result<Rung> {
         self.rung([self.gather(k, self.menu(), 0, self.shards.len(), threads)], budget)
+    }
+
+    /// The rung at horizon `k` via a reduce-as-you-go frontier: walks the public-history
+    /// tree depth-first, partitioning worlds in place at each other seat's deterministic
+    /// reply and reducing each horizon leaf as soon as its worlds finish, instead of
+    /// materializing the full `HashMap<Path, Leaf>`. Produces the exact same [`Rung`]
+    /// (actions, mass, leaves, and work) as [`Ladder::solve`], while holding at most
+    /// `O(threads)` horizon leaves in memory at once.
+    pub fn solve_frontier(&self, k: usize, threads: usize, budget: u64) -> Result<FrontierRung> {
+        let threads = threads.max(1);
+        let mut worlds = self.collect_worlds(threads);
+        if worlds.is_empty() {
+            let menu: Vec<Domino> = Domino::ALL.into_iter().filter(|d| self.menu() >> d.index() & 1 == 1).collect();
+            return Err(error(format!("the gathers hold root tiles [], not the menu {menu:?} once each")));
+        }
+        let mass = worlds.len() as u64;
+        let start_pub = PubSt {
+            viewer_hand: self.start.hands[self.game.viewer],
+            played: 0,
+            trick: self.start.trick,
+            n: self.start.n,
+            leader: self.start.leader,
+            banked: self.start.banked,
+        };
+        let tracker = LeafTracker::new();
+        let mut actions = Vec::new();
+        let mut leaves = 0usize;
+        let mut work = Work::default();
+        let mut legal = self.menu();
+        while legal != 0 {
+            let tile = legal.trailing_zeros() as u8;
+            legal &= legal - 1;
+            let mut next = start_pub;
+            self.play_pub(&mut next, tile);
+            work.tree += mass;
+            let val = self.eval_root_action(next, k, &mut worlds, threads, &mut work, &tracker);
+            assert_eq!(val.mass, mass, "every root action carries the root's whole mass");
+            actions.push((Domino::from_index(tile as usize).expect("a tile"), val.lo, val.up));
+            leaves += val.leaves;
+        }
+        if work.total() > budget {
+            return Err(error(format!("refused: horizon {k} took {} plays, past {budget}", work.total())));
+        }
+        Ok(FrontierRung { rung: Rung { k, actions, mass, leaves, work }, peak_leaves: tracker.peak() })
+    }
+
+    /// Enumerates all consistent worlds across every shard as compact `(h0, h1)` pairs
+    /// (`h2 = pool & !(h0 | h1)`), 8 bytes per world.
+    fn collect_worlds(&self, threads: usize) -> Vec<[u32; 2]> {
+        let next = AtomicUsize::new(0);
+        let total = self.shards.len();
+        let chunks: Mutex<Vec<Vec<[u32; 2]>>> = Mutex::new(Vec::new());
+        std::thread::scope(|scope| {
+            for _ in 0..threads {
+                scope.spawn(|| {
+                    let mut local = Vec::new();
+                    loop {
+                        let i = next.fetch_add(1, Ordering::Relaxed);
+                        if i >= total {
+                            break;
+                        }
+                        self.worlds(i, |hands| {
+                            local.push([hands[self.hidden_seats[0]], hands[self.hidden_seats[1]]]);
+                        });
+                    }
+                    if !local.is_empty() {
+                        chunks.lock().expect("world chunks unpoisoned").push(local);
+                    }
+                });
+            }
+        });
+        let chunks = chunks.into_inner().expect("world chunks unpoisoned");
+        let n: usize = chunks.iter().map(Vec::len).sum();
+        let mut out = Vec::with_capacity(n);
+        for c in chunks {
+            out.extend_from_slice(&c);
+        }
+        out
+    }
+
+    #[inline]
+    fn decided_banked(&self, banked: [u8; 2]) -> Option<bool> {
+        let mine = self.game.viewer % 2 == self.game.declaring;
+        if banked[self.game.declaring] >= self.game.threshold {
+            Some(mine)
+        } else if banked[1 - self.game.declaring] > self.game.total - self.game.threshold {
+            Some(!mine)
+        } else {
+            None
+        }
+    }
+
+    #[inline]
+    fn play_pub(&self, st: &mut PubSt, tile: u8) {
+        let seat = st.actor();
+        st.played |= 1u32 << tile;
+        if seat == self.game.viewer {
+            st.viewer_hand &= !(1u32 << tile);
+        }
+        st.trick[st.n as usize] = tile;
+        st.n += 1;
+        if st.n == 4 {
+            let w = self.game.rules.winner(st.trick);
+            let winner = (st.leader as usize + w) % 4;
+            st.banked[winner % 2] += self.game.rules.points(st.trick);
+            st.leader = winner as u8;
+            st.n = 0;
+        }
+    }
+
+    #[inline]
+    fn hidden_hand(&self, w: [u32; 2], slot: u8, played: u32) -> u32 {
+        let h = match slot {
+            0 => w[0],
+            1 => w[1],
+            _ => self.pool & !(w[0] | w[1]),
+        };
+        h & !played
+    }
+
+    #[inline]
+    fn world_st(&self, st: &PubSt, w: [u32; 2]) -> St {
+        let mut hands = [0u32; 4];
+        hands[self.game.viewer] = st.viewer_hand;
+        hands[self.hidden_seats[0]] = w[0] & !st.played;
+        hands[self.hidden_seats[1]] = w[1] & !st.played;
+        hands[self.hidden_seats[2]] = (self.pool & !(w[0] | w[1])) & !st.played;
+        St { hands, trick: st.trick, n: st.n, leader: st.leader, banked: st.banked }
+    }
+
+    /// In-place American flag partition of `worlds` by the tile played by `slot`'s seat.
+    /// Permutes `worlds` in place with O(1) stack space; returns per-tile counts in
+    /// ascending tile order.
+    fn partition_by_play(
+        &self,
+        worlds: &mut [[u32; 2]],
+        slot: u8,
+        played: u32,
+        law: SeatLaw,
+        lead: Option<u8>,
+    ) -> [usize; Domino::COUNT] {
+        let tile_of = |w: [u32; 2]| -> usize {
+            let hand = self.hidden_hand(w, slot, played);
+            law_play(law, self.game.rules.legal(hand, lead)) as usize
+        };
+        let mut counts = [0usize; Domino::COUNT];
+        for &w in worlds.iter() {
+            counts[tile_of(w)] += 1;
+        }
+        if counts.contains(&worlds.len()) {
+            return counts;
+        }
+        let mut starts = [0usize; Domino::COUNT];
+        let mut ends = [0usize; Domino::COUNT];
+        let mut off = 0usize;
+        for t in 0..Domino::COUNT {
+            starts[t] = off;
+            off += counts[t];
+            ends[t] = off;
+        }
+        let mut next = starts;
+        for b in 0..Domino::COUNT {
+            while next[b] < ends[b] {
+                let i = next[b];
+                let t = tile_of(worlds[i]);
+                if t == b {
+                    next[b] += 1;
+                } else {
+                    let dest = next[t];
+                    next[t] += 1;
+                    worlds.swap(i, dest);
+                }
+            }
+        }
+        counts
+    }
+
+    /// Evaluates one root action's subtree, parallelizing across disjoint other-seat
+    /// partitions (or leaf chunks when the viewer immediately acts again at `k == 0`)
+    /// without copying the world array.
+    fn eval_root_action(
+        &self,
+        st: PubSt,
+        k: usize,
+        worlds: &mut [[u32; 2]],
+        threads: usize,
+        work: &mut Work,
+        tracker: &LeafTracker,
+    ) -> NodeVal {
+        if threads <= 1 || worlds.len() < 64 {
+            return self.eval_advance(st, 1, k, worlds, work, tracker);
+        }
+        if self.decided_banked(st.banked).is_some() {
+            return self.eval_viewer(st, 1, k, worlds, work, tracker);
+        }
+        if st.actor() == self.game.viewer {
+            if 1 > k {
+                return self.eval_leaf_par(st, worlds, threads, work, tracker);
+            }
+            return self.eval_viewer(st, 1, k, worlds, work, tracker);
+        }
+        // Partition the first other-seat ply (and one more ply for large buckets if needed
+        // to feed all threads) into disjoint `&mut` sub-slices.
+        let mut tasks: Vec<(PubSt, &mut [[u32; 2]])> = Vec::new();
+        self.push_partition_tasks(st, worlds, work, &mut tasks);
+        if tasks.len() < threads * 4 {
+            let mut expanded = Vec::with_capacity(tasks.len() * 4);
+            for (tst, sub) in tasks {
+                if sub.len() >= 64 && self.decided_banked(tst.banked).is_none() && tst.actor() != self.game.viewer {
+                    self.push_partition_tasks(tst, sub, work, &mut expanded);
+                } else {
+                    expanded.push((tst, sub));
+                }
+            }
+            tasks = expanded;
+        }
+        let workers = threads.min(tasks.len()).max(1);
+        let queue = Mutex::new(tasks);
+        let merged = Mutex::new((NodeVal::default(), Work::default()));
+        std::thread::scope(|scope| {
+            for _ in 0..workers {
+                scope.spawn(|| {
+                    let (mut local_val, mut local_work) = (NodeVal::default(), Work::default());
+                    loop {
+                        let task = queue.lock().expect("task queue unpoisoned").pop();
+                        let Some((tst, sub)) = task else { break };
+                        let v = self.eval_advance(tst, 1, k, sub, &mut local_work, tracker);
+                        local_val.lo += v.lo;
+                        local_val.up += v.up;
+                        local_val.mass += v.mass;
+                        local_val.leaves += v.leaves;
+                    }
+                    let mut m = merged.lock().expect("frontier merge unpoisoned");
+                    m.0.lo += local_val.lo;
+                    m.0.up += local_val.up;
+                    m.0.mass += local_val.mass;
+                    m.0.leaves += local_val.leaves;
+                    m.1.add(&local_work);
+                });
+            }
+        });
+        let (val, w) = merged.into_inner().expect("frontier merge unpoisoned");
+        work.add(&w);
+        val
+    }
+
+    fn push_partition_tasks<'a>(
+        &self,
+        st: PubSt,
+        worlds: &'a mut [[u32; 2]],
+        work: &mut Work,
+        out: &mut Vec<(PubSt, &'a mut [[u32; 2]])>,
+    ) {
+        let seat = st.actor();
+        let law = self.game.laws[seat];
+        let lead = st.lead();
+        let slot = self.seat_slot[seat];
+        work.tree += worlds.len() as u64;
+        let counts = self.partition_by_play(worlds, slot, st.played, law, lead);
+        let mut rest = worlds;
+        for (t, &c) in counts.iter().enumerate() {
+            if c == 0 {
+                continue;
+            }
+            let (sub, tail) = rest.split_at_mut(c);
+            rest = tail;
+            let mut next = st;
+            self.play_pub(&mut next, t as u8);
+            out.push((next, sub));
+        }
+    }
+
+    /// Evaluates a single horizon leaf across `threads` without copying `worlds`.
+    fn eval_leaf_par(
+        &self,
+        st: PubSt,
+        worlds: &[[u32; 2]],
+        threads: usize,
+        work: &mut Work,
+        tracker: &LeafTracker,
+    ) -> NodeVal {
+        tracker.enter();
+        let chunk_len = worlds.len().div_ceil(threads).max(1);
+        let merged = Mutex::new(([0u64; NT], 0u64, Work::default()));
+        let merged_ref = &merged;
+        std::thread::scope(|scope| {
+            for chunk in worlds.chunks(chunk_len) {
+                scope.spawn(move || {
+                    let (mut tails, mut god_sum, mut local_work) = ([0u64; NT], 0u64, Work::default());
+                    for &w in chunk {
+                        let wst = self.world_st(&st, w);
+                        for (i, &law) in TAILS.iter().enumerate() {
+                            tails[i] += self.game.tail(wst, law, &mut local_work.tails) as u64;
+                        }
+                        god_sum += god(&self.game, wst, &mut local_work.god) as u64;
+                    }
+                    let mut m = merged_ref.lock().expect("leaf merge unpoisoned");
+                    for (dst, src) in m.0.iter_mut().zip(tails) {
+                        *dst += src;
+                    }
+                    m.1 += god_sum;
+                    m.2.add(&local_work);
+                });
+            }
+        });
+        let (tails, god_sum, w) = merged.into_inner().expect("leaf merge unpoisoned");
+        work.add(&w);
+        let lo = *tails.iter().max().expect("a tail");
+        tracker.exit();
+        NodeVal { lo, up: god_sum, mass: worlds.len() as u64, leaves: 1 }
+    }
+
+    /// Advances other seats' deterministic plays, partitioning `worlds` in place at each
+    /// reply and summing the reduced subtrees as each branch closes.
+    fn eval_advance(
+        &self,
+        mut st: PubSt,
+        depth: usize,
+        k: usize,
+        worlds: &mut [[u32; 2]],
+        work: &mut Work,
+        tracker: &LeafTracker,
+    ) -> NodeVal {
+        loop {
+            if self.decided_banked(st.banked).is_some() || st.actor() == self.game.viewer {
+                return self.eval_viewer(st, depth, k, worlds, work, tracker);
+            }
+            let seat = st.actor();
+            let law = self.game.laws[seat];
+            let lead = st.lead();
+            let slot = self.seat_slot[seat];
+            work.tree += worlds.len() as u64;
+            let counts = self.partition_by_play(worlds, slot, st.played, law, lead);
+            // Fast path: every world played the same tile, so advance without recursing.
+            if let Some((t, _)) = counts.iter().enumerate().find(|&(_, &c)| c == worlds.len()) {
+                self.play_pub(&mut st, t as u8);
+                continue;
+            }
+            let mut acc = NodeVal::default();
+            let mut rest = worlds;
+            for (t, &c) in counts.iter().enumerate() {
+                if c == 0 {
+                    continue;
+                }
+                let (sub, tail) = rest.split_at_mut(c);
+                rest = tail;
+                let mut next = st;
+                self.play_pub(&mut next, t as u8);
+                let child = self.eval_advance(next, depth, k, sub, work, tracker);
+                acc.lo += child.lo;
+                acc.up += child.up;
+                acc.mass += child.mass;
+                acc.leaves += child.leaves;
+            }
+            return acc;
+        }
+    }
+
+    /// Evaluates a viewer node (or decided/horizon leaf) over `worlds` sharing `st`.
+    fn eval_viewer(
+        &self,
+        st: PubSt,
+        depth: usize,
+        k: usize,
+        worlds: &mut [[u32; 2]],
+        work: &mut Work,
+        tracker: &LeafTracker,
+    ) -> NodeVal {
+        let mass = worlds.len() as u64;
+        if let Some(v) = self.decided_banked(st.banked).filter(|_| depth > 0) {
+            tracker.enter();
+            let val = if v { mass } else { 0 };
+            tracker.exit();
+            return NodeVal { lo: val, up: val, mass, leaves: 1 };
+        }
+        if depth > k {
+            tracker.enter();
+            let mut tails = [0u64; NT];
+            let mut god_sum = 0u64;
+            for &w in worlds.iter() {
+                let wst = self.world_st(&st, w);
+                for (i, &law) in TAILS.iter().enumerate() {
+                    tails[i] += self.game.tail(wst, law, &mut work.tails) as u64;
+                }
+                god_sum += god(&self.game, wst, &mut work.god) as u64;
+            }
+            let lo = *tails.iter().max().expect("a tail");
+            tracker.exit();
+            return NodeVal { lo, up: god_sum, mass, leaves: 1 };
+        }
+        let mut legal = self.game.rules.legal(st.viewer_hand, st.lead());
+        let (mut lo, mut up, mut leaves) = (0u64, 0u64, 0usize);
+        while legal != 0 {
+            let tile = legal.trailing_zeros() as u8;
+            legal &= legal - 1;
+            let mut next = st;
+            self.play_pub(&mut next, tile);
+            work.tree += mass;
+            let child = self.eval_advance(next, depth + 1, k, worlds, work, tracker);
+            debug_assert_eq!(child.mass, mass, "a viewer's play keeps the mass");
+            lo = lo.max(child.lo);
+            up = up.max(child.up);
+            leaves += child.leaves;
+        }
+        NodeVal { lo, up, mass, leaves }
     }
 
     /// Bellman over the sorted leaves sharing a prefix of length `at`, the public state
