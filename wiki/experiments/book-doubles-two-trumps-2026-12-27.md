@@ -3,12 +3,22 @@ title: Doubles or two trumps, on hands that fit both (2026-12-27)
 kind: experiment
 first_seen: 2026-12-27
 last_updated: 2026-12-27
-status: registered
+status: complete
 ---
 
 ## Summary
 
-Registered, not yet played.
+**On hands our menu prices at exactly 30 in doubles and that also fit the book's two trumps, the two trumps make more of their contracts:** 0.913
+against 0.866. Doubles − two trumps is −0.047 [−0.061, −0.033] (4,000 deals, the book's rules in every seat). That was the primary, and it sides
+with what the book says of Hand 26.
+
+- **Under 30, Hand 26's own group:** −0.060 [−0.079, −0.042]. Our menu calls two trumps there, and the table agrees.
+- **Over 30:** +0.070 [+0.050, +0.088]. Doubles are the better call, as our menu has it.
+- **So the book's count sorts these hands well.** The one mistake is at 30, where the menu calls doubles and never weighs the two trumps.
+- **Field-v3 setters:** −0.179 [−0.220, −0.138] under 30, −0.009 [−0.043, +0.025] at 30 (cannot tell), +0.040 [−0.015, +0.092] over 30 (cannot tell).
+- **Whole table, new rival:** doubles − pip +0.160 [+0.146, +0.174]. Against a suit of three it is level again, +0.006 [−0.014, +0.026].
+
+Data: `~/code/shared/dc397a6265b3b833329d7544/book-doubles-two-trumps-2026-12-27.tar.gz`; Hugging Face waits on a login.
 
 ## The question
 
@@ -45,6 +55,44 @@ are a call our menu would not make; that arm is there because the book names tha
 bids and we weigh one contract at one bid, so the size of the bid each hand supports is not measured, nor are the match score or the partner help
 the book adds to a doubles bid (pp. 79, 81). `menu_choice` charges doubles for a missing 6-6 or 5-5; its two-trump price leaves out the setter
 with three trumps (p. 93), but the play meets him. Violated as ever: A1 and A2 ([[book-assumptions]]).
+
+## Results (all 98 batches; none dropped)
+
+Share of contracts made, 95% bootstrap over deals.
+
+| group, setters | doubles | pip rival | **doubles − rival** | lowest tiles, doubles | lowest tiles, rival | deals |
+|---|---|---|---|---|---|---|
+| **at 30, book (primary)** | 0.866 | 0.913 | **−0.047 [−0.061, −0.033]** | 0.840 | 0.473 | 4,000 |
+| at 30, field-v3 | 0.809 | 0.818 | −0.009 [−0.043, +0.025] | 0.771 | 0.301 | 1,000 |
+| under 30, book | 0.725 | 0.785 | −0.060 [−0.079, −0.042] | 0.599 | 0.464 | 4,000 |
+| under 30, field-v3 | 0.546 | 0.725 | −0.179 [−0.220, −0.138] | 0.411 | 0.286 | 1,000 |
+| over 30, book | 0.910 | 0.841 | +0.070 [+0.050, +0.088] | 0.800 | 0.488 | 2,000 |
+| over 30, field-v3 | 0.802 | 0.762 | +0.040 [−0.015, +0.092] | 0.708 | 0.275 | 400 |
+| whole table, book | 0.842 | 0.683 | +0.160 [+0.146, +0.174] | 0.664 | 0.444 | 6,000 |
+| whole table, field-v3 | 0.737 | 0.560 | +0.177 [+0.138, +0.215] | 0.532 | 0.314 | 1,000 |
+
+The whole table against the book's setters, by the rival:
+
+| rival | doubles − rival | deals |
+|---|---|---|
+| two trumps, doubles priced at 30 | −0.069 [−0.194, +0.042] | 72 |
+| two trumps, doubles priced over 30 | +0.066 [+0.029, +0.104] | 579 |
+| a suit of three or more | +0.006 [−0.014, +0.026] | 1,901 |
+| neither | +0.265 [+0.245, +0.284] | 3,448 |
+
+At 30, by doubles held, book setters: five −0.073 [−0.089, −0.058] (3,273; 35 hands), four +0.070 [+0.041, +0.100] (727; 5 hands). Against field-v3:
+five −0.076 [−0.112, −0.041], four +0.280 [+0.201, +0.365]. This split was named for all groups, with no threshold; that it matters is seen
+after the fact. The remaining splits are in the archive's `two-trumps.json`.
+
+## Reading it, under [[book-authority]]
+
+- **The two-trump call pays through its play.** Lowest tiles make under half of these contracts in two trumps and most of them in doubles. The
+  book's line is worth +0.439 [+0.422, +0.456] over lowest tiles at 30 in two trumps, and +0.026 [+0.018, +0.035] in doubles.
+- **The likely repair:** at a doubles price of 30, call the two trumps with five doubles. The four-double hands are only five, and lean the
+  other way. The repair wants fresh seeds, since the split suggested it.
+- **It is a small corner.** 72 of 6,000 doubles contracts were hands of this kind.
+- **Most of the whole-table edge is hands with neither.** With no suit of three and no two-trump line, the rival is a suit nobody would choose.
+- The gate page's +0.190 came from other deals, before the two-trump call and its play, so its distance from +0.160 has no paired interval.
 
 ## Links
 

@@ -60,7 +60,7 @@ trick (p. 80 fears 5 to 10). Three stand as our reading, not the book's words:
 - Doubles need a hand that makes 30 with no partner help. The book would go further, to 35 on Hand 24, with it.
 
 The menu this study played had no two-trump call and passed Hand 26, where the book bids 35 on two fours. The call and its line were
-added later the same day; nothing on this page was replayed with them.
+added later the same day; the replay with them is [[book-doubles-two-trumps-2026-12-27]].
 
 ## Registration (committed before any registered deal)
 
