@@ -6,6 +6,8 @@ last_updated: 2026-12-27
 status: complete
 ---
 
+> **Later the same day:** with a reader that revises its names, the width gap W1 shrinks to +0.043 [−0.041, +0.126]. Read it as open ([[lem-names-loop-2026-12-27]]).
+
 Jason's inbox point 2 (2026-12-25), with the ruler of [[lem-names-that-can-lose-2026-12-27]].
 
 ## The question
