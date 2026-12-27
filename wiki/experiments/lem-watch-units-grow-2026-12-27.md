@@ -144,7 +144,7 @@ partner's, withhold it if it is the opponents'". A shared theme written by a rea
 - These nets are small and see one position, with uniform beliefs and no history. What we learned from this model, not all of 42, yet.
 - Seen before sealing: the October origin counts (sprout 217 of 280 wide, 10 of 27 narrow) and the units' final names. No place and no new checkpoint has been read.
 
-**Evidence.** Checkpoints, scripts, the sealed page, readers' answers and grades are in `scratch/lem/growth-2026-12-27/`. The Hub upload (`lem/growth-2026-12-27/`) is waiting on a login.
+**Evidence.** Checkpoints, scripts, the sealed page, readers' answers and grades are in the team store as `lem-growth-2026-12-27.tar.gz` (sha256 9733d3fbf844fd8a…). The Hub upload (`lem/growth-2026-12-27/`) is waiting on a login.
 
 ## Next
 
