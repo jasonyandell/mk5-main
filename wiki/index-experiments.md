@@ -6,6 +6,7 @@ Grouped by workstream. Route via the family trail first; this is the fallback ca
 ## Tournament
 
 - [[experiments/decisions-per-hand-2026-12-27|decisions-per-hand-2026-12-27]] — testing the <3 real decisions per player per hand hypothesis on pour40 and a 20-chunk sample (10,000 deals) of pour-a: 1.22 (pip) and 1.08 (dtnt) >2*SE decisions/player/hand (85.6% and 89.8% of seat-hands <3), 0.77/0.80 at gap>0.05 (complete)
+- [[experiments/count-flow-zeb-drop-2026-12-27|count-flow-zeb-drop-2026-12-27]] — count-flow zone census under Zeb/Walt play across the 22 Count Terrain hands (44 hand-trumps, 512 worlds, seed 0): count-flow droppable (`locked + dead`: 34.0% at trick 5, 53.8% at trick 6) is a subset of `scenario_core`'s existing exact-points `settled()` cutoff (45.7% at trick 5, 74.8% at trick 6), saving 29.5% of root / 33.0% of mid-hand planner nodes with zero `pmake` change (complete)
 
 - [[experiments/demon-drop30-2026-11-17|demon-drop30-2026-11-17]] — 80 weighted draws beat the 100-world Demon at fixed bid 30, using 79.3% of the instructions (complete).
 
