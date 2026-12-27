@@ -196,7 +196,7 @@ pub struct FieldNet {
     narrow: Option<Narrow>,
 }
 
-/// The same net in narrow integers, about ten times the speed. It exists only when no decision
+/// The same net in narrow integers, several times the speed. It exists only when no decision
 /// can carry a sum out of its width, bounded over every row [`FieldNet::features`] can make
 /// ([`Narrow::of`]), so it gives the wide net's scores exactly.
 #[derive(Clone)]
@@ -804,43 +804,5 @@ mod tests {
             bytes[b1..b1 + 8].copy_from_slice(&bias.to_le_bytes());
             assert!(FieldNet::from_bytes(&bytes).unwrap().narrow.is_none(), "bias {bias}");
         }
-    }
-}
-#[cfg(test)]
-mod probe {
-    use super::*;
-    #[test]
-    fn probe() {
-        let net = FieldNet::from_bytes(include_bytes!("../../../zeb/net/margin_d250k_h128x64.fnet")).unwrap();
-        let n = net.narrow.as_ref().unwrap();
-        let rules = Rules::new(4).unwrap();
-        let mut rec = Rec::opening(0);
-        for t in [0u8, 7, 14, 21, 3, 9, 11, 20, 1, 2, 5, 26, 8, 13, 16, 19, 23] { rec = rec.advance(t, &rules); }
-        let own = 1 << 4 | 1 << 17 | 1 << 25;
-        let r = 200_000u32;
-        let bb = std::hint::black_box::<u32>;
-        let t = std::time::Instant::now();
-        for _ in 0..r { std::hint::black_box(net.features(&rules, 1, bb(0), &rec, 30, 0)); }
-        println!("features {:?} rows {}", t.elapsed() / r, net.features(&rules, 1, 0, &rec, 30, 0).len());
-        let f = net.features(&rules, 1, own, &rec, 30, 0);
-        let mut s = n.b1.clone();
-        let t = std::time::Instant::now();
-        for _ in 0..r { s.copy_from_slice(&n.b1); n.first(&mut s, std::hint::black_box(&f).iter().copied()); std::hint::black_box(&s); }
-        println!("first {:?}", t.elapsed() / r);
-        let mut h2 = vec![0i32; 64];
-        let t = std::time::Instant::now();
-        for _ in 0..r { n.second(&net, std::hint::black_box(&s), &mut h2); std::hint::black_box(&h2); }
-        println!("second {:?} live {}", t.elapsed() / r, h2.iter().filter(|x| **x > 0).count());
-        let t = std::time::Instant::now();
-        for _ in 0..r { std::hint::black_box(n.score(&net, bb(3) as usize, std::hint::black_box(&h2))); }
-        println!("score {:?}", t.elapsed() / r);
-        let mut out = vec![];
-        let t = std::time::Instant::now();
-        for _ in 0..r { out.clear(); net.decide_each(&rules, 1, &[bb(own)], &rec, 30, 0, &mut out); std::hint::black_box(&out); }
-        println!("whole {:?}", t.elapsed() / r);
-        let at = FieldAt::new(net.clone(), Rules::new(rules.decl).unwrap(), 30, 0).unwrap();
-        let t = std::time::Instant::now();
-        for _ in 0..r { out.clear(); at.decide_each(1, &[bb(own)], &rec, &mut out); std::hint::black_box(&out); }
-        println!("whole at {:?}", t.elapsed() / r);
     }
 }
