@@ -10,9 +10,12 @@
 //! ```
 //!
 //! `DIR` holds a pour's `hands.npy` and `decl.npy`; `--tiles` is how many S0 still holds.
-//! `--lead 6-5` solves that tile alone, and `--share 3/40` the fourth of its forty shares: the wins and
-//! the masses of all forty add up to the lead's.
+//!
+//! `--lead 6-5 --shares 40 --out FILE --seconds 240` solves that tile alone, in forty shares whose wins and
+//! masses add up to the lead's. Each share is a line of FILE as soon as it is done. A run takes the shares
+//! FILE does not have yet, the last first with `--from-end`, and starts none after `--seconds`.
 
+use std::io::Write;
 use std::time::Instant;
 
 use scenario_core::field::FieldNet;
@@ -33,6 +36,38 @@ fn npy(path: &str) -> Vec<u8> {
 
 fn arg<'a>(args: &'a [String], name: &str, default: &'a str) -> &'a str {
     args.iter().position(|a| a == name).map_or(default, |i| args[i + 1].as_str())
+}
+
+/// Solves the shares of one lead that `--out` lacks, a line each: share, wins, mass, states, seconds.
+fn shares(args: &[String], solver: &Solver, lead: Domino, (threads, room, budget): (usize, usize, u64), head: &str) {
+    let t = Instant::now();
+    let n: usize = arg(args, "--shares", "1").parse().unwrap();
+    let seconds: u64 = arg(args, "--seconds", "240").parse().unwrap();
+    let out = arg(args, "--out", "shares.txt");
+    let has = |k: usize| {
+        let done = std::fs::read_to_string(out).unwrap_or_default();
+        done.lines().any(|l| l.split(' ').next() == Some(&k.to_string()))
+    };
+    let opened = solver.open_lead(lead).unwrap();
+    println!("{head} | lead {lead} opened in {:.1?}", t.elapsed());
+    let mut order: Vec<usize> = (0..n).collect();
+    if args.iter().any(|a| a == "--from-end") {
+        order.reverse();
+    }
+    for k in order {
+        if t.elapsed().as_secs() >= seconds {
+            break;
+        }
+        if has(k) {
+            continue;
+        }
+        let at = Instant::now();
+        let x = solver.solve_share(&opened, (k, n), threads, room, budget).unwrap();
+        let line = format!("{k} {} {} {} {:.1}\n", x.actions[0].1, x.mass, x.cost.nodes, at.elapsed().as_secs_f64());
+        let mut file = std::fs::OpenOptions::new().create(true).append(true).open(out).unwrap();
+        file.write_all(line.as_bytes()).unwrap();
+        print!("{line}");
+    }
 }
 
 fn main() {
@@ -74,21 +109,18 @@ fn main() {
             frame.count_worlds(),
             solver.hands(),
         );
-        let share: Vec<usize> = arg(&args, "--share", "0/1").split('/').map(|n| n.parse().unwrap()).collect();
-        let solved = match arg(&args, "--lead", "") {
-            "" => solver.solve(threads, room, budget),
-            lead => {
-                let lead = Domino::ALL.into_iter().find(|d| d.to_string() == lead).expect("a tile");
-                solver.solve_share(lead, (share[0], share[1]), threads, room, budget)
-            }
-        };
-        match solved {
+        let lead = arg(&args, "--lead", "");
+        if !lead.is_empty() {
+            let lead = Domino::ALL.into_iter().find(|d| d.to_string() == lead).expect("a tile");
+            shares(&args, &solver, lead, (threads, room, budget), &head);
+            continue;
+        }
+        match solver.solve(threads, room, budget) {
             Ok(x) => {
                 let values: Vec<String> = x.actions.iter().map(|(a, v)| format!("{a}={v}")).collect();
                 println!(
-                    "{head} | {} of {} | choice {} net {} | states {} hits {} asked {} wall {:.1?}",
+                    "{head} | {} | choice {} net {} | states {} hits {} asked {} wall {:.1?}",
                     values.join(" "),
-                    x.mass,
                     x.choice(),
                     Domino::ALL[own as usize],
                     x.cost.nodes,

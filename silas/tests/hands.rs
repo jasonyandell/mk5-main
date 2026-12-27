@@ -86,8 +86,9 @@ fn the_lists_solve_what_listing_every_deal_solves() {
         let one = x.actions[i % x.actions.len()];
         assert_eq!(solver.solve_among(1 << one.0.index(), 2, 1 << 20, u64::MAX).unwrap().actions, [one]);
         // Shares of one lead add up to it.
+        let lead = solver.open_lead(one.0).unwrap();
         let shares: Vec<_> =
-            (0..3).map(|k| solver.solve_share(one.0, (k, 3), 1, 1 << 20, u64::MAX).unwrap()).collect();
+            (0..3).map(|k| solver.solve_share(&lead, (k, 3), 1, 1 << 20, u64::MAX).unwrap()).collect();
         let sums = shares.iter().fold((0, 0), |s, x| (s.0 + x.actions[0].1, s.1 + x.mass));
         assert_eq!(sums, (one.1, mass), "i {i}");
         uncertain += x.actions.iter().filter(|a| a.1 != 0 && a.1 != x.mass).count();

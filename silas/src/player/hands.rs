@@ -149,6 +149,13 @@ struct Part {
     mass: u64,
 }
 
+/// A tile laid and answered ([`Solver::open_lead`]): the belief at the viewer's next turn, in parts.
+pub struct Opened {
+    menu: Vec<u8>,
+    parts: Vec<Part>,
+    cost: Cost,
+}
+
 const SHARDS: usize = 256;
 
 /// Solved states, keyed by the state itself: a value, and whether it is exact or an upper bound.
@@ -440,16 +447,30 @@ impl<'a> Solver<'a> {
 
     /// [`Solver::solve`] for the legal tiles in `tiles` (bits) alone.
     pub fn solve_among(&self, tiles: u32, threads: usize, room: usize, budget: u64) -> Result<Exact> {
-        self.solve_parts(tiles, (0, 1), threads, room, budget)
+        if tiles == 0 || tiles & !self.menu() != 0 {
+            return Err(error("the tiles to solve are some of the legal ones"));
+        }
+        let menu: Vec<u8> = bits(tiles).collect();
+        let opened = self.open(&menu)?;
+        self.solve_parts(&menu, opened.parts.iter().collect(), opened.cost, threads, room, budget)
     }
 
-    /// Share `share.0` of the `share.1` shares that opening with `tile` splits into: the deals
-    /// won in it, out of the share's own mass. The shares part the belief at the viewer's next turn,
-    /// where each part is solved alone, so their wins and masses add up to the whole solve's. The
-    /// same share always holds the same parts.
+    /// Lays `tile` and lets the other seats answer, up to the viewer's next turn. A long solve opens a
+    /// lead once and takes it in shares ([`Solver::solve_share`]).
+    pub fn open_lead(&self, tile: Domino) -> Result<Opened> {
+        if self.menu() >> tile.index() & 1 == 0 {
+            return Err(error("the tile to open with is a legal one"));
+        }
+        self.open(&[tile.index() as u8])
+    }
+
+    /// Share `share.0` of the `share.1` shares an opened lead splits into: the deals won in it,
+    /// out of the share's own mass. A share is some of the parts of the belief at the viewer's next turn,
+    /// where each part is solved alone, so wins and masses over the shares add up to the whole solve's.
+    /// The same share always holds the same parts. Its cost leaves out the opening.
     pub fn solve_share(
         &self,
-        tile: Domino,
+        lead: &Opened,
         share: (usize, usize),
         threads: usize,
         room: usize,
@@ -458,25 +479,16 @@ impl<'a> Solver<'a> {
         if share.0 >= share.1 {
             return Err(error("a share is one of the shares"));
         }
-        self.solve_parts(1 << tile.index(), share, threads, room, budget)
+        // The parts run from light to heavy, so every share gets some of each.
+        let parts: Vec<&Part> = lead.parts.iter().skip(share.0).step_by(share.1).collect();
+        self.solve_parts(&lead.menu, parts, Cost::default(), threads, room, budget)
     }
 
-    fn solve_parts(
-        &self,
-        tiles: u32,
-        share: (usize, usize),
-        threads: usize,
-        room: usize,
-        budget: u64,
-    ) -> Result<Exact> {
-        if tiles == 0 || tiles & !self.menu() != 0 {
-            return Err(error("the tiles to solve are some of the legal ones"));
-        }
-        let memo =
-            Memo { shards: (0..SHARDS).map(|_| Mutex::new(HashMap::new())).collect(), room: AtomicUsize::new(room) };
+    /// The parts after each tile of `menu`, light to heavy, always in the same order.
+    fn open(&self, menu: &[u8]) -> Result<Opened> {
+        let memo = Memo { shards: Vec::new(), room: AtomicUsize::new(0) };
         let (spent, stop) = (AtomicU64::new(0), AtomicBool::new(false));
-        let menu: Vec<u8> = bits(tiles).collect();
-        let mut run = Run::new(&memo, &spent, &stop, budget);
+        let mut run = Run::new(&memo, &spent, &stop, u64::MAX);
         let mut parts = Vec::new();
         for (root, t) in menu.iter().enumerate() {
             run.stack.clone_from(&self.lists);
@@ -484,16 +496,29 @@ impl<'a> Solver<'a> {
             let node = self.own(&self.start, *t, &mut run);
             self.split(root, &node, self.mass, &mut run, &mut parts);
         }
-        parts.sort_by_key(|p| p.mass);
-        // Every share gets heavy parts and light ones.
-        let mut mass = self.mass;
-        if share.1 > 1 {
-            let mut i = 0;
-            parts.retain(|_| (i % share.1 == share.0, i += 1).0);
-            mass = parts.iter().map(|p| p.mass).sum();
+        if let Some(e) = run.failed {
+            return Err(e);
         }
+        parts.sort_by_key(|p| p.mass);
+        Ok(Opened { menu: menu.to_vec(), parts, cost: run.cost })
+    }
+
+    /// The wins in `parts`, by the tile of `menu` each follows, out of their mass for each tile.
+    fn solve_parts(
+        &self,
+        menu: &[u8],
+        parts: Vec<&Part>,
+        opening: Cost,
+        threads: usize,
+        room: usize,
+        budget: u64,
+    ) -> Result<Exact> {
+        let memo =
+            Memo { shards: (0..SHARDS).map(|_| Mutex::new(HashMap::new())).collect(), room: AtomicUsize::new(room) };
+        let (spent, stop) = (AtomicU64::new(0), AtomicBool::new(false));
+        let mass = parts.iter().map(|p| p.mass).sum::<u64>() / menu.len() as u64;
         let parts = Mutex::new(parts);
-        let done = Mutex::new((vec![0u64; menu.len()], run.cost, run.failed));
+        let done = Mutex::new((vec![0u64; menu.len()], opening, None));
         std::thread::scope(|scope| {
             for _ in 0..threads.max(1) {
                 scope.spawn(|| {
@@ -501,8 +526,8 @@ impl<'a> Solver<'a> {
                     let mut won = vec![0u64; menu.len()];
                     loop {
                         let Some(p) = parts.lock().expect("the parts are unpoisoned").pop() else { break };
-                        run.stack = p.lists;
-                        run.record = p.record;
+                        run.stack.clone_from(&p.lists);
+                        run.record.clone_from(&p.record);
                         won[p.root] += self.value(&p.node, p.mass, None, &mut run);
                     }
                     let mut d = done.lock().expect("the sums are unpoisoned");
