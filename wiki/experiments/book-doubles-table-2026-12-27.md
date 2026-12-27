@@ -3,8 +3,24 @@ title: A table that declares doubles, played by the book (#245, #201, 2026-12-27
 kind: experiment
 first_seen: 2026-12-27
 last_updated: 2026-12-27
-status: active
+status: complete
 ---
+
+## Summary
+
+**Our table cannot yet test the chapter's claim, because our menu leaves out the chapter's best hands.** Found
+after the run: `menu_choice` weighs doubles only beside a pip suit of three, so it calls them with exactly four
+doubles, never with five or six, and passes 2,277 of the 4,410 five-double hands (#269). The same gate chose every
+earlier Chapter 9 study's hands ([[ch9-at-the-table-2026-10-17]]). On the 12,000 contracts it did call:
+
+- **The p. 77 repairs help here, and very little:** +0.006 [+0.004, +0.007] of contracts made. Above zero as
+  registered, below the +0.01 to +0.05 expected.
+- **On these hands our book player makes the pip suit more often than doubles:** 0.738 against 0.658, new − pip
+  −0.080 [−0.091, −0.069]. Registered above zero: a miss, scoped to our gate, our pip pick and our encoding.
+- **It turns on the two top doubles, the chapter's own cut.** With the 6-6 and 5-5 doubles make 0.055 [0.039, 0.072] more;
+  with neither, 0.300 [0.272, 0.328] fewer. Against field-v3 setters the order is the same, but the first is below zero too.
+
+Data: `~/code/shared/ad7b4cee923ccb062c0bb7b4/book-doubles-table-2026-12-27.tar.gz`; Hugging Face waits on a login.
 
 ## The question
 
@@ -55,3 +71,51 @@ as ever: A1 and A2 ([[book-assumptions]]). A10 is held.
 **The framing review.** A fresh-context reader read Chapter 9 and the draft. From it: the doubles-count
 split, the gate named as ours, and the claim scoped to the bids. It thought Hand 23 has no 3-3. The
 page image shows one, so our diagram stands.
+
+## Results (64 of 64 batches, none dropped)
+
+Share of contracts made, paired by deal, 95% bootstrap.
+
+| read | book setters (12,000) | field-v3 setters (1,600) |
+|---|---|---|
+| new, the rules as they stand | 0.658 [0.649, 0.666] | 0.499 [0.474, 0.523] |
+| old, before the p. 77 repairs | 0.652 [0.643, 0.660] | 0.493 [0.469, 0.518] |
+| pip, his best pip trump | 0.738 [0.729, 0.745] | 0.644 [0.621, 0.668] |
+| lowest tile, the chance baseline | 0.499 [0.490, 0.508] | 0.350 [0.327, 0.373] |
+| **primary 1: new − old** | **+0.006 [+0.004, +0.007]** | +0.006 [+0.001, +0.011] |
+| **primary 2: new − pip** | **−0.080 [−0.091, −0.069]** | −0.145 [−0.175, −0.115] |
+| new − lowest | +0.158 [+0.150, +0.167] | +0.149 [+0.124, +0.173] |
+
+The repairs change the play on 4.1% of deals: 85 sets become makes, 16 makes become sets. In points a hand, new − old is
++0.15 [+0.13, +0.18].
+
+New − pip by the registered splits:
+
+| he holds | book setters | field-v3 setters |
+|---|---|---|
+| both the 6-6 and 5-5 | +0.055 [+0.039, +0.072] (3,366) | −0.071 [−0.123, −0.020] (454) |
+| one of them | −0.084 [−0.099, −0.069] (6,683) | −0.146 [−0.187, −0.104] (883) |
+| neither | −0.300 [−0.328, −0.272] (1,951) | −0.270 [−0.342, −0.198] (263) |
+
+By bid, against the book's setters: −0.046 [−0.059, −0.032] at 30 (7,434), −0.137 [−0.157, −0.117] at 31 (3,841), −0.123
+[−0.172, −0.075] at 32 (705). The split by four doubles or five is empty: every hand held four.
+
+## Reading it, under [[book-authority]]
+
+- **The empty split is the finding.** The chapter's bidder holds four or five doubles (p. 75). Ours was never
+  allowed five. 6-6 5-5 4-4 3-3 2-2 with the 6-5 and 4-1 risks 11 points by the book's surface count, and our menu passes it.
+- **The other end of the gate is loose.** The book counts trump losers first (pp. 76-81). Our menu does not, and calls
+  doubles with neither top double. `ch9_doubles_loss` holds that count, and no player reads it.
+- **The two contracts are not equally well played.** Most of the encoded rules come from pip chapters. New − pip compares our
+  encoding of one with our encoding of the other.
+- **Against field-v3 even the top-double hands favour the pip suit.** So the +0.055 is scoped to setters who play
+  the book's defence. Field-v3 sets more of every contract here.
+- **The repairs are for a rare moment.** Hand 23 meets it often. Ordinary doubles hands meet it 4 times in 100.
+
+**The restoring measurement (#269):** weigh doubles from four up with a high off, pip suit or none, price them by the
+book's count, and play this table again on fresh seeds.
+
+## Links
+
+[[book-authority]] · [[book-assumptions]] · [[ch9-at-the-table-2026-10-17]] · [[book-line-play-out-2026-10-22]] ·
+[[no-plan-2026-10-14]] · [[w42]]
