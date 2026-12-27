@@ -8,8 +8,10 @@
 ; Rule, in our words: lead trumps first, holding the top ones in sequence any
 ; of them (Hand 28 leads the 6-0 holding the 0-0), missing the top any trump.
 ; Exceptions, in the book's order of argument:
-; - with two trumps, lead first the off that calls for no count and whose own
-;   double you lack (Hand 27: the 6-2, whose ten is your own trump);
+; - with two trumps and two offs, lead first the off that calls for no count and
+;   whose own double you lack (Hand 27: the 6-2, whose ten is your own trump).
+;   With one off, trumps first and the off last (Hand 26), even a straight one:
+;   the book's reason for the off is the second one (p. 94);
 ; - with four trumps, the top and the third but not the second, lead the top:
 ;   an opponent can double up on the second only 33/95 of the time;
 ; - with the top but not the second (and, holding four, not the third either),
@@ -54,6 +56,7 @@
     (exactly-two-trumps)
     (own-legal off)
     (bare-off off)
+    (some (roles other) (off other) (not (tile other off)))
     (not (calls-for-count off)))
   (rule double-up-lead-the-double (play top)
     (viewer b)

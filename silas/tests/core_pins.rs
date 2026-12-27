@@ -68,6 +68,14 @@
 //! `win-the-trick-that-sets` is pinned by `tests/book_rules.rs` (Hand 23's 6-6
 //! on a trump lead a setter is taking).
 //!
+//! The two-trump line (Hands 26 and 27, 2026-12-27) added the prelude's
+//! `more-trumps-out-than-he-draws` and `out-of-trumps`, and moved these pins on
+//! purpose, each pinned by a test of `tests/book_rules.rs` or `tests/bidding.rs`:
+//! the prelude's `crisis` (a bidder out of trumps is in one) and the files
+//! that read it, `crisis`, `crisis-read`, `dead-double` and `bidders-plan`;
+//! `first-lead` (the straight off first only with a second off); and
+//! `bidding/menu` (the two-trump call).
+//!
 //! Each prelude definition is pinned by the core of a query that calls it on
 //! roles of its parameters' sorts, so a definition no file calls is pinned too;
 //! a number definition by a comparison that reads it, `(<= (name ...) 5)`.

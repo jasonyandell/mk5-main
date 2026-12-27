@@ -106,9 +106,9 @@ where `crisis.silas` fires on two trumps out that no play places (`tests/reading
 - **The arena: done.** `scenario_core.SilasPolicy` finds a file's readers (#162), and
   `crisis-read` replaced `crisis` in the book player's stack after a registered re-price
   (2026-10-14: +0.01 [−0.02, +0.04] marks/game, MDE 0.04; `wiki/experiments/crisis-read-reprice-2026-10-14.md`).
-- **Hand 27's crisis** (S-0127-a) reads the partner's follow to the bidder's trump lead to
-  place the undrawn trump with a setter, before the partner has shown out; `crisis-read`
-  keeps `crisis.silas`'s shown-out condition and does not write that reading yet.
+- **Hand 27's crisis** (S-0127-a) needs no reading after all: the bidder has led his last trump, so
+  the crisis fires for any trump out a setter may hold (2026-12-27, the prelude's `out-of-trumps`).
+  Reading the partner's follow would only say sooner whose trump it is.
 - **The other three rules, which are not a guard's reading.** `dead-double`'s decoy (Hand
   34) and `defend-the-84`'s decoys keep a tile for an opponent's reading of the viewer's
   own plays: that is the reading from another seat, gap 3 (#132), not a reading of others.
@@ -585,9 +585,8 @@ or Zeb's best tile inside the set) still decides:
   sure trump (`helper-stretch.silas`, `win-the-trick-that-sets`; p. 77, Hand 23: he can lose no
   other trick). With points to spare the silence stands, and p. 46 leans the other way: he gives
   up a one-point trick gladly. So does the silence where his winning trump could itself be beaten.
-- **Hand 27's crisis** (`crisis.silas`). The crisis now needs the partner shown out of trump.
-  Hand 27 places the undrawn trump with a setter by reading the partner's follow to the
-  bidder's trump lead (gap 1); without that reading the rule waits. Whether a crisis outlives
+- **Hand 27's crisis** (`crisis.silas`). While the bidder holds a trump, the crisis needs the partner
+  shown out. Once his own are gone it does not (Hand 27, p. 96). Whether a crisis outlives
   a decided contract the book does not say; the rule does not ask.
 - **The dead double against shed's lone tile** (`dead-double.silas`, `shed-for-a-void.silas`).
   The headers conflict (the dead double "thrown first"; the void "the first guideline") and the

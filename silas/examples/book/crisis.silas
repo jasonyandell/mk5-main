@@ -28,9 +28,10 @@
 ; has shown out of trump, so that the trump the bidder cannot draw is a
 ; setter's (prelude, crisis); it never fires on the first lead. Hands 26 and
 ; 31 meet it. Before, it fired on any trump out that the partner might hold,
-; and on trick one, where first-lead decides. GAP likelihood: Hand 27's crisis
-; (S-0127-a) places the undrawn trump with a setter by reading the partner's
-; follow to the bidder's trump lead; without that reading the rule waits.
+; and on trick one, where first-lead decides. Hand 27's crisis (S-0127-a) needs no
+; such showing: the bidder has led his last trump, so there is nothing left to
+; draw with, and he works his doubles whoever holds what is out (2026-12-27;
+; before, no rule fired there).
 
 (include book)
 

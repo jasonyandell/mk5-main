@@ -13,10 +13,18 @@
 ;   (W42-p080-a) and no trump exposes less than every suit of three, where an
 ;   off's side exposes nothing when the hand holds that suit's double (each
 ;   double tops its own suit, W42-p079-d; Hand 25's doubles guard its offs);
+;
+; - two trumps when the hand cannot bid 30 any other way (pp. 91-95, Hands 26
+;   and 27): a suit of exactly two, its two highest. With one off, led last, the
+;   call may rise to 42 less what it costs, 36 at most (Hand 26: a trick and the
+;   5-0). With two, one must be a straight off that calls no count, led first,
+;   and the other sits behind its double; the call is 30 (Hand 27);
 ; - else the best suit, as bid-only-enough declares it.
 ;
 ; The book prices a doubles hand by playing its line out (pp. 76-79), which
 ; doubles-loss reads as a count; which offs the line makes safe is our reading.
+; The two-trump price leaves out the 40% of deals where a setter holds three
+; trumps or more, so it is not weighed against a doubles bid of 30.
 ; tests/bidding.rs holds this file to MenuBidder on every hand of four doubles
 ; or more, by a digest the arena's test pins too.
 (include bidding)
@@ -106,6 +114,67 @@
     (suit-at-least u 3)
     (<= (points (roles c) (exposed c u)) (points (roles c) (no-trump-exposed c)))))
 
+; -- Two trumps.
+
+; The viewer lacks count tile c, it is not trump t, it shares a pip with an
+; off, and he cannot draw it with both its doubles (Hand 26 draws the 3-2 with
+; the 3-3 and the 2-2); or it is an off of his. What the offs cost besides
+; their tricks.
+(define two-trump-risk (roles (domino c) (context t))
+  (count-tile c)
+  (or
+    (off-under c t)
+    (and (exposed c t) (some (roles p) (pip-suit p) (bears c p) (not (suit-double p))))))
+
+; What the hand loses on two trumps, in points: a trick for each off and the
+; count that goes with them; with a second off, the trump trick the book
+; fears, a trick and a five at least (p. 94).
+(define two-trump-loss (roles (context t))
+  (+
+    (card (roles o) (off-under o t))
+    (points (roles c) (two-trump-risk c t))
+    (card (roles) (not (offs-at-most t 1)))
+    (points (roles c) (not (offs-at-most t 1)) (bears c q5) (bears c q0))))
+
+; A straight off: its own suit's double is not the viewer's (Hand 27's 6-2).
+(define straight-off (roles (domino o) (context t))
+  (off-under o t)
+  (some (roles p) (high-pip o p) (not (suit-double p))))
+
+; Off o, led, loses no count: none of its own, none it calls for.
+(define calls-no-count (roles (domino o) (context t))
+  (count o 0)
+  (none (roles c p) (high-pip o p) (count-tile c) (bears c p) (not (mine c)) (not (bears c t))))
+
+; The viewer can call t on two trumps, its two highest.
+(define two-trump-suit (roles (context t))
+  (pip-suit t)
+  (holds-top t 2)
+  (not (suit-at-least t 3))
+  (offs-at-most t 2)
+  (or
+    (offs-at-most t 1)
+    (and
+      (some (roles o) (straight-off o t) (calls-no-count o t))
+      (<= (card (roles o) (straight-off o t)) 1)))
+  (<= (two-trump-loss t) 12))
+
+; Suit u is a better call on two trumps than suit t: it loses less, or as much
+; and is higher. (The offs are as many in either: the doubles fix them.)
+(define better-two-trumps (roles (context u) (context t))
+  (or
+    (< (two-trump-loss u) (two-trump-loss t))
+    (and (<= (two-trump-loss u) (two-trump-loss t)) (higher-pip u t))))
+
+; Two trumps, when the hand cannot bid 30 any other way, and t the suit.
+(define two-trump-hand (roles (context t))
+  (four-doubles)
+  (two-trump-suit t)
+  (none (roles u) (suit-at-least u 3))
+  (not (doubles-hand))
+  (or (not (no-trump-hand)) (< 12 (points (roles c) (no-trump-exposed c))))
+  (none (roles u) (two-trump-suit u) (better-two-trumps u t)))
+
 (policy menu
   (bidding
     (rule raise (bid least-raise)
@@ -116,12 +185,20 @@
     (rule raise-on-the-doubles (bid least-raise)
       (doubles-hand)
       (<= (+ (least-raise) (doubles-loss)) 42))
+    (rule raise-on-two-trumps (bid least-raise)
+      (<= (least-raise) 36)
+      (some (roles t)
+        (two-trump-hand t)
+        (<= (+ (least-raise) (two-trump-loss t)) 42)
+        (or (offs-at-most t 1) (<= (least-raise) 30))))
     (rule raise-at-no-trump (bid least-raise)
       (no-trump-hand)
       (<= (+ (least-raise) (points (roles c) (no-trump-exposed c))) 42)))
   (declaring
     (rule doubles (declare doubles)
       (doubles-hand))
+    (rule two-trumps (declare t)
+      (two-trump-hand t))
     (rule no-trump (declare no-trump)
       (no-trump-hand))
     (rule best-suit (declare t)

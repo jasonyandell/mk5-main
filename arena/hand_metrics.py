@@ -118,7 +118,10 @@ SIX_FOUR = DOMINOES.index((6, 4))
 # An off high in a four, five or six suit (W42-p078-b): both pips 4 or more.
 HIGH_OFFS = frozenset(i for i, (h, l) in enumerate(DOMINOES) if h != l and l >= 4)
 LOST_TRUMP_COUNT = 5  # the count the 6-6 takes when he lacks it: "5-10" (W42-p080)
-CH9_MAX_LOSS = 12  # the most a bid of 30 can lose
+POINT_BID = 30  # the least bid
+CH9_MAX_LOSS = 42 - POINT_BID  # the most a bid of 30 can lose
+TWO_TRUMP_ONE_OFF_BID = 36  # "35 or 36" on two trumps and one off (W42 p. 92)
+TWO_TRUMP_TWO_OFF_BID = 30  # "no more than 30" with a second off (W42 p. 94)
 CH9_MIN_DOUBLES = 4  # "usually four or five" doubles (W42-p075-b); evaluate at four (W42-p079-a)
 
 
@@ -192,6 +195,54 @@ class MenuEval:
     bid_ceiling: int
 
 
+def two_trump_choice(hand: tuple[int, ...]) -> MenuEval | None:
+    """The book's two-trump call (W42 pp. 91-95, Hands 26 and 27), or None: a
+    pip suit of exactly two, its two highest, beside enough doubles to leave
+    one off or two.
+
+    - An off costs its trick, its own count, and each count tile in either of
+      its suits that is not his, not trump, and not drawn by both its doubles
+      (Hand 26's 3-2, with the 3-3 and 2-2 led; its 5-0 is the count at risk).
+    - One off or none is led last, after the trumps and the doubles. The bid is
+      42 less the cost, at most 36.
+    - Two offs: one is led first, so it must be a straight off (its own double
+      not his) that loses no count, and the other sits behind its double. The
+      trump trick the book fears there costs a trick and a five at least. The
+      bid is 30.
+
+    A hand that loses more than 12 is no call. Pricing the offs by the count
+    no pair of doubles draws, and the 36 with no off, are our reading."""
+    held = frozenset(hand)
+    best = None
+    for t in PIP_TRUMPS:
+        trumps = [d for d in hand if domino_contains_pip(d, t)]
+        top_two = {DOMINOES.index((t, t)), DOMINOES.index((6, t) if t < 6 else (6, 5))}
+        offs = [d for d in hand if not DOMINO_IS_DOUBLE[d] and not domino_contains_pip(d, t)]
+        if set(trumps) != top_two or len(offs) > 2:
+            continue
+
+        def has_double(p: int) -> bool:
+            return DOMINOES.index((p, p)) in held
+
+        def called(pips: tuple[int, ...]) -> set[int]:
+            return {c for c in COUNT_TILE_IDS if c not in held and not domino_contains_pip(c, t)
+                    and any(domino_contains_pip(c, p) for p in pips)}
+
+        drawn = {c for c in COUNT_TILE_IDS if all(has_double(p) for p in DOMINOES[c])}
+        lost = {o for o in offs if DOMINO_COUNT_POINTS[o]}.union(*(called(DOMINOES[o]) - drawn for o in offs))
+        loss = len(offs) + sum(DOMINO_COUNT_POINTS[c] for c in lost)
+        bid = TWO_TRUMP_ONE_OFF_BID
+        if len(offs) == 2:
+            straight = [o for o in offs if not has_double(DOMINOES[o][0])]
+            if len(straight) != 1 or DOMINO_COUNT_POINTS[straight[0]] or called(DOMINOES[straight[0]][:1]):
+                continue
+            loss += 1 + LOST_TRUMP_COUNT
+            bid = TWO_TRUMP_TWO_OFF_BID
+        if loss <= CH9_MAX_LOSS and (best is None or loss <= best[0]):  # a tie to the higher pip
+            best = loss, MenuEval(t, min(bid, 42 - loss))
+    return None if best is None else best[1]
+
+
 def menu_choice(hand: tuple[int, ...], min_trumps: int = 3) -> MenuEval | None:
     """The book's Ch. 9 choice over all nine declarations, or None where
     the hand would bid no suit (a pip suit short of `min_trumps` and no Ch.
@@ -208,6 +259,10 @@ def menu_choice(hand: tuple[int, ...], min_trumps: int = 3) -> MenuEval | None:
       points to make 30 (`ch9_doubles_loss`; Hands 23, 24). The bid is 42 less
       that loss. It is not compared with the pip price: the arena's count
       gives Hand 24's aces 42 where the book's gives 25;
+    - two trumps (`two_trump_choice`) when the hand cannot bid 30 any other way
+      (Hands 26, 27). The book likes Hand 26 better there than in doubles at 30,
+      but its price leaves out the 40% of deals where a setter holds three
+      trumps or more, so it is not weighed against a doubles bid of 30;
     - else the pip trump.
     """
     pip = best_trump(hand, min_trumps)
@@ -218,8 +273,11 @@ def menu_choice(hand: tuple[int, ...], min_trumps: int = 3) -> MenuEval | None:
         if SIX_SIX not in hand and not high_offs:
             nt = no_trump_ceiling(hand)
             if pip_ceiling is None or nt > pip_ceiling:
-                return MenuEval(NOTRUMP, nt)
+                two = two_trump_choice(hand) if nt < POINT_BID else None
+                return two or MenuEval(NOTRUMP, nt)
         weighed = pip is None or any(not domino_contains_pip(d, pip.trump) for d in high_offs)
         if weighed and (loss := ch9_doubles_loss(hand)) <= CH9_MAX_LOSS:
             return MenuEval(DOUBLES_TRUMP, 42 - loss)
+        if pip is None:
+            return two_trump_choice(hand)
     return None if pip is None else MenuEval(pip.trump, pip.bid_ceiling)

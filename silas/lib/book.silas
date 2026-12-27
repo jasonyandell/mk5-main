@@ -468,14 +468,34 @@
     (beats x y t)
     (none (roles a b) (mine a) (in a t) (beats a x t) (mine b) (in b t) (beats b x t))))
 
+; More trumps are out than the viewer's can draw, each drawing three at most: he
+; will be out of the lead again (p. 95, Hand 27: one trump left, five out).
+(define more-trumps-out-than-he-draws (roles)
+  (<
+    (+
+      (card (roles d) (mine d) (trump-tile d))
+      (card (roles d) (mine d) (trump-tile d))
+      (card (roles d) (mine d) (trump-tile d)))
+    (card (roles d) (live d) (not (mine d)) (trump-tile d))))
+
+; The viewer has played his last trump, and a setter may still hold one: he has
+; nothing left to draw it with (p. 96, Hand 27 after the 4-4).
+(define out-of-trumps (roles)
+  (none (roles d) (mine d) (trump-tile d))
+  (trump-he-cannot-draw))
+
 ; The bidder's crisis: a setter holds trump he cannot draw. The book's crisis
 ; is one that has turned out (S-0073-d; Hands 26 and 31): the trump is shown to
 ; be a setter's, which the bidder can know when his partner has shown out of
-; trump. A trump out that his partner may hold is no crisis; nor is the first
-; lead, before anyone has shown anything.
+; trump. While he holds a trump, one out that his partner may hold is no crisis;
+; nor is the first lead, before anyone has shown anything. Once his own trumps
+; are gone it is one, whoever holds what is out (p. 96, Hand 27).
 (define crisis (roles)
-  (some (roles p) (bidders-partner p) (shown-out-of-trump p))
-  (or (trump-he-cannot-draw) (trumps-he-cannot-draw)))
+  (or
+    (out-of-trumps)
+    (and
+      (some (roles p) (bidders-partner p) (shown-out-of-trump p))
+      (or (trump-he-cannot-draw) (trumps-he-cannot-draw)))))
 
 ; -- Defending the last trick: an 84, or no trump (Ch. 8; p. 82). The bidder
 ; saves his one off for the last trick and leads it, so a tile can be that off
