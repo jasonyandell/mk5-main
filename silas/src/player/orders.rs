@@ -387,8 +387,7 @@ impl Solver {
         std::thread::scope(|scope| {
             for _ in 0..threads.max(1) {
                 scope.spawn(|| {
-                    let mut run =
-                        Run { table: &table, spent: &spent, stop: &stop, budget, cost: Cost::default() };
+                    let mut run = Run { table: &table, spent: &spent, stop: &stop, budget, cost: Cost::default() };
                     let mut local = vec![0u64; menu.len()];
                     loop {
                         let Some((i, st, m)) = parts.lock().expect("the parts are unpoisoned").pop() else { break };
@@ -405,11 +404,8 @@ impl Solver {
         if stop.load(Ordering::Relaxed) {
             return Err(error(format!("refused: past {budget} information states")));
         }
-        let actions = menu
-            .iter()
-            .zip(sums)
-            .map(|(t, v)| (Domino::from_index(usize::from(*t)).expect("a tile"), v))
-            .collect();
+        let actions =
+            menu.iter().zip(sums).map(|(t, v)| (Domino::from_index(usize::from(*t)).expect("a tile"), v)).collect();
         Ok(Exact { actions, mass, cost })
     }
 
@@ -461,8 +457,7 @@ impl Solver {
         st.n += 1;
         if st.n == 4 {
             let winner = (usize::from(st.leader) + self.taking(st)) % 4;
-            st.banked[winner % 2] +=
-                1 + st.trick.iter().map(|t| self.rules.count[usize::from(*t)]).sum::<u8>();
+            st.banked[winner % 2] += 1 + st.trick.iter().map(|t| self.rules.count[usize::from(*t)]).sum::<u8>();
             st.leader = winner as u8;
             st.n = 0;
         }

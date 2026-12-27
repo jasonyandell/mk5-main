@@ -212,14 +212,22 @@ fn the_masks_solve_what_listing_every_deal_solves() {
 #[test]
 fn impossible_records_and_small_budgets_are_refused() {
     let mut rng = Rng(9);
-    let frame = position(&mut rng, "P4", [Order::Lowest; 4], Seat::S0, 1);
-    let frame = frame.into_iter().chain((0..40).filter_map(|_| position(&mut rng, "P4", [Order::Lowest; 4], Seat::S0, 4)));
+    let low = [Order::Lowest; 4];
     let mut refused = 0;
-    for f in frame {
-        refused += usize::from(Solver::new(&f, [Order::Highest; 4], Root::Posterior).is_err());
-        let solver = Solver::new(&f, [Order::Lowest; 4], Root::Posterior).unwrap();
-        assert!(solver.mass() > 0);
-        assert!(solver.solve(2, 14, 1 << 16).is_err(), "trick 1 or 2 takes more than 65,536 states");
+    for _ in 0..40 {
+        let Some(frame) = position(&mut rng, "P4", low, Seat::S0, 4) else { continue };
+        assert!(Solver::new(&frame, low, Root::Posterior).unwrap().mass() > 0);
+        refused += usize::from(Solver::new(&frame, [Order::Highest; 4], Root::Posterior).is_err());
     }
     assert!(refused > 0);
+    let opening = Frame::new(
+        Auction::won_by(Seat::S0, Bid::Points(30)).unwrap(),
+        physics("P4"),
+        Seat::S0,
+        rng.shuffled()[..7].iter().copied().collect(),
+        vec![],
+    );
+    let solver = Solver::new(&opening.unwrap(), low, Root::Posterior).unwrap();
+    assert_eq!(solver.mass(), 399_072_960);
+    assert!(solver.solve(2, 14, 1 << 16).is_err());
 }

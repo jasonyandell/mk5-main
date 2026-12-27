@@ -8,6 +8,9 @@
 //! ```text
 //! cargo run --release --example exact_root -- DIR --deals 0,1 --viewer 0 --order lowest --threads 8
 //! ```
+//!
+//! `--within A.txt,B.txt` checks each value against the horizon ladder's recorded intervals
+//! (`deal [viewer [k]] tile L U mass ...`, whole tiles only) and stops at the first outside.
 
 use std::time::Instant;
 
@@ -25,6 +28,29 @@ fn npy(path: &str) -> Vec<u8> {
 
 fn arg<'a>(args: &'a [String], name: &str, default: &'a str) -> &'a str {
     args.iter().position(|a| a == name).map_or(default, |i| args[i + 1].as_str())
+}
+
+/// The recorded intervals of one root: (tile, lower, upper, mass).
+fn intervals(files: &str, deal: usize, viewer: usize) -> Vec<(Domino, [u64; 3])> {
+    let mut found = Vec::new();
+    for file in files.split(',').filter(|f| !f.is_empty()) {
+        for line in std::fs::read_to_string(file).unwrap().lines() {
+            let words: Vec<&str> = line.split_whitespace().collect();
+            let Some(at) = words.iter().position(|w| w.contains('-')) else { continue };
+            let head: Option<Vec<usize>> = words[..at].iter().map(|w| w.parse().ok()).collect();
+            let Some(head) = head else { continue };
+            if head.first() != Some(&deal) || *head.get(1).unwrap_or(&0) != viewer {
+                continue;
+            }
+            // A piece of a tile (`6-4/1-0`) is not a tile, and a refusal has no numbers.
+            let Ok(tile) = words[at].parse() else { continue };
+            let numbers: Vec<u64> = words[at + 1..].iter().take(3).map_while(|w| w.parse().ok()).collect();
+            if let Ok(n) = numbers.try_into() {
+                found.push((tile, n));
+            }
+        }
+    }
+    found
 }
 
 fn main() {
@@ -67,8 +93,24 @@ fn main() {
                 let values: Vec<String> = x.actions.iter().map(|(a, v)| format!("{a}={v}")).collect();
                 println!(
                     "deal {d} P{decl} viewer {} {order:?} worlds {} | {} | choice {} | walt {} | states {} hits {} wall {:?}",
-                    viewer.index(), x.mass, values.join(" "), x.choice(), record[at].1, x.cost.nodes, x.cost.hits, t.elapsed()
+                    viewer.index(),
+                    x.mass,
+                    values.join(" "),
+                    x.choice(),
+                    record[at].1,
+                    x.cost.nodes,
+                    x.cost.hits,
+                    t.elapsed()
                 );
+                let recorded = intervals(arg(&args, "--within", ""), d, viewer.index());
+                for (tile, [lower, upper, mass]) in &recorded {
+                    let v = x.actions.iter().find(|a| a.0 == *tile).expect("a recorded tile is legal").1;
+                    assert_eq!(*mass, x.mass, "{tile}: the ladder counted other worlds");
+                    assert!((*lower..=*upper).contains(&v), "{tile}: {v} is outside [{lower}, {upper}]");
+                }
+                if !recorded.is_empty() {
+                    println!("  inside all {} recorded intervals", recorded.len());
+                }
             }
             Err(e) => println!("deal {d} P{decl} viewer {} {order:?} {} wall {:?}", viewer.index(), e.0, t.elapsed()),
         }
