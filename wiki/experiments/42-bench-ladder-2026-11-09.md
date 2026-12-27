@@ -150,7 +150,8 @@ How to read it:
 - The information-gain scheduler starved Sol (14 games, gain 0.000) and later Qwen: from a few
   clusters that mostly split 1–1, the sandwich interval runs narrow. Filed as
   [#261](https://github.com/jasonyandell/mk5-main/issues/261); the workaround used here was a
-  per-opponent catch-up (`--only <new>,<opp>`).
+  per-opponent catch-up (`--only <new>,<opp>`). On 2026-12-27 the scheduler switched to the
+  inverse penalized Hessian for gain. Reported intervals still use the sandwich.
 - Fixed: two workers sharing a claims directory could crash on a claim that another worker
   removed between listing and locking it. Added `work --exclude`: withdraws ids from scheduling
   and keeps their records.

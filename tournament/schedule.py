@@ -5,21 +5,21 @@
 
 One faceoff between i and j adds about w = games · p(1 − p) of Fisher
 information along x = e_i − e_j, where p is the current P(i beats j). The
-rating covariance V then shrinks by a rank-one update, and its trace (the
+model covariance V = H⁻¹ then shrinks by a rank-one update, and its trace (the
 total squared uncertainty in the table) falls by
 
     Δ(i, j) = w · xᵀV²x / (1 + w · xᵀVx).
 
 The scheduler plays the pair with the largest Δ (A-optimal design, one step
-ahead). It is the formal version of "the pair whose intervals overlap the
-most": Δ is large when the two are close (p near ½, so a game is informative)
+ahead). Δ is large when the two are close (p near ½, so a game is informative)
 and their difference is uncertain (xᵀVx large), and it also counts how much
 that pair's result would sharpen everyone else's rating through the
 covariance. V is centred (θ minus its mean), so the choice does not depend on
 which player anchors the scale.
 
-A pair never played sits at the prior, so new participants are scheduled
-first, against whoever their result would tell the most about.
+Use the inverse penalized Hessian because it follows this rank-one update.
+The sandwich used for reported intervals can look precise after just a few
+1–1 splits whose cluster scores cancel (#261).
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def gains(fit: Fit, games_per_faceoff: int, allowed: Iterable[str]) -> list[Choi
     allowed = sorted(set(allowed) & set(fit.players))
     n = len(fit.players)
     m = np.eye(n) - np.ones((n, n)) / n
-    v = m @ fit.cov @ m
+    v = m @ fit.model_cov @ m
     v2 = v @ v
     out = []
     for i, j in combinations(allowed, 2):

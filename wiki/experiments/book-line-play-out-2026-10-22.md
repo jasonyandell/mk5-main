@@ -2,7 +2,7 @@
 title: The book's line played out — Hands 23 to 25 at the book's bids (#230 step C, 2026-10-22)
 kind: experiment
 first_seen: 2026-10-22
-last_updated: 2026-12-25
+last_updated: 2026-12-27
 status: complete
 ---
 
@@ -363,7 +363,7 @@ under `book/book-duck-245/`.
 
 These numbers were played on the book stack as it stood before #245 (2026-10-22), which
 changed what the bidder counts as an off's guard (`bare-off`, `bidders-plan`; the double or
-the top tile left in the suit, W42 p. 77). They reproduce at commit `64ecc6cf`. Re-runs on
-the repaired stack are tracked on #245. The rule for
+the top tile left in the suit, W42 p. 77). They reproduce at commit `64ecc6cf`. The other studies'
+re-run list is closed with a bound ([[crisis-read-reprice-2026-10-14]] § What this closes). The rule for
 the trick he cannot spare (2026-12-25) changed the stack once more: arms A and L of the section above
 are the only numbers here played with it.

@@ -6,6 +6,8 @@ last_updated: 2026-11-17
 status: complete
 ---
 
+Later: these results are against Zeb 0.4.1. The repaired Zeb beats this Demon ([[zeb-early-40-2026-12-27]]).
+
 **STRATEGY-FUSION FENCE.** [[the-demon]] now beats both shipped native Zeb
 0.4.1 contested and its own early-40 predecessor in straight 42 to seven marks.
 The predecessor is the root-reuse player from [[demon-instructions-2026-10-16]].

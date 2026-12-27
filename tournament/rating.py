@@ -79,6 +79,7 @@ class Fit:
     theta: np.ndarray  # natural units, posterior mode
     cov: np.ndarray  # sandwich covariance of theta
     ratings: tuple[Rating, ...]  # sorted best first
+    model_cov: np.ndarray  # inverse penalized Hessian for scheduling
 
     def diff_var(self, i: str, j: str) -> float:
         a, b = self.players.index(i), self.players.index(j)
@@ -173,7 +174,7 @@ def fit(
         half = ELO_PER_NAT * Z95 * sd
         ratings.append(Rating(p, elo, elo - half, elo + half, counts[p][0], counts[p][1]))
     ratings.sort(key=lambda r: (-r.elo, r.player))
-    return Fit(players, anchor, theta, cov, tuple(ratings))
+    return Fit(players, anchor, theta, cov, tuple(ratings), h_inv)
 
 
 def paired_margin(diffs: Sequence[float]) -> tuple[float, float, float]:

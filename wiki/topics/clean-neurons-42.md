@@ -354,7 +354,13 @@ positions and a predicate. On the hand-written net 19 of 20 true names hold, so 
 net 4 of the reader's own 5 circuits hold and 8 of 20 names drawn by seed. Most failures know when a unit is open and miss what drives it hard.
 Read AUC with coverage: AUC forgives a name that is too narrow.
 
-**Companion method paper translated for Lem, 2026-12-27** ([[neurons-basis-for-lem]]). Full read of *"Neurons as an Interpretable Basis"* (Goodfire, 2026-11-10) mapped onto our 24- and 192-unit ReLU field nets: measure within-unit activation-band sparsity first, stratify `lem/probe/names.py` by activation band, add graded causal simulation recovery (level 0–9 + isotonic table spliced via `lem/probe/causal.py:downstream`) to grade dials, and run exact input/reader subcircuit clustering weighted by ablation policy-KL and regret damage to count effective modes (`N_eff`) and separate coarse generalization from multiplexed packing.
+**Names from the strongest rows, at two widths, 2026-12-27** ([[lem-names-by-width-2026-12-27]]). A blind namer that sees strong, weak and silent rows named all eight control
+dials we wrote, one an unrelated OR it called two jobs. On trained nets its names score 0.54 at 192 neurons and 0.43 at 24, where the best single word of list v2 scores 0.40 and
+0.39. So the wide net's units take a sentence better, and the clean-share gap is not a sign that the narrow net is easier to understand. With three nets a width it is borderline. The
+missing words are mostly particular tiles in a particular seat.
+
+**Companion method paper, translated for Lem, 2026-12-27** ([[neurons-basis-for-lem]]; a design, nothing run). What *"Neurons as an Interpretable Basis"* (Goodfire, 2026-11-10) would add to our
+probe: find which activations matter by ablation, grade a dial's name by how much ablation damage its predicted *degree* repairs, and count a unit's jobs by clustering its firings by circuit and weighing them by damage.
 
 **The instrument, calibrated on a net we wrote (2026-11-02,
 [[lem-hand-written-field-net-2026-11-02]]).** A field net written by hand, every unit one named rule,

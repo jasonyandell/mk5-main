@@ -65,7 +65,7 @@ def test_pricing_grid(contested):
                     continue
                 for nd in (0, 1):
                     for key in keys:
-                        for c0 in ((0,) if key[0] == "partner" else (0, 30, 34, 35, 42)):
+                        for c0 in ((0,) if key[0] == "partner" else (0, 30, 34, 35, 40, 41, 42)):
                             for p_c0 in ((0.0,) if c0 == 0 else (0.45, 0.9)):
                                 for mark_call in (84, 126):
                                     for p42 in (0.05, 0.3, 0.55, 0.9):
@@ -124,7 +124,7 @@ def test_bidder_bid_is_chooseBid_with_match(contested, n):
     for _ in range(n):
         fc = _forecast(rng)
         seat, dealer = rng.randrange(4), rng.randrange(4)
-        high_bid = rng.choice((0, 0, 30, 31, 33, 35, 38, 41, 42, 84, 126))
+        high_bid = rng.choice((0, 0, 30, 31, 33, 35, 38, 40, 41, 42, 84, 126))
         if high_bid == 0:
             after = rng.randrange(4)
             others = [s for s in range(4) if s != seat]

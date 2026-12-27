@@ -10,6 +10,14 @@ Design note from a full read of the companion method paper to [[clean-neurons-42
 
 The paper studies Qwen3.6-35B-A3B (40 layers, SwiGLU MoE, 5.26M neurons) and builds a three-part method: (1) locate the causally active activation band by ablation, (2) count computational modes per neuron-pole by clustering upstream/downstream circuits and weighting modes by ablation KL damage, and (3) grade natural-language descriptions by prediction, mode classification, blind synthesis, and causal simulation recovery. Below is what transfers to Lem's 2-layer integer ReLU field nets (`zeb/net/margin_d250k_h128x64.fnet` at 192 units; squeezed 16×8 at 24 units; hand-written 150×124), what does not, what changes in `lem/probe/names.py`, and a concrete test design for ablation-based mode counting.
 
+**Status: a design, nothing run.** Written by Neon (roster 0052), reviewed against the paper, `lem/` and the experiment pages by Opus (roster 0055). The review changed four things:
+- **The calibration gate could not have run.** The hand net's unrelated-OR decoy is a unit *nothing reads* (`with_decoys` in `lem/handnet.py`), so ablating it does no damage and its damage shares are 0/0. It must first be wired to readers.
+- **The hand net cannot test activation bands.** Its units are exactly 0 or 1, so every quantile band is the same rows. Bands need graded controls.
+- **Two of the three "known single-job" units were not safe to predict** (L1 13 and L1 14, below).
+- **[[lem-names-by-width-2026-12-27]] landed in the meantime.** It already names from strong rows, grades on *strong* rather than *open*, and put graded dials in `names.py` (`CONTROLS`). Section 2 marks what that covers.
+
+Every threshold here (cosines, `N_eff`, shares, sample sizes) is a proposal with no measurement behind it. Settle them on controls, then seal.
+
 ## 1. Architectural differences that govern translation
 
 | Axis | Paper (Qwen3.6-35B-A3B) | Lem field nets (`lem/probe/net.py`) |
@@ -25,29 +33,30 @@ Because our nets are 2-layer ReLU MLPs without RMSNorm or attention, **input and
 
 ### A. Which activations matter (effective causal band)
 - **Paper:** First proves empirically that weak activations carry little causal weight and that the extreme tail (p97/3 overall; p99.9+ for ~73% of single-neuron ablation KL damage) carries the work. Every downstream metric (detection, mode classification, simulation) is then reported **stratified by activation band**, showing that precision and mode purity rise sharply with activation strength.
-- **Lem today:** `lem/probe/names.py` grades `Facts.eval` with a single global `auc(midranks(z), mask)` across all 434,535 rows' pre-activations `z`, plus unweighted activation `coverage`, and evaluates `compile_position` drives against a borrowed `0.3 * max_heldout_a` threshold.
+- **In [[lem-names-that-can-lose-2026-12-27]]:** `lem/probe/names.py` graded `Facts.eval` with a single global `auc(midranks(z), mask)` across all 434,535 rows' pre-activations `z`, plus unweighted activation `coverage`, and evaluated `compile_position` drives against a borrowed `0.3 * max_heldout_a` threshold.
 - **Where the gap bit us:** In [[lem-names-that-can-lose-2026-12-27]], 5 of 12 failing drawn names (L1 7, 123; L2 23, 35, 58) scored 0.79–0.998 global AUC yet 0/25 strong drive positions. Global AUC over `z` rewards naming where a unit is *open* (`a > 0`) rather than what drives its *causally consequential tail*.
+- **Since then:** [[lem-names-by-width-2026-12-27]] names from each unit's strongest rows and scores the predicate against *strong* (half the 99.9th percentile). That closes most of this gap for on/off names. The cut is still a convention, not a measured causal band.
 - **Change for Lem:**
-  1. Measure the within-unit activation-band sparsity curve on our 24- and 192-unit nets (extending `lem/probe/ablate.py` from whole-unit zeroing to thresholded activation zeroing) to replace `0.3 * max` with an empirically grounded causal band.
+  1. Measure the within-unit activation-band sparsity curve on our 24- and 192-unit nets (extending `lem/probe/ablate.py` from whole-unit zeroing to thresholded activation zeroing) to replace both cuts (`0.3 * max`, half of p99.9) with an empirically grounded causal band.
   2. Report `lem/probe/names.py` metrics (`auc`, `coverage`, drive rates) **stratified by activation band** (all rows vs. active `a > 0` vs. top-10% and top-1% of active rows), so an open-boundary name cannot masquerade as a strong-regime explanation.
 
 ### B. Counting modes per unit by ablation
-- **Paper:** Computes computational function *before* semantics. It profiles each strong firing by its upstream input contributions (TF-IDF weighted, split into drivers and opposers), clusters firings via kNN + Leiden into subcircuits, merges subcircuits that share both upstream inputs and downstream readers, groups subcircuits into semantic modes, and weights each mode by its **ablation KL damage**. Raw mode count is misleading: 69% of poles have either one mode (47%) or a single mode causing ≥90% of ablation damage, and secondary modes often have negligible damage per firing. It also checks **reader separation**: whether downstream readers actually distinguish the modes via context priming.
+- **Paper:** Computes computational function *before* semantics. It profiles each strong firing by its upstream input contributions (TF-IDF weighted, split into drivers and opposers), clusters firings via kNN + Leiden into subcircuits, merges subcircuits that share both upstream inputs and downstream readers, groups subcircuits into semantic modes, and weights each mode by its **ablation KL damage** (over a sample balanced across the strong bands, so not by how often each band occurs). Raw mode count is misleading: 69% of poles have either one mode (47%) or a single mode causing ≥90% of ablation damage, and many secondary modes do almost no damage per firing (though in only 37% of multi-mode poles is that imbalance beyond the reshuffling noise). It also checks **reader separation**: whether downstream readers actually distinguish the modes via context priming.
 - **Lem today:** `lem/probe/names.py` only measures `coverage` (share of total `a` inside one predicate), which [[lem-names-that-can-lose-2026-12-27]] already notes cannot distinguish a narrow name on one job, harmless low-activation spillover, and a true second job. Meanwhile, `lem/probe/causal.py` (`downstream`) and `lem/probe/unit.py` already compute per-row ablation effects (move-pick flips and teacher regret delta) and input/reader weights, but never cluster firings by circuit or attribute ablation damage to modes.
 - **Change for Lem:** Add a circuit-first, ablation-weighted mode counter (Section 3–4 below) so we measure effective causal modes (`N_eff`, inverse Simpson index over ablation damage shares) and reader separation directly, rather than guessing from unexplained `coverage`.
 
 ### C. Scoring descriptions by predicting and simulating the neuron
-- **Paper:** Grades descriptions on four escalating held-out tests: (1) binary detection against random and same-expert controls, (2) mode classification from text vs. downstream readers, (3) iterative blind input synthesis (beating the 10B-token corpus max on 94% of poles), and (4) **causal simulation**—predicting a 10-level graded activation at each token from the description alone, mapping levels to activations via a disjoint-split isotonic lookup table, splicing simulated activations into the forward pass, and scoring the **fraction of ablation KL damage restored** relative to a 10-level oracle ceiling (73% at p99.9+). Descriptions are generated by an iterative research agent using examples + circuits + dev-split feedback, then frozen for held-out scoring.
-- **Lem today:** `lem/probe/names.py` has only two pieces:
-  - Binary `Facts.eval` + `auc`/`coverage` (closest to detection; assumes on/off units, unproven on graded dials).
-  - One-shot `compile_position` (5 drive / 5 near / 5 far, no feedback loop; 0/25 beat held-out max, and 5 drives per unit is too noisy).
+- **Paper:** Grades descriptions on four escalating held-out tests: (1) binary detection against random and same-expert controls, (2) mode classification from text vs. downstream readers, (3) iterative input synthesis, from the description plus activation feedback but no examples (beating the 10B-token corpus max on 94% of poles), and (4) **causal simulation**—predicting a 10-level graded activation at each token from the description alone, mapping levels to activations via a disjoint-split isotonic lookup table, splicing simulated activations into the forward pass, and scoring the **fraction of ablation KL damage restored** relative to a 10-level oracle ceiling (73% at p99.9+). Descriptions are generated by an iterative research agent using examples + circuits + dev-split feedback, then frozen for held-out scoring.
+- **Lem today:** `lem/probe/names.py` has two graders and a control set:
+  - Binary `Facts.eval` + `auc`/`coverage`/`mcc` (closest to detection). It passed on eight control dials, seven of them graded, but only as "is it strong?", never "how strong?".
+  - One-shot `compile_position` (5 drive / 5 near / 5 far, no feedback loop; in the first study 0/25 beat the held-out max, and 5 drives per unit is too noisy).
   - **Missing:** causal simulation recovery (`downstream` replacement) and any graded-value language for dials.
 - **Change for Lem (`lem/probe/names.py` v2):**
   1. **Add graded causal simulation to `lem/probe/names.py`:** `Facts.eval` already computes integer quantities (`n_hand`, `need`, `slack`, `doubles`, `count_in_hand`, `count_on_trick`, `trick_no`) before `truth()` forces a boolean. Add a graded evaluator (`Facts.eval_level`, returning a bounded integer/float score `0..9` or piecewise predicate levels) + a disjoint-split **isotonic level-to-activation table** (level 0 pinned to 0 for `a == 0`). Extend `lem/probe/causal.py:downstream()` to accept a per-row activation vector `values: np.ndarray` and score **causal damage recovery**:
      $$\text{recovery} = \frac{D_{\text{zero}} - D_{\text{sim}}}{D_{\text{zero}} - D_{\text{oracle-10}}}$$
-     using both legal-move policy KL and teacher regret delta (`regret_of(out)`), overall and in the top causal band. This directly resolves the graded-dial gap noted in `desks/lem/STATE.md` ("Next action"): a true dial description should recover near 100% of the 10-level oracle ceiling on graded hand-net control units, while a binary-only predicate leaves large residual damage and swapped descriptions recover ~0%.
+     using both legal-move policy KL and teacher regret delta (`regret_of(out)`), overall and in the top causal band. This tests the *degree* a dial's name claims, which no Lem test does yet. Use KL as the main score: a unit whose ablation barely moves regret, or improves it, makes the regret denominator zero or negative. The prediction: on graded control units that something reads, a true dial description should recover near 100% of the 10-level oracle ceiling on held-out deals, while a binary-only predicate leaves large residual damage and swapped descriptions recover ~0%.
   2. **Keep `compile_position` blind, raise drives to 10–15/unit, and separate one-shot from iterative synthesis:** Keep one-shot blind drives/near/far as the strict name-only check (no feedback); optionally add a bounded iterative-feedback synthesis check only to test whether a description locates the true activation peak on discrete `field-v2` inputs.
-  3. **Give the namer circuits and strong bands, keep the grader blind:** Replace global-correlation naming with a circuit-informed namer that reads top-band rows alongside exact input votes (`w1 * x` or `w2 * a1`) and downstream push (`w2`, `w3`) on a fit split, then freezes the name for the blind `names.py` grader on unseen deals.
+  3. **Give the namer circuits and strong bands, keep the grader blind:** The width study's namer already reads top-band rows, and the desk's next step lets it revise. What the paper adds is the circuit: show it those rows alongside exact input votes (`w1 * x` or `w2 * a1`) and downstream push (`w2`, `w3`) on a fit split, then freeze the name for the blind `names.py` grader on unseen deals.
 
 ## 3. Does ablation-based mode counting apply to our 24- and 192-unit 42 nets?
 
@@ -68,24 +77,24 @@ Because our nets are 2-layer ReLU MLPs without RMSNorm or attention, **input and
 
 ## 4. Concrete test design: ablation-based mode counting on 24- and 192-unit nets
 
-Pre-register and seal thresholds on the hand-net controls before scoring trained nets (per `desks/lem/CARD.md`).
+Settle thresholds on the controls and seal them before scoring trained nets (per `desks/lem/CARD.md`).
 
 ### Step 0 — Effective activation band (sparsity check)
 Extend `lem/probe/ablate.py` to zero activations `a < τ` per unit across thresholds `τ = f * max(a)` (`f ∈ {0.05, 0.1, 0.2, 0.3, 0.5}`) and per-unit active quantiles (`q ∈ {0.25, 0.50, 0.75, 0.90}`) on `16×8` seed-0 and `128×64`. Measure move-pick fidelity and mean teacher regret rise (`lem/probe/causal.py`). Define the **effective band** as the highest cutoff preserving ≥95% pick fidelity (and ≤5% relative regret rise). Report whether the 24-unit net is less activation-sparse than 192.
 
 ### Step 1 — Deal-grouped split and controls
 Split the 434,535-row held-out pour by **deal ID** into 70% fit deals (clustering, centroids, isotonic tables) and 30% eval deals (mode assignment, reader classification, ablation damage). Run the identical pipeline on four groups:
-- **Positive control (known 2-mode mixed unit):** the hand-written net's unrelated-OR decoy (`partner-winning OR fives-are-trump`, [[lem-hand-written-field-net-2026-11-02]]) plus a synthetic 2-mode L1 unit wired to two disjoint L2 readers.
-- **Negative control (known 1-mode units):** 10 single-rule hand-net units + 5 newly added **graded hand-net dials** (e.g., linear in `n_hand(6)`, `count_in_hand`, `slack`).
+- **Positive control (known 2-mode unit), to be built:** a layer-1 unit that is an unrelated OR (`partner-winning OR fives-are-trump`, the decoy of [[lem-hand-written-field-net-2026-11-02]]) **wired to layer-2 readers**, in two versions: one shared reader (coarse), and two disjoint readers, each needing one branch's context (multiplexed). The existing decoy has no readers and cannot serve. Because we write the wiring, the true damage share of each branch can be computed from the key.
+- **Negative control (known 1-mode units):** 10 single-rule hand-net units that rules read, for mode counts only (they are 0 or 1, so they have no bands); plus graded dials for the bands. The seven graded rules in `CONTROLS` are the start, but they are synthetic pre-activations beside the net. To have damage they too must be placed in a net and read by something.
 - **Untrained twins:** 3 untrained twins each of `16×8` and `128×64` (our analogue of the paper's random-direction baselines).
 - **Trained nets:** `16×8` seed-0 (all 24 units, cross-checked against the 10 existing unit papers in [[clean-neurons-42]]) and `128×64` (the 5 circuits + 20 drawn units from [[lem-names-that-can-lose-2026-12-27]], then all live units).
 
 ### Step 2 — Subcircuit clustering and ablation-damage mode count
 For each live unit `j` (`(a > 0).sum() >= 200`):
-1. **Stratified sampling (fit split):** Sample up to `M = 2,000` active firings across 4 activation bands (`[band_min, p50)`, `[p50, p90)`, `[p90, p99)`, `≥p99` of active rows; 500 per band).
+1. **Stratified sampling (fit split; skip the bands for 0/1 units):** Sample up to `M = 2,000` active firings across 4 activation bands (`[band_min, p50)`, `[p50, p90)`, `[p90, p99)`, `≥p99` of active rows; 500 per band).
 2. **Cluster `u_in`:** Build a `k = 15` cosine kNN graph on `u_in` and run Leiden community detection (fixed seed and resolution). Merge clusters whose fit-split centroids satisfy both `cos(u_in) ≥ τ_in` and `cos(u_out) ≥ τ_out`.
 3. **Assign eval firings & measure causal damage:** Assign every eval-split active firing in the effective band to its nearest fit-split `u_in` centroid. Zero unit `j` via `lem/probe/causal.py:downstream` and record per-firing:
-   - continuous policy KL `kl(i) = KL(softmax(out_base_legal / T) || softmax(out_abl_legal / T))` (with `T` calibrated so mean softmax entropy matches realistic move uncertainty),
+   - continuous policy KL `kl(i) = KL(softmax(out_base_legal / T) || softmax(out_abl_legal / T))` (the nets are trained and played by argmax and their score scales differ, so `T` is a free choice: fix one rule for it per net before sealing, and check the mode shares at `T/2` and `2T`),
    - discrete move flip `flip(i) = (pick_abl[i] != pick_base[i])`,
    - teacher regret rise `dregret(i) = regret(out_abl[i]) - regret(out_base[i])`.
 4. **Summary metrics per unit:**
@@ -102,11 +111,18 @@ A unit with `N_eff > 1.2` and `max_m S_m < 0.90` is flagged for inspection, not 
 
 ### Calibration gate (must pass before grading trained nets)
 - Hand-net single-rule units and graded dials: median `N_eff ≤ 1.15`, and ≥90% have dominant-mode damage share `≥ 0.90`.
-- Hand-net unrelated-OR decoy (and synthetic 2-reader unit): `N_eff ≥ 1.70`, dominant-mode share `≤ 0.65`, reader separation `≥ 0.85` (for the 2-reader unit).
-- On `16×8` seed-0, check against the 10 unit papers: known single-job gates (e.g., L1 13, L1 14, L2 3) should read `N_eff ≈ 1`, while branched-push units (L2 1) should show whether the two uses split on `u_out` (legal-move mask) and how much damage each carries.
+- Wired unrelated OR, both versions: exactly the two branches come back, each branch's damage share within 0.10 of the share computed from the key. (A fixed bar such as `N_eff ≥ 1.70` would test how common the two branches are, not the counter.)
+- Reader separation `≥ 0.85` on the two-reader version, and near the shuffled null on the shared-reader version. This is what earns the coarse/multiplexed call in Step 3.
+- Untrained twins are reported beside the trained nets. If they show the same `N_eff`, the count says nothing about training.
+
+On `16×8` seed-0, read the result against the unit papers, as a comparison and not part of the gate:
+- **L2 3** ([[lem-unit-lead-doubles-2026-10-20]]) is the fairest single-job case: on for 0.942 of leads and seldom elsewhere.
+- **L1 13** ([[lem-unit-big-double-2026-10-20]]) does its job when *shut* (I hold the slot-14 double). Its `+` side is "everything else", so read the `−` pole by clamping; a high `+` count would not be news.
+- **L1 14** ([[lem-unit-theirs-2026-10-20]]) is on in 0.658 of rows, on lead and when opponents win. One verb, several input patterns: no `N_eff ≈ 1` prediction.
+- **L2 1** ([[lem-unit-top-double-2026-10-21]]): do its two uses split on `u_out`, and how much damage does each carry?
 
 ## Scope & Links
 
 Applies to Lem's 2-layer ReLU field nets (`16×8`, `128×64`, hand-written `150×124`) over `field-v2` single-position inputs. If Lem moves to a transformer ([[gpt-on-42]] / Gus), the paper's full multi-layer residual-stream and SwiGLU/MLP methods carry over even more directly.
 
-[[clean-neurons-42]] · [[lem-names-that-can-lose-2026-12-27]] · [[lem-hand-written-field-net-2026-11-02]] · [[lem-blind-read-2026-11-03]] · [[lem-the-teacher]]
+[[clean-neurons-42]] · [[lem-names-that-can-lose-2026-12-27]] · [[lem-names-by-width-2026-12-27]] · [[lem-hand-written-field-net-2026-11-02]] · [[lem-blind-read-2026-11-03]] · [[lem-the-teacher]]
