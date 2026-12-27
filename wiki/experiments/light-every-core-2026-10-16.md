@@ -2,7 +2,7 @@
 title: Light every core — cpu-slot by busy cores against the fixed three slots (#173, 2026-10-16)
 kind: experiment
 first_seen: 2026-10-16
-last_updated: 2026-10-22
+last_updated: 2026-12-27
 status: complete
 ---
 
@@ -112,5 +112,5 @@ cores busy under the old cap; it hurt most where jobs are light (single-threaded
 
 These numbers were played on the book stack as it stood before #245 (2026-10-22), which
 changed what the bidder counts as an off's guard (`bare-off`, `bidders-plan`; the double or
-the top tile left in the suit, W42 p. 77). They reproduce at commit `64ecc6cf`. Re-runs on
-the repaired stack are tracked on #245.
+the top tile left in the suit, W42 p. 77). They reproduce at commit `64ecc6cf`. This page
+measures the machine, not play, so it needs no re-run ([[crisis-read-reprice-2026-10-14]] § What this closes).
