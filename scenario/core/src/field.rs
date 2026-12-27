@@ -231,14 +231,14 @@ const BLOCKS: [(usize, usize, usize); 12] = [
 const HELD: usize = 7;
 
 impl Narrow {
-    /// The narrow net, or None when some sum might not fit. Each bound also covers every partial
-    /// sum: it starts at the bias and takes only terms of one sign.
+    /// The narrow net, or None when some sum might not fit. Each bound also covers the sum of
+    /// any of the terms, with the bias or without: it takes only terms of one sign.
     fn of(net: &FieldNet) -> Option<Narrow> {
         let narrow16 = |v: &[i64]| v.iter().map(|&x| i16::try_from(x).ok()).collect::<Option<Vec<i16>>>();
         let narrow32 = |v: &[i64]| v.iter().map(|&x| i32::try_from(x).ok()).collect::<Option<Vec<i32>>>();
         // The furthest unit `j` of the first layer goes in the direction of `sign`.
         let first = |j: usize, sign: i64| {
-            let mut total = net.b1[j].checked_mul(sign)?;
+            let mut total = net.b1[j].checked_mul(sign)?.max(0);
             let kinds = (KIND, net.layout.n_features(), 1);
             for (from, to, most) in BLOCKS.into_iter().chain([kinds]) {
                 let mut terms: Vec<i64> = (from..to).map(|i| (net.w1[i * net.h1 + j] * sign).max(0)).collect();
@@ -255,7 +255,7 @@ impl Narrow {
         }
         // The furthest a row goes, over inputs from zero to `most`, in the direction of `sign`.
         let row = |w: &[i64], most: &[i64], b: i64, sign: i64| {
-            w.iter().zip(most).try_fold(b.checked_mul(sign)?, |total, (w, m)| {
+            w.iter().zip(most).try_fold(b.checked_mul(sign)?.max(0), |total, (w, m)| {
                 total.checked_add((w * sign).max(0).checked_mul(*m)?)
             })
         };
@@ -750,7 +750,27 @@ mod tests {
     /// and so is the tile it plays with its rows summed ahead.
     #[test]
     fn narrow_scores_are_the_wide_scores() {
-        let net = FieldNet::from_bytes(include_bytes!("../../../zeb/net/margin_d250k_h128x64.fnet")).unwrap();
+        let shipped = include_bytes!("../../../zeb/net/margin_d250k_h128x64.fnet");
+        narrow_is_wide(FieldNet::from_bytes(shipped).unwrap(), &[0, 1, 2, 3, 4, 5, 6]);
+        // A v3 net of drawn weights, for the kind bit, doubles trump and no trump.
+        let mut bytes = blob(Layout::V3, 13, 6);
+        let from = MAGIC.len() + 1 + Layout::V3.name().len() + 16;
+        let weights = |bytes: &mut [u8], salt: u32| {
+            for (i, w) in bytes.chunks_exact_mut(2).enumerate() {
+                let x = (i as u32 + salt).wrapping_mul(0x9e37_79b9);
+                w.copy_from_slice(&(((x ^ x >> 15) % 401) as i16 - 200).to_le_bytes());
+            }
+        };
+        let w1 = from + Layout::V3.n_features() * 13 * 2;
+        weights(&mut bytes[from..w1], 1);
+        let w2 = w1 + 13 * 8;
+        weights(&mut bytes[w2..w2 + 6 * 13 * 2], 77_777);
+        let w3 = w2 + 6 * 13 * 2 + 6 * 8;
+        weights(&mut bytes[w3..w3 + N * 6 * 2], 999_999);
+        narrow_is_wide(FieldNet::from_bytes(&bytes).unwrap(), &[0, 3, 6, 7, 9]);
+    }
+
+    fn narrow_is_wide(net: FieldNet, decls: &[u8]) {
         assert!(net.narrow.is_some());
         let mut wide = net.clone();
         wide.narrow = None;
@@ -762,7 +782,7 @@ mod tests {
             (state % n as u64) as usize
         };
         for game in 0..140 {
-            let rules = Rules::new(game % 7).unwrap();
+            let rules = Rules::new(decls[game % decls.len()]).unwrap();
             let mut deck: [u8; N] = std::array::from_fn(|t| t as u8);
             (1..N).rev().for_each(|i| deck.swap(i, draw(i + 1)));
             let hands: [u32; 4] = std::array::from_fn(|s| deck[7 * s..7 * s + 7].iter().fold(0, |m, t| m | 1 << t));
@@ -781,9 +801,17 @@ mod tests {
                 let canon = net.layout.canon(rules.decl).unwrap();
                 assert!(scores.iter().all(|(t, v)| full[canon[*t as usize] as usize] == *v));
                 let (mut said, mut wide_said) = (Vec::new(), Vec::new());
-                at.decide_each(seat, &[own], &rec, &mut said);
-                wide.decide_each(&rules, seat, &[own], &rec, bid, bt, &mut wide_said);
+                // Every seat's hand in turn, so a hand must leave nothing behind for the next.
+                let several = hands.map(|h| h & !rec.played).into_iter().filter(|h| *h != 0).collect::<Vec<_>>();
+                at.decide_each(seat, &several, &rec, &mut said);
+                wide.decide_each(&rules, seat, &several, &rec, bid, bt, &mut wide_said);
                 assert_eq!(said, wide_said);
+                said.clear();
+                net.decide_each(&rules, seat, &several, &rec, bid, bt, &mut said);
+                assert_eq!(said, wide_said);
+                let margin = draw(20_000) as i64;
+                let allowed = |net: &FieldNet| net.allowed(&rules, seat, own, &rec, bid, bt, margin);
+                assert_eq!(allowed(&net), allowed(&wide));
                 rec = rec.advance(scores[draw(scores.len())].0, &rules);
             }
         }
