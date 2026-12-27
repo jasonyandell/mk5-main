@@ -61,6 +61,60 @@ Steps from 1,000 on (before that, the start is still being overwritten). Interva
 - **T2 (themes are cheap).** On shuffled pairs it still rates the shared theme 5 or more at least 30% of the time. If so, a shared theme found by a reader is no evidence of locality by itself.
 - Every branch with place under 0.2 in both spaces goes up the ladder by hand: tools, words, inputs, growth, and only then packing.
 
+## Results
+
+NOISE_HEAD
+
+| nets | seen through | branches (units) | under 0.5 | null under 0.5 | **unrelated share** | nets resampled |
+|---|---|---:|---:|---:|---|---|
+| 16×8 | another net's units | 535 (68) | 0.112 | 0.634 | **0.18** [0.12, 0.25] | [0.11, 0.26] |
+| 16×8 | input bits | 535 (68) | 0.232 | 0.583 | **0.40** [0.30, 0.51] | [0.29, 0.52] |
+| 128×64 | another net's units | 1,432 (183) | 0.069 | 0.619 | **0.11** [0.08, 0.15] | [0.06, 0.17] |
+| 128×64 | input bits | 1,432 (183) | 0.151 | 0.615 | **0.25** [0.20, 0.30] | [0.16, 0.33] |
+NOISE_ROWS
+
+| prediction | | |
+|---|---|---|
+| G1 local, narrow | 0.18 holds through the other net's units; 0.40, up to 0.51, on input bits | **fails** (both spaces were required) |
+| G2 local, wide | 0.11 holds; 0.25 on input bits. Without seed 0: 0.08 and 0.21 | **fails**, on input bits |
+| G4 the noise twin | NOISE_G4 | NOISE_V |
+| G5 back from the end | median place 0.68 narrow (step 16,384), 0.81 wide (15,270); 10th percentile 0.26 and 0.38 | **fails** |
+| T1 a reader can tell | AUC 0.83 [0.73, 0.91] | holds |
+| T2 themes are cheap | 13 of 40 shuffled pairs rated 5 or more (0.33) | holds, by one pair |
+
+**What we saw.**
+
+- **New ground is usually near old ground, and more so in the wide nets.** Through another net's units, a wide unit's new branch is nearer to its own old ground than 89 in 100 rival homes are (median), a narrow unit's than 85.
+- **Late growth in the narrow nets is the least local.** Their mean place falls from about 0.83 before step 16,384 to 0.60 and 0.54 in the last two steps, on 21 and 19 branches. By then little ground is taken (1 to 2 in a hundred strong rows).
+- **Units wander.** From one doubling to the next a unit keeps about 70 in 100 of its strong rows. So a step can be local and the end still far from the start: the ground a narrow unit ends on is only loosely foretold by where it stood at step
+  16,384. The wide units settle earlier and more firmly (median 0.86 by step 152,700).
+- **Lost ground.** 19 in 100 rows of new ground in the narrow nets and 17 in the wide could not be placed, and 6 in 10 unit-steps had too little to place at all. A rare foreign patch would be there, or hidden inside a branch.
+
+**The jobs of eleven list-named units.** A job is *in* from the first step after which the unit's median height on its rows stays at a quarter or more.
+
+| | units |
+|---|---|
+| one job first, another at least four times later in training | 7: s0 L1 6, s0 L1 11, s0 L2 4, s1 L1 5, s1 L1 7, s2 L1 4, s2 L1 8 |
+| jobs in together (one doubling or less) | 3: s0 L1 14, s1 L2 2, s2 L1 9 |
+| the second job never came in: the name is wrong there | 1: s0 L2 3 (height 0.08 at the end) |
+
+- **s0 L2 4** began on *partner is winning* (step 2,048) and took *I play second after right led an off suit, late or with little slack* by step 8,192.
+- **s1 L1 5** began on *last, partner winning* (16,384). It reached *leading, or third with partner winning, when the 6-6 is a ten and I hold at most one trump* only at step 262,144.
+- **s2 L1 4** began on *on lead, right is out of trumps* (512). *Third, partner winning with a tile that is not a double* came in at 65,536 and has since overtaken it: 0.70 against 0.49.
+
+**The twelve low branches.** Twelve branches of seven units placed under 0.2 in both spaces: ten in five narrow units, two in two wide ones. One reader (this desk) read 9 old and 12 new rows of each, and followed the five narrow units through every
+checkpoint in between. This reading came after the results and no one checked it blind.
+- **Taken alone, most of the new branches are easy to say.** In s1 L1 15 all three are *right has thrown an off double on a suit it could not follow*. In s2 L1 1 they are *right follows a lead of fives*, *right plays a trump, mostly the 6-4*, and
+  *partner's 5-5 is winning and right follows*. In s0 L1 13 it is *a small four on the trick, mostly from right*. What we lack is one phrase for the old and the new together.
+- In four of the five the new ground is largely about **which tile right has played**, a fact the old ground (often *I lead*) does not have.
+- None jumps. Height on the new ground climbs over 5 to 13 checkpoints while the old ground fades or holds. That alone proves little, since weights move in small steps.
+- **s0 L2 6** changed most. At step 16,384 it answered *an opponent's 6-6 is winning*. By 32,768 it also answered *partner is winning with an off tile*, and by the end most of that had gone again (0.63 to 0.17). New ground can be a visit.
+- **s1 L1 15** had stood at 0.26 to 0.39 on its new ground once before, at step 4,096. It was a return.
+- They stop at the ladder's second rung (words). They are leads, not evidence of packing.
+
+**Themes are cheap.** Given a unit's own old and new ground the reader rated the shared idea 5.8 of 10, and 3.9 when the new ground was another unit's. The best-rated false pairs sound right: "a double holds the trick: give count if it is
+partner's, withhold it if it is the opponents'". A shared theme written by a reader who knows the pair is real should count for nothing. It has to beat shuffled pairs.
+
 ## What this can and cannot show
 
 - High place says new ground is nearer than chance to old ground. A unit can drift by local steps to somewhere far from its start; back-from-the-end is the read on that. It does not say what the unit means, nor that the link is one a player would name.
