@@ -160,8 +160,9 @@ How to read it:
 Published 2026-11-09, public, CC0:
 [jasonyandell/texas-42-bench](https://huggingface.co/datasets/jasonyandell/texas-42-bench)
 (round 1: 9 participants and 1011 faceoffs; round 2 adds 6 participants and 1127 faceoffs,
-data commit `0f7078f0`; round 3 adds `walt1-fable52-f9982c9e` and 475 faceoffs, total 2613
-faceoffs; append-only, the canonical record format). It is a separate dataset from the canonical store because `participants/` there
+data commit `0f7078f0`; append-only, the canonical record format). **Round 3 is not on the Hub
+yet** (checked 2026-12-27: 2138 faceoffs there): `walt1-fable52-f9982c9e` and its 475 faceoffs
+are staged on Jason's Mac in `mk5-main/scratch/bench-round3-upload`, and will bring it to 2613. It is a separate dataset from the canonical store because `participants/` there
 is shared by every ladder. Re-derive the table with
 `python -u -m tournament --store hf:jasonyandell/texas-42-bench table --ladder marks7-bid30 --anchor walt1-ref-86ab0d3c`.
 Derived copy: `~/code/local/walt-corpus/elo.json`.

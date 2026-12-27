@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC0-1.0
 
 # Changelog
 
-## 0.1.0 - 2026-11-15
+## 0.1.0
 
 The first release: Walt, the level-1 scenario player of WALT.md v1.0, as
 WebAssembly. `play` picks a seat's tile from its own hand and the public
