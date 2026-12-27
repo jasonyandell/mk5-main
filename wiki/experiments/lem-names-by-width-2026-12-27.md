@@ -3,7 +3,7 @@ title: "Do our words fall shorter on the wide net? Names from the strongest rows
 kind: experiment
 first_seen: 2026-12-27
 last_updated: 2026-12-27
-status: active
+status: complete
 ---
 
 Jason's inbox point 2 (2026-12-25), with the ruler of [[lem-names-that-can-lose-2026-12-27]].
@@ -60,12 +60,68 @@ spotless. They fill the gap the last study named: its known units were on or off
 wide units *are* narrower in raw activation, and W3 is partly settled. The controls' keys were scored to check
 the grader, and four of the eight were recut after a first look. Nothing else has been scored.
 
+## Results
+
+Run 2026-12-27 as sealed. All 1,200 written positions were legal after repair and every predicate parsed. Means over units, on unseen deals:
+
+| | units | name | best word | best pair | gain over word | gain over pair | swapped names | drive strong | near | said true |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| control dials, our rules | 8 | 0.80 | 0.56 | 0.71 | +0.24 | +0.09 | −0.01 | 1.00 | 0.00 | 0.064 |
+| trained, 24 neurons | 24 | 0.43 | 0.39 | 0.49 | +0.04 | −0.06 | 0.01 | 0.56 | 0.08 | 0.118 |
+| **trained, 192 neurons** | 24 | **0.54** | 0.40 | 0.52 | **+0.14** | +0.02 | 0.00 | 0.45 | 0.03 | 0.086 |
+| untrained, 24 neurons | 12 | 0.19 | 0.22 | 0.27 | −0.03 | −0.08 | 0.01 | 0.34 | 0.07 | 0.195 |
+| untrained, 192 neurons | 12 | 0.26 | 0.26 | 0.32 | −0.00 | −0.06 | 0.01 | 0.53 | 0.12 | 0.138 |
+
+**The namer passes on known dials**, which the last study could not test. From rows alone it named all eight rules, median 0.80, and called the unrelated OR, and no other
+control, two jobs: "I play last ... and partner is currently winning it, OR I am on lead holding the 4-4".
+
+| prediction | result |
+|---|---|
+| C the gate: median 0.6, 6 of 8 near their key, swapped within ±0.05 | **held** (0.80; 8 of 8; −0.01; the OR came back as two jobs) |
+| W1 the gain over a word is higher at 192, interval clear of zero | **held**: +0.100 [+0.024, +0.179] |
+| W1b the gain over a pair is higher at 192, interval clear of zero | **held**: +0.081 [+0.024, +0.142] |
+| W2 names do as well at 192 (above −0.10) | **held**: +0.107 [−0.010, +0.223] |
+| W3 names are narrower at 192 | **held** on the point only: median share of rows −0.044 [−0.089, +0.018] |
+| T1 trained names 0.10 above untrained | **held**: +0.24 [+0.16, +0.33] and +0.28 [+0.16, +0.40] |
+| T2 drives strong ≥ 0.40, near misses ≤ 0.20 | **held**: 0.50 and 0.06 |
+| T3 half the 48 names beat their best word | **held**: 35 |
+
+**How firm is W1?** Borderline once nets, not units, are the evidence. The registered interval treats units as independent. Resampling the three nets a width first (post hoc) gives
+[−0.001, +0.214] for the word and [−0.002, +0.174] for the pair. By seed the gain is 0.01, 0.03, 0.08 at 24 and 0.11, 0.08, 0.23 at 192; seed 2 of the wide net carries about half, and
+without it the gaps are +0.056 and +0.041. The untrained widths differ by +0.024 [−0.014, +0.062], so little of it comes with the architecture.
+
+## Reading it
+
+- **The list does not fit the wide net worse on this score: 0.39 and 0.40.** What differs is how far a free sentence gets beyond it. Names reach 0.6 on 9 of 24 wide units and
+  3 of 24 narrow ones. In these nets narrower units are easier to put into words, as the essay reports of bigger models.
+- **So the old clean-share gap (0.695 against 0.542) should not be read as "the narrow net is easier to understand".** On the hardest 1% of rows, one of 70 words fits a narrow
+  net's unit more often. Asked when a unit is strong, a reader does at least as well on the wide net.
+- **Words list v2 lacks**, from the wide units whose names most outrun any pair of its words. Each was tested on unseen deals:
+
+| unit (128 × 64) | the name, shortened | name | best pair |
+|---|---|---:|---:|
+| seed 2, L1 118 | left led a low four and I play last | 0.79 | 0.49 |
+| seed 2, L1 69 | I hold the 6-5, it is worth ten, and the 6-6 has not been seen in a finished trick or my hand | 0.95 | 0.73 |
+| seed 2, L1 124 | right just led the 0-0 or a high four, and I am next | 0.68 | 0.54 |
+| seed 2, L1 60 | I hold no trump, or one, while three or more are still out | 0.49 | 0.37 |
+| seed 1, L1 2 | partner has just played the 3-3, or it is gone, and I hold low threes | 0.60 | 0.52 |
+
+  They are *particular tiles in a particular seat*, or two facts with a count in them. The list speaks of roles ("partner is winning") and seldom of tiles.
+- **A plain search is still a strong rival.** The best pair of words beats the sentence on 16 of 24 narrow units and 14 of 24 wide ones, with all the fit deals to search against 46 rows. A namer
+  that could test its name on fit rows and revise it is the obvious next step.
+- **The narrow units are where our reading is weakest**: 0.43, and six names of 24 offer two patterns (four of 24 on the wide net). Broad, or mixed, or badly read: this test cannot say. Watching
+  them grow can.
+
+**Evidence.** Rows, prompts, answers, scripts and grades are in the team store as `lem-width-names-2026-12-27.tar.gz` (sha256 6a4aef5e7961e20b…). The Hub upload
+(`lem/width-names-2026-12-27/`) is waiting on a login; the rows and nets it reads are already public there.
+
 ## What this can and cannot show
 
 - It asks whether units have words, and whose words. It does not ask why a unit's things are together, which is the essay's thesis.
   A gain at 192 would not be "the thesis winning"; none would not break it.
 - A failed name is a bad reading before it is a bad unit. The namer sees rows, not the circuit in or out.
 - The score leans on one cut for *strong*, stricter than the essay's 30% of maximum, so an offshoot may land in `weak`. AUC on the raw input and coverage are printed beside it.
+- Many units turn on *which tiles carry count*, which changes with the trump suit. Written positions are all sixes trump, so such a unit gets no strong drive: its 0.0 is ours.
 - 24 units a width can see a difference in mean gain of about 0.15, not one of 0.05.
 
 ## Review before sealing
