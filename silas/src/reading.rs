@@ -744,8 +744,9 @@ const READING_MEMORY: usize = 4_096;
 /// The plays of the rest are read by their policies under the likelihood
 /// ([`Reading::plays`]), and the event, a query with no outputs, is asked of
 /// [`Belief::given_for`] the evidence; with no chair left to read, of the
-/// uniform belief. A record no read hand agrees with is no reading: the atom
-/// is undefined there, so neither it nor its negation holds.
+/// uniform belief. A record no world agrees with is no reading, whether one
+/// read seat has no agreeing hand or no deal gives every read seat one at
+/// once: the atom is undefined there, so neither it nor its negation holds.
 ///
 /// It is a function of the frame, because the reading is, so a policy may
 /// use it: register it in the registry the policy is compiled against. Its
@@ -833,7 +834,9 @@ impl ReadingPredicate {
             if evidence.seats().iter().any(|s| s.agreeing == 0) {
                 return Ok(None);
             }
-            crate::Belief::given_for(&evidence, &self.event, READING_CAP, budget)?
+            let read = crate::Belief::given_for_if_possible(&evidence, &self.event, READING_CAP, budget)?;
+            let Some(belief) = read else { return Ok(None) };
+            belief
         };
         let estimate = self.event.summarize(&belief, budget)?.event_probability();
         Ok(Some((estimate.value().clone(), estimate.authority().clone())))

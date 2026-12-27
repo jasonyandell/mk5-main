@@ -1036,8 +1036,9 @@ seating; the event a query with no outputs; the bound a probability in
 the likelihood, put the event at a probability of at least the bound (1:
 the reading makes it certain). The viewer's own chair is dropped, since his
 record is no evidence to him; with no chair left the event is asked of the
-uniform deal. A record no read hand agrees with is no reading: the atom is
-undefined there, and neither it nor its negation holds. It is a function of
+uniform deal. A record no world agrees with is no reading, whether one read
+seat has no agreeing hand or no deal gives every read seat one at once: the
+atom is undefined there, and neither it nor its negation holds. It is a function of
 the frame, because the reading is, so a policy may use it; the reading's
 models are in the predicate's version, so a policy that reads one policy is
 not the policy that reads another. Its answer is remembered by the frame's

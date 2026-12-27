@@ -37,6 +37,8 @@ pub struct Belief {
     total: Weight,
 }
 
+const ZERO_MASS: &str = "a zero-mass belief (the conditioning event may be impossible)";
+
 impl Belief {
     /// A measure supplied by the caller. Its weights come from somewhere other
     /// than the support itself, so its authority must say where: `Exact` is
@@ -85,7 +87,7 @@ impl Belief {
         }
         let total: Weight = points.values().map(|(_, w)| w).sum();
         if total.is_zero() {
-            return Err(error("a zero-mass belief (the conditioning event may be impossible)"));
+            return Err(error(ZERO_MASS));
         }
         Ok(Self { frame, id, authority, unresolved, known, points, total })
     }
@@ -185,12 +187,22 @@ impl Belief {
     /// weighs anything (the record is impossible under those policies) and
     /// above `max_points`.
     pub fn given(evidence: &Evidence, resolved: DominoSet, max_points: usize) -> Result<Self> {
+        Self::given_if_possible(evidence, resolved, max_points)?.ok_or_else(|| error(ZERO_MASS))
+    }
+
+    /// [`Belief::given`], or none when no world weighs anything. Each read
+    /// seat may have hands that agree and no deal have them all at once, so
+    /// only the count can tell.
+    fn given_if_possible(evidence: &Evidence, resolved: DominoSet, max_points: usize) -> Result<Option<Self>> {
         let frame = evidence.frame().clone();
         let tiles = resolved.intersection(frame.kernel().pool());
         let unresolved = frame.kernel().pool().difference(tiles);
         let entries = evidence.count(tiles)?;
+        if entries.is_empty() {
+            return Ok(None);
+        }
         let id = format!("given [{}] resolving {tiles:?}", evidence.authority());
-        Self::assemble(frame, id, evidence.authority().clone(), unresolved, None, entries, max_points)
+        Self::assemble(frame, id, evidence.authority().clone(), unresolved, None, entries, max_points).map(Some)
     }
 
     /// [`Belief::given`] resolved on the tiles `query` reads: those
@@ -203,9 +215,20 @@ impl Belief {
         max_points: usize,
         budget: &mut Budget,
     ) -> Result<Self> {
+        Self::given_for_if_possible(evidence, query, max_points, budget)?.ok_or_else(|| error(ZERO_MASS))
+    }
+
+    /// [`Belief::given_for`], or none when the record is impossible under the
+    /// read policies.
+    pub(crate) fn given_for_if_possible(
+        evidence: &Evidence,
+        query: &CompiledQuery,
+        max_points: usize,
+        budget: &mut Budget,
+    ) -> Result<Option<Self>> {
         let uniform = Belief::uniform_for(evidence.frame().clone(), query, max_points, budget)?;
         let resolved = evidence.frame().kernel().pool().difference(uniform.unresolved());
-        Self::given(evidence, resolved, max_points)
+        Self::given_if_possible(evidence, resolved, max_points)
     }
 
     /// The hand law of `seat`, a hidden seat `evidence` reads: the law of its
