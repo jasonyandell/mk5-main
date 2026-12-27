@@ -134,6 +134,7 @@ pub enum SeatModel {
     Kernel(Arc<dyn SeatKernel>),
     /// Exact tremble: `(1 - eps) * inner + eps * uniform(legal)`, with `0 <= eps <= 1`.
     /// When `eps > 0`, every legal play has positive probability and no record is impossible.
+    #[non_exhaustive]
     Tremble { inner: Box<SeatModel>, eps: Q },
 }
 
