@@ -11,16 +11,18 @@ name's chance level is what the other units' names score on the same unit. `Fact
 prints a row for whoever writes the names.
 
 Everything is in the net's own frame, where trump is always the sixes (`scenario.field.canon`);
-written positions therefore declare sixes. Only the viewer's information is ever read.
+written positions therefore declare sixes, and say which pip was trump before the
+renaming (`trump`) to choose which tiles are count. Only the viewer's information is ever read.
 """
 from __future__ import annotations
 
 import ast
+from dataclasses import replace
 
 import numpy as np
 
 from forge.oracle.tables import DOMINO_HIGH, DOMINO_LOW
-from scenario.field import N_FEATURES_OF, OFFSET, features
+from scenario.field import CANON, N_FEATURES_OF, OFFSET, features
 from scenario.record import Record
 from scenario.rules import N_TILES, mask_of, rules_for
 
@@ -28,6 +30,8 @@ SIXES = 6
 SEATS = {"left": 1, "partner": 2, "right": 3}
 TILE = {f"{DOMINO_HIGH[t]}-{DOMINO_LOW[t]}": t for t in range(N_TILES)}
 RULES = rules_for(SIXES)
+# The sixes game with the count tiles of a game where `d` was trump, renamed: one of seven layouts.
+RENAMED = {d: replace(RULES, count=tuple(rules_for(d).count[canon.index(t)] for t in range(N_TILES))) for d, canon in CANON.items()}
 SUIT = [[t for t in range(N_TILES) if RULES.follow_bits[s if s < 6 else 7] >> t & 1] for s in range(7)]
 
 
@@ -42,11 +46,13 @@ def compile_position(p: dict) -> np.ndarray:
     `hand`: my tiles. `trick`: the open trick in play order (the last tile is the right
     opponent's). `earlier`: every tile of the finished tricks. `voids`: seat -> suits shown
     out. `bid`, `we_bid`, `us`: the contract, whose it is, and my side's points so far.
+    `trump`: the pip that was trump before it was renamed to 6 (6 if absent); it sets the count tiles.
     """
     try:
         hand, trick, earlier = ([tile_id(t) for t in p.get(k, [])] for k in ("hand", "trick", "earlier"))
         voids = {SEATS[s]: [int(v) for v in vs] for s, vs in p.get("voids", {}).items()}
         bid, we_bid, us = int(p["bid"]), bool(p["we_bid"]), int(p["us"])
+        rules = RENAMED[int(p.get("trump", SIXES))]
     except (KeyError, ValueError, AttributeError, TypeError) as e:
         raise ValueError(f"cannot read the position: {e!r}") from e
     every = hand + trick + earlier
@@ -58,7 +64,7 @@ def compile_position(p: dict) -> np.ndarray:
         raise ValueError(f"after {len(earlier) // 4} tricks a hand has {7 - len(earlier) // 4} tiles, not {len(hand)}")
     if not 30 <= bid <= 42:
         raise ValueError("a bid is 30 to 42")
-    total = len(earlier) // 4 + sum(RULES.count[t] for t in earlier)
+    total = len(earlier) // 4 + sum(rules.count[t] for t in earlier)
     if not 0 <= us <= total:
         raise ValueError(f"the finished tricks hold {total} points, so us must be 0 to {total}, not {us}")
     if any(not 0 <= s <= 6 for vs in voids.values() for s in vs):
@@ -77,7 +83,7 @@ def compile_position(p: dict) -> np.ndarray:
             forbid[seat] |= RULES.follow_bits[RULES.led_suit[trick[0]]]
     rec = Record(mask_of(earlier + trick), -n % 4, tuple(trick), (us, total - us), tuple(forbid))
     x = np.zeros(N_FEATURES_OF["field-v2"], np.uint8)
-    x[features(RULES, 0, mask_of(hand), rec, bid, 0 if we_bid else 1, "field-v2")] = 1
+    x[features(rules, 0, mask_of(hand), rec, bid, 0 if we_bid else 1, "field-v2")] = 1
     return x
 
 
