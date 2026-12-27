@@ -7,7 +7,8 @@ from itertools import islice
 from forge.oracle.tables import DOMINO_IS_DOUBLE, DOMINOES
 
 from arena.book_play import BookPlay
-from scenario.doubles_table import DOUBLES, contracts, play, start
+from arena.hand_metrics import best_trump, two_trump_choice
+from scenario.doubles_table import DOUBLES, FITS, contest, contracts, fitting, play, rival, start
 
 
 def test_every_kept_deal_is_a_doubles_contract_by_a_hand_of_four_doubles():
@@ -24,3 +25,24 @@ def test_the_six_ace_walks_behind_the_six_five():
     book = BookPlay("lowest", "least")
     end = play(start(hands, 3, (31, 0, 0, 0), 0, 31, DOUBLES), 31, book, book)
     assert [t for s, t in end.play_history if s == 0][-1] == DOMINOES.index((6, 1))
+
+
+def test_the_two_trump_hands_by_their_price_in_doubles():
+    """Hand 26 (p. 92) is under 30 in doubles, so the menu calls its two fours; 212 hands fit both calls."""
+    groups = {g: fitting(g) for g in FITS}
+    assert {g: len(h) for g, h in groups.items()} == {"under": 546, "at": 40, "over": 172}
+    hand_26 = tuple(sorted(DOMINOES.index(t) for t in ((4, 4), (6, 4), (5, 5), (3, 3), (2, 2), (1, 1), (5, 2))))
+    assert hand_26 in groups["under"]
+    # The two trumps go before a suit of three on three hands, all at 30.
+    beside = {g: sum(best_trump(h, 3) is not None for h in groups[g]) for g in ("at", "over")}
+    assert beside == {"at": 3, "over": 0}
+
+
+def test_a_contest_is_won_by_a_hand_of_its_group():
+    for group in FITS:
+        for _, hands, _, auction in islice(contest(1, group), 5):
+            mine = hands[auction.winner]
+            assert sorted(t for h in hands for t in h) == list(range(28))
+            assert mine in fitting(group)
+            assert rival(mine) == two_trump_choice(mine)
+            assert auction.decl_id == (rival(mine).decl if group == "under" else DOUBLES)
