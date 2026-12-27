@@ -36,6 +36,7 @@ use crate::policy::CompiledPolicy;
 use crate::quotient::Block;
 use crate::{Result, error};
 
+pub mod hands;
 pub mod orders;
 pub mod recount;
 pub mod trick1;
@@ -732,7 +733,11 @@ impl Builder<'_> {
                     continue;
                 }
                 for (d, q) in law {
-                    out.entry(d).or_default().push(Atom { world: a.world, kind: a.kind, weight: scaled(&a.weight, &q) });
+                    out.entry(d).or_default().push(Atom {
+                        world: a.world,
+                        kind: a.kind,
+                        weight: scaled(&a.weight, &q),
+                    });
                 }
             } else {
                 let dealt = self.worlds[a.world as usize].hand(s).union(self.played_by[s.index()]);
@@ -750,9 +755,11 @@ impl Builder<'_> {
                     continue;
                 }
                 for (d, q) in law {
-                    out.entry(*d)
-                        .or_default()
-                        .push(Atom { world: a.world, kind: a.kind, weight: scaled(&a.weight, q) });
+                    out.entry(*d).or_default().push(Atom {
+                        world: a.world,
+                        kind: a.kind,
+                        weight: scaled(&a.weight, q),
+                    });
                 }
             }
         }

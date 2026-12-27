@@ -314,11 +314,9 @@ fn tremble_matches_lean_law_exactly() {
     };
     let t_low = TableType::all_model("tremble-low", SeatModel::from(SeatLaw::Lowest).tremble(q(1, 2)).unwrap());
     let t_high = TableType::all_model("tremble-high", SeatModel::from(SeatLaw::Highest).tremble(q(1, 2)).unwrap());
-    let trembled = Library::new(
-        vec![t_low, t_high],
-        vec![Affine::new(Q::one(), Q::zero()), Affine::new(Q::zero(), Q::one())],
-    )
-    .unwrap();
+    let trembled =
+        Library::new(vec![t_low, t_high], vec![Affine::new(Q::one(), Q::zero()), Affine::new(Q::zero(), Q::one())])
+            .unwrap();
     let expected = lean();
 
     let b_trem = Belief::new(&frame, &trembled, Root::Posterior).unwrap();
@@ -392,10 +390,8 @@ fn real_book_policies_exact_posterior_and_values() {
 
     let truth = World::deal(hands).unwrap();
     let played =
-        play_hand(&frame, &truth, &det_lib, 0, &Q::zero(), Root::Posterior, Settle::Hand, BUDGET, 7, |_, _, _| {
-            Ok(())
-        })
-        .unwrap();
+        play_hand(&frame, &truth, &det_lib, 0, &Q::zero(), Root::Posterior, Settle::Hand, BUDGET, 7, |_, _, _| Ok(()))
+            .unwrap();
     assert_eq!(played.history.len(), Domino::COUNT);
     assert!(played.decisions >= 2);
     assert_eq!(played.consistent, played.decisions - 1);
@@ -415,11 +411,19 @@ fn real_book_policies_exact_posterior_and_values() {
     assert!(b_perm.mass().at0 > Q::zero());
     let s_perm = solve(&frame, &perm_lib, &b_perm, Settle::Decided, BUDGET).unwrap();
     assert_eq!(recounted(&frame, &perm_lib, Root::Posterior, &s_perm), 1);
-    let played_perm =
-        play_hand(&frame, &truth, &perm_lib, 0, &Q::zero(), Root::Posterior, Settle::Hand, BUDGET, 11, |_, _, _| {
-            Ok(())
-        })
-        .unwrap();
+    let played_perm = play_hand(
+        &frame,
+        &truth,
+        &perm_lib,
+        0,
+        &Q::zero(),
+        Root::Posterior,
+        Settle::Hand,
+        BUDGET,
+        11,
+        |_, _, _| Ok(()),
+    )
+    .unwrap();
     assert_eq!(played_perm.history.len(), Domino::COUNT);
     assert!(played_perm.decisions >= 2);
     assert_eq!(played_perm.consistent, played_perm.decisions - 1);
@@ -446,10 +450,7 @@ impl SeatKernel for CountPreferringKernel {
         }
         let c_share = q(3, 4) / Q::from_integer((count.len() as i64).into());
         let p_share = q(1, 4) / Q::from_integer((plain.len() as i64).into());
-        Ok(legal
-            .into_iter()
-            .map(|d| (d, if phys.count(d) > 0 { c_share.clone() } else { p_share.clone() }))
-            .collect())
+        Ok(legal.into_iter().map(|d| (d, if phys.count(d) > 0 { c_share.clone() } else { p_share.clone() })).collect())
     }
 }
 
@@ -470,7 +471,8 @@ fn mixed_type_library_with_policies_and_custom_kernel() {
     let mut frame = Frame::new(auction.clone(), phys.clone(), declarer, hands[declarer.index()], vec![]).unwrap();
     while frame.plays().len() < 20 {
         let s = frame.next_actor().unwrap();
-        let legal: Vec<Domino> = phys.legal_plays(hands[s.index()].difference(frame.played()), frame.lead()).iter().collect();
+        let legal: Vec<Domino> =
+            phys.legal_plays(hands[s.index()].difference(frame.played()), frame.lead()).iter().collect();
         let d = legal[rng.below(legal.len())];
         frame = frame.after(d).unwrap();
     }
@@ -487,11 +489,8 @@ fn mixed_type_library_with_policies_and_custom_kernel() {
         .with_seat(viewer.plus(3), SeatModel::permits(Arc::clone(&pounce)).tremble(q(1, 3)).unwrap());
     t1.name = "custom-mixed".to_string();
 
-    let library = Library::new(
-        vec![t0, t1],
-        vec![Affine::new(Q::one(), Q::zero()), Affine::new(Q::zero(), Q::one())],
-    )
-    .unwrap();
+    let library =
+        Library::new(vec![t0, t1], vec![Affine::new(Q::one(), Q::zero()), Affine::new(Q::zero(), Q::one())]).unwrap();
 
     let belief = Belief::new(&frame, &library, Root::Posterior).unwrap();
     assert!(belief.mass().at0 > Q::zero() && belief.mass().at1 > Q::zero());

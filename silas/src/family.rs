@@ -510,8 +510,7 @@ pub mod file {
                 }
                 choices.push(Choice { menu, mass, payoff, blocks });
             }
-            let constant =
-                choices.iter().all(|c| c.mass.at0 == c.mass.at1 && c.payoff.iter().all(|x| x.at0 == x.at1));
+            let constant = choices.iter().all(|c| c.mass.at0 == c.mass.at1 && c.payoff.iter().all(|x| x.at0 == x.at1));
             let root_at = uint(root.get("root").unwrap_or(&Value::Null), "root")? as usize;
             if root_at >= choices.len() {
                 return Err(error("family: the root is not a choice"));
@@ -549,7 +548,10 @@ pub mod file {
                 by.insert("contexts".to_string(), Value::from(course.decisions().len()));
                 for iface in [Interface::Raw, Interface::Fork] {
                     let q = course.quotient(iface)?;
-                    by.insert(iface.name().to_string(), json!({"states": q.states, "root_ladder": q.ladder_of(&roots)}));
+                    by.insert(
+                        iface.name().to_string(),
+                        json!({"states": q.states, "root_ladder": q.ladder_of(&roots)}),
+                    );
                 }
                 quotient.insert(name.to_string(), Value::Object(by));
             }

@@ -17,7 +17,8 @@
 //! ([`mold`]) and constellations, a position's canonical form over the live
 //! tiles ([`constellation`]). The `python` feature adds the pyo3 module `scenario_core` that `scenario/compiled.py` drives; the
 //! browser package `zeb/` builds on the plain crate. The `silas` feature adds
-//! `physics`, Silas's `Physics` over these rules and this fiber, and with
+//! `physics`, Silas's `Physics` over these rules and this fiber, `reader`, the
+//! field net as a seat of Silas's exact player, and with
 //! `python` the Silas classes of `scenario_core` (`scenario/silas.py`).
 
 pub mod constellation;
@@ -28,6 +29,8 @@ pub mod mold;
 #[cfg(feature = "silas")]
 pub mod physics;
 pub mod planner;
+#[cfg(feature = "silas")]
+pub mod reader;
 pub mod rules;
 
 #[cfg(feature = "python")]

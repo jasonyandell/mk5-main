@@ -290,41 +290,64 @@ impl FieldNet {
         on
     }
 
-    /// [28] scores over canonical tiles.
-    pub fn scores(&self, active: &[usize]) -> Vec<i64> {
-        let mut a1 = self.b1.clone();
-        for &i in active {
-            for (a, w) in a1.iter_mut().zip(&self.w1[i * self.h1..(i + 1) * self.h1]) {
+    /// The first layer's sums over the active rows, before the shift.
+    fn first(&self, mut sums: Vec<i64>, active: impl IntoIterator<Item = usize>) -> Vec<i64> {
+        for i in active {
+            for (a, w) in sums.iter_mut().zip(&self.w1[i * self.h1..(i + 1) * self.h1]) {
                 *a += w;
             }
         }
-        let h1: Vec<i64> = a1.into_iter().map(|a| (a >> self.s1).max(0)).collect();
-        let h2: Vec<i64> = (0..self.h2)
+        sums
+    }
+
+    /// The second layer, from the first layer's sums.
+    fn second(&self, first: &[i64]) -> Vec<i64> {
+        let h1: Vec<i64> = first.iter().map(|a| (a >> self.s1).max(0)).collect();
+        (0..self.h2)
             .map(|j| {
                 let row = &self.w2[j * self.h1..(j + 1) * self.h1];
                 let acc = self.b2[j] + row.iter().zip(&h1).map(|(w, h)| w * h).sum::<i64>();
                 (acc >> self.s2).max(0)
             })
-            .collect();
-        (0..N)
-            .map(|t| {
-                self.b3[t] + self.w3[t * self.h2..(t + 1) * self.h2].iter().zip(&h2).map(|(w, h)| w * h).sum::<i64>()
-            })
             .collect()
+    }
+
+    /// One canonical tile's score, from the second layer.
+    #[inline]
+    fn score(&self, t: usize, h2: &[i64]) -> i64 {
+        self.b3[t] + self.w3[t * self.h2..(t + 1) * self.h2].iter().zip(h2).map(|(w, h)| w * h).sum::<i64>()
+    }
+
+    /// [28] scores over canonical tiles.
+    pub fn scores(&self, active: &[usize]) -> Vec<i64> {
+        let h2 = self.second(&self.first(self.b1.clone(), active.iter().copied()));
+        (0..N).map(|t| self.score(t, &h2)).collect()
     }
 
     /// The highest-scoring legal tile; ties to the lowest tile id.
     pub fn decide(&self, rules: &Rules, seat: u8, own: u32, rec: &Rec, bid: i32, bt: usize) -> u8 {
-        let z = self.scores(&self.features(rules, seat, own, rec, bid, bt));
+        let mut out = Vec::with_capacity(1);
+        self.decide_each(rules, seat, &[own], rec, bid, bt, &mut out);
+        out[0]
+    }
+
+    /// [`FieldNet::decide`] for each of `hands` the seat may hold at one record, pushed onto
+    /// `out`. What the table shows is summed once.
+    #[allow(clippy::too_many_arguments)]
+    pub fn decide_each(&self, rules: &Rules, seat: u8, hands: &[u32], rec: &Rec, bid: i32, bt: usize, out: &mut Vec<u8>) {
         let canon = self.layout.canon(rules.decl).expect("the field net does not play this declaration");
-        let mut best: Option<(usize, i64)> = None;
-        for t in tiles(rules.legal(own, rec.led())) {
-            let v = z[canon[t] as usize];
-            if best.is_none_or(|(_, b)| v > b) {
-                best = Some((t, v));
+        let table = self.first(self.b1.clone(), self.features(rules, seat, 0, rec, bid, bt));
+        for &own in hands {
+            let h2 = self.second(&self.first(table.clone(), tiles(own).map(|t| HAND + canon[t] as usize)));
+            let mut best: Option<(usize, i64)> = None;
+            for t in tiles(rules.legal(own, rec.led())) {
+                let v = self.score(canon[t] as usize, &h2);
+                if best.is_none_or(|(_, b)| v > b) {
+                    best = Some((t, v));
+                }
             }
+            out.push(best.expect("a legal play exists").0 as u8);
         }
-        best.expect("a legal play exists").0 as u8
     }
 
     /// The legal tiles scoring within `margin` of the best legal score, as a

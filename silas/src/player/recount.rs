@@ -129,8 +129,8 @@ impl Walk<'_> {
         for a in atoms {
             let hand = a.hands[seat.index()].difference(s.played);
             let dealt = a.hands[seat.index()].union(self.played_by[seat.index()]);
-            for (d, q) in self.library.types[a.kind]
-                .seat_law_at(seat, self.physics, self.auction, dealt, hand, &s.plays, lead)?
+            for (d, q) in
+                self.library.types[a.kind].seat_law_at(seat, self.physics, self.auction, dealt, hand, &s.plays, lead)?
             {
                 split.entry(d).or_default().push(Atom { weight: &a.weight * q, ..a.clone() });
             }

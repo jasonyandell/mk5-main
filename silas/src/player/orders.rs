@@ -46,12 +46,56 @@ pub enum Order {
 }
 
 /// The rules as flat tables, read once from [`Physics`].
-struct Rules {
+pub(super) struct Rules {
     led: [u8; Domino::COUNT],
     follow: [u32; Context::COUNT],
     key: [[u8; Domino::COUNT]; Context::COUNT],
     count: [u8; Domino::COUNT],
     double: u32,
+    pub(super) total: u8,
+}
+
+impl Rules {
+    pub(super) fn new(physics: &Physics) -> Rules {
+        Rules {
+            led: Domino::ALL.map(|d| physics.led_context(d).index() as u8),
+            follow: Context::ALL.map(|q| physics.incidence(q).bits()),
+            key: Context::ALL.map(|q| Domino::ALL.map(|d| physics.trick_key(d, q))),
+            count: Domino::ALL.map(|d| physics.count(d) as u8),
+            double: Domino::ALL.iter().filter(|d| d.is_double()).fold(0, |s, d| s | 1 << d.index()),
+            total: physics.total_points() as u8,
+        }
+    }
+
+    /// The tiles that follow what `trick` led (all of them when it is empty).
+    #[inline]
+    pub(super) fn following(&self, trick: &[u8]) -> u32 {
+        trick.first().map_or(u32::MAX, |t| self.follow[usize::from(self.led[usize::from(*t)])])
+    }
+
+    /// A tile's strength on what `lead` led.
+    #[inline]
+    pub(super) fn strength(&self, lead: u8, tile: u8) -> u8 {
+        self.key[usize::from(self.led[usize::from(lead)])][usize::from(tile)]
+    }
+
+    /// The offset of the play now taking `trick`.
+    #[inline]
+    pub(super) fn taking(&self, trick: &[u8]) -> usize {
+        let keys = &self.key[usize::from(self.led[usize::from(trick[0])])];
+        (1..trick.len()).fold(
+            0,
+            |best, i| {
+                if keys[usize::from(trick[i])] > keys[usize::from(trick[best])] { i } else { best }
+            },
+        )
+    }
+
+    /// What a finished trick banks.
+    #[inline]
+    pub(super) fn points(&self, trick: &[u8; 4]) -> u8 {
+        1 + trick.iter().map(|t| self.count[usize::from(*t)]).sum::<u8>()
+    }
 }
 
 /// The information state: the viewer's hand, each other seat's possible tiles, the trick.
@@ -75,6 +119,8 @@ pub struct Cost {
     pub nodes: u64,
     /// States answered from the table.
     pub hits: u64,
+    /// Hands a seat model was asked about; a public order is never asked ([`super::hands`]).
+    pub asked: u64,
 }
 
 /// The root solved: for each legal tile, the worlds in which the viewer's side has its way
@@ -247,7 +293,7 @@ fn spread(x: u32) -> u64 {
 
 /// The tiles of `set`, ascending.
 #[inline]
-fn bits(mut set: u32) -> impl Iterator<Item = u8> {
+pub(super) fn bits(mut set: u32) -> impl Iterator<Item = u8> {
     std::iter::from_fn(move || {
         (set != 0).then(|| {
             let t = set.trailing_zeros() as u8;
@@ -267,7 +313,6 @@ pub struct Solver {
     orders: [Order; 4],
     declaring: usize,
     threshold: u8,
-    total: u8,
     start: St,
 }
 
@@ -289,13 +334,7 @@ impl Solver {
             return Err(error("the exact player starts at the viewer's turn"));
         }
         let physics: &Physics = frame.physics();
-        let rules = Rules {
-            led: Domino::ALL.map(|d| physics.led_context(d).index() as u8),
-            follow: Context::ALL.map(|q| physics.incidence(q).bits()),
-            key: Context::ALL.map(|q| Domino::ALL.map(|d| physics.trick_key(d, q))),
-            count: Domino::ALL.map(|d| physics.count(d) as u8),
-            double: Domino::ALL.iter().filter(|d| d.is_double()).fold(0, |s, d| s | 1 << d.index()),
-        };
+        let rules = Rules::new(physics);
         let viewer = frame.viewer().index();
         let kernel = frame.kernel();
         let seats: [usize; HIDDEN_SEATS] = core::array::from_fn(|i| kernel.hidden()[i].seat.index());
@@ -316,7 +355,6 @@ impl Solver {
             orders,
             declaring: contract.declarer().team().index(),
             threshold: contract.threshold() as u8,
-            total: physics.total_points() as u8,
             start: St {
                 hand: dealt,
                 may: [((1 << Domino::COUNT) - 1) & !dealt; HIDDEN_SEATS],
@@ -434,7 +472,7 @@ impl Solver {
         let mine = self.viewer % 2 == self.declaring;
         if st.banked[self.declaring] >= self.threshold {
             Some(mine)
-        } else if st.banked[1 - self.declaring] > self.total - self.threshold {
+        } else if st.banked[1 - self.declaring] > self.rules.total - self.threshold {
             Some(!mine)
         } else {
             None
@@ -444,7 +482,7 @@ impl Solver {
     /// The tiles that follow the lead (all of them when leading).
     #[inline]
     fn following(&self, st: &St) -> u32 {
-        if st.n == 0 { u32::MAX } else { self.rules.follow[usize::from(self.rules.led[usize::from(st.trick[0])])] }
+        self.rules.following(&st.trick[..usize::from(st.n)])
     }
 
     #[inline]
@@ -458,10 +496,7 @@ impl Solver {
     /// The offset of the play now taking the trick.
     #[inline]
     fn taking(&self, st: &St) -> usize {
-        let keys = &self.rules.key[usize::from(self.rules.led[usize::from(st.trick[0])])];
-        (1..usize::from(st.n)).fold(0, |best, i| {
-            if keys[usize::from(st.trick[i])] > keys[usize::from(st.trick[best])] { i } else { best }
-        })
+        self.rules.taking(&st.trick[..usize::from(st.n)])
     }
 
     /// The tile onto the table, and the trick settled if it is the fourth.
@@ -471,7 +506,7 @@ impl Solver {
         st.n += 1;
         if st.n == 4 {
             let winner = (usize::from(st.leader) + self.taking(st)) % 4;
-            st.banked[winner % 2] += 1 + st.trick.iter().map(|t| self.rules.count[usize::from(*t)]).sum::<u8>();
+            st.banked[winner % 2] += self.rules.points(&st.trick);
             st.leader = winner as u8;
             st.n = 0;
         }
@@ -652,7 +687,7 @@ impl Solver {
     #[inline]
     fn promise(&self, st: &St, tile: u8) -> u32 {
         let lead = if st.n == 0 { tile } else { st.trick[0] };
-        u32::from(self.rules.key[usize::from(self.rules.led[usize::from(lead)])][usize::from(tile)])
+        u32::from(self.rules.strength(lead, tile))
     }
 
     /// Another seat's node: its order plays one tile in each world, so the parts add.

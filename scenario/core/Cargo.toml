@@ -24,6 +24,14 @@ silas = ["dep:silas"]
 name = "silas_physics"
 required-features = ["silas"]
 
+[[test]]
+name = "net_reader"
+required-features = ["silas"]
+
+[[example]]
+name = "exact_net"
+required-features = ["silas"]
+
 [dependencies]
 pyo3 = { version = "0.23", optional = true }
 silas = { path = "../../silas", optional = true, default-features = false }
@@ -33,3 +41,8 @@ opt-level = 3
 lto = "fat"
 codegen-units = 1
 panic = "unwind"
+
+# Debug builds (the `cargo test` gate) optimized: the net is asked about tens of thousands of
+# hands in `tests/net_reader.rs`, minutes of work without. Overflow checks and assertions stay on.
+[profile.dev]
+opt-level = 2

@@ -358,5 +358,7 @@ fn a_double_that_leads_an_offs_suit_always_stands_for_its_double() {
             assert!(now.iter().all(|t| was.contains(t)));
         }
     }
-    eprintln!("bare-off parts from the double-only reading on {parted} frames ({parted_narrated} of the book's narrated)");
+    eprintln!(
+        "bare-off parts from the double-only reading on {parted} frames ({parted_narrated} of the book's narrated)"
+    );
 }

@@ -7,6 +7,7 @@
 //! from a record.
 #![allow(dead_code)]
 
+pub mod brute;
 pub mod fixture;
 pub mod rules;
 
