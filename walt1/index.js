@@ -27,11 +27,16 @@ function tiles(name, value) {
   return value.map((t) => integer(`${name} tile`, t, 0, 27));
 }
 
+function declaration(value) {
+  if (value === 8) throw new RangeError('decl must be 0 to 7, or 9, not 8');
+  return integer('decl', value, 0, 9);
+}
+
 /** The request as `walt1 play` text (WALT.md §6): what `ask` takes. */
 export function requestText({ decl, bidder, bid, seat, hand, plays = [], worlds, minds, seed } = {}) {
   const lines = [
     'walt1 play',
-    `decl ${integer('decl', decl, 0, 9)}`,
+    `decl ${declaration(decl)}`,
     `bid ${integer('bid', bid, 30, 42)}`,
     `seat ${integer('seat', seat, 0, 3)}`,
     `bidder ${integer('bidder', bidder, 0, 3)}`,

@@ -58,6 +58,7 @@ test('play: a seed past 2^53 is a bigint', () => {
 });
 
 test('play: malformed requests throw before the planner runs', () => {
+  assert.throws(() => play({ ...opening, decl: 8 }), RangeError);
   assert.throws(() => play({ ...opening, decl: 10 }), RangeError);
   assert.throws(() => play({ ...opening, bid: 29 }), RangeError);
   assert.throws(() => play({ ...opening, hand: [1, 6, 7, 8, 18, 19, 28] }), RangeError);
@@ -67,7 +68,6 @@ test('play: malformed requests throw before the planner runs', () => {
 });
 
 test('play: a record that breaks the rules is an Error naming the play', () => {
-  assert.throws(() => play({ ...opening, decl: 8 }), /walt: decl must be/);
   assert.throws(() => play({ ...opening, plays: [[1, 3]] }), /not that seat's turn/);
   assert.throws(() => play({ ...opening, seat: 1 }), /seat 0 is to act/);
   assert.throws(() => play({ ...opening, hand: [1, 6, 7, 8, 18, 19, 19] }), /seven different tiles/);
