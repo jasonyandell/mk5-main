@@ -9,6 +9,8 @@ Grouped by workstream. Route via the family trail first; this is the fallback ca
 
 - [[experiments/demon-drop30-2026-11-17|demon-drop30-2026-11-17]] — 80 weighted draws beat the 100-world Demon at fixed bid 30, using 79.3% of the instructions (complete).
 
+- [[experiments/zeb-early-39-2026-12-27|zeb-early-39-2026-12-27]] — 38 to 40 priced by themselves: 14.6% to 52.0% of games against the same Demon opening at 39, level at 40 and head to head; an opener at 36 still wins 87% (complete)
+
 - [[experiments/zeb-early-40-2026-12-27|zeb-early-40-2026-12-27]] — a 41 priced by itself stops Zeb raising every early 40: 6.3% to 65.4% of games against the counter-40 Demon, level against shipped Zeb (complete)
 
 - [[experiments/demon-counter40-2026-11-17|demon-counter40-2026-11-17]] — adaptive counter-40 against shipped Zeb and the incumbent Demon (complete)

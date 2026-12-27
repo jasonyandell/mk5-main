@@ -66,6 +66,7 @@ willingness to overcall. That exact early-40 form now passes the independent
 win/CPU criterion and is registered and rostered. The study records the
 opponent-specific rules, full evidence and limits. Zeb on main (0.5.0, unreleased) no longer raises a 40
 on a hopeless hand and wins 65.4% [61.5, 69.3] against the counter-40 form: [[zeb-early-40-2026-12-27]].
+The same Demon opening at 39 is level with it, and opening at 36 still beats it: [[zeb-early-39-2026-12-27]].
 
 Step 3 is the fusion. Each world is credited with the line a seat could choose only if it saw
 every hand, and E[max] ≥ max E ([[strategy-fusion]]). That is why the Demon makes a useful
