@@ -14,7 +14,7 @@ Do players in Texas 42 make fewer than three real decisions per hand under [[sce
 
 ## Method
 
-- **Script:** `scripts/decisions_per_hand.py` (`b2aac965`, pure Python stdlib; unit tests in `scripts/tests/test_decisions_per_hand.py`).
+- **Script:** `scripts/decisions_per_hand.py` (`e43f84a3`, pure Python stdlib; unit tests in `scripts/tests/test_decisions_per_hand.py`).
 - **Datasets:**
   - `scratch/research-night/empirical/pour40` — 40 pip-trump deals (`k0,n512,F=margin_d250k_h128x64`, `make`, bid 30, 714 non-forced positions).
   - `scratch/lem/pour-a/chunks/` ([[lem-pour-a-2026-10-16]]) — deterministic 20-chunk sample (`--sample-chunks 20 --seed 20261227`, 10,000 deals total):
@@ -34,6 +34,8 @@ python3 -u scripts/decisions_per_hand.py \
 ```
 
 ## Results
+
+± denotes one standard error across seat-hands, treating seats in the same deal as independent. The two-SE cutoff is descriptive because the same worlds select and compare the top two moves.
 
 ### `pour-a/pip` (8,725 deals, 34,900 seat-hands, 152,068 non-forced positions)
 

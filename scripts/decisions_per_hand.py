@@ -322,8 +322,15 @@ def top_two_actions(q_vals: Sequence[float], sign: int) -> tuple[int, int, float
 METRIC_KEYS_BASE = ("non_forced", "se_exact", "se_raw", "gap_gt_0")
 
 
+def gap_key(t: float) -> str:
+    label = f"{t:.2f}"
+    if float(label) != t:
+        label = str(t)
+    return f"gap_gt_{label}"
+
+
 def metric_names(thresholds: Sequence[float]) -> tuple[str, ...]:
-    return METRIC_KEYS_BASE + tuple(f"gap_gt_{t:.2f}" for t in thresholds)
+    return METRIC_KEYS_BASE + tuple(gap_key(t) for t in thresholds)
 
 
 @dataclass
@@ -431,6 +438,8 @@ def analyze_pour_dir(
     utility = str(manifest.get("utility", "make"))
     eff_sampled_n = sampled_n if sampled_n is not None else _parse_sampled_n(manifest)
     thresh_tuple = tuple(float(t) for t in thresholds)
+    if len(set(thresh_tuple)) != len(thresh_tuple):
+        raise ValueError("thresholds must be distinct")
     m_names = metric_names(thresh_tuple)
 
     npz_path = pour_dir / "pour.npz"
@@ -477,7 +486,7 @@ def analyze_pour_dir(
     oo = 0
     n_pos = len(deal_arr)
     n_included_pos = 0
-    thresh_keys = tuple((t, f"gap_gt_{t:.2f}") for t in thresh_tuple)
+    thresh_keys = tuple((t, gap_key(t)) for t in thresh_tuple)
 
     for p in range(n_pos):
         d = int(deal_arr[p])
@@ -604,13 +613,13 @@ def analyze_chunks(
 
 def format_markdown_table(label: str, res: AnalysisResult) -> str:
     """Format an AnalysisResult as a readable Markdown table."""
-    thresh_cols = [f"gap_gt_{t:.2f}" for t in res.thresholds]
+    thresh_cols = [gap_key(t) for t in res.thresholds]
     cols = ["non_forced", "se_exact", "se_raw"] + thresh_cols
     col_labels = {
         "non_forced": "non-forced",
         "se_exact": ">2*SE (exact)",
         "se_raw": ">2*SE (raw)",
-        **{f"gap_gt_{t:.2f}": f"gap>{t:.2f}" for t in res.thresholds},
+        **{gap_key(t): f"gap>{t:.2f}" for t in res.thresholds},
     }
     lines = [
         f"### {label} ({res.n_deals} deals, {res.n_positions} non-forced positions)",

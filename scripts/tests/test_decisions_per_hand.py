@@ -261,6 +261,10 @@ class TestSyntheticPourAndChunks(unittest.TestCase):
                 decl=[6], plays=[plays0], positions=positions,
             )
             res = dph.analyze_pour_dir(pdir, thresholds=(0.02, 0.05, 0.10))
+            close = dph.analyze_pour_dir(pdir, thresholds=(0.099, 0.101))
+            left = close.by_role["opp_left"]
+            self.assertEqual(left.summary("gap_gt_0.099")["mean"], 1.0)
+            self.assertEqual(left.summary("gap_gt_0.101")["mean"], 0.0)
 
         self.assertEqual(res.n_deals, 1)
         self.assertEqual(res.n_positions, 4)
