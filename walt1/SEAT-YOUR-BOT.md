@@ -119,9 +119,8 @@ python -u -m tournament --store git:my-store work --ladder marks7-bid30 \
 python -u -m tournament --store git:my-store table --ladder marks7-bid30 --anchor walt1-walt-<sha8>
 ```
 
-Today these commands live on the `bench/42-bench-ladder` branch, and the
-setup is `scripts/check`'s (node, cargo, uv). That branch has not merged
-yet. If you would rather not build any of it, send the seat and we will
+These commands run from `main`, using `scripts/check`'s setup (node, cargo,
+uv). If you would rather not build any of it, send the seat and we will
 run it.
 
 Against Walt, a faceoff (two games) takes a minute or two on two cores.
