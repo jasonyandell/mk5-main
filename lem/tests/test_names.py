@@ -4,7 +4,7 @@
 import numpy as np
 import pytest
 
-from lem.probe.names import SEATS, SUIT, Facts, auc, compile_position, mcc, midranks, tile_id
+from lem.probe.names import CONTROLS, SEATS, SUIT, Facts, auc, clutter, compile_position, control, mcc, midranks, tile_id
 from scenario.field import features
 from scenario.record import empty_record
 from scenario.rules import mask_of, rules_for, tiles_of
@@ -102,3 +102,24 @@ def test_mcc():
     a = np.array([True, True, False, False])
     assert mcc(a, a) == 1 and mcc(a, ~a) == -1 and mcc(a, np.ones(4, bool)) == 0
     assert mcc(a, np.array([True, False, True, False])) == 0
+
+
+@pytest.fixture(scope="module")
+def dealt():
+    x = np.zeros((3000, len(compile_position(OPEN))), np.uint8)
+    for i in range(len(x)):
+        seat, own, rec, bidder = _deal(i)
+        x[i, features(RULES, seat, mask_of(own), rec, 31, bidder % 2, "field-v2")] = 1
+    return x, Facts(x)
+
+
+@pytest.mark.parametrize("name", CONTROLS)
+def test_the_ruler_knows_its_controls(dealt, name):
+    """Its own rule reads a control as true through the clutter, and no other control's rule does as well."""
+    x, facts = dealt
+    v = control(name, facts)
+    assert len(np.unique(v)) == 2 if name.startswith("unrelated OR") else len(np.unique(v)) > 2     # the rest are dials
+    rank = midranks(clutter(v, x, np.random.default_rng(0)))
+    own = auc(rank, facts.eval(CONTROLS[name][1]))
+    assert own > 0.9
+    assert all(auc(rank, facts.eval(key)) < own for other, (_, key) in CONTROLS.items() if other != name)

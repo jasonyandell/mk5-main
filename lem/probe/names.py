@@ -5,7 +5,8 @@
 
 A blind writer sees only a unit's name. It writes positions (`compile_position`) that should
 drive the unit, near misses that should not, and distant ones; and it writes the name as a
-predicate (`Facts.eval`) that is then read on every held-out row. The net scores both. A
+predicate (`Facts.eval`) that is then read on every held-out row. The net scores both.
+`CONTROLS` are made-up units whose rule we wrote; the ruler must name them before it is read. A
 name's chance level is what the other units' names score on the same unit. `Facts.show`
 prints a row for whoever writes the names.
 
@@ -202,3 +203,33 @@ def mcc(a: np.ndarray, b: np.ndarray) -> float:
     both, pa, pb = float((a & b).mean()), float(a.mean()), float(b.mean())
     d = pa * (1 - pa) * pb * (1 - pb)
     return (both - pa * pb) / d ** 0.5 if d > 0 else 0.0
+
+
+# name -> (activation before clutter from (Facts.names, .tiles, .calls), its rule as a predicate near half height).
+# Seven are dials, strong by degree; the last is two unrelated jobs, which a good namer reports as two.
+CONTROLS = {
+    "lead with trump length": (lambda n, t, c: n["lead"] * np.maximum(c["n_hand"](6) - 1, 0), "lead & (n_hand(6) >= 3)"),
+    "opponent winning a trick with count on it": (
+        lambda n, t, c: (n["left_wins"] | n["right_wins"]) * n["count_on_trick"], "(left_wins | right_wins) & (count_on_trick >= 15)"),
+    "second to a trump lead, more with trump": (
+        lambda n, t, c: (n["second"] & c["led"](6)) * (2 + c["n_hand"](6)), "second & led(6) & (n_hand(6) >= 1)"),
+    "fives led, double with the 5-5 in hand": (lambda n, t, c: c["led"](5) * (1.0 + 2 * t["hand"][:, TILE["5-5"]]), 'led(5) & hand["5-5"]'),
+    "my side bid and is nearly home": (lambda n, t, c: n["bidding"] * np.maximum(16 - n["need"], 0), "bidding & (need <= 6)"),
+    "doubles in hand, early": (lambda n, t, c: (n["trick_no"] <= 3) * n["doubles"], "(trick_no <= 3) & (doubles >= 3)"),
+    "leading after trumps have gone": (lambda n, t, c: n["lead"] * c["n_gone"](6), "lead & (n_gone(6) >= 5)"),
+    "unrelated OR: last with partner winning, or leading with the 4-4": (
+        lambda n, t, c: 4.0 * ((n["last"] & n["partner_wins"]) | (n["lead"] & t["hand"][:, TILE["4-4"]])),
+        '(last & partner_wins) | (lead & hand["4-4"])'),
+}
+
+
+def control(name: str, facts: Facts) -> np.ndarray:
+    """A control's activation on every row, before scaling and clutter."""
+    return np.asarray(CONTROLS[name][0](facts.names, facts.tiles, facts.calls), float)
+
+
+def clutter(v: np.ndarray, x: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """The pre-activation of a control: `v` scaled to 1, plus a random weight on every input bit
+    (one standard deviation is a tenth of its height), less 0.1 so that it is mostly off."""
+    c = x @ rng.normal(size=x.shape[1])
+    return v / v.max() + 0.1 * (c - c.mean()) / c.std() - 0.1
