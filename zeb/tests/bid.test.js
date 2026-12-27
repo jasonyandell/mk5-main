@@ -90,3 +90,17 @@ test('overcall: opt-in, needs match, acts only over an opponent', () => {
   assert.equal(bid.bid, 42);
   assert.ok(bid.pmake < 0.95 && bid.pmake > 0.9);
 });
+
+test('overcall: a hopeless hand passes over a 40, a fair one raises it (#268)', () => {
+  const flat = (p) => [row(6, () => p)];
+  for (const passesAfter of [0, 1, 2]) {
+    for (let us = 0; us < 7; us++) {
+      for (let them = 0; them < 7; them++) {
+        const match = { us, them, weShakeNext: true, holder: 'opp', passesAfter, maxBid: 41 };
+        assert.equal(chooseBid(flat(0), { need: 41, match, overcall: true }), null);
+        assert.equal(chooseBid(flat(0.25), { need: 41, match, overcall: true }), null);
+        assert.equal(chooseBid([row(6, (b) => (b < 42 ? 0.6 : 0.3))], { need: 41, match, overcall: true }).bid, 41);
+      }
+    }
+  }
+});
