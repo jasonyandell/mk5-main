@@ -105,7 +105,7 @@ struct Entry {
     mass: u32,
 }
 
-const LOCKS_LOG2: u32 = 12;
+const LOCKS_LOG2: u32 = 16;
 
 /// A fixed-size table keyed by the whole state. Pairs of slots: the first keeps the
 /// heavier state, the second the latest.
