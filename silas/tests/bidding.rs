@@ -1225,7 +1225,7 @@ fn menu_line(policy: &CompiledPolicy, menu: &Arc<[Physics]>, hand: DominoSet) ->
 }
 
 /// The arena pins the same digest of `MenuBidder` (`MENU_DIGEST`).
-const PINNED_MENU: u64 = 0x4242_1f57_03bb_1d4d;
+const PINNED_MENU: u64 = 0xccf2_f909_8212_665a;
 
 #[test]
 fn menu_is_the_arenas_menu_bidder_on_every_hand_of_four_doubles() {
@@ -1280,6 +1280,12 @@ fn menu_declares_the_books_ch9_hands() {
     let hand_27 = ["3-3", "6-2", "4-4", "6-4", "0-0", "2-2", "3-1"];
     for (hand, calls) in [(&hand_26, "30 32 pass P4"), (&hand_27, "30 pass pass P4")] {
         assert_eq!(declares(hand).1, rule("two-trumps"));
+        assert!(menu_line(&menu_policy, &menu, tiles(hand)).ends_with(calls), "{hand:?}");
+    }
+    // Doubles worth just 30: five of them go to two trumps, four do not.
+    let five = ["1-0", "1-1", "2-2", "3-3", "4-4", "5-5", "6-5"];
+    let four = ["0-0", "1-0", "1-1", "4-4", "5-5", "6-4", "6-5"];
+    for (hand, calls) in [(&five, "30 32 pass P5"), (&four, "30 pass pass DT")] {
         assert!(menu_line(&menu_policy, &menu, tiles(hand)).ends_with(calls), "{hand:?}");
     }
     // Hand 25 has no suit of three: bid-only-enough passes it, the menu opens.

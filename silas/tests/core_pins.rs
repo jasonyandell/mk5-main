@@ -74,7 +74,8 @@
 //! the prelude's `crisis` (a bidder out of trumps is in one) and the files
 //! that read it, `crisis`, `crisis-read`, `dead-double` and `bidders-plan`;
 //! `first-lead` (the straight off first only with a second off); and
-//! `bidding/menu` (the two-trump call).
+//! `bidding/menu` (the two-trump call). It moved again that day, when five
+//! doubles worth just 30 went to two trumps (`tests/bidding.rs`).
 //!
 //! Each prelude definition is pinned by the core of a query that calls it on
 //! roles of its parameters' sorts, so a definition no file calls is pinned too;

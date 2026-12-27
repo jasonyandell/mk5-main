@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CC0-1.0
 
 """A table that declares doubles, played by the book ([[book-doubles-gate-2026-12-27]],
-[[book-doubles-two-trumps-2026-12-27]]).
+[[book-doubles-two-trumps-2026-12-27]], [[book-doubles-at-30-2026-12-27]]).
 
 All four seats bid by the book's full menu (`arena.bidders.MenuBidder`). A kept
 contract is played out once per arm: the arms differ in the declaring side, and
@@ -13,8 +13,10 @@ Which deals (`--hands`):
   table   random deals whose auction ends in doubles as trumps
   under, at, over   the winner's hand fits two trumps (`two_trump_choice`), and
           his doubles price (`ch9_doubles_loss`) is under 30, 30, or over 30.
-          Under 30 the menu calls the two trumps (Hand 26); from 30 up it calls
-          doubles. His hand is drawn uniformly from the group's and the other
+          Under 30 the menu calls the two trumps (Hand 26), over 30 doubles, and
+          at 30 the two trumps with five doubles and doubles with four (it called
+          doubles on all of them until [[book-doubles-at-30-2026-12-27]], whose
+          deals were bid that way). His hand is drawn uniformly from the group's and the other
           three from the rest, and the deal is kept when he wins the auction:
           the same law as random deals kept when such a hand wins.
 Declaring side:

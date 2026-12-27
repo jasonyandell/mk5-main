@@ -8,23 +8,27 @@
 ;   high off, one with both pips four or more (W42-p078-b: the off that makes
 ;   normal trumps too risky), and the hand played out loses 12 points or less,
 ;   so it makes 30. The call may rise to 42 less that loss, 31 on Hand 23 and
-;   30 on Hand 24 as the book bids them, and never on the suit's price;
+;   30 on Hand 24 as the book bids them, and never on the suit's price. Five
+;   doubles worth just 30 go to two trumps instead, where the hand has them;
 ; - no trump when the hand holds neither the double-six nor a high off
 ;   (W42-p080-a) and no trump exposes less than every suit of three, where an
 ;   off's side exposes nothing when the hand holds that suit's double (each
 ;   double tops its own suit, W42-p079-d; Hand 25's doubles guard its offs);
 ;
 ; - two trumps when the hand cannot bid 30 any other way (pp. 91-95, Hands 26
-;   and 27): a suit of exactly two, its two highest. With one off, led last, the
-;   call may rise to 42 less what it costs, 36 at most (Hand 26: a trick and the
-;   5-0). With two, one must be a straight off that calls no count, led first,
-;   and the other sits behind its double; the call is 30 (Hand 27);
+;   and 27), or holds five doubles worth just 30 as trumps: a suit of exactly
+;   two, its two highest. With one off, led last, the call may rise to 42 less
+;   what it costs, 36 at most (Hand 26: a trick and the 5-0). With two, one must
+;   be a straight off that calls no count, led first, and the other sits behind
+;   its double; the call is 30 (Hand 27);
 ; - else the best suit, as bid-only-enough declares it.
 ;
 ; The book prices a doubles hand by playing its line out (pp. 76-79), which
 ; doubles-loss reads as a count; which offs the line makes safe is our reading.
 ; The two-trump price leaves out the 40% of deals where a setter holds three
-; trumps or more, so it is not weighed against a doubles bid of 30.
+; trumps or more. Against doubles worth 30 the call was settled by play, not by
+; price: two trumps with five doubles, doubles with four
+; (wiki/experiments/book-doubles-at-30-2026-12-27.md).
 ; Nor does it bid the 84 the book allows Hand 26 when far behind (p. 92): the
 ; score is not in this menu.
 ; tests/bidding.rs holds this file to MenuBidder on every hand of four doubles
@@ -90,9 +94,10 @@
     (card (roles o) (lost-off o))
     (points (roles c) (doubles-risk c))))
 
-; Doubles as trumps: no suit of three, or the best leaves a high off, and a
-; loss that makes 30. A hand with neither the 6-6 nor a high off is no trump's.
-(define doubles-hand (roles)
+; Doubles as trumps would do: no suit of three, or the best leaves a high off,
+; and a loss that makes 30. A hand with neither the 6-6 nor a high off is no
+; trump's.
+(define doubles-make-30 (roles)
   (four-doubles)
   (or
     (and (mine 6-6) (none (roles t) (suit-at-least t 3)))
@@ -168,7 +173,18 @@
     (< (two-trump-loss u) (two-trump-loss t))
     (and (<= (two-trump-loss u) (two-trump-loss t)) (higher-pip u t))))
 
-; Two trumps, when the hand cannot bid 30 any other way, and t the suit.
+; Doubles as trumps, unless they are worth just 30, he holds five, and he can
+; call two trumps.
+(define doubles-hand (roles)
+  (doubles-make-30)
+  (not
+    (and
+      (<= 5 (card (roles d) (mine d) (double d)))
+      (<= 12 (doubles-loss))
+      (some (roles t) (two-trump-suit t)))))
+
+; Two trumps, when doubles are not the call and the hand cannot bid 30
+; any other way, and t the suit.
 (define two-trump-hand (roles (context t))
   (four-doubles)
   (two-trump-suit t)

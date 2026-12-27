@@ -45,4 +45,5 @@ def test_a_contest_is_won_by_a_hand_of_its_group():
             assert sorted(t for h in hands for t in h) == list(range(28))
             assert mine in fitting(group)
             assert rival(mine) == two_trump_choice(mine)
-            assert auction.decl_id == (rival(mine).decl if group == "under" else DOUBLES)
+            two = group == "under" or (group == "at" and sum(DOMINO_IS_DOUBLE[t] for t in mine) == 5)
+            assert auction.decl_id == (rival(mine).decl if two else DOUBLES)

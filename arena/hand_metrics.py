@@ -122,6 +122,7 @@ POINT_BID = 30  # the least bid
 CH9_MAX_LOSS = 42 - POINT_BID  # the most a bid of 30 can lose
 TWO_TRUMP_ONE_OFF_BID = 36  # "35 or 36" on two trumps and one off (W42 p. 92)
 TWO_TRUMP_TWO_OFF_BID = 30  # "no more than 30" with a second off (W42 p. 94)
+TWO_TRUMP_MIN_DOUBLES = 5  # with so many, two trumps go before doubles priced at 30 (roster 0167)
 CH9_MIN_DOUBLES = 4  # "usually four or five" doubles (W42-p075-b); evaluate at four (W42-p079-a)
 
 
@@ -260,9 +261,9 @@ def menu_choice(hand: tuple[int, ...], min_trumps: int = 3) -> MenuEval | None:
       that loss. It is not compared with the pip price: the arena's count
       gives Hand 24's aces 42 where the book's gives 25;
     - two trumps (`two_trump_choice`) when the hand cannot bid 30 any other way
-      (Hands 26, 27). The book likes Hand 26 better there than in doubles at 30,
-      but its price leaves out the 40% of deals where a setter holds three
-      trumps or more, so it is not weighed against a doubles bid of 30;
+      (Hands 26, 27), and from five doubles also when doubles price at exactly
+      30. There the two trumps made 9 more contracts in 100; with four doubles
+      priced at 30, doubles made 6 more (wiki book-doubles-at-30-2026-12-27);
     - else the pip trump.
     """
     pip = best_trump(hand, min_trumps)
@@ -277,7 +278,8 @@ def menu_choice(hand: tuple[int, ...], min_trumps: int = 3) -> MenuEval | None:
                 return two or MenuEval(NOTRUMP, nt)
         weighed = pip is None or any(not domino_contains_pip(d, pip.trump) for d in high_offs)
         if weighed and (loss := ch9_doubles_loss(hand)) <= CH9_MAX_LOSS:
-            return MenuEval(DOUBLES_TRUMP, 42 - loss)
+            two = two_trump_choice(hand) if loss == CH9_MAX_LOSS and doubles >= TWO_TRUMP_MIN_DOUBLES else None
+            return two or MenuEval(DOUBLES_TRUMP, 42 - loss)
         if pip is None:
             return two_trump_choice(hand)
     return None if pip is None else MenuEval(pip.trump, pip.bid_ceiling)

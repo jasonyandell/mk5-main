@@ -3,7 +3,7 @@ examples/book/bidding/bid-only-enough.silas 871bf4036a292adc
 examples/book/bidding/bidder-holds-two-doubles.silas 58b4a0e33e8f3ce8
 examples/book/bidding/bidder-holds-two-offs.silas 586ae779718800a1
 examples/book/bidding/losing-31-holds-a-double.silas 993050e1681c0caa
-examples/book/bidding/menu.silas 2e352316f71510af
+examples/book/bidding/menu.silas dd9c188c98f8481e
 examples/book/bidding/never-32-or-33.silas 9f8409c2c63c9276
 examples/book/bidding/risk-budget.silas 8849b68678680b4c
 examples/book/cannot-be-set.silas 55d18056a6717dca

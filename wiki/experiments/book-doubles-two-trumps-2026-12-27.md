@@ -89,7 +89,8 @@ after the fact. The remaining splits are in the archive's `two-trumps.json`.
 - **The two-trump call pays through its play.** Lowest tiles make under half of these contracts in two trumps and most of them in doubles. The
   book's line is worth +0.439 [+0.422, +0.456] over lowest tiles at 30 in two trumps, and +0.026 [+0.018, +0.035] in doubles.
 - **The likely repair:** at a doubles price of 30, call the two trumps with five doubles. The four-double hands are only five, and lean the
-  other way. The repair wants fresh seeds, since the split suggested it.
+  other way. The repair wants fresh seeds, since the split suggested it. (Done the same day: it held, and the menu changed,
+  [[book-doubles-at-30-2026-12-27]]. "Our menu" on this page is the one before.)
 - **It is a small corner.** 72 of 6,000 doubles contracts were hands of this kind.
 - **Most of the whole-table edge is hands with neither.** With no suit of three and no two-trump line, the rival is a suit nobody would choose.
 - The gate page's +0.190 came from other deals, before the two-trump call and its play, so its distance from +0.160 has no paired interval.
