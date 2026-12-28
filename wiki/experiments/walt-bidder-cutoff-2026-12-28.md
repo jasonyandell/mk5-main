@@ -36,3 +36,23 @@ Also reported: games won, contract share, mean bid, make rate, and each side's o
 Expected: X gains about 0.3 on 0.80 and stays level with Zeb or a little behind, with the primary unresolved.
 
 The runner is the last page's, with saved moves. Two shards at 0.80 replayed from the saved moves came out byte for byte.
+
+## Development, and what is frozen
+
+64 old pairs, 128 games a row; each row shares its deals with the others. These numbers chose the cutoff and prove nothing.
+
+| Walt's cutoff | Marks a game over Zeb at 0.80 | Games won | Walt's contracts | Walt made | Zeb made |
+|---|---:|---:|---:|---:|---:|
+| 0.80 (last page) | −0.508 [−0.930, −0.102] | 58 | 44.2% | 83.2% | 80.5% |
+| 0.75 | +0.172 [−0.258, +0.609] | 64 | 52.9% | 78.9% | 80.8% |
+| **0.70** | **+0.781 [+0.414, +1.148]** | 78 | 62.0% | 75.5% | 82.4% |
+| 0.65 | +0.758 [+0.305, +1.211] | 77 | 68.6% | 69.8% | 82.4% |
+
+**0.70 is frozen** by the rule above; 0.65 is as good for all these games can tell. The 0.80 row's interval differs from the last
+page's in the third decimal because the bootstrap seed is new.
+
+**One match added, before any fresh game.** Zeb stays at 0.80 in the test, so a win for Walt at 0.70 may only say that 0.80
+is too timid for anybody. So also: **both bidders at 0.70**, `waltbid:k1,n160,m8,c0.7` against `zeb:n160,c0.7`, on 128 fresh pairs
+(64 shards, base seeds 7300 to 7363, the test's 64 pairs and 64 more), same measure and bootstrap. Which forecast is better at
+one shared cutoff is resolved only if the interval excludes zero. 0.70 was chosen for Walt and not for Zeb, so if
+it favors anybody it favors Walt. Expected: level. The primary and secondary are unchanged.
