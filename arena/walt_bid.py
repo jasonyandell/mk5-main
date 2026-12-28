@@ -16,25 +16,34 @@ Zeb's bidder is the same read over the net planner.
 The call is `choose_bid`, the hand-only rule: the highest target some
 declaration makes with probability at least the cutoff (0.8), declaring the
 one most likely to make it; never over the partner, never 84.
+
+The tokens `met` (or `marks`), `over` and `contested` seat the rest of the
+rule Zeb ships, over Walt's forecast: match pricing with the mark bid,
+overcalls, and the contested field's law and odds (fitted on Zeb's games).
 """
 from __future__ import annotations
 
 from arena.walt_play import parse_walt_spec
-from arena.zeb_bid import ZebBidder
+from arena.zeb_bid import ZebBidder, split_rule
 
 # Two rungs, 160 root worlds, inner 8, the honest floor 16, the random-play field, utility make.
 DEFAULT_SPEC = "k1,n160,m8"
 
 
 def parse_walt_bidder(arg: str) -> ZebBidder:
-    """`waltbid[:<walt play options>][,c<cutoff>]`: `c<cutoff>` is the
-    cutoff (default 0.8); every other token is a walt play option, over the
-    default `k1,n160,m8` (`waltbid:k1,n160,m8,c0.8` is the default bidder).
-    Refused: `u=points` (the forecast reads the make plan's margins at 30),
-    `DTNT=` (the forecast covers pip trumps only) and `py` (the forecast
+    """`waltbid[:<walt play options>][,c<cutoff>][,met|marks|hand][,over][,contested]`:
+    `c<cutoff>` is the cutoff (default 0.8) and the rule tokens are
+    `parse_zeb_bidder`'s (default: the hand-only rule); every other token is a
+    walt play option, over the default `k1,n160,m8` (`waltbid:k1,n160,m8,c0.8`
+    is the default bidder). Refused: `cal` (the calibration was fitted on
+    Zeb's forecast), `u=points` (the forecast reads the make plan's margins at
+    30), `DTNT=` (the forecast covers pip trumps only) and `py` (the forecast
     plans the seven declarations as one batch, in the compiled core)."""
     cutoff, options = 0.8, []
-    for t in (p for p in arg.split(",") if p):
+    rest, rule = split_rule(arg)
+    if rule["cal"]:
+        raise ValueError("waltbid has no calibration of its own: 'cal' was fitted on Zeb's forecast")
+    for t in rest:
         if t[0] == "c" and not t.startswith("c="):
             cutoff = float(t[1:])
         elif t.startswith("u=") and t != "u=make":
@@ -46,4 +55,4 @@ def parse_walt_bidder(arg: str) -> ZebBidder:
         else:
             options.append(t)
     play = parse_walt_spec(",".join([DEFAULT_SPEC, *options]))
-    return ZebBidder(play.walt, cutoff, "hand", label=f"waltbid:{arg}")
+    return ZebBidder(play.walt, cutoff, label=f"waltbid:{arg}", **rule)

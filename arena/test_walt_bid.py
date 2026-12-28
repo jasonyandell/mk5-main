@@ -11,7 +11,8 @@ from arena.cli import parse_bidder, parse_play
 from arena.engine import ArenaConfig
 from arena.match import run_match
 from arena.walt_bid import parse_walt_bidder
-from arena.zeb_bid import TARGETS, ZebBidder, best_at, choose_bid
+from arena.zeb_bid import (TARGETS, ZEB_LAW, ZEB_LAW_CONTESTED, ZEB_ODDS, ZEB_ODDS_CONTESTED, ZebBidder, best_at,
+                           choose_bid, overcall, parse_zeb_bidder)
 from scenario.planner import Rung
 
 HAND = (0, 1, 6, 8, 9, 15, 20)
@@ -42,6 +43,29 @@ def test_default_spec_is_k1_n160_m8():
 def test_refuses_what_the_forecast_cannot_read(token):
     with pytest.raises(ValueError, match=token):
         parse_walt_bidder(f"k0,n16,{token}")
+
+
+def test_shipped_rule_over_walts_forecast():
+    """`met,over,contested` seats what `parse_zeb_bidder` seats, over Walt's planner; the default stays hand-only."""
+    plain = parse_walt_bidder("k1,n16,m4")
+    assert (plain.mode, plain.over, plain.cal, plain.law, plain.odds) == ("hand", False, False, ZEB_LAW, ZEB_ODDS)
+    b, z = parse_walt_bidder("k1,n16,m4,c0.7,met,over,contested"), parse_zeb_bidder("n16,c0.7,met,over,contested")
+    for name in ("cutoff", "mode", "over", "cal", "law", "odds"):
+        assert getattr(b, name) == getattr(z, name)
+    assert (b.mode, b.over, b.law, b.odds) == ("met", True, ZEB_LAW_CONTESTED, ZEB_ODDS_CONTESTED)
+    assert b.walt.config == plain.walt.config  # the rule does not touch the forecast
+    with pytest.raises(ValueError, match="cal"):
+        parse_walt_bidder("met,over,cal,contested")
+
+
+def test_shipped_rule_overcalls_where_the_plain_one_passes():
+    ctx = _ctx(high_bid=30, high_seat=0, bids=(30, -1, -1, -1))
+    fc = [(d, (0.6,) * 13) for d in range(7)]
+    b = parse_walt_bidder("k1,n16,m4,c0.7,met,over,contested")
+    assert parse_walt_bidder("k1,n16,m4,c0.7").decide(fc, ctx) == PASS
+    hit = overcall(fc, 31, ZEB_ODDS_CONTESTED, ("opp", 2))
+    assert hit is not None and b.decide(fc, ctx) in (hit[0], 84)
+    assert b.decisions[-1].c0 == hit[0]
 
 
 def test_forecast_is_seven_pip_declarations_weakly_decreasing():

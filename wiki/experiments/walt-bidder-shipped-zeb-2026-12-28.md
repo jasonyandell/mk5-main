@@ -90,7 +90,7 @@ Mean own forecast before any calibration → share made, forced contracts left o
 - That the two bidders are equal. The interval still allows more than a third of a mark for Zeb and four fifths for Walt.
 - That Zeb's match pricing and overcalls make up what his hand-only rule lost to Walt. Those matches were on other deals.
 - Anything about npm's Zeb 0.4.1, about Zeb's own play, or about Walt's bidder if he could price the match and overcall too. He used one
-  fixed cutoff here.
+  fixed cutoff here. That came next: [[walt-bidder-shipped-rule-2026-12-28]].
 
 ## Run notes
 
