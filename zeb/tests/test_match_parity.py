@@ -65,7 +65,7 @@ def test_pricing_grid(contested):
                     continue
                 for nd in (0, 1):
                     for key in keys:
-                        for c0 in ((0,) if key[0] == "partner" else (0, 30, 34, 35, 37, 38, 40, 41, 42)):
+                        for c0 in ((0,) if key[0] == "partner" else (0, 30, 34, 35, 36, 37, 38, 40, 41, 42)):
                             for p_c0 in ((0.0,) if c0 == 0 else (0.45, 0.9)):
                                 for mark_call in (84, 126):
                                     for p42 in (0.05, 0.3, 0.55, 0.9):

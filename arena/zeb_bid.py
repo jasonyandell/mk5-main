@@ -144,11 +144,7 @@ def overcall(fc, need: int, odds: Odds, key: tuple[str, int]) -> tuple[int, int,
     best, pi = None, odds.pass_ours[key]
     for bid in range(need, ONE_MARK + 1):
         decl, p = best_at(fc, bid)
-        # Against the 36 opener, 3915 of 4073 raises to 37 stood.
-        if need == bid == 37 and key[1] in (1, 2) and odds is ZEB_ODDS_CONTESTED:
-            value = (3915 * p + 158 * odds.over_set) / 4073
-        else:
-            value = odds.take(bid, p, key)
+        value = odds.take(bid, p, key)
         if value > pi:
             best, pi = (bid, decl, p), value
     return best
@@ -176,12 +172,10 @@ ZEB_ODDS_CONTESTED = Odds(
           ("opp", 0, "high"): 1.0, ("opp", 1, "low"): 0.019, ("opp", 1, "high"): 0.4568,
           ("opp", 2, "low"): 0.03, ("opp", 2, "high"): 0.1743, ("opp", 3, "low"): 0.5172,
           ("opp", 3, "high"): 0.5172,
-          # High bids stand where a 35 does not. Over an opponent with one or two seats to speak,
-          # in #170's FIT, C and CR games, a 38, 39 or 40 stood 121 times in 211 and a 41 33 in 35;
-          # the pooled "high" cells said 0.24 and priced a hopeless one above a pass (#268,
-          # wiki/experiments/zeb-early-40-2026-12-27.md and zeb-early-39-2026-12-27.md).
-          ("opp", 1, "38"): 0.5735, ("opp", 2, "38"): 0.5735,
-          ("opp", 1, "41"): 0.9429, ("opp", 2, "41"): 0.9429},
+          # Any contested overcall of 36 or higher is priced as standing (keep = 1.0) so a
+          # weak hand never relies on a rescue from behind (eliminating hopeless 35->36 raises,
+          # non-monotone 36->38 jumps, and the remaining 39->40 leak; wiki/experiments/zeb-standing-36-plus.md).
+          ("opp", 1, "36"): 1.0, ("opp", 2, "36"): 1.0},
     over_set=0.571,
     pass_ours={("none", 0): 0.5005, ("none", 1): 0.4349, ("none", 2): 0.5363, ("none", 3): 0.4639,
                ("partner", 0): 0.6367, ("partner", 1): 0.6893, ("partner", 2): 0.6602,
