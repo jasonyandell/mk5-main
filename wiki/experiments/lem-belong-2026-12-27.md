@@ -2,7 +2,7 @@
 title: "Do a unit's leading and following positions belong together? (Lem)"
 kind: experiment
 first_seen: 2026-12-27
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 status: complete
 ---
 
@@ -20,6 +20,8 @@ Part of THE ALREADY-CLEAN TEST ([[clean-neurons-42]]). The next step of [[lem-wh
 - **Off trumps, learning to follow alone hardly breaks the tie; two jobs in one small net take it about half way down.** Under a trump lead, following alone already costs much of it. Two jobs also have less room each than one, and we did not separate that.
 - **What remains is not just the deal's count layout.** With the layout held fixed, a unit's own reading still comes first for 0.43, 0.71 and 0.71 (checked afterwards).
 - **About names we have leads, not findings**: our control gate failed, 0.68 for the 0.70 we asked. Blind readers matched a unit's leading and following names 0.18 of the time in trained nets and 0.79 in untrained ones (chance 0.08). Units that vote opposite ways were not clearly matched more or less than others.
+
+**Followed up 2026-12-28** in [[lem-tie-2026-12-28]]: the second job costs tie even with room to spare, and the count layout is much of the tie's *strength*, though not of which reading comes first.
 
 All three sealed predictions about the machine's check held. Those about names and readers get no verdict, because of the gate. The plan comes first, then the results.
 
