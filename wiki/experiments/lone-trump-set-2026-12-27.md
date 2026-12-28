@@ -14,7 +14,7 @@ status: complete
 
 When we drop the second-trump clause and allow a lone remaining trump to ruff a non-trump double, how many additional frames fire across bidding populations, and does ruffing with a lone trump help or hurt the setters?
 
-**Verdict: ruffing with a lone trump strongly helps the setters across every population and every ruff rule.** The second-trump clause is removed from `silas/examples/book/trump-set.silas`.
+**Verdict: ruffing with a lone trump helps the setters.** It gains points in every population. It decides the contract mostly against the optimists; under the three saner bidders the contract is usually set either way (§ Limits). The second-trump clause is removed from `silas/examples/book/trump-set.silas`.
 
 ## Coverage across populations (`silas coverage --random 3000`)
 
@@ -46,7 +46,7 @@ Notes:
 Every newly triggered choice position was evaluated in two complementary ways:
 
 1. **Double-dummy reference (`ClairvoyantSolver`, `--features clairvoyant`)**: open-hand reference only ([[strategy-fusion-fence]]; never a seat's value), comparing ruffing against the best non-ruff play (`best_non`) and against the lowest non-count non-trump play (`low_nc`).
-2. **Closed-hand paired playout under `draw-trump`**: zero strategy fusion — 20 paired continuations per position (5,700 runs total) from the dealt hands, comparing immediate ruff vs. `draw-trump`'s `keep-trump` decline, with all remaining plays drawn from `draw-trump`.
+2. **Closed-hand paired playout under `draw-trump`**: zero strategy fusion — 20 continuations of each arm per position (5,700 an arm; the arms draw separate random tiles) from the dealt hands, comparing immediate ruff vs. `draw-trump`'s `keep-trump` decline, with all remaining plays drawn from `draw-trump`.
 
 | Population | Choice frames | DD Make: ruff sets / best_non sets | DD Make: uniquely sets / blows set | DD Make vs `low_nc`: W / L | DD Margin vs `best_non`: W / T / L | `draw-trump` playout sets: ruff vs decline | Playout pos W / T / L | Playout bidder pts diff / run |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -58,10 +58,18 @@ Every newly triggered choice position was evaluated in two complementary ways:
 | `optimist-3` | 183 | 115 / 76 | 43 / 4 | 60 / 1 | 145 / 20 / 18 | 1942/3660 vs 619/3660 (53.1% vs 16.9%) | 117 / 60 / 6 | −6.56 |
 | **Total** | **285** | **198 / 131** | **71 / 4** | **96 / 1** | **226 / 33 / 26** | **3423/5700 vs 1439/5700 (60.1% vs 25.2%)** | **176 / 100 / 9** | **−6.90** |
 
-Every individual ruff rule is strongly positive:
+Each ruff rule is positive over all populations together:
 - **`trump-a-big-double`** (111 choice frames): DD uniquely sets 28 / blows 3; `draw-trump` playouts 1,249/2,220 (56.3%) vs 451/2,220 (20.3%).
 - **`trump-a-double`** (79 choice frames): DD uniquely sets 7 / blows 0; `draw-trump` playouts 863/1,580 (54.6%) vs 520/1,580 (32.9%).
 - **`trump-in-on-count`** (95 choice frames): DD uniquely sets 36 / blows 1; `draw-trump` playouts 1,311/1,900 (69.0%) vs 468/1,900 (24.6%).
+
+## Limits
+
+- **Sane bidders.** Under `bid-only-enough`, `risk-budget` and `marginal-30` there are 28 choices. Double-dummy, the ruff and the best other tile both set in 24; the ruff alone sets in 4, the other tile alone in none. By margin the ruff wins 21, ties 4 and loses 3. The 71 to 4 is mostly the optimists: 66 to 4.
+- **The playout favors the ruff.** In the declining arm the setter goes on playing within `draw-trump`, which keeps the trump off every non-trump lead while he has another tile. So the 34.8 points compare ruffing now with hardly ever ruffing, not with ruffing a later trick. The double-dummy columns do allow a later ruff, and their best other tile is picked with all hands in view, which favors declining.
+- **The book player changes.** `arena/book_play.py` reads this file, so a setter in that seat now ruffs with a lone trump. Results recorded before 2026-12-27 used the old clause. The new player has not been replayed against Zeb.
+
+The evaluator is `~/code/shared/d2a6ce50401e19766d95a33f/lone_trump_eval.rs`. Run it as an example of the `silas` crate with `--features clairvoyant`, from a `silas/` whose `trump-set.silas` still has the clause, giving it the path of the new file. The review reran it.
 
 ## Why
 

@@ -281,8 +281,8 @@ fn the_trump_set_rules_are_rare_not_broken() {
     assert!(out.contains("   1/205  (own-legal ruff)\n    !      0/205  (trump-tile ruff)"), "{out}");
     assert!(out.contains("   2/205  (own-legal ruff)\n    !      0/205  (trump-tile ruff)"), "{out}");
     // Over 1,000 seeded random deals (28,205 frames with the book's) the ruff
-    // rules stop at the setter's ruff, where no frame holds a trump (so the
-    // clause for a second trump is not what silences them); the feed reaches
+    // rules stop at the setter's ruff, where no frame holds a trump;
+    // the feed reaches
     // a holder who may yet trump and finds no count; the lead fires.
     let (ok, out) = silas(&["coverage", "examples/book/trump-set.silas", "--random", "1000"]);
     assert!(ok, "{out}");

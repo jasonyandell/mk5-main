@@ -1846,7 +1846,7 @@ coverage of policy trump-set over 3000 random deals
   contracts: optimist-2 makes every call (the shaker drawn, marks to 7) and declares from P6 P5 P4 P3 P2 P1 P0
     3000 contracts from 19134 deals (16134 passed out); bids 30 x3000
   play: every seat uniformly within what draw-trump allows (every legal tile where it is silent)
-  rule trump-a-big-double: decided 14, allowed 14, answered 14 of 84000, in 13 of the 3000 random deals
+  rule trump-a-big-double: decided 43, allowed 43, answered 43 of 84000, in 39 of the 3000 random deals
   ...
 ```
 
@@ -1869,23 +1869,17 @@ coverage of policy protect-the-count over 205 frames of the book's 33 hands (...
 The trump-set rules are rare, not mis-guarded (issue 141). Over the book's
 205 frames none decides: it narrates three trump sets (Hands 32, 34, 35) and no
 position where the rules apply, and the three frames that reach the setter's
-ruff hold no trump. Over 3,000 random deals (84,205 frames) the three ruffs
-never fire: 29 frames reach the ruff, one holds a trump, and it holds only one
-(a rule without the second-trump clause would fire there, once); the feed fires
-3 times and the lead 41. In the pour the ruffs fire at 328 of 4,343,426 positions.
-Under a contract from a bidding policy (the command above, 3,000 contracts
-each, offered P6 to P0, played within `draw-trump`), `trump-a-double` answers
-in 0 deals under `bid-only-enough`, `risk-budget` and `marginal-30`, and in
-19 under `optimist-2`; under the three that are not optimists the only ruff
-that answers at all is `trump-in-on-count`, once, under the marginal 30. The first sampled study, in Rust
-before the command, found the same (3,000 contracts each, the
-bidder drawing trump, defenders keeping theirs): a ruff rule answers in 0 games
-under `bid-only-enough`, `risk-budget` and a marginal 30 (a hand `risk-budget`'s
-count prices at 28 or 29: 13 or 14 at risk), and in 30 and 61 games under an
-optimist who bids 30 on the top two tiles of two, or of three, suits whatever his
-trumps. A sane bidder's setter is left a lone trump, which the ruffs' clause for a
-second trump refuses; without it the games are 25, 13 and 18 (sane, sane, marginal)
-against 146 and 250 (optimists).
+ruff hold no trump. Over 3,000 random deals (84,205 frames) 29 frames reach the
+ruff of the seat after the bidder and 7 the last seat's; one of each holds a
+trump, a lone one, and the ruffs fire there, twice in all; the feed fires 3
+times and the lead 41.
+Until 2026-12-27 the ruffs asked for a second trump, as the C22 gate did. Under a
+contract from a bidding policy (the command above, 3,000 contracts each, offered
+P6 to P0, played within `draw-trump`), that clause silenced them wherever the
+bidder was sane: his setter is left a lone trump. The ruffs decided 0, 0, 1 and
+38 frames under `bid-only-enough`, `risk-budget`, `marginal-30` and
+`optimist-2`; without the clause they decide 25, 22, 20 and 138. Whether the lone
+trump should ruff: `wiki/experiments/lone-trump-set-2026-12-27.md` (it should).
 `tests/diagnostics.rs` holds each warning, the funnel and the counts.
 
 ## Examples
