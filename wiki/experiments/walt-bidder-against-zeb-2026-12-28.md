@@ -34,8 +34,8 @@ calls priced by the other's forecast.
 
 **Zeb's bidder is ahead.** Walt won **58/128** (45.3%; 30 and 28 in the two seats), a margin of
 **−0.508 marks/game [−0.914, −0.102]**. The interval excludes zero, so by the registered rule this is an edge for Zeb.
-Of the 64 pairs, Walt came out ahead in 20, level in 10 and behind in 34. The size is about what was expected at its
-outer edge, half a mark.
+Of the 64 pairs, Walt came out ahead in 20, level in 10 and behind in 34. We expected Zeb's side but less than
+half a mark, so this is just past the guess.
 
 | Bidder | Contracts / 1,399 hands | Mean bid | Made | Forced |
 |---|---:|---:|---:|---:|
