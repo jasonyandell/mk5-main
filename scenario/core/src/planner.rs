@@ -1460,3 +1460,6 @@ fn analysis(cfg: &Config, d: &Decision, external: Option<&[f64]>, line: bool) ->
         drawn: ctx.drawn,
     }
 }
+
+#[cfg(test)]
+mod lean;
