@@ -87,7 +87,9 @@ Marks per 1,000 deals, 95% bootstrap over deals; both partners bid by the arm.
   a raise is worth far more often than it changes whether to raise.
 - **Where the rest came from** (counted afterwards on the fitting deals, not registered). Two answers to the loose bidder's 30, on three trumps with a ceiling of 32 or of 42,
   flipped from raise to pass; the 32 is nine tenths of the gain. The old fit had it at +0.009 marks a choice, the new one at −0.052. Two things differ
-  between the fits, a partner who answers and four times the deals, and we did not separate them.
+  between the fits, a partner who answers and four times the deals. The old fit's standard error there was 0.018, so its 80,000 deals could not tell raise from
+  pass. Beside a partner who answers, the first fit said −0.021 (0.013) and the second −0.052 (0.009). Thin data is enough to explain the wrong answer; whether the
+  partner moved it too is not settled, since we picked this cell for its change.
 - **The no-memory loss is a warning about thin answers.** The two raises were fitted at a sum close to zero, beside a partner who knew the styles. Splitting
   by turn halves the deals behind every answer, and on those two it fitted noise, or the wrong partner. A regular with no memory does better on *blind*.
 - **It fits the book,** whose 31 over a 30 is the last bidder's (pp. 21-22), after his partner has spoken.
