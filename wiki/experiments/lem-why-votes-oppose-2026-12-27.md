@@ -12,7 +12,7 @@ Part of THE ALREADY-CLEAN TEST ([[clean-neurons-42]]). The next step of [[lem-wh
 
 - **The lean is real, and comes from training.** On 40 fresh nets the standing reading asks for opposite votes: likeness −0.15 [−0.17, −0.13]; untrained twins +0.03 [−0.02, 0.08]; coded nets −0.04 [−0.09, 0.01]. (sealed)
 - **It does not explain which units are strongly opposite.** The standing reading alone explains only a sixth of a unit's following activation, and which units are most opposite goes mostly with the rest.
-- **Our main prediction about names failed, and backwards.** We expected the names of strongly opposite units to look like two unrelated positions. Blind readers paired their leading and following names 40 times of 60 (chance 5), and the alike units' names 4 of 60. In the rehearsal, on other nets, it was 1 of 36 and 11 of 36. So whether a unit's two positions belong together is open.
+- **Our main prediction about names failed, and backwards.** We expected the names of strongly opposite units to look like two unrelated positions. Blind readers paired their leading and following names 40 times of 60 (chance 5), and the alike units' names 4 of 60. In the rehearsal, on other nets, it was 1 of 36 and 11 of 36. So whether a unit's two positions belong together is open. (Asked again on 60 random units: [[lem-belong-2026-12-27]].)
 - **A name says when a unit is on, not what it is for.** Readers got the sign of Walt's trump lean within a job (36 of 48), but not the net's (27 of 48), nor whether the two jobs differ, for the net or for Walt.
 
 Of ten sealed predictions six held, one failed narrowly and three failed (not counting the instrument check and the gate). The plan comes first, then the results.
