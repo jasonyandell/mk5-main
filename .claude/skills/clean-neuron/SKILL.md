@@ -89,7 +89,7 @@ Check the rungs in this order, and write down which one you stopped at.
 | | `cards` + `readers` | a language model names a pole from 12 cards and marks 20 held-out |
 | families | `squeeze-families` | is a pole's best two-concept union within one family? |
 | | `tree` | a narrow unit's counterparts in a wide net |
-| formation | `formation-train` / `formation-report` | units across checkpoints. Training replays bit for bit, so finished nets can be retrained with more checkpoints. Small steps look local for free: compare with a borrowed step of the same length, not with random targets, which kill the units. A theme joining two jobs must beat shuffled pairs ([[lem-watch-units-grow-2026-12-27]]) |
+| formation | `formation-train` / `formation-report` | units across checkpoints. Training replays bit for bit, so finished nets can be retrained with more checkpoints. Small steps look local for free: compare with a borrowed step of the same length (`borrowed.py`, scored only where both steps can be), through the eyes of a net with another target as well ([[lem-borrowed-step-2026-12-27]]). Random targets kill the units. A theme joining two jobs must beat shuffled pairs ([[lem-watch-units-grow-2026-12-27]]) |
 | causal | `ablate` | the neuron-count curve |
 | | `causal` / `causal --steer` | ablate a `+` pole or clamp a `−` pole; add k·σ doses (#198, #205) |
 | beyond units | `belief`, `fidelity`, `aa` | belief probes, fidelity to the teacher, the split-half A/A |

@@ -367,6 +367,10 @@ missing was which tiles are count, which tells the net which pip was trump. Some
 less so on input bits (0.40, 0.25). Part of that comes free: a step of the same length in another unit's direction reads 0.40 and 0.27 in layer 1, where real steps read 0.15 and 0.11. On input bits real and borrowed steps tie. In seven of eleven units
 whose name is a list, one job came first and another at least four times later in training. **A shared theme is cheap**: a blind reader found a good one in 13 of 40 shuffled pairs.
 
+**The borrowed step, sealed, 2026-12-27** ([[lem-borrowed-step-2026-12-27]]). On fresh nets, a layer-1 unit's step lands nearer its old ground than a step borrowed from another unit: the unrelated share is lower by 0.29 [0.23, 0.36] at 24 neurons and 0.15
+[0.10, 0.21] at 192, also when both take as much new ground. Those are the eyes of a net with the same target. Through a net trained only to say how well a side stands, it is 0.12 [0.07, 0.18] and an open 0.05 [−0.01, 0.10]. Layer 2 ties once the ground is
+matched. This supports local steps in layer 1, not yet "one origin", and no locality number stands without naming whose eyes it was read through.
+
 **A second, unrelated job, 2026-12-27** ([[lem-unrelated-job-2026-12-27]]). One net was made to play 42 and name clothes from photos, jobs that never meet in one row. It packs: from a random start its units do both, about as often as
 shuffling gives, with arbitrary pairs. When every row carries both jobs, a wide net parts them and a narrow one cannot. Two trained halves glued together cross when narrow (0.20 and 0.32 of 42 by layer) and mostly keep to themselves when wide (0.02 and 0.20). A job grows on units that are awake when it arrives, and related jobs met only where one head read both. So "a squeeze makes units coarser, never mixed" needs conditions.
 The essay expects packing in a toy's world like this one; nothing here is about 42's own ideas yet.
