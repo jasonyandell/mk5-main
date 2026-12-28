@@ -108,6 +108,8 @@ not a registered test.
   Zeb's own play. Walt played every seat, on one Mac, at 160 worlds, straight pip trumps only.
 - That the package or Plunge should change. `waltbid` still defaults to 0.8 in the arena.
 
+The shipped bidder was tried next, in [[walt-bidder-shipped-zeb-2026-12-28]]: unresolved.
+
 ## Run notes
 
 The registration is commit 9196e9d4, and the frozen cutoff and the added match are 10a9356b, before any fresh game. The
