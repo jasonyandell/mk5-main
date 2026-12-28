@@ -188,3 +188,39 @@ On `16×8` seed-0, read a later result against the unit papers, as a comparison 
 Applies to Lem's 2-layer ReLU field nets (`16×8`, `128×64`, hand-written `150×124`) over `field-v2` single-position inputs. If Lem moves to a transformer ([[gpt-on-42]] / Gus), the paper's full multi-layer residual-stream and SwiGLU/MLP methods carry over even more directly.
 
 [[clean-neurons-42]] · [[lem-names-that-can-lose-2026-12-27]] · [[lem-names-by-width-2026-12-27]] · [[lem-hand-written-field-net-2026-11-02]] · [[lem-blind-read-2026-11-03]] · [[lem-the-teacher]]
+
+## Second calibration gate (0235)
+
+The [sealed predictions](../../lem/probe/modes2.md) count what the readers can
+distinguish. Partner winning and sitting second never coincide. Sending their
+sum to one reader is observationally identical to a single rule with two
+alternatives. Giving each its own reader makes two jobs identifiable in
+principle. The counter joins exclusive alternatives by the reviewer's rule on
+fit deals and divides a firing's damage equally across matching signatures.
+
+**Verdict: failed calibration.** The one-rule prediction was wrong in a good
+way. Among 120 policy-moving rules outside the first draw, 119 put ≥90% of
+damage in one mode (median effective count 1). Only `partner-led-top:6-0`
+missed. Of 20 rewired twin units, ten were gradeable and seven of those also
+cleared 90%. Concentration alone says little about meaning.
+
+| Control | Before joining → after | Smaller keyed damage share | Verdict |
+| --- | --- | --- | --- |
+| Second or partner, shared | 2 → 1 | — | pass |
+| Second or partner, split | 2 → 2 | 0.00620% | fail |
+| Lead or partner, split | 2 → 2 | 0.00299% | fail |
+| Fives trump or partner, split | 2 → 2 | 0.00390% | fail |
+
+**The positive controls failed to qualify.** Every split recovered two
+clusters, but the answer key itself gives the smaller branch less than the
+2% floor. The readers vote into the same policy and the partner vote stacks
+with other even-tile votes. The overlap carried 0.00162% of damage across
+8,318 eval firings. That is too little to test sharing at ±10 percentage
+points. We learned neither that the counter can recover two substantial
+jobs nor that it misses them. Keep trained nets out. Next time isolate the
+votes and verify both branches clear the floor on fit deals before sealing.
+
+Run `python -m lem.probe.modes2 SAMPLE FIRST_GATE_JSON`; local evidence in
+`scratch/lem/modes-0235/gate.json`. The first scoring attempt included the
+bias column in the both-on test. The corrected run uses the two inputs only,
+with the original bars. The sample is the October 15 audit sample.

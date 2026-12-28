@@ -82,6 +82,17 @@
 //! `fewer-watched-for`, and moved one file on purpose, `defend-the-84`, pinned
 //! by `tests/book_rules.rs`.
 //!
+//! The off refused where nothing left beats it in the suit led (#146) was our
+//! clause, not the book's (roster 0218, 2026-12-27): dropped from
+//! `follow-with-the-off`, whose pin moved, pinned by `tests/book_rules.rs`
+//! (`an_off_no_live_tile_beats_in_the_suit_followed_is_still_an_off`).
+//!
+//! Lone trump in the trump-set rules (2026-12-27; job 0214) moved one pin on
+//! purpose: `examples/book/trump-set.silas` dropped the C22 gate's
+//! second-trump clause (`(own-legal other) (trump-tile other)`) from its three
+//! ruff rules, pinned by `lone_trump_ruffs_in_a_trump_set` in
+//! `tests/book_rules.rs` and `wiki/experiments/lone-trump-set-2026-12-27.md`.
+//!
 //! Each prelude definition is pinned by the core of a query that calls it on
 //! roles of its parameters' sorts, so a definition no file calls is pinned too;
 //! a number definition by a comparison that reads it, `(<= (name ...) 5)`.

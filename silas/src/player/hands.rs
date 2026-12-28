@@ -27,7 +27,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
 use super::orders::{Cost, Exact, Rules, bits};
-use super::{Root, SeatModel};
+use super::{Law, Root, SeatModel};
 use crate::auction::Auction;
 use crate::frame::{Frame, HIDDEN_SEATS};
 use crate::nouns::{Domino, DominoSet, Seat};
@@ -35,7 +35,7 @@ use crate::physics::Physics;
 use crate::{Error, Result, error};
 
 /// What the whole table can see, less the order in which past tricks were played.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Public {
     /// Every tile played, the open trick's included, as bits.
     pub played: u32,
@@ -62,7 +62,7 @@ impl Public {
     }
 
     #[inline]
-    fn play(&mut self, rules: &Rules, tile: u8) {
+    pub(super) fn play(&mut self, rules: &Rules, tile: u8) {
         let following = rules.following(self.down());
         if following >> tile & 1 == 0 {
             self.lacks[self.actor()] |= following;
@@ -97,33 +97,41 @@ pub struct Models {
     pub physics: Physics,
 }
 
-impl Reader for Models {
-    fn reads_record(&self) -> bool {
+impl Models {
+    /// Whether any seat's play may depend on the record's order.
+    pub(super) fn read_record(&self) -> bool {
         self.seats.iter().any(SeatModel::uses_frame)
     }
 
-    fn act(&self, table: &Public, record: &[(u8, u8)], hands: &[u32], tiles: &mut Vec<u8>) -> Result<()> {
+    /// Each hand's exact law at `table`, in the order of `hands`.
+    pub(super) fn laws(&self, table: &Public, record: &[(u8, u8)], hands: &[u32]) -> Result<Vec<Law>> {
         let seat = table.actor();
         let model = &self.seats[seat];
         let lead = table.down().first().map(|t| Domino::ALL[usize::from(*t)]);
         let plays: Vec<Domino> = record.iter().map(|p| Domino::ALL[usize::from(p.1)]).collect();
         let gone = record.iter().filter(|p| usize::from(p.0) == seat).fold(0u32, |m, p| m | 1 << p.1);
         let set = |bits| DominoSet::from_bits(bits).expect("a hand is a set of tiles");
-        for hand in hands {
-            let law = if model.uses_frame() {
-                let dealt = set(hand | gone);
-                model.law_at(&Frame::new(
-                    self.auction.clone(),
-                    self.physics.clone(),
-                    Seat::ALL[seat],
-                    dealt,
-                    plays.clone(),
-                )?)?
-            } else {
-                model.law_hand(&self.physics, set(*hand), lead)
-            };
+        let law = |hand: &u32| {
+            if !model.uses_frame() {
+                return Ok(model.law_hand(&self.physics, set(*hand), lead));
+            }
+            let (auction, physics) = (self.auction.clone(), self.physics.clone());
+            model.law_at(&Frame::new(auction, physics, Seat::ALL[seat], set(hand | gone), plays.clone())?)
+        };
+        hands.iter().map(law).collect()
+    }
+}
+
+impl Reader for Models {
+    fn reads_record(&self) -> bool {
+        self.read_record()
+    }
+
+    fn act(&self, table: &Public, record: &[(u8, u8)], hands: &[u32], tiles: &mut Vec<u8>) -> Result<()> {
+        for law in self.laws(table, record, hands)? {
             let [(tile, _)] = law.as_slice() else {
-                return Err(error(format!("{} mixes its plays; a list of hands holds one play each", model.name())));
+                let name = self.seats[table.actor()].name();
+                return Err(error(format!("{name} mixes its plays; a list of hands holds one play each")));
             };
             tiles.push(tile.index() as u8);
         }
@@ -321,7 +329,7 @@ fn join(
 }
 
 /// Every set of `n` of the tiles of `from`, ascending as bits.
-fn subsets(from: u32, n: usize) -> Vec<u32> {
+pub(super) fn subsets(from: u32, n: usize) -> Vec<u32> {
     let tiles: Vec<u32> = bits(from).map(|t| 1 << t).collect();
     fn go(tiles: &[u32], n: usize, high: u32, out: &mut Vec<u32>) {
         if n == 0 {
@@ -810,7 +818,7 @@ impl<'a> Solver<'a> {
 }
 
 #[inline]
-fn legal(rules: &Rules, hand: u32, table: &Public) -> u32 {
+pub(super) fn legal(rules: &Rules, hand: u32, table: &Public) -> u32 {
     match hand & rules.following(table.down()) {
         0 => hand,
         f => f,

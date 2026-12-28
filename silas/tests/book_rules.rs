@@ -932,6 +932,22 @@ fn s0074c_the_last_setter_trumps_a_double_that_holds_count() {
 }
 
 #[test]
+fn lone_trump_ruffs_in_a_trump_set() {
+    // 2026-12-27: dropping the C22 gate's second-trump clause lets a lone
+    // remaining trump ruff a non-trump double in all three ruff rules.
+    let lone_hand = ["5-2", "1-1", "3-3", "1-0", "4-0", "0-0"];
+    let at = position("P2", O1, &lone_hand, &[&ALONE[..], &["6-6"]].concat());
+    assert_eq!(allows(TRUMP_SET, &at, "trump-a-big-double"), tiles(&["5-2"]));
+    let at = position("P2", O1, &["5-2", "1-1", "1-0", "4-0", "6-6", "0-0"], &[&ALONE[..], &["3-3"]].concat());
+    assert_eq!(allows(TRUMP_SET, &at, "trump-a-double"), tiles(&["5-2"]));
+    let alone_o2 = ["2-2", "6-0", "6-1", "2-0"];
+    let at = position("P2", O2, &lone_hand, &[&alone_o2[..], &["6-6", "6-4", "6-3"]].concat());
+    assert_eq!(allows(TRUMP_SET, &at, "trump-in-on-count"), tiles(&["5-2"]));
+    let at = position("P2", O2, &lone_hand, &[&alone_o2[..], &["6-6", "6-5", "6-3"]].concat());
+    assert_eq!(fires(TRUMP_SET, &at), None);
+}
+
+#[test]
 fn s0075a_the_setter_on_lead_leads_the_trump_that_beats_the_rest() {
     // Ours (p. 52): deuces. The bidder leads the 2-0 and the left setter, who
     // holds the 2-2, takes it with the others void: the trump set, and he is
@@ -1626,14 +1642,15 @@ fn repair_the_partners_top_trump_must_take_the_trick() {
 }
 
 #[test]
-fn repair_the_off_is_judged_in_the_suit_followed() {
+fn an_off_no_live_tile_beats_in_the_suit_followed_is_still_an_off() {
     // Treys. The left setter takes the bidder's 2-1 with the 2-2 and leads
     // the 0-0; the others show out of blanks. The bidder follows with the 6-0
-    // or the 1-0, both bare offs of their own suits. In blanks the 6-0 cannot
-    // lose (the 4-0 and 5-0 are below it), so only the 1-0 is the off here.
+    // or the 1-0, both bare offs of their own suits. No blank left beats the
+    // 6-0, but the 0-0 has, and led later it is a six that can lose (pp. 11
+    // and 79 ask for both suits). From #146 to roster 0218 it was refused.
     let plays = ["2-1", "2-2", "2-0", "4-2", "0-0", "6-4", "6-2"];
     let at = position("P3", B, &["6-0", "1-0", "3-3", "3-1", "5-5", "4-4"], &plays);
-    assert_eq!(allows(FOLLOW_OFF, &at, "play-the-bare-off"), tiles(&["1-0"]));
+    assert_eq!(allows(FOLLOW_OFF, &at, "play-the-bare-off"), tiles(&["6-0", "1-0"]));
 }
 
 #[test]
