@@ -284,3 +284,14 @@ Repeat the same one-thread procedure with `--lead 4-0`. In `~/code/shared/accc62
 each index 0 through 127 occurs once, with five fields and root mass 4119031868480540293201920000000000.
 The winning masses sum to 795998386540090247351685120000000. Replaying share 0 reproduced its index, winning mass,
 root mass and state count exactly.
+
+## The 2-1 trails the 5-4 by 4.15 percentage points (2026-12-28, roster 0437)
+
+On deal 0, fours, bid 30, the **2-1** makes **6490687650222251/39720849113088000 = 0.16340758** at margin 131072.
+The 5-4 beats it by **5928104525945083/142995056807116800**, or 4.14567 percentage points.
+The remaining leads are 3-2, 5-0 and 5-1.
+
+Repeat the one-thread procedure with `--lead 2-1 --room 83333333`. In `~/code/shared/0a6a5d655366b3786e5ff2f1/shares21`,
+all 128 rows have five fields, indices 0 through 127 once each and root mass 4119031868480540293201920000000000.
+The winning masses sum to 673081011020211091760931840000000. Share 0 replayed with the same index, wins, mass
+and 9,861,236 states.
