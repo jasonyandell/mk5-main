@@ -125,8 +125,8 @@ The first primary on these games alone: +0.048 [−0.013, +0.110] marks per 1,00
 - **The answers were fitted to an easier table.** The calibration's +0.155 against sound bidders came with a partner who bids plainly
   and seldom goes over a 30. That is a likely reason the games gave less; it was not tested by itself.
 - **The book already has it,** in part: its 31 over a 30 is the last bidder's (pp. 21-22), whose partner has always spoken.
-- **Open:** the raise on a suit of three has the same blind spot, since its answers do not look at the turn either. The code still raises at any turn, as
-  registered. Next: put his partner's turn into `situation` for both, and fit again.
+- **Open:** the raise on a suit of three has the same blind spot, since its answers do not look at the turn either. Done since for both, fitted again beside
+  a partner who answers: the turn alone is worth 0.4 marks per 1,000 deals ([[book-partners-turn-2026-12-28]]).
 
 ## Links
 

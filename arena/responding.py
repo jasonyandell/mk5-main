@@ -25,6 +25,10 @@ stands in that situation, so with belief pi over c the answer is Bayes':
 
     raise when sum_c pi(c) * total[c, situation] > 0.
 
+A situation says whether his partner has had his turn. A partner still to bid may
+raise by himself, so a raise then can take the bid from him
+([[book-partners-turn-2026-12-28]]).
+
 Everywhere else (opening, over his partner) he bids plainly.
 
 **Two trumps** (`two=True`; W42 pp. 91-95). With no suit of three but a hand the menu
@@ -125,39 +129,45 @@ class StyledBidder(PlainBidder):
         return f"StyledBidder(fixed={self.fixed}, styles={STYLES})"
 
 
-def situation(ctx: BidContext, two: bool = False) -> tuple[int, int, int] | None:
+Situation = tuple[int, int, int, bool]
+
+
+def situation(ctx: BidContext, two: bool = False) -> Situation | None:
     """What the answer may depend on, or None where he has none to give: his
-    ceiling (27 for anything under 32), his trumps (3, 4, 5 for more), and
-    whether the least raise is 31 or more than that (32). With `two`, also his
-    two trumps over a 30: (price, 2, 31)."""
+    ceiling (27 for anything under 32), his trumps (3, 4, 5 for more), whether
+    the least raise is 31 or more than that (32), and whether his partner has
+    had his turn. With `two`, also his two trumps over a 30: (price, 2, 31, turn)."""
     if ctx.high_seat < 0 or ctx.high_seat % 2 == ctx.seat % 2 or not ONE_MARK > ctx.high_bid:
         return None
-    best = suit(ctx.hand)
+    best, spoken = suit(ctx.hand), ctx.bids[(ctx.seat + 2) % 4] >= 0
     if best is None:
         call = two_trumps(ctx.hand) if two and ctx.high_bid == MIN_BID else None
-        return (call.bid_ceiling, 2, MIN_BID + 1) if call and call.bid_ceiling > MIN_BID else None
-    return max(27, best.bid_ceiling), min(5, best.trump_count), min(32, ctx.high_bid + 1)
+        return (call.bid_ceiling, 2, MIN_BID + 1, spoken) if call and call.bid_ceiling > MIN_BID else None
+    return max(27, best.bid_ceiling), min(5, best.trump_count), min(32, ctx.high_bid + 1), spoken
+
+
+KEYS = ("ceiling", "trumps", "raise", "partner has bid")
 
 
 class Answers:
     """`total[situation][k]`: summed marks of raising over passing against style `NAMES[k]`."""
 
-    def __init__(self, total: dict[tuple[int, int, int], list[float]]):
+    def __init__(self, total: dict[tuple, list[float]]):
         self.total = total
 
     @classmethod
-    def load(cls, path: Path = ANSWERS, keys: tuple[str, ...] = ("ceiling", "trumps", "raise")) -> "Answers":
+    def load(cls, path: Path = ANSWERS, keys: tuple[str, ...] = KEYS) -> "Answers":
         rows = json.loads(path.read_text())["situations"]
         return cls({tuple(r[k] for k in keys): r["total"] for r in rows})
 
     def __or__(self, other: "Answers") -> "Answers":
         return Answers(self.total | other.total)
 
-    def gain(self, where: tuple[int, int, int], pi) -> float:
+    def gain(self, where: tuple, pi) -> float:
         """The total under belief `pi`: 0 for a situation never met."""
         return sum(p * t for p, t in zip(pi, self.total.get(where, (0.0,) * len(NAMES))))
 
-    def raises(self, where: tuple[int, int, int], pi) -> bool:
+    def raises(self, where: tuple, pi) -> bool:
         return self.gain(where, pi) > 0
 
 
