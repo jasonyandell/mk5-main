@@ -65,7 +65,9 @@ of (rung, seat, remaining hand, record) and is cached as such.
   splat is read as a bid curve (pmake at 30..42, the 0.8 rule, partner pass, no 84). Piloted
   against the heuristic with Walt play both sides, clock-sized: +0.90 [+0.21, +1.56] marks/game
   over 96 games in two blocks (the second shrank the first), forecast at the call 0.842 against
-  0.866 made ([[walt-bidder-2026-11-02]]).
+  0.866 made ([[walt-bidder-2026-11-02]]). On 64 fresh pairs that edge was unresolved, +0.445 [−0.063, +0.961]
+  ([[walt-bidder-registered-2026-12-27]]), and against Zeb's forecast under the same rule Walt's lost, −0.508
+  [−0.914, −0.102] ([[walt-bidder-against-zeb-2026-12-28]]).
 - **Seven clean-room `walt1 play` builds vs walt-wasm (2026-11-09).** On the bid30 ladder, with a
   reseeded walt-ref as the chance baseline (level, 1502 [1465, 1539]), every build lies 35–50 Elo
   below Walt. The fastest (Fable, 33 ms per decision, about 20× faster) is −33 [−53, −13], so none
