@@ -273,3 +273,14 @@ The gap against the deterministic net was about 2.22 points. The other five lead
 Repeat the command above with `--lead 5-4`, one thread per share as described above.
 In `~/code/shared/c3aad496ad39c92ba02156e6/shares54` all 128 five-field rows have distinct indices covering 0 through 127
 and the same full root mass 4119031868480540293201920000000000. Sum column two and divide once by that mass.
+
+## The 4-0 falls between 5-4 and 6-5 (2026-12-28, roster 0430)
+
+On deal 0, fours, bid 30, the **4-0** makes **147615586229059/763862482944000 = 0.19324890** at margin 131072.
+The 5-4 beats it by **8304711623326709/714975284035584000**, or 1.16154 percentage points.
+Four opening leads remain unsolved at this margin.
+
+Repeat the same one-thread procedure with `--lead 4-0`. In `~/code/shared/accc62169b48ce55c0d0d7fa/shares40`,
+each index 0 through 127 occurs once, with five fields and root mass 4119031868480540293201920000000000.
+The winning masses sum to 795998386540090247351685120000000. Replaying share 0 reproduced its index, winning mass,
+root mass and state count exactly.
