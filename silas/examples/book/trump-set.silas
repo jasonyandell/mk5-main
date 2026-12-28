@@ -21,10 +21,12 @@
 ; is holding the top trump still out.
 ; Coverage (issue 141): the book narrates three trump sets (Hands 32, 34, 35)
 ; and no hand where these rules apply; in each the bidder draws the holder's
-; last trump before any double the holder is void in. The ruffs ask, as the
-; gate did, for a second legal trump (the gate's reading of the trump-rich
-; holder); dropping it adds one frame in 3,000 random deals. They fire rarely:
-; 328 of the pour's 4,343,426 positions.
+; last trump before any double the holder is void in. The ruffs previously
+; asked, as the C22 gate did, for a second legal trump, which silenced them
+; under sane bidders; dropping it (2026-12-27) adds 2 frames in 3,000 random
+; deals and 19-240 frames per 3,000 deals across bidding populations, where
+; ruffing with a lone trump sets 71 vs 4 uniquely double-dummy and +34.8 pp
+; in draw-trump playouts (wiki/experiments/lone-trump-set-2026-12-27.md).
 
 (include book)
 
@@ -38,9 +40,7 @@
     (not (trump-tile doubled))
     (or (tile doubled 6-6) (tile doubled 5-5) (tile doubled 4-4))
     (own-legal ruff)
-    (trump-tile ruff)
-    (own-legal other)
-    (trump-tile other))
+    (trump-tile ruff))
   (rule trump-a-double (play ruff)
     (viewer me)
     (left-setter me)
@@ -49,9 +49,7 @@
     (double doubled)
     (not (trump-tile doubled))
     (own-legal ruff)
-    (trump-tile ruff)
-    (own-legal other)
-    (trump-tile other))
+    (trump-tile ruff))
   (rule trump-in-on-count (play ruff)
     (viewer me)
     (right-setter me)
@@ -61,9 +59,7 @@
     (not (trump-tile doubled))
     (count-on-trick)
     (own-legal ruff)
-    (trump-tile ruff)
-    (own-legal other)
-    (trump-tile other))
+    (trump-tile ruff))
   (rule feed-the-trump-holder (play give)
     (viewer me)
     (left-setter me)

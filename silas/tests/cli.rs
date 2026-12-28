@@ -319,7 +319,7 @@ fn coverage_over_a_bidding_policys_contracts_and_a_play_model() {
     assert!(out.contains("300 contracts from 1918 deals (1618 passed out); bids 30 x300"), "{out}");
     assert!(out.contains("play: every seat uniformly within what draw-trump allows"), "{out}");
     assert!(
-        out.contains("rule trump-a-double: decided 1, allowed 3, answered 3 of 8400, in 3 of the 300 random deals"),
+        out.contains("rule trump-a-double: decided 9, allowed 12, answered 12 of 8400, in 11 of the 300 random deals"),
         "{out}"
     );
     // Without --play, uniformly random legal tiles; without --random, nothing
