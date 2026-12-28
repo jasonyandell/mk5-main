@@ -24,7 +24,10 @@ def run(path):
     with ThreadPoolExecutor(int(os.environ["MK5_CPU_SLOT_THREADS"])) as pool, path.open("a") as out:
         for start in range(80001, 100001, 500):
             keys = [(d, s) for s in range(start, start + 500) for d in (8, 10, 9)]
-            for row in pool.map(forecast, [key for key in keys if key not in rows]):
+            missing = [key for key in keys if key not in rows]
+            if not missing and start + 500 <= max(seed for _, seed in rows):
+                continue
+            for row in pool.map(forecast, missing):
                 out.write(json.dumps(row) + "\n")
                 out.flush()
                 rows[row["decl"], row["seed"]] = row["pmake30"]
@@ -73,5 +76,5 @@ def report(path):
 
 
 if __name__ == "__main__":
-    action = report if sys.argv[1] == "report" else run
+    action = {"report": report, "run": run}[sys.argv[1]]
     action(Path(sys.argv[-1]))
