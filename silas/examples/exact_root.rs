@@ -9,7 +9,8 @@
 //! cargo run --release --example exact_root -- DIR --deals 0,1 --viewer 0 --order lowest --threads 8
 //! ```
 //!
-//! `--root 6-5` solves one tile, for a root too long for one run. `--within A.txt,B.txt` checks each value against the horizon ladder's recorded intervals
+//! `--root 6-5` solves one tile, for a root too long for one run; `--root 6-5 --share 0/4` solves the first
+//! of four shares of it, whose values and `worlds` add up to the tile's. `--within A.txt,B.txt` checks each value against the horizon ladder's recorded intervals
 //! (`deal [viewer [k]] tile L U mass ...`, whole tiles only) and stops at the first outside.
 
 use std::time::Instant;
@@ -88,11 +89,17 @@ fn main() {
         let root = if at == 0 { Root::Posterior } else { Root::FiberUniform };
         let solver = Solver::new(&frame, [order; 4], root).unwrap();
         let t = Instant::now();
-        let tiles = match arg(&args, "--root", "") {
-            "" => solver.menu(),
-            tile => 1 << tile.parse::<Domino>().unwrap().index(),
+        let tile: Option<Domino> =
+            args.iter().any(|a| a == "--root").then(|| arg(&args, "--root", "").parse().unwrap());
+        let solved = match (tile, arg(&args, "--share", "").split_once('/')) {
+            (None, None) => solver.solve(threads, log2, budget),
+            (Some(t), None) => solver.solve_among(1 << t.index(), threads, log2, budget),
+            (Some(t), Some((k, n))) => {
+                solver.solve_share(t, (k.parse().unwrap(), n.parse().unwrap()), threads, log2, budget)
+            }
+            (None, Some(_)) => panic!("--share takes a --root"),
         };
-        match solver.solve_among(tiles, threads, log2, budget) {
+        match solved {
             Ok(x) => {
                 let values: Vec<String> = x.actions.iter().map(|(a, v)| format!("{a}={v}")).collect();
                 println!(

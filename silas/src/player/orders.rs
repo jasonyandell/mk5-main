@@ -424,15 +424,55 @@ impl Solver {
         if tiles == 0 || tiles & !self.menu() != 0 {
             return Err(error("the tiles to solve are some of the legal ones"));
         }
+        let menu: Vec<u8> = bits(tiles).collect();
+        let parts = menu.iter().enumerate().flat_map(|(i, t)| self.parts(i, *t)).collect();
+        self.solve_parts(&menu, parts, self.mass(), (threads, log2, budget))
+    }
+
+    /// Share `share.0` of the `share.1` shares a legal tile splits into: its value within the share,
+    /// out of the share's own mass. Values and masses over the shares add up to the whole tile's, so
+    /// one long tile spans several runs. The same share always holds the same parts.
+    pub fn solve_share(
+        &self,
+        tile: Domino,
+        share: (usize, usize),
+        threads: usize,
+        log2: u32,
+        budget: u64,
+    ) -> Result<Exact> {
+        let t = tile.index() as u8;
+        if self.menu() & (1 << t) == 0 {
+            return Err(error("the tile to solve is a legal one"));
+        }
+        if share.0 >= share.1 {
+            return Err(error("a share is one of the shares"));
+        }
+        let mut parts = self.parts(0, t);
+        // The parts run from light to heavy, so every share gets some of each.
+        parts.sort_by_key(|p| p.2);
+        let parts: Vec<_> = parts.into_iter().skip(share.0).step_by(share.1).collect();
+        let mass = parts.iter().map(|p| p.2).sum();
+        self.solve_parts(&[t], parts, mass, (threads, log2, budget))
+    }
+
+    /// The parts of the belief at the viewer's next turn after root tile `t`, the `i`th of those
+    /// being solved. The other seats' replies make them; their values add.
+    fn parts(&self, i: usize, t: u8) -> Vec<(usize, St, u64)> {
+        let mut parts = Vec::new();
+        self.split(self.own(self.start, t), self.mass(), &mut |st, m| parts.push((i, st, m)));
+        parts
+    }
+
+    /// The value of each tile of `menu`, summed over its parts, which hold `mass` worlds a tile.
+    fn solve_parts(
+        &self,
+        menu: &[u8],
+        mut parts: Vec<(usize, St, u64)>,
+        mass: u64,
+        (threads, log2, budget): (usize, u32, u64),
+    ) -> Result<Exact> {
         let table = Table::new(log2);
         let (spent, stop) = (AtomicU64::new(0), AtomicBool::new(false));
-        let mass = self.mass();
-        let menu: Vec<u8> = bits(tiles).collect();
-        // The other seats' next replies split each root tile into parts whose values add.
-        let mut parts: Vec<(usize, St, u64)> = Vec::new();
-        for (i, t) in menu.iter().enumerate() {
-            self.split(self.own(self.start, *t), mass, &mut |st, m| parts.push((i, st, m)));
-        }
         parts.sort_by_key(|p| p.2);
         let parts = Mutex::new(parts);
         let sums = Mutex::new((vec![0u64; menu.len()], Cost::default()));

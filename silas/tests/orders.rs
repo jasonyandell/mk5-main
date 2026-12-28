@@ -39,6 +39,9 @@ fn the_masks_solve_what_listing_every_deal_solves() {
         let one = x.actions[i % x.actions.len()];
         let alone = solver.solve_among(1 << one.0.index(), 2, 16, u64::MAX).unwrap();
         assert_eq!(alone.actions, [one], "a tile solved alone");
+        let shares: Vec<_> = (0..3).map(|k| solver.solve_share(one.0, (k, 3), 2, 16, u64::MAX).unwrap()).collect();
+        let sums = (shares.iter().map(|s| s.actions[0].1).sum::<u64>(), shares.iter().map(|s| s.mass).sum::<u64>());
+        assert_eq!(sums, (one.1, x.mass), "a tile solved in shares");
         assert_eq!(x.actions, expected, "i {i} {orders:?} {root:?}");
         uncertain += x.actions.iter().filter(|a| a.1 != 0 && a.1 != x.mass).count();
         if !orders.contains(&Order::Table) {
