@@ -576,7 +576,11 @@ or Zeb's best tile inside the set) still decides:
   states no order (Hand 28 trick 4 picks by "the odds", not by reach). No order is encoded.
 - **A count off on the setters' trick** (`follow-with-the-off.silas`). The book plays the off
   the first time its suit is led and does not say whether an off that is itself count goes
-  on a trick the setters are taking. The rule still plays it.
+  on a trick the setters are taking. The rule still plays it. Of the 43 plays the census
+  marked here, 35 were this: a five or the 6-4 put on the setters' trick. #146 answered with
+  a clause about another thing, an off nothing left beats in the suit led, which stopped 17
+  of the 35 and refused 8 plain offs with them; no page states it and it is gone (roster
+  0218). p. 32 bears on the question: there the bidder can spare tricks but no more count.
 - **The follower who is not last and can take the trick** (`low-from-a-pair.silas`,
   `take-the-trick.silas`). The book's pair rule does not treat a higher tile that takes the
   bidder's side's trick (the catalog's note on S-0071-c); its "win any trick you can" (S-0056-b)

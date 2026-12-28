@@ -21,7 +21,7 @@ examples/book/defend-the-84.silas 78534baad6bfc480
 examples/book/donate-when-safe.silas 3629ffed48140810
 examples/book/first-lead.silas fbc7131214b8add1
 examples/book/follow-low.silas 50e561c29d3ffe0b
-examples/book/follow-with-the-off.silas bf767f41175ef7bf
+examples/book/follow-with-the-off.silas 0636d616e6418f59
 examples/book/gates/c01a-top-trump-for-the-donation.silas 79d248d51a0d95bc
 examples/book/gates/c01b-partner-count-on-a-trump-lead.silas 3dc6e3a34a952465
 examples/book/gates/c02-high-trump-handoff.silas ede5a56d27b3d6f3

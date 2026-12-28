@@ -82,6 +82,11 @@
 //! `fewer-watched-for`, and moved one file on purpose, `defend-the-84`, pinned
 //! by `tests/book_rules.rs`.
 //!
+//! The off refused where nothing left beats it in the suit led (#146) was our
+//! clause, not the book's (roster 0218, 2026-12-27): dropped from
+//! `follow-with-the-off`, whose pin moved, pinned by `tests/book_rules.rs`
+//! (`an_off_no_live_tile_beats_in_the_suit_followed_is_still_an_off`).
+//!
 //! Each prelude definition is pinned by the core of a query that calls it on
 //! roles of its parameters' sorts, so a definition no file calls is pinned too;
 //! a number definition by a comparison that reads it, `(<= (name ...) 5)`.

@@ -1626,14 +1626,15 @@ fn repair_the_partners_top_trump_must_take_the_trick() {
 }
 
 #[test]
-fn repair_the_off_is_judged_in_the_suit_followed() {
+fn an_off_no_live_tile_beats_in_the_suit_followed_is_still_an_off() {
     // Treys. The left setter takes the bidder's 2-1 with the 2-2 and leads
     // the 0-0; the others show out of blanks. The bidder follows with the 6-0
-    // or the 1-0, both bare offs of their own suits. In blanks the 6-0 cannot
-    // lose (the 4-0 and 5-0 are below it), so only the 1-0 is the off here.
+    // or the 1-0, both bare offs of their own suits. No blank left beats the
+    // 6-0, but the 0-0 has, and led later it is a six that can lose (pp. 11
+    // and 79 ask for both suits). From #146 to roster 0218 it was refused.
     let plays = ["2-1", "2-2", "2-0", "4-2", "0-0", "6-4", "6-2"];
     let at = position("P3", B, &["6-0", "1-0", "3-3", "3-1", "5-5", "4-4"], &plays);
-    assert_eq!(allows(FOLLOW_OFF, &at, "play-the-bare-off"), tiles(&["1-0"]));
+    assert_eq!(allows(FOLLOW_OFF, &at, "play-the-bare-off"), tiles(&["6-0", "1-0"]));
 }
 
 #[test]
