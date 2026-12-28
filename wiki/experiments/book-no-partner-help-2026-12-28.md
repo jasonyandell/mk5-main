@@ -73,8 +73,8 @@ On the same deals:
 
 **Registered readings.**
 
-1. **Hand 24, quiet: hit.** A setter's trick or count of the partner's own touched few of its 227 sets: 145 (0.036 of deals) came with neither. Reading them, the usual set is the 5-1 and
-   one or both of the other offs lost with count.
+1. **Hand 24, quiet: hit.** In 145 of its 227 sets (0.036 of deals) the partner took no setter's trick and lost no count. The usual set loses the 5-1 and one or
+   both of the other offs, with count.
 2. **Hand 25, quiet: miss**, 0.042 [0.036, 0.048] against 0.02.
 3. **Help is for the 35.** Hand 24: +0.015 [+0.006, +0.023], a hit, though small. Hand 25: 0, a miss: the book's partner and the quiet one played to the same result in nearly every deal.
 
@@ -100,4 +100,5 @@ October's finding, and it repeats here on fresh deals.
   cannot be lost later. A reader who counts it as help should take the random partner as the lower end: on Hand 24, 0.901, whose lower bound of 0.891 is just under the bar.
 - 0.90 for "cinch" is our number.
 
-Data: every play, the read and the two sorting scripts, `~/code/shared/` (links in #245), not on Hugging Face.
+Data, under `~/code/shared/`, not on Hugging Face: every play in `cac33928fd35f8399d5858cc/`, the read in `2a8c6880952f66b42f25230e/`, the sorting scripts in
+`eb05a76e9a1503011ae5a364/` and `12cce39e8bc18573ed2c58cb/`.
