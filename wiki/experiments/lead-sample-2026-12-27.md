@@ -30,9 +30,14 @@ they give no rate. This page draws a sample.
 - **Second reads:** the same change rate for the other two pairs, and for all three at once (no lead is best under every one); what the best
   lead under one model gives up under another (among tied leads, the one that gives up least); what Walt's lead gives up.
 - **Intervals:** 95% Clopper-Pearson over deals for the rates. What a lead gives up is listed by deal, with the mean and the worst.
-- **Stopping.** `Lowest` and `Highest` on all 16 first, then `Table` deal by deal in draw order. A `Table` deal is expected to cost about a
-  CPU-hour. If the job's shifts run out first, the `Table` rates use the unbroken run of finished deals from the front of the draw, and the page says how
-  many. No deal is skipped or replaced, and none is added after a result is seen.
+- **Stopping (amended, see below).** Deal by deal in draw order, `Lowest` and then `Table` on each; `Highest` on the deals, in the same order,
+  only after all of those. If the job's shifts run out first, each rate uses the unbroken run of finished deals from the front of the draw,
+  and the page says how many. No deal is skipped or replaced, and none is added after a result is seen.
+
+**Amended 2026-12-27, before any lead was solved.** The first registration (`8bc957a6`) ran `Lowest` and `Highest` on all 16 deals before any `Table`, on
+an estimate of one CPU-hour for a `Table` deal and minutes for a `Lowest` one. The first five shares (of 12) of deal 578's 1-0 under `Lowest` took about 40 CPU-seconds
+each, several times the estimate, so the primary question might never have been reached. Only the order of work changed. Those five shares were
+seen; they are solved again in the new split.
 
 **Scope.** Sixteen deals give wide intervals: a rate of one half comes with about ±0.25. The orders are ours, not anybody's play. The deals come with
 the pour's trump suit, a bid of 30 and no auction read. Walt does not assume any of these three models, so a lead of his that is not a best one here is not
