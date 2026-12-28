@@ -3,7 +3,7 @@ title: "Pricing contested overcalls of 36+ as standing"
 kind: experiment
 first_seen: 2026-12-28
 last_updated: 2026-12-28
-status: inconclusive
+status: complete
 ---
 
 ## Motivation from roster 0307
@@ -98,3 +98,13 @@ Before play, replace all H pairs with FaceoffSpec seed 0x42300048, using the sam
 arms. Reject any replacement hand seed found in any prior directory or any 0350
 game including discarded H. Check the first 32 hands with redeal counts 0–7
 before play and every actual hand afterward. Scripts and games in ~/code/local/zeb-0423/.
+
+## Replacement result (0423)
+
+All 256 pairs finished through cpu-slot. The 2,548 distinct replacement seeds
+had zero overlap with the 40,828 distinct earlier seeds. The combined grade
+verified 18,315 distinct seeds disjoint from the 22,502 pre-0350 seeds.
+The candidate won 265/512 (51.76%, 95% interval 50.00–53.52%).
+That passes the direct gate with the lower endpoint exactly at parity.
+All four Demon rows above reproduced exactly. All five gates pass.
+See ~/code/local/zeb-0423/results.txt and grade.py.
