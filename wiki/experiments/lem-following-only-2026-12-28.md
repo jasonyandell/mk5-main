@@ -3,10 +3,20 @@ title: "Neurons that work only when I follow: one good name each, and do they tu
 kind: experiment
 first_seen: 2026-12-28
 last_updated: 2026-12-28
-status: active
+status: complete
 ---
 
 Part of THE ALREADY-CLEAN TEST ([[clean-neurons-42]]). The next step of [[lem-lead-bit-2026-12-28]].
+
+**The short answer: a bit more than half of them have one good name (0.59, and the interval includes half); other neurons are as easy to name. The same neurons do turn up in other nets. The clearest one is an idea any 42 player knows.**
+
+- **Good names: 0.59 [0.48, 0.71] of 64 units**, and no untrained one. We had sealed "more than half, with the interval clear of it", so our main prediction failed, narrowly.
+- **They are no easier to name than other neurons.** Following-only units score 0.55; matched units that also work when leading score 0.54, named on their following rows alone. Naming both jobs at once was not tested here.
+- **They recur.** A unit's best match in another net is 0.50 on average, against 0.21 for untrained units, and twins vote more alike than their neighbours do. Most of the match survives renaming the tiles; the tiles themselves add a small, clear part.
+- **The gate recurs only weakly.** 17 in 100 twins of a following-only unit are following-only themselves; of all units, 10 are.
+- **One idea of play is one neuron, and it does that job** (found afterwards): *I play third, partner led a tile that is not a double, and he is still winning.* Left can still beat him. Some first-layer unit fits that sentence in 15 of the 80 old nets and 17 of the 40 fresh ones, and in no untrained net. There it raises the chance of a trump by 0.17 and lowers the chance of throwing count by 0.08.
+
+The gate passed, and eight of the nine sealed predictions held.
 
 ## The plan, sealed before the fresh nets were read
 
@@ -59,3 +69,77 @@ For each unit, its **best match** in every other net of the batch: the highest c
 A fresh Opus reader read the essay, the last page, this plan and the code, and ran checks on the old nets. It found that most of our first both-jobs units were strong only when following (redrawn, and named again); that our primary was a null result with no margin, and did not test the guess it named (now N1); that the score falls as a unit is strong more often; that our one control for chance mostly tested the count layouts (now two); that some families match by chance; and that the bar in R3 is weak (now said). The four-word rival and the votes are its ideas. It has not seen this version. One change came after the second rehearsal: every following-only unit is named, not 40.
 
 **Sealed files** (sha256, first 16): `base.py` a9bf5d0df7269859 · `common.py` 9e6e3258de7e7581 · `grow.py` 6e3d17a670f96c9b · `seat.py` 229810d4bce5d0a1 · `train.py` 879f823a873c6b6c · `recur.py` 9c2f41ce28eb5376 · `carry.py` f9cf3a7c020c7aa5 · `prep.py` 078020aae27f4abf · `name.py` 1555270aff39a0d2 · `name_brief.md` ad9e7531ff691020 · `grade.py` c117fd5a6a8f2495 · `families_old.json` 1005c7f4de26ae57
+
+## Results
+Forty fresh nets, 64 following-only units in 36 of them. Sealed at b9a33f7f, before the fresh nets were read.
+
+### Part 1: names
+
+| | units | name | good names (0.5) | best four words of our list | namer says one pattern |
+|---|---|---|---|---|---|
+| dials, one idea | 8 | 0.86 | 1.00 | 0.77 | 8 of 8 |
+| dials, two ideas | 8 | 0.78 | 1.00 | 0.65 | 2 of 8 |
+| **following-only** | 64 | **0.55** [0.51, 0.59] | **0.59** [0.48, 0.71] | 0.49 | 39 of 64 |
+| both jobs, following rows | 64 | 0.54 [0.49, 0.58] | 0.52 [0.39, 0.64] | 0.50 | 43 of 64 |
+| untrained | 12 | 0.23 [0.19, 0.27] | 0.00 | 0.23 | 7 of 12 |
+
+| sealed | | |
+|---|---|---|
+| G the dials | 0.86; one pattern in 8 of 8, two in 6 of 8 | passes |
+| **N1** share with a good name, lower end above 0.5 | 0.59 [0.48, 0.71] | **fails** |
+| N2 following-only less both jobs, within 0.15 | +0.01 [-0.05, 0.08] | holds |
+| N3 less one-idea dials | -0.31 [-0.39, -0.22]; strong share held -0.19 [-0.28, -0.09] | holds |
+| N4 less the best four words | +0.06 [0.03, 0.09] | holds |
+
+- **The primary failed, narrowly.** The guess "one good name each" is not shown: 38 of 64 units reach our bar, and 26 do not.
+- **What a sentence is worth** (after the results): roughly ten to forty of a unit's 346 inputs, by how they are chosen. Its weightiest twenty score 0.52, forty 0.63 and eighty 0.76, and for the median unit it takes forty to beat the name. Chosen one by one with the weights fitted again, ten score 0.48 and twenty 0.64. The inputs overlap a good deal.
+- 98 in 100 names speak of the open trick, and 69 in 100 of which pip was trump or where the count lies.
+- **Names lent.** A unit's name scores 0.23 on its best match in every other net, and 0.41 on its twins (43 units have one; units with a twin score 0.56 on themselves). On a random unit it scores 0.02.
+
+### Part 2: the same units again
+
+| best match in every other net | real | tiles renamed | tiles and layouts renamed |
+|---|---|---|---|
+| following-only | 0.495 [0.469, 0.523] | 0.466 | 0.415 |
+| both jobs | 0.474 [0.441, 0.506] | 0.449 | 0.403 |
+| untrained | 0.208 [0.197, 0.220] | 0.208 | 0.205 |
+
+| sealed | | |
+|---|---|---|
+| R1 real less tiles renamed | +0.029 [0.022, 0.037] | holds |
+| R2 following-only less both jobs, within 0.08 | +0.021 [-0.022, 0.069] | holds |
+| R3 twins that are following-only too, below 0.5 | 0.17 [0.08, 0.30] | holds |
+| R4 six old families in the fresh nets: twins in 0.24 of nets | tiles renamed 0.21, p 0.01; tiles and layouts 0.14, p 0.03 | holds |
+| R5 votes, twin less its neighbours | +0.35 [0.20, 0.50] | holds |
+
+- **Most of the match survives renaming.** A trained unit's best match is 0.50 where an untrained one's is 0.21, and it is still 0.47 with the tiles shuffled. A renamed unit keeps its reading of place, winner, trumps, doubles and count layout, so we cannot say which of these does it.
+- **The tiles recur too** (second reader, after the results). Place, winner and layout together hold 0.47 of a following-only unit's variance and drown the rest. Take the mean of each of their 42 combinations out and match what is left: 0.41, against 0.34 with tiles renamed (+0.075 [0.063, 0.088]; both-jobs units +0.057 [0.046, 0.068]; untrained 0.00).
+- **70 in 100 following-only units have a twin in some other fresh net**, 41 in at least a tenth of them. A given net holds a twin of a given unit 13 times in 100.
+- **The gate recurs weakly.** Of the twins of a following-only unit 17 in 100 are following-only, of the twins of a both-jobs unit 8 [3, 15], of all units 10. Over all 120 nets (second reader, after the results) it is 0.15 against 0.10, +0.05 [0.01, 0.08], and how much less a unit fires when leading correlates 0.37 [0.28, 0.47] with the same in its twin.
+- **Votes.** The likeness of twins' votes is 0.33 [0.19, 0.46]: more than their neighbours', and far from the same.
+- One family at a time: only 229/2 (fours are trump, mostly) beats both kinds of renaming on twins. The middle unit of the largest family (127/5, fives are trump) has a twin in 15 of 40 nets, no more than its renamings (p 0.28); 128/6 has none.
+
+### One idea of play, one neuron (after the results)
+Three fresh nets grew units that agree at 0.88 on average, and the namer, which never saw two of them in one call, came back with nearly one sentence:
+
+- 310/8 (0.88): *I play third: partner led and still wins after right played. His tile is no double and not 6-5 …*
+- 327/9 (0.78): *Partner led a non-double and is winning; I play third; some live tile can still beat his …*
+- 335/13 (0.74): *Partner led a tile that is not a double and is still winning after right played; I am third, left still to play …*
+
+As one rule: third, partner winning, his tile not a double. Partner's double cannot be beaten in its suit; most others can, and left has yet to play.
+
+- **How common.** Some first-layer unit scores 0.5 or more on that rule in 15 of the 80 old nets, the cleaner count, and 17 of the 40 fresh ones the sentence came from; in no untrained net. "Not a double" does real work: without it the same units fall from 0.66 to 0.39. It is not the commonest such idea: *I play last and partner is winning* reaches 0.5 in 53 of 120.
+- **Walt draws the same line.** I am third, an off suit was led, partner is winning, and I have a real choice. Walt plays a trump 0.56 of the time when partner's tile is not a double and 0.21 when it is. He gives count 0.41 against 0.57.
+- **The neuron does this job.** In the 33 nets that have it on this set of rows, hold it at its mean elsewhere. With it, an off suit led, a trump is 0.17 likelier and count 0.08 less likely than without (the nets' other units average -0.02 and +0.01). Losing it costs 0.116 of loss on the rule's rows and 0.003 on the others; the other units cost 0.027 and 0.028.
+- **The idea recurs, not special tiles.** 310/8 itself has a twin in 17 of 119 nets, no more than its tile-renamed copies (p 0.15). Of those twins 5 are following-only, 4 work in both jobs and 8 lie between.
+
+## What we make of it
+- **For reading Lem.** The page before hoped that a neuron shut in one job would be the easy one to name. The following half of a two-job unit is as easy. Six in ten have a sentence we would call good.
+- **For the essay.** It says to study a net's own neurons, and to ask what they do to the flow. Here one neuron holds one idea of play, a blind reader said it in one sentence, other nets grew it again, and taking it out spoils that play and little else. That is one neuron. The rest are less tidy: these are small plain nets, the kind the essay expects to be messy, and four in ten following-only units have no good name yet. The nets share their data and teacher, which may be all that recurrence says. We did not look at how the units grew.
+- **Next.** Start from ideas of play and look for their neurons: write twenty things a 42 player would say when following, and ask in how many nets one neuron does each job. The 26 units without a good name are a second question: more rounds, or more words?
+
+**Scope.** Small plain ReLU nets with no residuals or normalization, one position at a time, uniform beliefs, no history, one teacher (Walt), one namer, tiles named relative to trump. Names' intervals resample nets, not deals. What we learned from these nets, not all of 42, yet.
+
+**Evidence:** `scratch/lem/following-2026-12-28` on Jason's Mac (scripts, nets, names, tables); the public upload waits on a Hugging Face login. Sealed at b9a33f7f.
+
+**Review.** Before sealing, one fresh Opus reader who had read the essay (see the plan). After the results, a second, who also read it and checked the numbers. They were right and six readings were not: we had written that the tiles add little, that the gate does not recur, that twins vote for the same tiles, that one job does not make a unit easier to name, that a quarter of the nets have the partner neuron, and that a sentence is worth twenty inputs. It also showed what the partner neuron does, which is now the headline. We ran its scripts again and got its numbers. Nobody has reviewed this version.
