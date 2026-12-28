@@ -127,6 +127,7 @@ def main(doc: str, module: str, arms: Sequence[str], seats: Callable[[str], tupl
                    help="batches offered to cpu-slot at once; it starts them as cores free (#173)")
     p.add_argument("--pilot", action="store_true")
     p.add_argument("--games", type=int, default=games, help="game pairs a batch")
+    p.add_argument("--threads", type=int, help="cores a batch declares to cpu-slot, where the measured share is wrong")
     p = sub.add_parser("summarize")
     p.add_argument("--runs", nargs="+", required=True)
     p.add_argument("--out", required=True)
@@ -136,7 +137,7 @@ def main(doc: str, module: str, arms: Sequence[str], seats: Callable[[str], tupl
         print(json.dumps(meta, indent=1))
     elif a.cmd == "queue":
         Path(a.root).mkdir(parents=True, exist_ok=True)
-        queue(module, a.root, jobs(a.pilot), a.workers, a.games)
+        queue(module, a.root, jobs(a.pilot), a.workers, a.games, a.threads)
     else:
         r = summarize(a.runs)
         Path(a.out).write_text(json.dumps(r, indent=1) + "\n")

@@ -40,6 +40,9 @@ it. Batches: 80 of 100 pairs an arm (8,000 pairs), F.X the first 20 (2,000).
 Styles were first cautions of -10, 0 and +10 on the count at risk, as in #149:
 the calibration's answers hardly moved with them, so there was nothing to learn.
 The styles were changed to suit length before this registration.
+Amended 01:10 on 2026-12-28, 63 of 420 batches in, no effect read: the Mac is
+shared and the queue slow, so the run stops at 01:40 at whatever seeds are then
+complete in every arm registered for them, and those are the sample.
 The bar: I's interval above 0, the lesson is visible here; below 0, varying
 costs; else a null with its interval. All batches run before any effect is read;
 a failed batch is dropped, not rerun.
