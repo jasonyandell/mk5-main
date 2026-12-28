@@ -143,7 +143,7 @@ at different loads, so compare within a column:
 
 - **The last trick needs no search.** If the contract is still open, every point left lies in that trick, so whoever takes it
   has its way. The value is a count over at most six deals.
-- **Half the states hold one deal** (45% to 55% on three small shares). Every hand is then known, the others' plays are forced, and only the viewer
+- **Half the states hold one deal** (50% to 56% on three small shares). Every hand is then known, the others' plays are forced, and only the viewer
   chooses. Playing that out directly saved 23%, 17% and 18% more on deals 5, 12 and 39.
 - The new code gave the old counts on 14 small shares across the four deals, and on full-size ones. States entered now count the last trick,
   and all the play after one deal is left, as one state each, so they are fewer than in the numbers above.
