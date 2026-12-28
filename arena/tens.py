@@ -83,9 +83,9 @@ def calls_ten(state: ZebGameState, tile: int) -> bool:
         ten not in state.played and ten not in mine and rules.follow_bits[led] >> ten & 1 for ten in TENS)
 
 
-def on_lead(state: ZebGameState, bid: int) -> bool:
-    """A setter on lead against 35 or more, short of 84, with the contract still open."""
-    if state.current_trick or state.trick_leader % 2 == state.bidder % 2 or not JUMP <= bid <= ONE_MARK:
+def on_lead(state: ZebGameState, bid: int, least: int = JUMP) -> bool:
+    """A setter on lead against `least` or more, short of 84, with the contract still open."""
+    if state.current_trick or state.trick_leader % 2 == state.bidder % 2 or not least <= bid <= ONE_MARK:
         return False
     side = state.bidder % 2
     return state.team_points[side] < bid and state.team_points[1 - side] <= 42 - bid
@@ -94,12 +94,13 @@ def on_lead(state: ZebGameState, bid: int) -> bool:
 Situation = tuple[int, int, int]
 
 
-def options(state: ZebGameState, bid: int, chosen: int, q: dict[int, float]) -> tuple[Situation, int, int] | None:
+def options(state: ZebGameState, bid: int, chosen: int, q: dict[int, float],
+            least: int = JUMP) -> tuple[Situation, int, int] | None:
     """(situation, his best ten-calling lead, his best other), or None where he has no choice.
     Best is Zeb's own tile where it is of the kind, else the least chance of a make; then a double,
     then the higher tile. The situation: whether the ten-calling lead is a double, whether this is
     his side's first lead, and how Zeb prices the two (-1 favours the other by over 0.1, 1 the ten-calling)."""
-    if not on_lead(state, bid) or len(q) < 2:
+    if not on_lead(state, bid, least) or len(q) < 2:
         return None
     kinds: dict[bool, list[int]] = {True: [], False: []}
     for t in q:
