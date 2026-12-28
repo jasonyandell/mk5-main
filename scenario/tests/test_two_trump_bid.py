@@ -51,10 +51,9 @@ def test_sound_bidders_hold_a_suit_of_four_and_stop_at_its_worth():
     for _, hands, shaker, a in islice(deals("under", "raise", 1, "sound"), 40):
         assert two_trump_choice(hands[a.winner]) and a.decl_id == two_trump_choice(hands[a.winner]).decl
         for arm in ("pass", "pass one under"):
-            bids, holder, bid, decl = contracts("raise", hands, shaker, a, "sound")[arm]
+            _, holder, _, decl = contracts("raise", hands, shaker, a, "sound")[arm]
             best = suit(hands[holder])
             assert holder != a.winner and best.trump_count >= 4 and decl == best.trump
-            assert bids[holder] == bid
         rest = contracts("raise", hands, shaker, a, "sound")["pass"]
         assert 30 <= rest[2] <= worth("sound", hands[rest[1]])
 

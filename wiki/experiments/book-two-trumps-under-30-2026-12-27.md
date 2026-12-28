@@ -18,8 +18,8 @@ status: complete
   make 0.390 [0.353, 0.426], and the gain from passing is gone. All of the cost is in going over the other side (−0.198); over his partner it is
   level (−0.008 [−0.061, +0.044]).
 - **As an opening bid at the price** the two trumps make 0.715 [0.701, 0.729], worth +0.430 marks: 0.702 at 36, 0.768 at 31. At 30 they make 0.831.
-- **What this leans on:** our bidders overbid, and the book itself says to leave such a bidder in (p. 56). Against sounder bidders its 35 or 36 on
-  Hand 26 may well be right; our arena has none to ask.
+- **What this leans on:** our bidders overbid, and the book itself says to leave such a bidder in (p. 56). Against sound bidders
+  raising to 31 does pay ([[book-two-trumps-sound-bidders-2026-12-28]]).
 
 Data: `~/code/shared/3fa09de4d529d4a49dfb5794/book-two-trumps-under-30-2026-12-27.tar.gz`; Hugging Face waits on a login.
 
@@ -112,7 +112,8 @@ The splits had no threshold and were not corrected for their number.
 - `menu_choice` and `menu.silas` stop two trumps at 30 on every hand: 521 hands moved, 429 from 36 and 92 from 31. No declaration changed.
 - **The cost sits elsewhere than in the first study.** The 35 hands lost by going over their own partner (−0.165); these lose by going over the
   other side. We have not looked into why.
-- **Open:** the same choice with bidders on the other side whose bids are sound. Field-v3 plays our bidders' overbids better but still bids by them.
+- **Tested since:** with sound bidders in the other seats, going on beats passing by +0.052 [+0.019, +0.086], at 31 and over the other side only
+  ([[book-two-trumps-sound-bidders-2026-12-28]]).
 
 ## Links
 
