@@ -130,7 +130,7 @@ its id, that the gate fails and the rule passes.
 | `follow-low` | new | following trump with no way to take it and no count among the trumps, the lowest; the partner likewise in any suit | — |
 | `take-the-trick` | new | take the other side's trick with the lowest tile that does: last, following or trumping; void, the lowest trump that beats it; the trump-set holder last trumps only count | — |
 | `follow-with-the-off` | new | the bidder following a suit he cannot win plays the off his double does not protect | — |
-| `defend-the-84` | new | against an 84 (or no trump, keeping count): keep doubles with tiles out and pairs with targets; throw what wins nothing, then a pair's guard, then a pair tile, a double last | likelihood, aggregate |
+| `defend-the-84` | new | against an 84 (or no trump, keeping count): keep doubles with tiles out, pairs with targets and, once a double is played, a tile that takes a target alone; throw what wins nothing, then a guard, then a pair tile, a double or a top tile last | likelihood, aggregate |
 
 The prelude (`silas/lib/book.silas`) grew the concepts these rules share: the safe trick,
 the trick the partner may still take, no setter can hold a trump, the dead double, a count

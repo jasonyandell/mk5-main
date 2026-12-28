@@ -7,17 +7,24 @@
 ; tile that leads its suit is still out (its watch list), and a pair, two
 ; tiles of a suit whose double is out, the higher above a tile that leads the
 ; suit (he follows the double with the lower and takes the off with the
-; higher). When he cannot follow he throws, in order: a tile that can take
-; nothing and guards no pair; then a tile that keeps a pair tile from being
-; forced by the double of its other suit; then a pair tile. A double with
-; tiles still out goes last: doubles before pairs, always (p. 72). At no trump
-; he defends the same way and keeps his count too, which a points bid needs
-; for the set (p. 82).
-; Reading: "watched-by", "pair-target", "keeps-a-pair", "protects-a-pair" and
-; "wins-nothing" in the prelude; watch-list.silas and pair-targets.silas ask
-; them as queries. A throw on the bidder's trump lead is the same throw.
-; GAP aggregate: between two pairs, or two doubles, the book keeps the suit
-; with more tiles out (S-0092-a, S-0097-a, S-0100-a); this file allows either.
+; higher). Once the double has been played, one tile above such a tile takes
+; it alone (p. 69: a tile that could win the last trick, double or not). When
+; he cannot follow he throws, in order: a tile that can take nothing and
+; guards no keeper; then a tile that keeps a keeper from being forced by the
+; double of its other suit; then a pair tile, or a lone tile that a higher one
+; still out can beat. A double with tiles still out goes last: doubles before
+; pairs, always (p. 72). At no trump he defends the same way and keeps his
+; count too, which a points bid needs for the set (p. 82).
+; Ours: the list of p. 72 does not name the top tile left in a suit whose
+; double has been played. It takes every tile the double would, so it goes last
+; with the doubles, as p. 77 has such a tile stand for the double (#271).
+; Reading: "watched-by", "pair-target", "keeps-a-pair", "takes-alone",
+; "top-tile-left", "protects-a-pair" and "wins-nothing" in the prelude;
+; watch-list.silas and pair-targets.silas ask them as queries. A throw on the
+; bidder's trump lead is the same throw.
+; GAP aggregate: between two pairs, or two doubles (or top tiles), the book
+; keeps the suit with more tiles out (S-0092-a, S-0097-a, S-0100-a); this file
+; allows either.
 ; GAP likelihood: the book throws first a low tile that tells the partner
 ; which double he may drop (S-0100-b), and the bidder's partner keeps low
 ; tiles as decoys (S-0092-b, S-0147-a); neither is encoded.
@@ -60,4 +67,5 @@
     (discard t)
     (not (trump-tile t))
     (or (every-trick) (count t 0))
-    (none (roles x) (watched-by t x))))
+    (none (roles x) (watched-by t x))
+    (not (top-tile-left t))))

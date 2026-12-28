@@ -28,7 +28,7 @@ The rules are in our words, with the book's page numbers. None of its text is he
 | `bidders-plan` | draw the trumps out; one more for the partner's count; then the offs, or the double ahead of the off; then the rest | the bidder leading later, not in a crisis | the partner gives count only on a trick he knows is safe; an off goes while a trump can win the lead back | 23-29, 75-81, 91-95 |
 | `crisis` | stop drawing; lead doubles that are count or call for it, from the suit with the most tiles out | a setter has trump the bidder cannot draw, or the bidder is out of trumps | collect count while the trump holder must still follow | 50, 92-96, 106-108 |
 | `dead-double` | throw a double no tile outside your hand can lead to | you cannot follow or win; or the bidder, about to lose the lead, cashes it | it wins only a trick you lead yourself | 65, 95 |
-| `defend-the-84` | throw what can win nothing, then what protects a pair, then a pair; keep a live double longest | a setter discarding against a bid of every trick, or at no trump | only the tile that takes the last trick matters | 69-73, 82 |
+| `defend-the-84` | throw what can win nothing, then what protects a pair or a lone winner, then a pair; keep a live double, or the top tile once its double is gone, longest | a setter discarding against a bid of every trick, or at no trump | only the tile that takes the last trick matters | 69-73, 82 |
 | `donate-when-safe` | give count, the biggest first; none on a trick that can be lost | your partner is winning and nothing can change it | count is worth giving only where your side keeps it | 25, 37-38 |
 | `follow-low` | play the lowest | following trump, or the bidder's lead as his partner, with no win and no count to weigh | higher tiles can still beat something | the played hands, from 98 |
 | `follow-with-the-off` | play the off no double of yours covers | the bidder following a suit he cannot win | lose it the first time the suit is led, while the others still hold tiles of it | 24, 32 |
@@ -128,13 +128,13 @@ Fours trump, 30 bid, points 17 to 12. The bidder led, and the trick so far is 6-
 
 ### defend-the-84
 
-Deuces trump, 84 bid, points 15 to 0. The bidder led, and the trick so far is 3-2 3-0 6-0; the right setter plays.
+Deuces trump, 84 bid, points 14 to 0. The partner led, and the trick so far is 5-5 4-4 2-0; the left setter plays.
 
-- *Hands:* bidder 4-0; left setter 4-3; partner 5-4; right setter 5-5 6-4.
-- *The rule's 6-4:* 6-4, 4-0 4-3 5-4 5-5 (42, made).
-- *The 5-5 instead:* 5-5, 4-0 4-3 5-4 6-4 (31, set).
-- *Why:* The 4-4 has been played, so the 6-4 is the top four and takes the 4-0 on the last trick. The 5-5 can take only the 5-4, and the partner holds it. This one is our encoding's miss, not the book's: see below.
-- *How often:* of the 4 deals the right setter cannot tell apart, only the 6-4 wins in 2 and only the 5-5 in 1. In that one the partner holds the 5-4, and in none of the 2.
+- *Hands:* bidder 3-1 6-3; left setter 3-3 4-3 6-4; partner 2-1 4-1; right setter 1-1 3-0.
+- *The rule's 4-3:* 4-3, 6-3 6-4 2-1 3-0, 4-1 1-1 3-1 3-3 (42, made).
+- *The 3-3 instead:* 3-3, 6-3 6-4 2-1 3-0, 4-1 1-1 3-1 4-3 (36, set).
+- *Why:* The 4-4 is on this trick, so the 6-4 is now the top four and the 4-3 looks spare. But the 6-4 is also a six: the bidder's 6-3 pulls it, the partner trumps that trick and leads the 4-1, and only the 4-3 would take it.
+- *How often:* of the 42 deals the left setter cannot tell apart, only the 4-3 wins in 2 and only the 3-3 in 1. In that one the partner is out of treys, and in none of the 2.
 
 ### donate-when-safe
 
@@ -268,9 +268,10 @@ Sixes trump, 30 bid, points 18 to 6. The bidder led, and the trick so far is 4-4
 
 ## What the deals taught us
 
-- **The defence of the 84 drops a winner it should keep.** Our rule counts a tile as worthless unless it is a live double or
-  half of a pair. A pair is needed only while the suit's double is still to come. Once that double has been played, the top tile left takes the off alone,
-  and p. 69 asks for whichever tile could win the last trick, double or not. The encoding is wrong there and the book is right; the repair is #271.
+- **The defence of the 84 dropped a winner; it is repaired (#271).** Our rule counted a tile as worthless unless it was a live double or
+  half of a pair. A pair is needed only while the suit's double is still to come. Once that double has been played, one tile can take the off alone,
+  and p. 69 asks for whichever tile could win the last trick, double or not. The rule now keeps such a tile, and the top tile left in the suit as long
+  as a live double. That last rank is ours: the list on p. 72 does not name the case. With one of each, the rule is silent.
 - **Several exceptions turn on a tile doing two jobs.** The partner's ten that is also the top four, the lower six that is also a
   deuce, the trey that guards against the 5-0. The rules look at the trick in hand; the exceptions are about the next one.
 - **A double can hurt its own side.** Under `bidders-plan` it pulls the partner's winner, and under `helper-stretch` it goes on a trick the 4-2 would have won.

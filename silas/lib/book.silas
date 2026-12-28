@@ -549,15 +549,37 @@
       (not (trump-tile low))
       (beats high x q))))
 
-; t guards a tile p that the viewer's pair needs against the double of p's
-; other suit: that double is live outside his hand, and t is his only other
-; tile of that suit, so a lead of the double would force p but for t.
+; t takes the live tile x by itself if x is the bidder's off: x leads suit q,
+; t follows it higher, and the double of q has been played, so none can come
+; ahead of the off and no second tile is needed (p. 69: whichever tile could
+; win the last trick, a double or not).
+(define takes-alone (roles (domino t) (domino x) (context q))
+  (live x)
+  (not (mine x))
+  (leads-context x q)
+  (not (trump q))
+  (none (roles dd) (live dd) (double dd) (leads-context dd q))
+  (in t q)
+  (not (trump-tile t))
+  (beats t x q))
+
+; t is the top tile left in a suit whose double has been played, with a live
+; tile to take: it now does what the double did.
+(define top-tile-left (roles (domino t))
+  (some (roles x q)
+    (takes-alone t x q)
+    (none (roles y) (live y) (in y q) (beats y t q))))
+
+; t guards a tile p, which the viewer's pair needs or which takes a target
+; alone, against the double of p's other suit: that double is live outside his
+; hand, and t is his only other tile of that suit, so a lead of the double
+; would force p but for t.
 (define protects-a-pair (roles (domino t))
   (some (roles p r dd)
     (mine p)
     (not (tile p t))
     (not (double p))
-    (keeps-a-pair p)
+    (or (keeps-a-pair p) (some (roles x q) (takes-alone p x q)))
     (in p r)
     (not (trump r))
     (none (roles x q) (pair-target x q) (in p q) (context r q))
@@ -569,10 +591,11 @@
     (none (roles o) (mine o) (in o r) (not (tile o p)) (not (tile o t)))))
 
 ; t can win nothing on the last trick: not trump, not a double with a live
-; watch list, and no pair needs it; at no trump not count either, which the
-; setters still need there (p. 82).
+; watch list, no pair needs it, and it takes no target alone; at no trump not
+; count either, which the setters still need there (p. 82).
 (define wins-nothing (roles (domino t))
   (not (trump-tile t))
   (or (every-trick) (count t 0))
   (none (roles x) (watched-by t x))
-  (not (keeps-a-pair t)))
+  (not (keeps-a-pair t))
+  (none (roles x q) (takes-alone t x q)))

@@ -1355,6 +1355,45 @@ fn s0151b_the_book_against_its_pair_rule() {
     assert_eq!(allows(DEFEND_84, &at, "then-a-protector"), tiles(&["3-0"]));
 }
 
+/// An 84, treys trump, the left setter's play (ours).
+fn against_84(hand: &[&str], plays: &[&str]) -> Position {
+    Position { bid: 84, ..position("P3", O1, hand, plays) }
+}
+
+#[test]
+fn s0095a_one_tile_takes_the_off_once_the_double_is_gone() {
+    // Ours (p. 69, #271). The bidder's 4-4 has been played, so the lone 6-4
+    // takes the 4-0: he keeps it, and what wins nothing goes.
+    let after = ["4-4", "4-1", "4-2", "5-4", "3-3"];
+    let at = against_84(&["6-4", "5-5", "2-1", "2-0", "1-0", "0-0"], &after);
+    assert_eq!(allows(DEFEND_84, &at, "throw-what-wins-nothing"), tiles(&["2-1", "2-0", "1-0", "0-0"]));
+    // While the 4-4 is out it would come ahead of the off, and the 6-4 is
+    // worth nothing alone.
+    let before = ["3-3", "4-3", "4-2", "5-4", "1-1", "1-0", "4-1", "6-1", "3-2"];
+    let at = against_84(&["6-4", "5-5", "2-1", "2-0", "0-0"], &before);
+    assert!(allows(DEFEND_84, &at, "throw-what-wins-nothing").contains(tile("6-4")));
+}
+
+#[test]
+fn the_lone_tile_has_its_guard() {
+    // Ours (p. 72): the 6-2 is all that keeps the 6-6 from forcing the 6-4,
+    // which takes the 4-2 or the 4-0 alone.
+    let plays = ["4-4", "4-1", "6-1", "6-0", "3-3"];
+    let at = against_84(&["6-4", "6-2", "5-5", "5-0", "1-0", "0-0"], &plays);
+    assert_eq!(allows(DEFEND_84, &at, "throw-what-wins-nothing"), tiles(&["5-0", "1-0", "0-0"]));
+}
+
+#[test]
+fn a_lone_tile_goes_before_a_double_unless_it_is_the_top() {
+    // Ours: four live doubles and a lone four over the 4-2 and the 4-0. With
+    // the 6-4 still out the 5-4 goes before any double.
+    let at = against_84(&["6-6", "5-5", "2-2", "1-1", "5-4", "3-1"], &["4-4", "4-1", "5-0", "5-1", "0-0"]);
+    assert_eq!(allows(DEFEND_84, &at, "a-pair-before-a-double"), tiles(&["5-4"]));
+    // The 6-4 is the top four and stands with the doubles: the rule is silent.
+    let at = against_84(&["6-6", "5-5", "2-2", "1-1", "6-4", "3-1"], &["4-4", "4-1", "5-0", "5-1", "0-0"]);
+    assert_eq!(fires(DEFEND_84, &at), None);
+}
+
 #[test]
 fn s0111f_at_no_trump_the_setter_keeps_his_count_too() {
     // Ours (p. 82): Hand 25 at no trump; the bidder leads the 4-4 and the left
