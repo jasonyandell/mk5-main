@@ -134,7 +134,8 @@ are public, CC0, at
 [texas-42-zeb-research-2026-11](https://huggingface.co/datasets/jasonyandell/texas-42-zeb-research-2026-11)
 under `walt-bidder/` ([[publish-data-to-huggingface]]).
 
-The 160-world follow-up is in [[walt-bidder-registered-2026-12-27]].
+The 160-world follow-up is in [[walt-bidder-registered-2026-12-27]], and the match against Zeb's bidder in
+[[walt-bidder-against-zeb-2026-12-28]].
 
 ## Limits
 
