@@ -150,6 +150,8 @@ The 38 pairs are 31 different neurons.
 - **What this does not say.** That the net is messy, or that it lacks our ideas. Read from the whole layer, they are partly there.
 - **Next.** Test the dial on new seeds, sealed: is it one distinction graded by my seat, and does it grow from *partner is winning* outwards? Then follow *they have it, I am last, I cannot beat it* through the net: no neuron passes for it, every net plays some of it, and more than a third of the nets' step (-0.05 of -0.14) is beyond adding words up.
 
+**Later the same day** ([[lem-dial-2026-12-28]]): the dial, sealed, is in 34 of 40 new nets. It adds *partner has it* and *I play last* at about three to one; the winner is learned first and the seat soon after.
+
 **Evidence:** `scratch/lem/ideas-2026-12-28` on Jason's Mac (scripts, nets, tables); the public upload waits on a Hugging Face login. Sealed at ead6e59.
 
 **Review.** Before sealing, one fresh Opus reader who had read the essay (see the plan). After the results, a second, who also read it and checked the numbers. They were right and five readings were not. We had written that *partner ruffed* was a new neuron, that *last, partner winning* was a neuron of its own, that a held neuron's play goes and little else, and that the nets play our ideas without a neuron, with no test of the plainer rival; and we had not said that the broader distinction is mostly one distinction. The dial is its finding. We ran its scripts again and got its numbers. Nobody has reviewed this version.
