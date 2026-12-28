@@ -3,7 +3,7 @@ title: "Naming neurons with their named inputs shown (Lem)"
 kind: experiment
 first_seen: 2026-12-28
 last_updated: 2026-12-28
-status: running
+status: complete
 ---
 
 The next step of [[lem-names-votes-2026-12-28]], which showed a neuron's reader where its output goes. This one shows him where its input comes from.
@@ -76,3 +76,72 @@ Given without a prediction: the same for the untrained units (all from 16+8 nets
 
 A fresh-context Opus subagent read the essay, the page before this one, this page, the code and the rehearsal. It found no scoring bug and seven things to change. The main one: we had chosen eight feeders by weight × overall spread, and called their 0.92 share of the input's variance a full account. That measure is about ordinary ups and downs, not about being strong: added up with their true activations those eight predict *strong* at only 0.45 in the wide nets, below what names from rows alone reach.
 Feeders are now chosen by what they do when the unit is strong, and there are twelve (0.63). Also taken: the `rough` arm; the planted gate by own predicate; two predictions dropped that could only hold for the wrong reason (names against the machine's sum, trained against untrained); I2 only with I1; an absolute bar for I4; the second try (I5); no `base` section beside a list of its own feeders; the small reading.
+
+## Results
+
+Run 2026-12-28 as sealed. Means on unseen deals of the kept name:
+
+| arm | 94 trained, **blind** | own predicate after 0, 1, 2, 3 revisions | 16 untrained, blind | 24 planted, blind | 24 planted, own | share of the planted rule's score, blind |
+|---|---:|---|---:|---:|---:|---:|
+| `base` (rows, votes) | 0.613 | 0.501, 0.571, 0.597, 0.618 | 0.289 | 0.827 | 0.828 | 0.92 |
+| `inputs` | **0.624** | 0.529, 0.591, 0.618, 0.631 | 0.295 | 0.868 | 0.874 | 0.97 |
+| `lent` (another unit's inputs) | 0.609 | 0.495, 0.587, 0.610, 0.621 | 0.282 | 0.822 | 0.822 | 0.92 |
+| `rough` (loose names) | | | | 0.851 | 0.862 | 0.95 |
+| no reader: named feeders added up | 0.385 | | 0.215 | 0.886 | | |
+| no reader: their true activations added up | 0.618 | | 0.913 | 0.946 | | |
+
+**D = +0.011 [+0.001, +0.021]** over units; whole nets resampled [−0.003, +0.024]. By own predicate +0.013 [+0.004, +0.022]; nets [+0.003, +0.022]. By the sealed rule, *inputs help*. The gain is small, the size of the one from votes.
+
+| prediction | result |
+|---|---|
+| G1 planted: `inputs` beats `base`, own; both ≥ 0.80 of the rule | **held**: +0.047 [+0.021, +0.087]; 0.97 and 0.92 of the rule, own (blind +0.042 [+0.014, +0.084]) |
+| G2 planted: `rough` beats `base`, own | **held**: +0.034 [+0.009, +0.073] (blind +0.024 [−0.014, +0.070]) |
+| G3 swapped names within ±0.05 | **held**: +0.012, +0.008, +0.006 |
+| I1 inputs help | **held, barely**: the interval's lower end is +0.001, and over nets it contains zero |
+| I2 the unit's own inputs beat lent ones | **held**: +0.015 [+0.002, +0.030]; own +0.010 [−0.001, +0.021]; lent against base −0.005 [−0.017, +0.007] |
+| I3 help at the first name | **held**: +0.027 [+0.016, +0.040]; it shrinks by 0.015 [+0.002, +0.027] over three revisions |
+| I4 no new idea | **held**: another main idea in 0.04 of units [0.01, 0.07]; `lent` 0.10 |
+| I5 a second try does as well | **held**: one `inputs` chain less the better of two `base` chains −0.008 [−0.016, −0.000], own |
+
+All eight held. The rehearsal had shown most of this, so they were safe bets, apart from I2.
+
+## Reading it
+
+Worked out after the results, with the second reader (below). "Own" is the reader's own predicate, before a sentence is written and read.
+
+- **Inputs help about as little as votes did: 0.01.** One misread sentence carries part of the blind figure (without that unit +0.009 [−0.001, +0.019]); the own figure, +0.013, does not lean on it. The median unit gains 0.010 blind, 0.007 own. It is not steady: +0.018 [+0.005, +0.031] in the first chain, +0.004 [−0.009, +0.017] in the second.
+- **It is not that the reader cannot use such a list.** On planted circuits, where the parts can be named and the rule is their sum, it buys 0.18 at the first name and 0.05 at the last, own; loose names, which score like our real ones, still buy 0.03. That does not show that real lists are as usable.
+- **About half of the head start is gone after three revisions** (0.027 to 0.013). A second try from rows and votes does as well as one try with inputs, without having to name the first layer. Two tries with inputs still beat two without, by +0.009 [+0.001, +0.018], own.
+- **Even a perfect name for a feeder loses most of what the feeder hands on.** With no reader, the twelve feeders' true activations added up give 0.62, about as good as the best sentence. Put their blind names in their place and the sum falls to 0.39. We first blamed the names. But give each feeder a *perfect* answer to "is it strong?" and the sum is still only 0.40 (perfect less ours +0.017 [−0.001, +0.035]); "is it on at all?" gives 0.51.
+  What is lost is the degree: a trained layer-2 unit adds up *how much*, and a name that says *when strong* does not carry that. This is about adding up, not about what a reader could infer. It fits that units with better-named feeders do not gain more (rank correlation −0.11). Why the reader gains so little stays open.
+- **Lent lists.** Where the lender shares at most two feeders (49 units, chosen after the results), the right list beats the lent one by +0.033 [+0.014, +0.055], own +0.022 [+0.006, +0.039].
+- **The small reading.** Of the five units that gain most, in three (14, 82, 54) the `inputs` names use a condition that also stands in the name of one of the three hardest feeders: *the ten-count five is still out*, *the 3-3 is played or mine*, *the ten-count 5-3 is in another hand*. But in 14 and 82 one of the two `base` names had that condition too, and in 54 and in 68 the `lent` name did as well.
+  So the help was a condition within reach anyway, settled on more surely. Of the five that lose most, one `inputs` name each in 79 and 16 dropped a condition that `base` had, and the others changed cuts or conditions. We saw no list that showed a reader one shared idea.
+
+**A lead by the way (not sealed): in a wide net, brakes keep most positions out.** Take the rise of a second-layer unit's input from the rows where it is silent to those where it is on, and ask how much comes through negative weights, that is, from feeders that hold the unit down falling silent. Medians over all live units of the nets of 128+64:
+
+| compared | trained | untrained |
+|---|---:|---:|
+| on, against all silent rows | **0.94** | 0.53 |
+| strong, against all other rows | 0.86 | 0.36 |
+| on, against the tenth of silent rows closest to firing | 0.54 | 0.40 |
+| strong, against that tenth | 0.38 | 0.33 |
+| strong, against on but weak | 0.22 | 0.25 |
+
+Training makes the brakes (the second row is 0.60 against 0.32 at 32+16; at 16+8, 0.38 against 0.34, no difference to speak of). They come mostly from how large the negative weights are, 0.78 of the summed size against 0.51: weights shuffled among a unit's feeders still give 0.79 in the second row. Near the edge brakes and drivers share the work, and how strong a unit gets is up to the drivers, in untrained nets too.
+We had chosen the twelve feeders by the second row, which favours brakes (0.74 of those shown in the wide nets). But 0.77 of the false alarms of `base` names there are rows where the unit is on but weak, where brakes say little. That may be one reason why the list helped so little.
+
+**What we do from here.** Show inputs when the first layer is named anyway; do not name it for this. Two things to try, each a sealed test: feeders chosen by what separates strong rows from weak ones, and the feeders' activations on the very rows the reader got wrong, which carry the degree that a strong-or-not name leaves out.
+
+## Review after the results
+
+A second fresh-context Opus subagent read the essay, the sealed plan, the outputs and our draft. It found no scoring bug and six things to change, all changed. The main one: we had written that the inputs help little because our names of the first layer are poor. It put a perfect strong-or-not answer in place of every name and gained almost nothing, so that explanation fell, and the better headline is its own.
+Also changed: the small reading, which credited the lists with conditions that names without them already had; "where rows leave room", which was backwards; "most of the head start is gone", which is half; a wrong label on the planted shares; and the untrained column beside the brakes, without which "drivers decide how much" looked learned. The table of brakes, the shares of false alarms and the unsteady chains are from its checks. We reran them.
+
+## Links
+
+[[lem-names-votes-2026-12-28]] · [[lem-names-ceiling-2026-12-28]] · [[lem-names-loop-2026-12-27]] · [[clean-neurons-42]] · [[neurons-basis-for-lem]]
+
+## Files
+
+Code, seals, every call's answer, both reviews and both rehearsals: [names-inputs-2026-12-28](https://huggingface.co/datasets/jasonyandell/texas-42-zeb-research-2026-11/tree/main/lem/names-inputs-2026-12-28) (CC0).
