@@ -37,6 +37,7 @@ use crate::quotient::Block;
 use crate::{Result, error};
 
 pub mod hands;
+mod last;
 pub mod mixed;
 pub mod orders;
 pub mod recount;
@@ -76,23 +77,30 @@ impl SeatLaw {
         }
     }
 
+    /// How many of `parts` equal draws go to each tile of `legal`, ascending by tile, none zero.
+    /// None when they do not come out whole.
+    pub fn draws(self, legal: DominoSet, parts: u64) -> Option<Vec<(Domino, u64)>> {
+        let n = legal.len() as u64;
+        let first = legal.iter().next();
+        let last = legal.iter().last();
+        // The draws of every tile alike, and those more for the tile it favors.
+        let (each, more, favored) = match self {
+            SeatLaw::Lowest => (0, parts, first),
+            SeatLaw::Highest => (0, parts, last),
+            SeatLaw::UniformLegal => (parts / n.max(1), 0, None),
+            SeatLaw::LeanLow => (parts / (2 * n).max(1), parts / 2, first),
+            SeatLaw::LeanHigh => (parts / (2 * n).max(1), parts / 2, last),
+        };
+        let draws = legal.iter().map(|d| (d, if Some(d) == favored { each + more } else { each }));
+        (legal.is_empty() || n * each + more == parts).then(|| draws.filter(|d| d.1 > 0).collect())
+    }
+
     /// The law of the seat's play, ascending by tile, every probability positive.
     pub fn law(self, physics: &Physics, hand: DominoSet, lead: Option<Domino>) -> Vec<(Domino, Q)> {
         let legal = physics.legal_plays(hand, lead);
-        match self {
-            SeatLaw::Lowest => legal.iter().next().map(|d| (d, Q::one())).into_iter().collect(),
-            SeatLaw::Highest => legal.iter().last().map(|d| (d, Q::one())).into_iter().collect(),
-            SeatLaw::UniformLegal => {
-                let share = Q::new(1.into(), (legal.len() as i64).into());
-                legal.iter().map(|d| (d, share.clone())).collect()
-            }
-            SeatLaw::LeanLow | SeatLaw::LeanHigh => {
-                let n = legal.len() as i64;
-                let lean = if self == SeatLaw::LeanLow { legal.iter().next() } else { legal.iter().last() };
-                let (rest, top) = (Q::new(1.into(), (2 * n).into()), Q::new((n + 1).into(), (2 * n).into()));
-                legal.iter().map(|d| (d, if Some(d) == lean { top.clone() } else { rest.clone() })).collect()
-            }
-        }
+        let whole = 2 * legal.len() as u64;
+        let draws = self.draws(legal, whole).expect("twice the legal tiles is whole for every law");
+        draws.into_iter().map(|(d, n)| (d, Q::new(n.into(), whole.into()))).collect()
     }
 }
 

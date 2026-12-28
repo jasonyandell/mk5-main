@@ -123,9 +123,9 @@ class RegularsPlay:
         self.grid = grid
         self.tremble = tremble
         self.remembers = memory
-        self.beliefs: dict[tuple[tuple[int, int], int], BidderBelief] = {}
+        self.beliefs: dict[tuple[tuple, int], BidderBelief] = {}
 
-    def belief(self, game: tuple[int, int] | None, seat: int) -> BidderBelief:
+    def belief(self, game: tuple | None, seat: int) -> BidderBelief:
         if not self.memory or game is None:
             return BidderBelief(self.grid, self.tremble)
         key = (game, seat)
@@ -133,7 +133,7 @@ class RegularsPlay:
             self.beliefs[key] = BidderBelief(self.grid, self.tremble)
         return self.beliefs[key]
 
-    def auction(self, state: ZebGameState, game: tuple[int, int] | None) -> Auction:
+    def auction(self, state: ZebGameState, game: tuple | None) -> Auction:
         """The auction's evidence on the two opposing seats' dealt hands, from the viewer's chair."""
         viewer = (state.trick_leader + len(state.current_trick)) % 4
         out: list[tuple[float, ...] | None] = [None] * 4
@@ -142,7 +142,7 @@ class RegularsPlay:
                 out[seat] = self.belief(game, seat).table(action, target)
         return tuple(out)
 
-    def observe(self, game: tuple[int, int], hand: HandRecord) -> None:
+    def observe(self, game: tuple, hand: HandRecord) -> None:
         """A finished hand: each seat's dealt tiles are the tiles it played.
         A shaker forced to open (`forced`, a pass-out rule) is no evidence."""
         for seat, action, target in turns(hand.bids, hand.dealer):
@@ -153,7 +153,7 @@ class RegularsPlay:
 
     def choose(self, states: Sequence[ZebGameState], bid_values: Sequence[int],
                marks: Sequence[tuple[int, int]] | None = None, marks_to_win: int = 7,
-               games: Sequence[tuple[int, int]] | None = None) -> list[int]:
+               games: Sequence[tuple] | None = None) -> list[int]:
         keys = list(games) if games is not None else [None] * len(states)
         return self.walt.choose(states, bid_values, marks, marks_to_win,
                                 auctions=[self.auction(s, g) for s, g in zip(states, keys)])

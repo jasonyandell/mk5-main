@@ -2,7 +2,7 @@
 title: "Exact play against seats that read their own hand: Zeb's net, from trick 2"
 kind: experiment
 first_seen: 2026-12-27
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 status: complete
 ---
 <!-- SPDX-FileCopyrightText: Jason Yandell -->
@@ -138,15 +138,52 @@ makes equal chances fit in 128 bits even from trick 1.
 - **Checked against the older player** that lists worlds and carries rationals: equal at every position tried with three or fewer tricks to go,
   for seats that mix differently, for both readings of the record, and for `pounce` permitting several tiles. Where no seat mixes, it
   gives the plain lists' counts with four tricks to go.
-- **It is far dearer than one tile a hand.** Every tile a seat might play is now a branch, and weighted beliefs almost never meet: with four
-  tricks to go fewer than 2 states in 100 are answered from memory. Three seats that play any legal tile alike took 8.4 s and 15.2 M states
-  on one seeded deal at four tricks to go, 18.7 s and 33.4 M on another, one thread; the net at four took at most 0.11 s. With three to go, 0.13 s.
-  Five or more were not tried. Driver: `silas/examples/exact_mixed.rs`.
+- **It is far dearer than one tile a hand.** Every tile a seat might play is now a branch, and weighted beliefs almost never meet between
+  early tricks. As first built, three seats that play any legal tile alike took 16 s of one core on one seeded deal with four tricks to
+  go; the net at four took at most 0.11 s. Driver: `silas/examples/exact_mixed.rs`.
+
+### Five tricks to go (2026-12-28)
+
+It now solves with five tricks to go. An easy deal takes seconds of one core, a hard one hours. Two things made that possible, and neither
+moves a count (`silas/src/player/last.rs`):
+
+- **Past the viewer's last choice, a deal's outcome does not depend on the belief.** With one tile left the viewer decides nothing, so what each deal
+  comes to, in draws won, is worked out once for the table and serves every history that arrives there. The last choice is then the larger
+  of two weighted sums. One choice earlier at most 1,680 deals are left, and carrying the deals costs less than keeping lists and joining them.
+- **Beliefs do meet late.** When another seat leads with two tiles in each hand, weights in proportion are solved once. On seed 3
+  below this cut the states entered from 5.7 million to 1.4 million.
+
+Seats that play any legal tile alike, fours trumps unless it says otherwise, S0 bidding 30, the driver's seeded deals:
+
+| tricks to go | seed | deals the voids allow | before | now |
+|---|---|---|---|---|
+| 4 | 2 | 7,350 | 6.6 CPU-s | 2.0 CPU-s |
+| 4 | 3 | 23,100 | 15.8 CPU-s | 2.7 CPU-s |
+| 4 | 3, seats leaning to their lowest tile | 23,100 | 69.7 s wall | 4.1 s wall |
+| 5 | 2 | 7,350 | 10.8 CPU-s | 2.9 CPU-s |
+| 5 | 1 | 83,160 | not timed | 35 CPU-s |
+| 5 | 2, no trumps | 252,252 | past 240 s | 192 CPU-s |
+| 5 | 4 | 41,580 | not timed | 153 CPU-s, in 5 shares |
+| 5 | 5 | 72,072 | not timed | 2,816 CPU-s, in 12 shares |
+| 5 | 6 | 59,976 | not timed | not finished: 8 of 60 shares took 1,240 CPU-s |
+| 5 | 3 | 756,756 | not timed | not run whole: three shares of 1,000 took 5 to 11 CPU-s each |
+
+- **The number of deals does not say what a position costs.** Deal 6 has fewer possible deals than deals 1 and 5 and is the dearer.
+- **A finished answer:** on deal 5 the best tile is the 3-0, winning 0.1597; the worst, the 2-2, wins 0.1409. On deal 4 it is
+  the 5-0 with 0.4861, the 4-0 last with 0.3331.
+- **A long solve goes in shares** (`Solver::solve_share`; the driver's last argument, `K/N`). Their wins add up. Use many small ones: a large share fills
+  its memory and slows down.
+- **Six tricks were not tried.** From four to five the cost of seed 2, nearly settled, rose by half; seed 3's, going by its sampled shares, rose
+  by thousands. Seats that play any legal tile are the widest case, though: a player that wavers between two tiles branches far less, and that is
+  the more useful model.
+- **Checks:** at seeded positions with two to four tricks to go, deal by deal gives the counts the lists give, for even and leaning seats, whole and in shares; the old
+  player that carries rationals agrees at three or fewer. At five tricks the old code and the new agree on every tile of seed 2; on four
+  other deals the old code passed a 240 s cap, so there is nothing to compare.
 
 ## What it does not do
 
 - **Say how often the lead changes.** One deal's leads are ranked. A rate needs a drawn sample, and each deal costs several core-hours.
-- **Mix from trick 1.** The counts fit in 128 bits, but five or more tricks to go have not been tried, and four already take seconds.
+- **Mix from trick 1.** The counts fit in 128 bits, but five tricks to go already take up to hours of one core, and six were not tried.
 - **Zeb as shipped.** These seats play the field net, which is what Zeb imagines the others play. Zeb itself plans, and is far
   slower to ask.
 - The deal prior is uniform and the auction is not read. The value is make-or-set for a bid of 30, not marks.

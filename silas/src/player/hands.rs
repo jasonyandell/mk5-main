@@ -235,44 +235,34 @@ impl<'a> Run<'a> {
     }
 }
 
-/// Counts the ways to deal `pool` as one hand from each ascending list, and drops from each
-/// list the hands in none of them.
-fn join(
-    stack: &mut Vec<u32>,
-    lists: &mut [(usize, usize); HIDDEN_SEATS],
+/// Calls `each` with the places of every three hands, one from each ascending list, that share no tile and
+/// make up `pool`. A list's hands are all of one size; the lists come shortest first.
+pub(super) fn triples<T>(
+    [la, lb, lc]: [&[T]; HIDDEN_SEATS],
     pool: u32,
-    seen: &mut [Vec<bool>; HIDDEN_SEATS],
-) -> u64 {
-    let mut by_size = [0, 1, 2];
-    by_size.sort_unstable_by_key(|i| lists[*i].1);
-    let [a, b, c] = by_size;
-    for i in by_size {
-        seen[i].clear();
-        seen[i].resize(lists[i].1, false);
-    }
-    let list = |i: usize| &stack[lists[i].0..lists[i].0 + lists[i].1];
-    let (la, lb, lc) = (list(a), list(b), list(c));
-    let mut mass = 0;
-    // Each seat's hands have fixed size. Every split is a possible second hand
+    hand: impl Fn(&T) -> u32,
+    mut each: impl FnMut(usize, usize, usize),
+) {
+    // Every split of what the first hand leaves is a possible second hand
     // and its unique complement. Avoid building indexes for short lists.
-    let b_size = lb.first().map_or(0, |h| h.count_ones());
-    let remaining = b_size + lc.first().map_or(0, |h| h.count_ones());
+    let b_size = lb.first().map_or(0, |h| hand(h).count_ones());
+    let remaining = b_size + lc.first().map_or(0, |h| hand(h).count_ones());
     let count = (1..=b_size).fold(1, |ways, k| ways * (remaining + 1 - k) / k);
     if !la.is_empty() && (count as usize) < lb.len() {
         let splits = subsets((1 << remaining) - 1, b_size as usize);
         // Pack the pool (at most 21 tiles) so each lookup fits in 2^21 entries.
         let pack = |hand: u32| bits(pool).enumerate().fold(0u32, |mask, (i, t)| mask | ((hand >> t & 1) << i));
-        let index = |hands: &[u32]| {
+        let index = |hands: &[T]| {
             let mut at = vec![u32::MAX; 1 << pool.count_ones()];
-            for (i, &hand) in hands.iter().enumerate() {
-                at[pack(hand) as usize] = i as u32;
+            for (i, h) in hands.iter().enumerate() {
+                at[pack(hand(h)) as usize] = i as u32;
             }
             at
         };
         let (second, third) = (index(lb), index(lc));
         let all = (1 << pool.count_ones()) - 1;
-        for (i, &x) in la.iter().enumerate() {
-            let rest = all ^ pack(x);
+        for (i, x) in la.iter().enumerate() {
+            let rest = all ^ pack(hand(x));
             // Spread each half of a split through at most seven positions.
             let mut positions = bits(rest).map(|t| 1 << t);
             let mut low = [0u32; 128];
@@ -290,27 +280,53 @@ fn join(
                 let j = second[y as usize];
                 let k = third[(rest ^ y) as usize];
                 if j != u32::MAX && k != u32::MAX {
-                    mass += 1;
-                    seen[a][i] = true;
-                    seen[b][j as usize] = true;
-                    seen[c][k as usize] = true;
+                    each(i, j as usize, k as usize);
                 }
             }
         }
     } else {
         for (i, x) in la.iter().enumerate() {
+            let x = hand(x);
             for (j, y) in lb.iter().enumerate() {
+                let y = hand(y);
                 if x & y == 0
-                    && let Ok(k) = lc.binary_search(&(pool & !(x | y)))
+                    && let Ok(k) = lc.binary_search_by_key(&(pool & !(x | y)), &hand)
                 {
-                    mass += 1;
-                    seen[a][i] = true;
-                    seen[b][j] = true;
-                    seen[c][k] = true;
+                    each(i, j, k);
                 }
             }
         }
     }
+}
+
+/// Counts the ways to deal `pool` as one hand from each ascending list, and drops from each
+/// list the hands in none of them.
+fn join(
+    stack: &mut Vec<u32>,
+    lists: &mut [(usize, usize); HIDDEN_SEATS],
+    pool: u32,
+    seen: &mut [Vec<bool>; HIDDEN_SEATS],
+) -> u64 {
+    let mut by_size = [0, 1, 2];
+    by_size.sort_unstable_by_key(|i| lists[*i].1);
+    let [a, b, c] = by_size;
+    for i in by_size {
+        seen[i].clear();
+        seen[i].resize(lists[i].1, false);
+    }
+    let list = |i: usize| &stack[lists[i].0..lists[i].0 + lists[i].1];
+    let mut mass = 0;
+    triples(
+        [list(a), list(b), list(c)],
+        pool,
+        |h| *h,
+        |i, j, k| {
+            mass += 1;
+            seen[a][i] = true;
+            seen[b][j] = true;
+            seen[c][k] = true;
+        },
+    );
     // The three lists end the stack, so each may close up in place.
     let mut end = lists[0].0;
     for i in 0..HIDDEN_SEATS {

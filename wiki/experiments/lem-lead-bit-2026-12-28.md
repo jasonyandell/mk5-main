@@ -170,7 +170,7 @@ A first-layer unit is *following-only* if it fires on 5% of following rows and l
 ## What we make of it
 - **For reading Lem.** The last page's lead stands, for groups: units that read *I lead* are served worse by one name. For one unit, look at whether its two readings of a seat go together; that says as much.
 - **For the essay.** Its picture of a neuron is control flow. The nearest thing here is in the first layer: neurons for one job that a single input shuts in the other. Two names are two descriptions in our seat words, not two meanings, and our names are too weak to say what the rest is. We did not see where the layer-2 units began, only step 10,000 on, and by then they have changed what they read.
-- **Next.** Name the following-only first-layer units. They have one job by construction, so one good name each should do.
+- **Next.** Name the following-only first-layer units. They have one job by construction, so one good name each should do. (Tried in [[lem-following-only-2026-12-28]]: a bit more than half have one, which is no better than other units.)
 
 **Scope.** These nets (small, plain, no residuals or normalization), these inputs (one position, uniform beliefs, no history), one teacher, one kind of following row in the names, one namer. The names' intervals resample nets, not deals. What we learned from these nets, not all of 42, yet.
 

@@ -80,7 +80,7 @@ Loose bidders made 0.48 of their contracts and sound ones about 0.68 (20 seeds, 
 ## What it leaves out
 
 - **Two styles we made up**, far enough apart to matter. Real players differ in more ways, and by less or more.
-- **Only the auction.** The regular does not lead at an overbidder's tens (p. 48), does not read a learned bid for tiles, and forgets when the game ends.
+- **Only the auction.** The regular does not lead at an overbidder's tens (p. 48; tried since, [[book-lead-at-the-tens-2026-12-28]]), does not read a learned bid for tiles, and forgets when the game ends.
 - **The score.** Page 56 also ties boldness to the match score. Nobody here looks at it.
 - **He answers the standing bidder alone**, not the other opponent, and weighs only that bid. Raises to 32 and above share one answer.
 - **The varier does not choose.** He draws his style by a coin. Whether a player should vary, and how much, is a response to a response (A9).

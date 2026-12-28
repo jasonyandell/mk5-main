@@ -1,0 +1,14 @@
+{"styles": ["loose", "sound"], "situations": [
+{"double": 0, "first": 0, "price": -1, "met": [1377, 692], "total": [-388, -206]},
+{"double": 0, "first": 0, "price": 0, "met": [2328, 1161], "total": [-120, 2]},
+{"double": 0, "first": 0, "price": 1, "met": [424, 161], "total": [50, -6]},
+{"double": 0, "first": 1, "price": -1, "met": [4048, 1961], "total": [-446, -326]},
+{"double": 0, "first": 1, "price": 0, "met": [7889, 4213], "total": [-26, -124]},
+{"double": 0, "first": 1, "price": 1, "met": [1653, 825], "total": [132, 68]},
+{"double": 1, "first": 0, "price": -1, "met": [77, 24], "total": [4, -4]},
+{"double": 1, "first": 0, "price": 0, "met": [596, 257], "total": [72, 46]},
+{"double": 1, "first": 0, "price": 1, "met": [217, 101], "total": [86, 60]},
+{"double": 1, "first": 1, "price": -1, "met": [389, 133], "total": [-6, 32]},
+{"double": 1, "first": 1, "price": 0, "met": [2762, 1173], "total": [396, 172]},
+{"double": 1, "first": 1, "price": 1, "met": [1078, 476], "total": [380, 212]}
+]}

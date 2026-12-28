@@ -136,7 +136,7 @@ The phone's wasm is the `walt/walt-player` crate at texas-42 commit `cb1ef3b2` (
 budgets by about thirty percent"). `/Users/jason/code/texas-42` is on branch `walt-gran` and has no `walt-player`
 directory; `walt-wasm` and `walt2-wasm` are Walt's exploratory level-1 and level-2 browser oracles (straight 42
 only), not what the phone ships (`walt/MAP.md:151-154`). `main` differs from the shipped commit by one line in
-`walt/walt-player/src/auction.rs`. `/Users/jason/code/texas-42-portable` has the crate but its branch edits `lib.rs`
+`walt/walt-player/src/auction.rs`. Branch `codex/walt-portable` (`fd5ce00f`, on origin) has the crate but edits `lib.rs`
 for an unreleased response ladder. Identity: the worker extracted the commit, recomputed the `walt-player-source-v2`
 digest with `update-walt.py`'s algorithm, and it equals the manifest's `source_sha256`; the wasm in plunge-next
 matches `wasm_sha256`. Read any file with `git -C ~/code/texas-42 show cb1ef3b2:<path>`.

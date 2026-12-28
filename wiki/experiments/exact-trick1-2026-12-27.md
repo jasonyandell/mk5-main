@@ -2,7 +2,7 @@
 title: "Trick 1 solved exactly, under a declared public order"
 kind: experiment
 first_seen: 2026-12-27
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 status: complete
 ---
 <!-- SPDX-FileCopyrightText: Jason Yandell -->
@@ -119,8 +119,58 @@ invention, not a fit to anybody's play. The same deals, exact:
   deal 0, 0.5005 to 0.3114 on deal 2, 0.9005 to 0.7436 on deal 5.
 - **The leads spread apart.** Between best and worst on deal 15 there are 14.7 points against `Lowest` and 32.6 against `Table`; on deal 12, 3.7 and 21.1.
 - **Walt's recorded lead is a best lead on six of the seven** against `Table` (tied on deals 1, 15 and 39). On deal 12 its 3-0 is
-  fourth and gives up 0.8 points. Against `Lowest` it is a best lead on four of the seven. Seven deals are an observation, not a rate; [[lead-sample-2026-12-27]] draws a sample.
-- The 21 follow roots were not run.
+  fourth and gives up 0.8 points. Against `Lowest` it is a best lead on four of the seven. Seven deals are an observation, not a rate; the drawn sample is [[lead-sample-2026-12-27]].
+
+## Following the recorded lead (2026-12-28)
+
+Each follower knows its own hand and the plays before its turn. `Root::FiberUniform` gives equal
+weight to every deal consistent with those tiles and voids. The order governs future plays only.
+This matters even on deal 2: the recorded prefix can contradict the declared order.
+
+The denominator is the number of such worlds. Each cell gives every optimal tile and the exact
+number of worlds won by **the viewer's side**. Seats 1 and 3 aim to set the contract, seat 2 to make it.
+The three seats condition on different hands, so their fractions need not agree.
+
+| Deal | Seat | Worlds | Lowest | Table |
+|---|---|---:|---|---|
+| 0 | 1 | 133,024,320 | 4-4 (106,591,025) | 4-4 (86,229,161) |
+| 0 | 2 | 46,558,512 | 4-2, 4-3 (34,131,246) | 4-2, 4-3 (27,282,365) |
+| 0 | 3 | 17,153,136 | 6-4 (16,084,382) | 6-4 (15,042,534) |
+| 1 | 1 | 133,024,320 | 6-0 (96,259,192) | 6-0 (69,182,074) |
+| 1 | 2 | 46,558,512 | 6-1 (31,928,024) | 6-1 (18,702,651) |
+| 1 | 3 | 17,153,136 | 6-2 (11,860,347) | 6-2 (8,887,323) |
+| 2 | 1 | 133,024,320 | 5-4, 5-5 (133,024,320) | 5-5 (133,024,320) |
+| 2 | 2 | 13,741,728 | 6-0, 6-3 (0) | 6-0, 6-3 (0) |
+| 2 | 3 | 7,399,392 | 6-1, 6-2 (7,399,392) | 6-1, 6-2 (7,399,392) |
+| 5 | 1 | 133,024,320 | 6-0 (98,991,080) | 6-3 (90,405,887) |
+| 5 | 2 | 13,741,728 | 2-1 (9,899,299) | 2-1 (9,364,919) |
+| 5 | 3 | 1,585,584 | 3-0 (686,861) | 3-0 (521,700) |
+| 12 | 1 | 133,024,320 | 3-1 (78,752,356) | 3-1 (72,698,756) |
+| 12 | 2 | 46,558,512 | 5-3 (18,924,463) | 5-3 (12,492,898) |
+| 12 | 3 | 17,153,136 | 6-3 (15,656,941) | 6-3 (14,426,628) |
+| 15 | 1 | 133,024,320 | 3-0 (98,792,420) | 3-0 (87,077,489) |
+| 15 | 2 | 46,558,512 | 5-0 (39,198,394) | 1-0 (29,947,187) |
+| 15 | 3 | 17,153,136 | 5-2 (12,804,231) | 5-2 (9,495,774) |
+| 39 | 1 | 133,024,320 | 5-4 (79,296,899) | 6-3 (74,077,384) |
+| 39 | 2 | 5,153,148 | 5-1 (3,250,662) | 5-1 (2,529,718) |
+| 39 | 3 | 7,399,392 | 6-1 (7,389,786) | 6-1 (7,280,584) |
+
+**Three choices switch outright.** Deal 5 seat 1 changes from 6-0 to 6-3, deal 15 seat 2 from 5-0 to
+1-0, and deal 39 seat 1 from 5-4 to 6-3. On deal 2, seat 1 can set in every world with 5-4 or 5-5
+against Lowest. Only 5-5 keeps the guarantee against Table. Deal 0 seat 2's 4-2 and 4-3 tie exactly
+under both orders.
+
+**Ladder check.** [[trick1-ladder-2026-10-22]] used `Lowest`. Its 190 printed tile intervals include
+the same seven tiles twice (deal 5, seat 1, k = 2 in both logs). For each four-place endpoint we
+allowed half a unit in the last place, then rounded inward to whole worlds. We also checked the
+39 whole-tile integer intervals from the Metal gathers directly. All 222 checks passed with matching masses. Deal 39 seat 1 had no rung.
+`Table` changes the continuation policy, so the ladder gives no bound on its values.
+
+**Replay.** Unzip `hands.npy`, `decl.npy`, `plays.npy` from `pour_make_s1001_n512_d5000/pour.npz`.
+Use the release example `exact_root DIR --viewer V --deals D --order lowest --threads 1 --table 25`
+with `--within rounded.txt,follow-k2-triples.txt,follow-k3-triples.txt`, then repeat with
+`--order table` and omit the bounds (seat 1 used three threads and `--table 26` for Table). Raw counts for every action and the check inputs are in
+`~/code/shared/948c239d193b040f1205f676dd9abd03fdb7673a87755b0fc5ba9d6968b67ad4/follow-0313`.
 
 ## Cost
 

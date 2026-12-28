@@ -7,9 +7,11 @@ from itertools import islice
 
 import pytest
 
+from arena.auction import PASS, BidContext, legal_bids
 from arena.hand_metrics import MenuEval, menu_choice, two_trump_choice
+from arena.responding import suit
 from scenario.doubles_table import DOUBLES, fitting
-from scenario.two_trump_bid import contracts, deals, doubles
+from scenario.two_trump_bid import Sound, contracts, deals, doubles, worth
 
 
 def test_the_thirty_five_hands_and_their_prices():
@@ -43,3 +45,20 @@ def test_a_raise_beats_a_standing_bid_that_somebody_else_then_holds(group):
         assert holder != a.winner and bids[a.winner] == 0 and bid >= 30
         assert 30 < arms["go on"][2] <= arms["go on at price"][2] == price
         assert arms["pass one under"][1] == holder and arms["pass one under"][2] >= price - 1
+
+
+def test_sound_bidders_hold_a_suit_of_four_and_stop_at_its_worth():
+    for _, hands, shaker, a in islice(deals("under", "raise", 1, "sound"), 40):
+        assert two_trump_choice(hands[a.winner]) and a.decl_id == two_trump_choice(hands[a.winner]).decl
+        for arm in ("pass", "pass one under"):
+            _, holder, _, decl = contracts("raise", hands, shaker, a, "sound")[arm]
+            best = suit(hands[holder])
+            assert holder != a.winner and best.trump_count >= 4 and decl == best.trump
+        rest = contracts("raise", hands, shaker, a, "sound")["pass"]
+        assert 30 <= rest[2] <= worth("sound", hands[rest[1]])
+
+
+def test_a_sound_bidder_passes_on_a_suit_of_three():
+    hand = next(h for h in fitting("under") if suit(h) is None or suit(h).trump_count < 4)
+    ctx = BidContext(hand=hand, seat=0, dealer=3, bids=(-1,) * 4, high_bid=0, high_seat=-1, legal=legal_bids(0))
+    assert Sound().bid(ctx, None) == PASS
