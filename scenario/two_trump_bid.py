@@ -4,10 +4,10 @@
 """Five doubles on two trumps, played at the bid ([[book-two-trumps-at-their-bid-2026-12-27]]).
 
 Our menu (`arena.hand_metrics.menu_choice`) calls two trumps on the 35 hands of
-five doubles that are worth just 30 as doubles, and lets them bid to their
-two-trump price, 36 or 31. [[book-doubles-at-30-2026-12-27]] played them for 30
-only. Here the hand ("he") wins the auction at a table of `MenuBidder`s, as
-`doubles_table.contest` deals it, and the deal is played out once per arm.
+five doubles that are worth just 30 as doubles. It let them bid to their
+two-trump price, 36 or 31, until this study stopped them at 30; `Priced` is the
+menu as it was. Here the hand ("he") wins the auction at a table of `Priced`,
+as `doubles_table.contest` deals it, and the deal is played out once per arm.
 
 Contests (`--contest`):
   price   he won at 30. He plays doubles at 30, two trumps at 30, and two trumps
@@ -34,7 +34,11 @@ from pathlib import Path
 
 import numpy as np
 
-from scenario.doubles_table import DOUBLES, contest, interval, play, start
+from arena.auction import PASS, run_auction
+from arena.bidders import MenuBidder
+from arena.hand_metrics import menu_choice, two_trump_choice
+from forge.oracle.tables import DOMINO_IS_DOUBLE
+from scenario.doubles_table import DOUBLES, contest, fitting, interval, play, start
 
 CONTESTS = ("price", "raise")
 OTHERS = ("book", "v3")
@@ -46,37 +50,41 @@ PAIRS = {
 
 
 def five_doubles(hand: tuple[int, ...]) -> bool:
-    from forge.oracle.tables import DOMINO_IS_DOUBLE
-
     return sum(DOMINO_IS_DOUBLE[t] for t in hand) == 5
+
+
+class Priced(MenuBidder):
+    """The menu, with the 35 hands bidding to their two-trump price."""
+
+    def bid(self, ctx, rng):
+        if ctx.hand in fitting("at") and five_doubles(ctx.hand):
+            target = max(30, ctx.high_bid + 1)
+            return target if target <= two_trump_choice(ctx.hand).bid_ceiling else PASS
+        return super().bid(ctx, rng)
+
+
+class Passes(Priced):
+    def bid(self, ctx, rng):
+        return PASS
 
 
 def deals(which: str, seed: int):
     """The deals of `seed` he wins with one of the 35 hands: at 30 (`price`), or over a standing bid (`raise`)."""
-    for index, hands, shaker, auction in contest(seed, "at"):
+    for index, hands, shaker, auction in contest(seed, "at", Priced()):
         if five_doubles(hands[auction.winner]) and (auction.high_bid > 30) == (which == "raise"):
             yield index, hands, shaker, auction
 
 
 def without(hands, shaker: int, seat: int):
     """The auction where `seat` passes."""
-    from arena.auction import PASS, run_auction
-    from arena.bidders import MenuBidder
-
-    class Passes(MenuBidder):
-        def bid(self, ctx, rng):
-            return PASS
-
-    bidders = tuple(Passes() if s == seat else MenuBidder() for s in range(4))
+    bidders = tuple(Passes() if s == seat else Priced() for s in range(4))
     return run_auction(hands, shaker, bidders, random.Random(0))
 
 
 def contracts(which: str, hands, shaker: int, auction) -> dict[str, tuple]:
     """Each arm's contract: (bids, bidder, bid, declaration)."""
-    from arena.hand_metrics import menu_choice
-
     he = auction.winner
-    choice = menu_choice(hands[he])
+    choice = two_trump_choice(hands[he])
     price, two = choice.bid_ceiling, choice.decl
 
     def at(bids, bidder: int, bid: int, decl: int):
@@ -99,7 +107,6 @@ LOWEST = {"price": ("doubles at 30", "two at price"), "raise": ("go on", "pass")
 def batch(which: str, others: str, seed: int, n: int, out: Path) -> None:
     from arena.auction import score_hand
     from arena.book_play import BookPlay
-    from arena.hand_metrics import menu_choice
     from arena.play import LowestPlay
 
     book, lowest = BookPlay("lowest", "least"), LowestPlay()
@@ -113,7 +120,7 @@ def batch(which: str, others: str, seed: int, n: int, out: Path) -> None:
         he = auction.winner
         arms = contracts(which, hands, shaker, auction)
         row = {"seed": seed, "deal": index, "hands": hands, "shaker": shaker, "he": he,
-               "price": menu_choice(hands[he]).bid_ceiling, "arms": {}}
+               "price": two_trump_choice(hands[he]).bid_ceiling, "arms": {}}
         if which == "raise":
             holder = arms["pass"][1]
             row["holder is partner"] = holder % 2 == he % 2

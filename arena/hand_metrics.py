@@ -263,7 +263,9 @@ def menu_choice(hand: tuple[int, ...], min_trumps: int = 3) -> MenuEval | None:
     - two trumps (`two_trump_choice`) when the hand cannot bid 30 any other way
       (Hands 26, 27), and from five doubles also when doubles price at exactly
       30. There the two trumps made 9 more contracts in 100; with four doubles
-      priced at 30, doubles made 6 more (wiki book-doubles-at-30-2026-12-27);
+      priced at 30, doubles made 6 more (wiki book-doubles-at-30-2026-12-27).
+      Those five-double hands stop at 30: over a standing bid, passing was
+      worth more marks (wiki book-two-trumps-at-their-bid-2026-12-27);
     - else the pip trump.
     """
     pip = best_trump(hand, min_trumps)
@@ -279,7 +281,7 @@ def menu_choice(hand: tuple[int, ...], min_trumps: int = 3) -> MenuEval | None:
         weighed = pip is None or any(not domino_contains_pip(d, pip.trump) for d in high_offs)
         if weighed and (loss := ch9_doubles_loss(hand)) <= CH9_MAX_LOSS:
             two = two_trump_choice(hand) if loss == CH9_MAX_LOSS and doubles >= TWO_TRUMP_MIN_DOUBLES else None
-            return two or MenuEval(DOUBLES_TRUMP, 42 - loss)
+            return MenuEval(two.decl, POINT_BID) if two else MenuEval(DOUBLES_TRUMP, 42 - loss)
         if pip is None:
             return two_trump_choice(hand)
     return None if pip is None else MenuEval(pip.trump, pip.bid_ceiling)
