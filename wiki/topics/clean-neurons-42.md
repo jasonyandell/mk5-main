@@ -371,6 +371,9 @@ whose name is a list, one job came first and another at least four times later i
 shuffling gives, with arbitrary pairs. When every row carries both jobs, a wide net parts them and a narrow one cannot. Two trained halves glued together cross when narrow (0.20 and 0.32 of 42 by layer) and mostly keep to themselves when wide (0.02 and 0.20). A job grows on units that are awake when it arrives, and related jobs met only where one head read both. So "a squeeze makes units coarser, never mixed" needs conditions.
 The essay expects packing in a toy's world like this one; nothing here is about 42's own ideas yet.
 
+**Leading and following, glued, 2026-12-27** ([[lem-lead-follow-2026-12-27]]). The same test inside 42. A net that leads and a net that follows were glued and trained on, and units met the other job either with their meaning kept or with it scrambled. At 24 neurons the finished net gains the same either way
+and the sealed contrast finds no reliable difference in crossing, which counts against the essay at that width; other narrow contrasts lean toward meaning in layer 1. At 192 neurons kept meaning triples sharing in layer 1 (0.17 against 0.05). Bidding and defending, closer kin, come to share their votes, and with one set of input weights understandable rows bring far more sharing and a better net (0.030 against 0.019 in code; added after the results). So room and kinship decide whether meaning steers.
+
 **Companion method paper, translated for Lem, 2026-12-27** ([[neurons-basis-for-lem]]; a design, nothing run). What *"Neurons as an Interpretable Basis"* (Goodfire, 2026-11-10) would add to our
 probe: find which activations matter by ablation, grade a dial's name by how much ablation damage its predicted *degree* repairs, and count a unit's jobs by clustering its firings by circuit and weighing them by damage.
 
