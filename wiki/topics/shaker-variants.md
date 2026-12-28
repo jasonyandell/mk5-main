@@ -9,7 +9,7 @@ status: active
 Shaker (the family app, `~/code/plunge-next`) seats only Walt and Zeb, and refuses a rule variant its
 player cannot truthfully play. This page maps its twelve refused variants onto the core's rules tables. Zeb 0.5.0
 (on main since 2026-12-27, not on npm) plays two of them: "follow me: doubles a suit" is declaration 8 and
-"follow me: doubles low" is declaration 10. The rest are designs, read from the code and not built:
+"follow me: doubles low" is declaration 10. Sevens now has an evaluator in Zeb. Shaker integration remains open for
 #257 (Plunge and Splash), #258 (Sevens), #259 (Nel-O). The survey is from 2026-11-02; check line numbers against
 the code. The forecasts' calibration is [[followme-doubles-suit-2026-11-02]].
 
@@ -378,8 +378,13 @@ equals, rules.rs:136-151). Legality does not (the lead is forced too; `legal(han
 objective does not (the planner's make is the team's, planner.rs:1317; Sevens sets on the partner's trick). With
 nothing to plan, Sevens gets its own tiny evaluator and no `Rules` row; legality stays in Shaker's `sevensLegal`.
 
-**Smallest change.** Package: `zeb/src/sevens.rs`, `sevens(hand) -> f64`, exported to JS as a Forecast-shaped entry
-(pmake 0 at 30–41, p at 42), an exact Python referee, an id that cannot collide with 10. Shaker play: the first tile
+**Built in Zeb (#258).** `zeb/src/sevens.rs` counts labeled deals, retaining two counts because the third
+is fixed by the prefix total. Only the final division rounds. JS `sevens(hand)` returns that probability;
+`sevensForecast(hand)` gives the hand-only bidder declaration 11 with twelve zeros then p at 42.
+The planner still accepts only 0–10. `zeb/tests/test_sevens.py` counts from the far end and checks
+the WASM result exactly on the four hands above and 96 seeded hands, with 10,000 shuffled deals per hand.
+
+**Remaining integration.** Shaker play: the first tile
 of `obs.legal`, recorded as forced (every legal choice gives the same result). Shaker auction: the Sevens entry when
 Sevens is legal for the seat; `chooseBid`'s hand-only scan reads each target alone from 42 down, so a zero-below-42
 entry is read correctly; one more candidate at 42 in the declaring branch; P(Sevens) is exact under a uniform deal, so

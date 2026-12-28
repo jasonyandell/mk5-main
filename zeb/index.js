@@ -11,6 +11,9 @@
  */
 import { calibrate, checkMatch, chooseWithMatch, overcallBid } from './match.js';
 
+import { sevens } from './pkg/zeb.js';
+
+export { sevens };
 export { default, initSync, forecast, play, analyze, version, netId } from './pkg/zeb.js';
 export { matchPrice } from './match.js';
 
@@ -51,4 +54,10 @@ function handOnly(allowed, need, cutoff) {
     if (best !== null) return best;
   }
   return null;
+}
+
+/** Marks only. Declaration 11 is a bidding label, outside the planner's tables. */
+export function sevensForecast(hand) {
+  const p = sevens(hand);
+  return { decl: 11, pmake: [...Array(12).fill(0), p] };
 }

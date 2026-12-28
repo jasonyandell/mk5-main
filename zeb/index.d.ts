@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 export * from './pkg/zeb.js';
-export { default } from './pkg/zeb.js';
+export { default, sevens } from './pkg/zeb.js';
 
-import type { Declaration, Forecast } from './pkg/zeb.js';
+import type { Declaration, Forecast, Tile } from './pkg/zeb.js';
 
 /** What `chooseBid` needs besides the forecast. */
 export interface BidOptions {
@@ -112,4 +112,8 @@ export interface BidChoice {
  * forecast, and a hand-only pass over it becomes the one-mark overcall that
  * beats passing, when there is one.
  */
-export function chooseBid(forecast: readonly Forecast[], options: BidOptions): BidChoice | null;
+export function chooseBid(forecast: readonly (Forecast | SevensForecast)[], options: BidOptions): BidChoice | null;
+
+/** Marks-only entry for chooseBid. Sevens has no points margin. */
+export type SevensForecast = Pick<Forecast, "pmake"> & { decl: 11 };
+export function sevensForecast(hand: readonly Tile[]): SevensForecast;
