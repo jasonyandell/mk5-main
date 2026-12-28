@@ -92,7 +92,7 @@ A cell reads **nearer** if the interval is above 0, **farther** if it is below 0
 ## Results
 
 **In layer 1 a unit's step lands nearer its old ground than a borrowed step does, at both widths, in the eyes of a net trained on the same target.** In the eyes of a net with another target that holds for 24 neurons and is not settled for 192. In layer 2 a
-smaller gap goes away once both steps take as much new ground. Three of the seven sealed predictions held.
+smaller gap is no longer separated from zero once both steps take as much new ground (+0.03 [−0.04, +0.10] and +0.02 [−0.01, +0.06]). Three of the seven sealed predictions held.
 
 Unrelated share, real and borrowed (length arm), and the paired difference:
 
@@ -119,30 +119,34 @@ Bold: the real step is nearer. Italic: it is farther. With the borrowed step fit
 | P2 through the outlook eyes | nearer at 16×8, open at 128×64 | **fails** |
 | P3 input bits see nothing | open at 16×8, but *farther* at 128×64 | **fails** |
 | P4 layer 2, 128×64 | nearer | **holds** |
-| P5 layer 2, outlook eyes, 128×64 | open, by a hair | **fails** |
+| P5 layer 2, outlook eyes, 128×64 | open | **fails** |
 | P6 with as much ground | holds at 16×8 through both eyes; at 128×64 through the field eyes only | **fails** |
-| P7 learned | field minus untrained +0.31 [+0.24, +0.39] and +0.22 [+0.16, +0.28]; outlook minus untrained +0.14 [+0.09, +0.20] and +0.12 [+0.06, +0.17] | **holds** |
+| P7 learned | field minus untrained +0.31 [+0.24, +0.39] and +0.22 [+0.16, +0.28]; outlook minus untrained +0.14 [+0.09, +0.20] and +0.12 [+0.06, +0.17]. At 128×64 over half of the last is the untrained eyes reading *farther* | **holds** |
 
 **The verdicts, by the sealed rules.**
 - **16×8, layer 1:** P1, P2, P6 and P7 all hold there. A unit's step lands nearer its old ground than a borrowed step does, also in the eyes of a net with another target.
-- **128×64, layer 1:** two sealed rules apply. The gap is larger through the field eyes than through the outlook eyes (+0.10 [+0.06, +0.15]), which reads "seen only through a net with the same target". But the two outlook seeds give different words, one just
-  open and one just nearer, which reads "depends on the net". So: a clear gap through nets that choose moves, a small and unsettled one through nets that do not, and none left there once the ground is matched (+0.02 for both seeds).
-- **Layer 2:** nearer by length through the field eyes at both widths. We had set no rule for the ground arm there, but it is a tie at both widths, so the layer-2 gap may be only that a borrowed step takes more ground. We do not cite it as local growth.
+- **128×64, layer 1:** three sealed rules apply. The gap is larger through the field eyes than through the outlook eyes (+0.10 [+0.06, +0.15]), which reads "seen only through a net with the same target". But the two outlook seeds give different words, one just
+  open and one just nearer, which reads "depends on the net". And P6 is open through the outlook eyes: "not separated once the ground is matched" (+0.02 [−0.03, +0.07] for both seeds). So: a clear gap through nets that choose moves, a small and unsettled one through nets that do not.
+- **The widths disagree** on the outlook eyes, so for both widths together we claim only the gap through the field eyes.
+- **Layer 2:** nearer by length through the field eyes at both widths. We had set no rule for the ground arm there, but it is open at both widths, so the layer-2 gap may be only that a borrowed step takes more ground. Nor is it shown to be learned: field minus untrained is open at both
+  widths (+0.06 [−0.04, +0.16] and +0.06 [−0.01, +0.13]). We do not cite it as local growth. At 16×8 we had expected a tie by length and got *nearer*.
 - No graded eyes read *farther* outside the `still` arm.
 
 **What we did not expect.**
 - **In the wide nets' first layer, real steps reach *farther* than borrowed ones on the raw input** (−0.08 by length, −0.13 [−0.19, −0.08] with the ground matched), and through untrained eyes too, while they land nearer through the eyes of nets that choose
-  moves. Units take on positions that look less alike on paper and are more alike for play. That is the kind of link the essay describes, but this reading came after the results.
-- **How local growth looks depends on who is looking.** The same real steps read 0.11 unrelated through the field net, 0.24 through the outlook net and 0.40 through an untrained one. A locality number without its eyes means little.
-- **Layer 2 moves mostly because layer 1 does.** With its own weights held still, a wide unit still takes 0.14 new ground, against 0.17 for the real step (16×8: 0.17 and 0.18; shares of strong rows, averaged over the doublings). That ground is no less
-  local: 0.04 unrelated against 0.08.
+  moves. Compared with a borrowed step, a unit takes on positions that look less alike on paper and are more alike for play. That is the kind of link the essay describes, but this
+  reading came after the results, and with whole nets resampled the −0.08 crosses zero ([−0.15, +0.01]) while the −0.13 does not ([−0.20, −0.06]).
+- **How local growth looks depends on who is looking.** The same real steps (128×64, layer 1) read 0.11 unrelated through the field net, 0.24 through the outlook net and 0.40 through an untrained one. A locality number without its eyes means little.
+- **Layer 2 moves a good deal because layer 1 does** (post hoc). With its own weights held still, a wide layer-2 unit takes nearly as much new ground, 0.14 against 0.17 for the real step (16×8: 0.17 and 0.18; shares of strong rows, averaged over the doublings). The reverse, its own step with
+  layer 1 held still, was not run.
 
 **Checks.**
-- **The outlook nets really learned something else.** Used to pick moves they lose 2.24 and 2.35 points a decision against 2.45 for a random legal move; the fresh wide field nets lose 0.34. The cosines two eyes give to the same pairs of rows correlate 0.51
+- **The outlook nets do not choose moves well**, as intended. Used to pick moves they lose 2.24 and 2.35 points a decision against 2.45 for a random legal move; the fresh wide field nets lose 0.34. The cosines two eyes give to the same pairs of rows correlate 0.51
   between field and outlook, 0.71 between field and make, 0.86 between the outlook seeds, 0.33 between field and untrained.
-- **Pairing mattered less here than on the old nets.** Unpaired, layer 1 through the field eyes gives +0.30 and +0.12, layer 2 +0.22 and +0.06. In layer 2 at 16×8, pairing nearly halves the gap.
+- **In layer 1, pairing mattered less here than on the old nets.** Unpaired, it through the field eyes gives +0.30 and +0.12; layer 2 gives +0.22 and +0.06. In layer 2 at 16×8, pairing nearly halves the gap.
 - The `turn` arm gives the same words as the length arm through the field and outlook (seed 10) eyes in all four cells.
-- The ground arm often has little borrowed turn left: its scale sits at the floor of 1/16 in 8 to 55 in 100 wide layer-1 units, depending on the doubling.
+- The ground arm often has little borrowed turn left: its scale sits at the floor of 1/16 in 8 to 55 in 100 wide layer-1 units, depending on the doubling (narrow: 17 to 86; layer 2: 20 to 39 wide, 26 to 68 narrow).
+  That weakens the ground arm most in layer 2.
 - Three wide nets make the net-resampled intervals rough.
 
 **What changes in [[lem-watch-units-grow-2026-12-27]].** Its exploratory layer-1 gap repeats on new seeds (it had +0.24 and +0.16). Its worry, that the other net saw order only because it was trained the same way, is half right: with another target the gap
@@ -167,7 +171,9 @@ untrained eyes; verdicts for ties, reversals and disagreeing widths; live donors
 
 ## Next
 
-Ask what the wide units' far-on-paper, near-in-play ground is: read a few such steps by hand and name the link. A net trained on a task outside 42 altogether would be a harder test of the eyes.
+Ask what the wide units' farther-on-paper, nearer-in-play ground is: read a few such steps by hand and name the link. A net trained on a task outside 42 altogether would be a harder test of the eyes.
+
+**Review after the results.** A second fresh Opus reader checked this page against the raw grades. The numbers and the seven grades stood; it found ties claimed where intervals are only open, and one sealed rule not applied. Fixed.
 
 ## Links
 
