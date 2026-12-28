@@ -43,6 +43,7 @@ def main(argv=None) -> None:
     s.add_argument("--workers", type=int, default=6); s.add_argument("--model", default="haiku")
     s = sub.add_parser("ablate"); s.add_argument("sample"); s.add_argument("out"); s.add_argument("--net", default=NET)
     s = sub.add_parser("band"); s.add_argument("sample"); s.add_argument("q_dir"); s.add_argument("out"); s.add_argument("--net", default=NET)
+    s = sub.add_parser("modes"); s.add_argument("sample"); s.add_argument("q_dir"); s.add_argument("out")
     s = sub.add_parser("aa"); s.add_argument("sample"); s.add_argument("labels"); s.add_argument("audit_dir"); s.add_argument("belief_parts"); s.add_argument("out_dir")
     s.add_argument("--net", default=NET)
     s = sub.add_parser("squeeze-train"); s.add_argument("pours", nargs="+"); s.add_argument("--out", required=True)
@@ -193,6 +194,13 @@ def main(argv=None) -> None:
         result = {"net": a.net} | ablate.band(sample, forward(net, sample.x), net, fidelity.mover_q(sample, a.q_dir), log)
         ablate.write(result, a.out)
         log(f"effective band starts at {result['band']}")
+    elif a.cmd == "modes":
+        from lem.probe import fidelity, modes
+        from lem.probe.sample import Sample
+        sample = Sample(a.sample)
+        result = modes.gate(sample, fidelity.mover_q(sample, a.q_dir), log)
+        Path(a.out).write_text(json.dumps(result, indent=1))
+        log(f"gate {'passed' if result['passes'] else 'failed'}")
     elif a.cmd == "belief":
         from lem.probe import belief
         from lem.probe.net import forward, load_net
