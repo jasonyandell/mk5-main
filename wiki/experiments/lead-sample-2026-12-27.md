@@ -3,7 +3,7 @@ title: "How often does the best opening lead depend on who you think you are pla
 kind: experiment
 first_seen: 2026-12-27
 last_updated: 2026-12-28
-status: active
+status: complete
 ---
 <!-- SPDX-FileCopyrightText: Jason Yandell -->
 <!-- SPDX-License-Identifier: CC0-1.0 -->
@@ -16,7 +16,7 @@ they give no rate. This page draws a sample.
 
 ## Result
 
-All sixteen deals are solved under `Lowest` and `Table`: 224 leads, each with worlds adding up to exactly 399,072,960. No deal was skipped.
+All sixteen deals are solved under all three orders: 336 leads, each with worlds adding up to exactly 399,072,960. No deal was skipped.
 
 | | deals | rate | 95% interval | a random lead |
 |---|---|---|---|---|
@@ -24,21 +24,33 @@ All sixteen deals are solved under `Lowest` and `Table`: 224 leads, each with wo
 | **Primary 2.** Walt's lead is a best one, `Lowest` | 7 of 16 | 0.438 | [0.198, 0.701] | 0.179 |
 | **Primary 2.** Walt's lead is a best one, `Table` | 8 of 16 | 0.500 | [0.247, 0.753] | 0.188 |
 
-The third order, `Highest`, comes last by registration and is still being solved.
+Second reads, with `Highest` solved on all sixteen too:
+
+| | deals | rate | 95% interval | a random lead |
+|---|---|---|---|---|
+| The best lead changes, `Lowest` to `Highest` | 10 of 16 | 0.625 | [0.354, 0.848] | |
+| The best lead changes, `Highest` to `Table` | 9 of 16 | 0.562 | [0.299, 0.802] | |
+| No lead is best under all three | 13 of 16 | 0.812 | [0.544, 0.960] | |
+| Walt's lead is a best one, `Highest` | 8 of 16 | 0.500 | [0.247, 0.753] | 0.188 |
+
+- **One lead is best against all three on only three deals** (1216, 4308, 4662), and there it is Walt's. On three deals (578, 829, 3428) his lead is best under none.
 
 - **Which model you play against matters on many deals, probably more than a third.** The best lead changes on 578, 4445, 1603, 4504, 3140, 3428, 4862, 460, 894 and
   723. It does not on 829, 3658, 1216, 4308, 241 and 4662.
 - **It usually costs little to be wrong, and sometimes a lot.** Lead the best tile against `Lowest` and meet `Table`: 2.1 points in a hundred given up on average,
   11.0 at worst (723). The other way round: 1.9 on average, 7.2 at worst (894).
-- **Walt's lead does better than a random one under both models**, with the lower end of each interval just above chance. It is a best lead under both on four deals
+  The dearest mistake of all is on deal 241: the 6-2 is best against `Highest` and gives up 26.3 against `Lowest`.
+- **Walt's lead does better than a random one under every model**, with the lower end of each interval just above chance. Of `Lowest` and `Table`, it is best under both on four deals
   (1216, 4308, 241, 4662), under one on seven, under neither on five (578, 829, 3658, 1603, 3428).
-- **What Walt's lead gives up:** 1.9 points in a hundred on average against `Lowest`, 1.0 against `Table`. The worst is deal 3658 under both: his 4-4 gives up 15.5 and 5.5.
+- **What Walt's lead gives up:** 1.9 points in a hundred on average against `Lowest`, 1.0 against `Table`, 3.3 against `Highest`. On deal 3658 his 4-4 gives up 15.5 against `Lowest` and 5.5 against `Table`,
+  the worst for each, and is the best lead against `Highest`.
+- **One certain hand.** On deal 723 the 2-2 wins all 399,072,960 deals against `Highest`.
 - The contract is harder against `Table` than against `Lowest` on 15 of the 16 deals, each at its best lead. On deal 4504 it is easier (0.265 against 0.229).
 
 The seven ladder deals of [[exact-trick1-2026-12-27]] had put Walt's lead best on six of seven against `Table`. They were picked, not drawn, and
 the drawn rate is lower.
 
-**What this does not show.** Sixteen deals leave the rates wide. Walt does not claim to play against either order, so a lead that is not
+**What this does not show.** Sixteen deals leave the rates wide. Walt does not claim to play against any of these orders, so a lead that is not
 best here is not thereby his mistake. A best lead moving says the *model* matters, not which model is right.
 
 ## Every deal
@@ -65,6 +77,27 @@ Counts are deals won out of 399,072,960, best first. The suit in brackets is tru
 | 4308 (P5) | 4-4 173,914,650 · 5-4 170,680,068 · 6-5 170,680,068 · 6-0 155,177,959 · 2-1 145,988,720 · 3-1 144,228,088 · 5-2 136,949,976 | 4-4 | 0 |
 | 241 (P1) | 1-0 226,642,871 · 2-1 226,642,871 · 5-1 195,611,228 · 6-0 161,425,176 · 3-2 151,567,198 · 6-3 130,950,235 · 6-2 121,601,447 | 2-1 | 0 |
 | 4662 (P6) | 6-5 304,725,176 · 6-6 304,725,176 · 1-1 299,329,730 · 3-2 296,892,719 · 5-3 275,150,932 · 5-0 254,257,399 · 6-0 231,533,824 | 6-5 | 0 |
+
+### `Highest`
+
+| deal | every legal lead, exact | Walt's lead | it gives up |
+|---|---|---|---|
+| 578 (P5) | 3-3 260,052,130 · 4-4 254,780,247 · 6-1 205,359,042 · 5-4 202,664,895 · 6-5 202,664,895 · 1-0 165,859,289 · 6-4 151,834,232 | 5-4 | 57,387,235 |
+| 4445 (P4) | 4-4 398,507,399 · 6-5 385,342,226 · 3-3 377,971,584 · 1-0 374,011,928 · 3-1 333,327,111 · 5-4 208,386,499 · 4-2 208,379,353 | 6-5 | 13,165,173 |
+| 829 (P2) | 0-0 370,471,738 · 1-1 370,390,927 · 2-2 369,708,063 · 3-3 367,160,397 · 3-0 351,791,346 · 3-1 351,789,119 · 5-2 304,623,214 | 1-1 | 80,811 |
+| 3658 (P4) | 4-4 396,056,882 · 1-1 393,156,857 · 6-6 386,047,155 · 6-1 350,927,877 · 3-2 338,971,259 · 4-2 248,787,017 · 4-3 248,787,017 | 4-4 | 0 |
+| 1603 (P4) | 5-4 65,441,587 · 3-0 56,357,731 · 6-0 55,664,877 · 6-1 55,505,749 · 6-2 54,260,593 · 6-3 51,910,921 · 5-0 50,026,471 | 5-4 | 0 |
+| 4504 (P5) | 5-1 140,658,383 · 5-2 140,658,383 · 1-1 136,920,095 · 4-2 103,403,655 · 3-2 102,354,777 · 4-3 101,975,921 · 4-1 62,160,748 | 5-2 | 0 |
+| 3140 (P0) | 4-4 336,741,527 · 6-0 332,230,727 · 1-1 325,262,280 · 1-0 287,561,470 · 3-0 287,282,925 · 5-3 270,988,653 · 5-2 269,174,437 | 1-0 | 49,180,057 |
+| 3428 (P4) | 5-5 133,662,734 · 6-1 121,467,690 · 6-2 118,878,054 · 6-5 118,357,120 · 5-4 114,669,852 · 5-1 96,062,769 · 3-2 88,880,848 | 5-4 | 18,992,882 |
+| 4862 (P6) | 6-5 211,860,679 · 6-6 211,860,679 · 4-3 197,830,116 · 1-0 194,489,108 · 4-1 183,438,591 · 3-2 163,597,722 · 5-0 119,780,787 | 3-2 | 48,262,957 |
+| 460 (P5) | 2-2 135,581,475 · 6-0 125,878,378 · 5-1 125,797,366 · 6-1 125,782,667 · 6-3 120,674,455 · 5-3 108,358,404 · 3-0 106,810,973 | 5-1 | 9,784,109 |
+| 894 (P5) | 1-1 139,306,840 · 5-2 134,729,851 · 3-0 130,987,969 · 3-1 130,928,463 · 5-4 127,464,689 · 2-1 115,889,665 · 4-2 90,504,508 | 1-1 | 0 |
+| 723 (P2) | 2-2 399,072,960 · 3-3 399,015,298 · 6-6 398,556,779 · 2-1 364,884,894 · 4-2 364,884,894 · 5-2 364,884,894 · 4-3 311,959,197 | 2-2 | 0 |
+| 1216 (P6) | 6-0 398,007,716 · 6-2 398,007,716 · 6-3 398,007,716 · 0-0 396,705,936 · 5-5 361,877,146 · 5-2 361,742,794 · 6-4 342,646,826 | 6-3 | 0 |
+| 4308 (P5) | 4-4 253,670,915 · 6-0 176,039,967 · 5-4 173,703,076 · 6-5 173,703,076 · 5-2 173,527,003 · 3-1 158,310,227 · 2-1 148,596,094 | 4-4 | 0 |
+| 241 (P1) | 6-2 213,306,496 · 6-3 212,866,640 · 6-0 212,731,751 · 1-0 197,826,398 · 2-1 197,826,398 · 3-2 171,040,345 · 5-1 169,821,933 | 2-1 | 15,480,098 |
+| 4662 (P6) | 6-5 382,947,233 · 6-6 382,947,233 · 1-1 352,984,178 · 5-3 299,647,053 · 3-2 284,019,498 · 6-0 268,543,957 · 5-0 132,015,246 | 6-5 | 0 |
 
 ### `Table`
 
