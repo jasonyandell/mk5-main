@@ -65,8 +65,8 @@ def test_the_memory_finds_a_fixed_style_and_not_a_fresh_one():
         regular = RespondingBidder("learned")
         games = run_paired(half=30, cfg=ArenaConfig(base_seed=5), bid_a=StyledBidder(fixed), bid_b=regular,
                            play_a=RandomPlay(0), play_b=RandomPlay(1))
-        assert all(((5, g.game_idx, g.a_team), g.a_team) in regular.memory for g in games)
-        held = [regular.believes((5, g.game_idx, g.a_team), s)[NAMES.index(held_style((5, g.game_idx, g.a_team), s))]
+        assert all(((5, g.game_idx, g.a_team), g.a_team) in regular.memory.held for g in games)
+        held = [regular.memory.believes((5, g.game_idx, g.a_team), s)[NAMES.index(held_style((5, g.game_idx, g.a_team), s))]
                 for g in games for s in (g.a_team, g.a_team + 2)]
         on[fixed] = sum(held) / len(held)
     assert on[True] > 0.75 and abs(on[False] - 1 / 2) < 0.15

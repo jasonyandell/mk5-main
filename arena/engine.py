@@ -112,7 +112,7 @@ class _LiveGame:
         self.a_team = a_team
         self.cfg = cfg
         self.bid_policies = bid_policies
-        self.key = (cfg.base_seed, game_idx, a_team)  # what a bidder's memory of this game is kept under
+        self.key = (cfg.base_seed, game_idx, a_team)  # what a policy's memory of this game is kept under
         self.marks = [0, 0]
         self.points = [0, 0]
         self.winner: int | None = None
@@ -259,7 +259,7 @@ def _run_lockstep(
 
     Every iteration routes each live game's current decision to the owning
     side's play policy, one batched call per side per tick. A policy with
-    `remembers` set also gets `games=` (each state's (game_idx, a_team)) and
+    `remembers` set also gets `games=` (each state's `_LiveGame.key`) and
     `observe(game, hand)` at the end of every hand of every game: every hand
     is played out, so each seat's dealt tiles are public by then. Games may mix
     a_team assignments — routing is per game. With log_every_s, prints a
@@ -306,7 +306,7 @@ def _run_lockstep(
                 continue
             # A policy that remembers across the hands of a game is told which
             # game each state belongs to, and is shown each finished hand.
-            keys = {"games": [(g.game_idx, g.a_team) for g in side_games]} if getattr(policy, "remembers", False) else {}
+            keys = {"games": [g.key for g in side_games]} if getattr(policy, "remembers", False) else {}
             actions = policy.choose(
                 [g.state for g in side_games],
                 [g.bid_value for g in side_games],
@@ -319,7 +319,7 @@ def _run_lockstep(
                 g.apply(action)
                 if len(g.hands) > hands:
                     for watcher in observers:
-                        watcher.observe((g.game_idx, g.a_team), g.hands[-1])
+                        watcher.observe(g.key, g.hands[-1])
 
 
 def run_half(

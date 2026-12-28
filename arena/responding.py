@@ -42,6 +42,7 @@ from __future__ import annotations
 import json
 import random
 from pathlib import Path
+from typing import Callable
 
 from arena.auction import MIN_BID, ONE_MARK, PASS, BidContext
 from arena.engine import HandRecord
@@ -119,29 +120,32 @@ class Answers:
         self.total = total
 
     @classmethod
-    def load(cls, path: Path = ANSWERS) -> "Answers":
+    def load(cls, path: Path = ANSWERS, keys: tuple[str, ...] = ("ceiling", "trumps", "raise")) -> "Answers":
         rows = json.loads(path.read_text())["situations"]
-        return cls({(r["ceiling"], r["trumps"], r["raise"]): r["total"] for r in rows})
+        return cls({tuple(r[k] for k in keys): r["total"] for r in rows})
+
+    def gain(self, where: tuple[int, int, int], pi) -> float:
+        """The total under belief `pi`: 0 for a situation never met."""
+        return sum(p * t for p, t in zip(pi, self.total.get(where, (0.0,) * len(NAMES))))
 
     def raises(self, where: tuple[int, int, int], pi) -> bool:
-        return sum(p * t for p, t in zip(pi, self.total.get(where, (0.0,) * len(NAMES)))) > 0
+        return self.gain(where, pi) > 0
 
 
-class RespondingBidder(PlainBidder):
-    """The regular who answers the standing bidder's style (see the module docstring)."""
+class Memory:
+    """What a regular believes about each seat's style, by one of `BELIEFS`.
+    `act(name, hand, target)` is the bid a bidder of style `name` makes, or PASS."""
 
-    def __init__(self, belief: str, answers: Answers | None = None):
+    def __init__(self, belief: str, act: Callable[[str, tuple[int, ...], int], int]):
         if belief not in BELIEFS:
             raise ValueError(f"belief is one of {BELIEFS}, not {belief}")
-        self.belief = belief
-        self.answers = answers or Answers.load()
-        self.remembers = belief == "learned"
-        self.memory: dict[tuple[Game, int], list[float]] = {}
+        self.belief, self.act = belief, act
+        self.held: dict[tuple[Game, int], list[float]] = {}
 
     def believes(self, game: Game, seat: int) -> list[float]:
         """His belief about `seat`'s style, over `NAMES`."""
-        if self.belief == "learned" and (game, seat) in self.memory:
-            return self.memory[game, seat]
+        if self.belief == "learned" and (game, seat) in self.held:
+            return self.held[game, seat]
         if self.belief == "known":
             return [float(c == held_style(game, seat)) for c in NAMES]
         if self.belief == "chance":
@@ -149,22 +153,38 @@ class RespondingBidder(PlainBidder):
             return [float(c == guess) for c in NAMES]
         return [1 / len(NAMES)] * len(NAMES)
 
-    def bid(self, ctx: BidContext, rng: random.Random) -> int:
-        where = situation(ctx)
-        if where is None:
-            return super().bid(ctx, rng)
-        return ctx.high_bid + 1 if self.answers.raises(where, self.believes(ctx.game, ctx.high_seat)) else PASS
-
     def observe(self, game: Game, hand: HandRecord) -> None:
         """A finished hand: every tile is face up. A shaker forced to open tells nothing."""
         for seat, action, target in turns(hand.bids, hand.dealer):
             if target is None or (hand.forced and seat == hand.dealer):
                 continue
             dealt = tuple(t for s, t in hand.plays if s == seat)
-            pi = self.memory.get((game, seat), [1 / len(NAMES)] * len(NAMES))
-            post = [p * (TREMBLE / 2 + (1 - TREMBLE) * (bids(dealt, STYLES[name], target) == (action != PASS)))
+            pi = self.held.get((game, seat), [1 / len(NAMES)] * len(NAMES))
+            post = [p * (TREMBLE / 2 + (1 - TREMBLE) * (self.act(name, dealt, target) == action))
                     for p, name in zip(pi, NAMES)]
-            self.memory[game, seat] = [p / sum(post) for p in post]
+            self.held[game, seat] = [p / sum(post) for p in post]
+
+
+def styled_act(name: str, hand: tuple[int, ...], target: int) -> int:
+    return target if bids(hand, STYLES[name], target) else PASS
+
+
+class RespondingBidder(PlainBidder):
+    """The regular who answers the standing bidder's style (see the module docstring)."""
+
+    def __init__(self, belief: str, answers: Answers | None = None):
+        self.memory = Memory(belief, styled_act)
+        self.answers = answers or Answers.load()
+        self.remembers = belief == "learned"
+
+    def bid(self, ctx: BidContext, rng: random.Random) -> int:
+        where = situation(ctx)
+        if where is None:
+            return super().bid(ctx, rng)
+        return ctx.high_bid + 1 if self.answers.raises(where, self.memory.believes(ctx.game, ctx.high_seat)) else PASS
+
+    def observe(self, game: Game, hand: HandRecord) -> None:
+        self.memory.observe(game, hand)
 
     def __repr__(self) -> str:
-        return f"RespondingBidder(belief={self.belief})"
+        return f"RespondingBidder(belief={self.memory.belief})"
