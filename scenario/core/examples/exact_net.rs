@@ -15,9 +15,11 @@
 //! `--margin M` lets the other three seats waver: each plays any tile the net scores within M of its best, all alike
 //! ([`NetMixer`]). Such a solve can go in shares, whose wins add up: `--part K/N` is the K-th (from 0) of N.
 //!
-//! `--lead 6-5 --shares 40 --out FILE --seconds 240` solves that tile alone, in forty shares whose wins and
-//! masses add up to the lead's, one thread to a share. Each share is a line of FILE as soon as it is done. A run takes the shares
-//! FILE does not have yet, the last first with `--from-end`, and starts none after `--seconds`.
+//! `--lead 6-5 --shares 40 --out FILE --seconds 240` solves that tile alone, one thread per share.
+//! Each completed share adds a line to FILE. A run takes missing shares, last first with `--from-end`,
+//! and starts none after `--seconds`. Sum wins and masses for deterministic play.
+//! With `--margin`, sum wins but count the common root mass once. Use a separate file for each
+//! deal, position, model, margin, lead and share count.
 
 use std::io::Write;
 use std::sync::Mutex;
@@ -28,9 +30,9 @@ use scenario_core::physics::ZebPhysics;
 use scenario_core::planner::Rec;
 use scenario_core::reader::{NetMixer, NetReader};
 use scenario_core::rules::Rules;
+use silas::player::Root;
 use silas::player::hands::Solver;
 use silas::player::mixed;
-use silas::player::Root;
 use silas::{Auction, Bid, Domino, DominoSet, Frame, Seat};
 
 fn npy(path: &str) -> Vec<u8> {
@@ -90,7 +92,13 @@ impl Tally {
 }
 
 /// Solves the shares of one lead that `--out` lacks, a line each: share, wins, mass, states, seconds.
-fn shares(args: &[String], solver: &Solver, lead: Domino, (threads, room, budget): (usize, usize, u64), head: &str) {
+fn shares(
+    args: &[String],
+    lead: Domino,
+    threads: usize,
+    head: &str,
+    solve: impl Fn(usize, usize) -> (u128, u128, u64) + Sync,
+) {
     let t = Instant::now();
     let n: usize = arg(args, "--shares", "1").parse().unwrap();
     let seconds: u64 = arg(args, "--seconds", "240").parse().unwrap();
@@ -99,8 +107,8 @@ fn shares(args: &[String], solver: &Solver, lead: Domino, (threads, room, budget
         let done = std::fs::read_to_string(out).unwrap_or_default();
         done.lines().any(|l| l.split(' ').next() == Some(&k.to_string()))
     };
-    let opened = solver.open_lead(lead).unwrap();
-    println!("{head} | lead {lead} opened in {:.1?}", t.elapsed());
+    assert!(n > 0 && threads > 0);
+    println!("{head} | lead {lead}");
     let mut order: Vec<usize> = (0..n).filter(|k| !has(*k)).collect();
     if !args.iter().any(|a| a == "--from-end") {
         order.reverse();
@@ -113,9 +121,9 @@ fn shares(args: &[String], solver: &Solver, lead: Domino, (threads, room, budget
                 while t.elapsed().as_secs() < seconds {
                     let Some(k) = order.lock().unwrap().pop() else { break };
                     let at = Instant::now();
-                    let x = solver.solve_share(&opened, (k, n), 1, room / threads, budget).unwrap();
-                    let (won, secs) = (x.actions[0].1, at.elapsed().as_secs_f64());
-                    let line = format!("{k} {won} {} {} {secs:.1}\n", x.mass, x.cost.nodes);
+                    let (won, mass, nodes) = solve(k, n);
+                    let secs = at.elapsed().as_secs_f64();
+                    let line = format!("{k} {won} {mass} {nodes} {secs:.1}\n");
                     let _one = file.lock().unwrap();
                     let mut f = std::fs::OpenOptions::new().create(true).append(true).open(out).unwrap();
                     f.write_all(line.as_bytes()).unwrap();
@@ -140,6 +148,12 @@ fn waver(
     let mixer = NetMixer::new(net.clone(), decl, frame.contract(), margin).expect("the net plays the pip suits");
     let t = Instant::now();
     let solver = mixed::Solver::new(frame, &mixer, Root::Posterior).unwrap();
+    if let Some(lead) = lead(args) {
+        return shares(args, lead, threads, head, |k, n| {
+            let x = solver.solve_lead_share(lead, (k, n), 1, room / threads, budget).unwrap();
+            (x.actions[0].1, x.mass, x.cost.nodes)
+        });
+    }
     match solver.solve_share((k.parse().unwrap(), n.parse().unwrap()), threads, room, budget) {
         Ok(x) => {
             let share = |v: u128| v as f64 / x.mass as f64;
@@ -156,6 +170,11 @@ fn waver(
         }
         Err(e) => println!("{head} part {k}/{n} | {} wall {:.1?}", e.0, t.elapsed()),
     }
+}
+
+fn lead(args: &[String]) -> Option<Domino> {
+    let tile = arg(args, "--lead", "");
+    (!tile.is_empty()).then(|| Domino::ALL.into_iter().find(|d| d.to_string() == tile).expect("a tile"))
 }
 
 fn main() {
@@ -215,10 +234,12 @@ fn main() {
             solver.hands(),
             Domino::ALL[own as usize],
         );
-        let lead = arg(&args, "--lead", "");
-        if !lead.is_empty() {
-            let lead = Domino::ALL.into_iter().find(|d| d.to_string() == lead).expect("a tile");
-            shares(&args, &solver, lead, (threads, room, budget), &head);
+        if let Some(lead) = lead(&args) {
+            let opened = solver.open_lead(lead).unwrap();
+            shares(&args, lead, threads, &head, |k, n| {
+                let x = solver.solve_share(&opened, (k, n), 1, room / threads, budget).unwrap();
+                (x.actions[0].1.into(), x.mass.into(), x.cost.nodes)
+            });
             continue;
         }
         match solver.solve(threads, room, budget) {

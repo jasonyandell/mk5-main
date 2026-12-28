@@ -15,7 +15,8 @@ regular who learns it over the hands of a game and leads by it: `arena/tens.py`.
 - **Our table cannot yet see p. 48.** The low tile that calls for a ten is worth no more against the overbidder than against the sound bidder:
   +0.004 [−0.008, +0.016] of a set (the registered test, a null). Against both it sets less often than Zeb's best other lead.
 - **It does see p. 47's other advice: lead the double that calls for a ten.** On lead with one, a setter who plays it sets the bid 0.022 [+0.015, +0.029]
-  more often than Zeb's own tile does. Not registered; it came out the same on the calibration deals, +0.021 [+0.014, +0.028].
+  more often than Zeb's own tile does. Not registered; it came out the same on the calibration deals, +0.021 [+0.014, +0.028]. It is gone
+  against the deployed Zeb: [[book-double-for-a-ten-2026-12-28]].
 - **The games were not played.** The registration had 4,000 game pairs an arm. Calibration showed that knowing the style is worth 18 marks in 200,000 deals, about 0.001
   a game, so they were dropped before the test deals were read.
 
@@ -48,7 +49,8 @@ Test deals: 200,000, giving 73,755 contracts at 35 or more. The setters beat 0.5
 make it the better lead.
 
 **Not registered: against Zeb's own tile.** Zeb leads the ten-calling double 0.57 of the time. Always leading it gains 0.022 over 7,281 leads. Always leading the low
-tile loses 0.028. The cheap Zeb is not the deployed one, and this has not been tried on more worlds.
+tile loses 0.028. The cheap Zeb is not the deployed one. Tried the same day, registered, with more worlds ([[book-double-for-a-ten-2026-12-28]]): the gain is 0.004 on 160 worlds
+and −0.002 [−0.007, +0.003] against the deployed Zeb, so most of it was the cheap Zeb thinking too little.
 
 ## Which assumptions this breaks
 
@@ -69,4 +71,4 @@ Registered at 3fdd14a2, amended at 487a3cb8 (`scenario/tens.py`).
 
 ## Links
 
-[[book-authority]] · [[book-assumptions]] · [[book-responding-regular-2026-12-28]] · [[overbidders-2026-10-14]] · [[strategy-fusion-fence]]
+[[book-double-for-a-ten-2026-12-28]] · [[book-authority]] · [[book-assumptions]] · [[book-responding-regular-2026-12-28]] · [[overbidders-2026-10-14]] · [[strategy-fusion-fence]]

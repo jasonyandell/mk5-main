@@ -232,3 +232,27 @@ The deals and positions are those of the table above: S0 bids 30, and the record
 - **Zeb as shipped.** These seats play the field net, which is what Zeb imagines the others play. Zeb itself plans, and is far
   slower to ask.
 - The deal prior is uniform and the auction is not read. The value is make-or-set for a bid of 30, not marks.
+
+## One opening lead against near ties (roster 0364)
+
+Deal 0, fours, S0 bidding 30 and leading the net's 6-5. With the shipped
+`margin_d250k_h128x64.fnet` and the same make pour as [[exact-trick1-2026-12-27]],
+run the release example through `scripts/cpu-slot --threads 2` with
+`--deals 0 --tiles 7 --margin 131072 --lead 6-5 --shares 128 --threads 2 --seconds 210 --out FILE`.
+
+| Share | States | Wall seconds |
+|---|---:|---:|
+| 0 | 28,759,004 | 140.1 |
+| 1 | 64,499,299 | 264.8 |
+| 2 | 45,870,812 | 211.8 |
+
+Two workers started together. The run used 440.2 CPU seconds in 358.2 wall seconds. The deadline stops new starts and lets running shares finish.
+Even at 140 seconds each, 128 shares on two workers would take about 149 minutes.
+These first three shares leave the value open. Resume from a writable copy of
+`~/code/shared/0e92ba8ef283bf4e76f36849/sol364shares` with the same parameters.
+Each row gives index, wins, **full root mass**, states and seconds. Sum wins and divide once by
+4119031868480540293201920000000000. The partition is by reply branches, so a share's wins divided by
+the root mass give only its contribution.
+
+At five tiles on deal 0 the 4-0's three shares in reverse order summed to 6,462,893,629,440 wins
+out of 10,050,822,144,000, exactly the whole solve. Restarting with only rows 2 and 1 wrote just row 0.
