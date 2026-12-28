@@ -119,7 +119,7 @@ invention, not a fit to anybody's play. The same deals, exact:
   deal 0, 0.5005 to 0.3114 on deal 2, 0.9005 to 0.7436 on deal 5.
 - **The leads spread apart.** Between best and worst on deal 15 there are 14.7 points against `Lowest` and 32.6 against `Table`; on deal 12, 3.7 and 21.1.
 - **Walt's recorded lead is a best lead on six of the seven** against `Table` (tied on deals 1, 15 and 39). On deal 12 its 3-0 is
-  fourth and gives up 0.8 points. Against `Lowest` it is a best lead on four of the seven. Seven deals are an observation, not a rate; [[lead-sample-2026-12-27]] draws a sample.
+  fourth and gives up 0.8 points. Against `Lowest` it is a best lead on four of the seven. Seven deals are an observation, not a rate; the drawn sample is [[lead-sample-2026-12-27]].
 - The 21 follow roots were not run.
 
 ## Cost
