@@ -1,6 +1,10 @@
 // SPDX-FileCopyrightText: Jason Yandell
 // SPDX-License-Identifier: CC0-1.0
 
+//! STRATEGY-FUSION FENCE, sanctioned: single known deals, played face up for a
+//! reader to check; no value here is a seat's. The ruling:
+//! wiki/topics/strategy-fusion-fence.md.
+//!
 //! The picked exception deals (`examples/book/exceptions.json`): read, and
 //! written out as the wiki page `repaired-book` shows them. The test checks
 //! the page against this text, and `--example exceptions -- page` prints it.
