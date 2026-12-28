@@ -73,7 +73,9 @@ Check the rungs in this order, and write down which one you stopped at.
    - Use the family statistic (`squeeze-families`), the width tree (`tree`) and
      formation across checkpoints.
 5. **Superposition.** Reach this rung only after 1–4 are written down, and hold
-   it to the same burden of proof as the clean reading.
+   it to the same burden of proof as the clean reading. It can happen: a net given two unrelated jobs that
+   never meet in one row put both on the same units, with arbitrary pairs ([[lem-unrelated-job-2026-12-27]]).
+   So ask whether the unit's jobs are ever on in the same rows, and whether the pair recurs in other seeds.
 
 ## The kit (`python -u -m lem.probe <cmd>`, heavy runs via `scripts/cpu-slot`)
 

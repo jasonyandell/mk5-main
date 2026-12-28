@@ -120,6 +120,7 @@ information-state solver, which is allowed. (C) is only a mention.
 | `silas-metal/src/net.rs` `Treatment::WorldSplit`, `silas-metal/src/m3.rs`, `silas-metal/tests/m3_gate.rs` (2026-10-22) | M3's C arm: the h8 solve split by world, i.e. strategy fusion itself | A, sanctioned (a measurement of the fusion: C > H is the gate's negative control, never a value) | token ([[exact-gpu-2026-10-22]]) |
 | `silas/src/outcome.rs` | `(lay-down)`, `(certain-make)`, `(certain-set)`, `forces`, `lay_down` | **B** | none needed |
 | `silas/examples/book/clairvoyant_grade.rs` | grades the book's narrated lines of Hands 28–35 | A, sanctioned showcase | token, `required-features` |
+| `silas/examples/book/exceptions.rs`, `silas/tests/book_exceptions.rs`, `tests/common/exceptions.rs` (2026-12-27) | sorts one position's hidden deals into those a book rule's tile wins and those another wins, and shows one of the rarer ones to a reader | A, sanctioned (a count of deals and a known deal, never a value) | token, `required-features` ([[repaired-book]]) |
 | `silas/tests/{clairvoyant,outcome,book_leads,book_repaired,book_odds,cli}.rs`, `tests/common/leads.rs` | tests of the solver; bound and book checks | A, sanctioned | token |
 | `src/game/ai/clairvoyant-minimax.ts`, `monte-carlo.ts` | the intermediate AI: PIMC, clairvoyant minimax per sampled world, averaged | A, tolerated (opponent AI only; better if replaced by Zeb) | token, names; no gate (live path) |
 | `src/tests/ai/clairvoyant-minimax.test.ts` | its tests | A | token |

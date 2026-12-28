@@ -146,8 +146,9 @@ def four_doubles(deal) -> bool:
 
 
 def menu_kind(hand: Sequence[int]) -> str:
-    """What the menu chose for `hand` against the heuristic's choice: "DT" or
-    "NT" where the declaration or the bid it would go to differs, else "same"
+    """What the menu chose for `hand` against the heuristic's choice: "DT",
+    "NT" or "2T" (two trumps, W42 pp. 91-95) where the declaration or the bid
+    it would go to differs, else "same"
     (then `MenuBidder` bids and declares exactly as `HeuristicBidder`)."""
     from arena.auction import ONE_MARK
     from arena.hand_metrics import best_trump, menu_choice
@@ -158,7 +159,7 @@ def menu_kind(hand: Sequence[int]) -> str:
     chosen = None if menu is None else (menu.decl, min(ONE_MARK, menu.bid_ceiling))
     if chosen == heuristic:
         return "same"
-    return {DOUBLES_TRUMP: "DT", NOTRUMP: "NT"}[chosen[0]]
+    return {DOUBLES_TRUMP: "DT", NOTRUMP: "NT"}.get(chosen[0], "2T")
 
 
 def changed(deal) -> bool:
@@ -297,16 +298,16 @@ def _summarize(runs: Sequence[str], label: str) -> dict:
                  "_marks": marks}
     reg = out["registered"]
     reg["primary: a - b, marks per hand, four-double deals"] = read(marks, every)
-    reg["changed deals (menu chose DT or NT): a - b, marks per hand"] = read(marks, changed)
+    reg["changed deals (menu chose DT, NT or 2T): a - b, marks per hand"] = read(marks, changed)
     reg["points per hand: a - b, four-double deals"] = read(points, every)
     reg["points per hand: a - b, changed deals"] = read(points, changed)
-    for k in ("DT", "NT", "same"):
+    for k in ("DT", "NT", "2T", "same"):
         keys = [x for x in every if kind[x] == k]
         reg[f"split {k}: a - b, marks per hand"] = read(marks, keys)
     reg["chance baseline: a - chance, marks per hand"] = read(chance, every)
     out["mechanism"] = {
         "label": label,
-        "menu_kind_counts": {k: sum(kind[x] == k for x in every) for k in ("DT", "NT", "same")},
+        "menu_kind_counts": {k: sum(kind[x] == k for x in every) for k in ("DT", "NT", "2T", "same")},
         "table_differed": len(differed),
         "unchanged_nonzero": sum(1 for x in every if kind[x] == "same" and marks[x] != 0),
         "chair_side_contracts_in_a": contracts,

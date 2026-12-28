@@ -125,3 +125,24 @@ fn two_trumps_out_that_no_play_places_are_no_crisis_yet() {
     assert_eq!(fires(CRISIS, &at), Some(("cash-a-double-that-is-count".to_owned(), tiles(&["5-5"]))));
     assert_eq!(fires(CRISIS_READ, &at), None);
 }
+
+#[test]
+fn setters_whose_plays_contradict_the_reading_are_not_read() {
+    // Ours: fives, trick six (#270; the doubles table's seed 7217, deal 1822).
+    // Each setter has a hand protect-the-count agrees with and no deal gives
+    // both theirs, so there is nothing to read: the policy is silent, and the
+    // game goes on.
+    let record = [
+        "5-5", "5-1", "6-5", "5-4", "0-0", "3-0", "1-0", "2-0", "1-1", "6-1", "3-1", "2-1", "2-2", "3-2", "4-2",
+        "3-3", "4-4", "5-0", "4-0", "6-4", "5-3", "4-1", "6-3",
+    ];
+    let at = position("P5", B, &["6-6", "5-2"], &record);
+    let frame = at.frame(Seat::S0);
+    let protect = book("protect-the-count").unwrap().compile(&Registry::standard(), frame.physics()).unwrap();
+    let setters = vec![(Seat::S1, protect.clone()), (Seat::S3, protect)];
+    let read = Reading::plays(setters, Likelihood::Consistent).unwrap();
+    let evidence = read.evidence(&frame, &mut Budget::new(u64::MAX)).unwrap();
+    assert!(evidence.seats().iter().all(|s| s.agreeing > 0), "each setter alone has a hand");
+    assert!(Belief::given(&evidence, DominoSet::EMPTY, 1).unwrap_err().0.contains("zero-mass"), "together, none");
+    assert_eq!(fires(CRISIS_READ, &at), None);
+}

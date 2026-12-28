@@ -64,9 +64,10 @@ class HeuristicBidder:
 class MenuBidder(HeuristicBidder):
     """The heuristic bidder over all nine game declarations (#155): the
     book's Ch. 9 choice (`arena.hand_metrics.menu_choice`) of doubles as
-    trumps or no trump where the hand holds four doubles or more and the
-    book's condition holds, else exactly `HeuristicBidder` (the pip trump,
-    its ceiling, its declaration). Opt-in: `HeuristicBidder` itself never
+    trumps, no trump or a suit of two trumps (Hands 26, 27, and five doubles
+    worth just 30 as trumps) where the hand holds four doubles or more and the
+    condition holds, else exactly `HeuristicBidder` (the pip trump, its
+    ceiling, its declaration). Opt-in: `HeuristicBidder` itself never
     leaves the pip trumps, and every registered study bids with it."""
 
     declarations = GAME_DECL_IDS

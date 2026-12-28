@@ -161,8 +161,8 @@ def _book_bidder_hands():
 def test_the_menu_declares_the_books_ch9_hands():
     """Hands 23 and 24 at doubles trump, Hand 25 at no trump (W42-p076-a,
     W42-p078-d, W42-p081-a); every other book hand with four doubles or
-    more and a stated pip trump, at that trump, or (Hands 26, 27, where the
-    arena finds no suit of three) at no Ch. 9 declaration either."""
+    more and a stated pip trump, at that trump. Hands 26 and 27 have no suit of
+    three and go on two fours (pp. 91-95): the first up to 36, the second at 30."""
     hands = _book_bidder_hands()
     bidder, rng = MenuBidder(), random.Random(0)
     assert bidder.declare(hands["hand-23"][0], 30, rng) == DOUBLES_TRUMP
@@ -175,10 +175,10 @@ def test_the_menu_declares_the_books_ch9_hands():
     for name in ("hand-2", "hand-9", "hand-13", "hand-21", "hand-26", "hand-27"):
         tiles, decl = hands[name]
         assert sum(DOMINO_IS_DOUBLE[d] for d in tiles) >= 4
-        got = bidder.declare(tiles, 30, rng)
-        assert got not in (DOUBLES_TRUMP, NOTRUMP), name
-        if name not in ("hand-26", "hand-27"):
-            assert f"P{got}" == decl, name
+        assert f"P{bidder.declare(tiles, 30, rng)}" == decl, name
+    for name, most in (("hand-26", 36), ("hand-27", 30)):
+        calls = [bidder.bid(_ctx_at(hands[name][0], high), rng) for high in (0, *range(30, 42))]
+        assert max(calls) == most and calls[0] == 30, name
 
 
 def test_the_menu_names_its_declarations():
@@ -218,7 +218,7 @@ def menu_lines() -> list[str]:
 
 # The digest of `menu_lines`; silas/tests/bidding.rs pins the same number for
 # silas/examples/book/bidding/menu.silas.
-MENU_DIGEST = 0x19CF_56B9_48D0_8A75
+MENU_DIGEST = 0xCCF2_F909_8212_665A
 
 
 def test_the_menu_digest_on_every_hand_of_four_doubles():

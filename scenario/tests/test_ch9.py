@@ -22,7 +22,7 @@ def test_the_menu_changes_a_census_of_the_four_double_hands():
     others = [t for t in range(28) if not DOMINO_IS_DOUBLE[t]]
     kinds = Counter(ch9.menu_kind(ds + rest) for k in range(4, 8)
                     for ds in combinations(doubles, k) for rest in combinations(others, 7 - k))
-    assert kinds == {"same": 42928, "NT": 5840, "DT": 2340}
+    assert kinds == {"same": 42425, "NT": 5797, "DT": 2305, "2T": 581}
 
 
 def test_every_seat_plays_the_same_menu_walt():
@@ -47,11 +47,11 @@ def test_the_summary_reads_a_ledger_by_deal(tmp_path):
     assert out["deals"] == 10 and out["label"] == ch9.LABEL
     assert all(v["label"] == ch9.LABEL for v in reg.values())
     counts = mech["menu_kind_counts"]
-    assert sum(counts.values()) == 10 and counts["DT"] + counts["NT"] > 0
+    assert sum(counts.values()) == 10 and sum(counts.values()) > counts["same"]
     assert mech["unchanged_nonzero"] == 0
     primary = reg["primary: a - b, marks per hand, four-double deals"]
-    changed = reg["changed deals (menu chose DT or NT): a - b, marks per hand"]
-    assert primary["deals"] == 10 and changed["deals"] == counts["DT"] + counts["NT"]
+    changed = reg["changed deals (menu chose DT, NT or 2T): a - b, marks per hand"]
+    assert primary["deals"] == 10 and changed["deals"] == 10 - counts["same"]
     # The unchanged deals read zero, so the primary is the changed mean, diluted.
     assert abs(primary["mean"] * 10 - changed["mean"] * changed["deals"]) < 1e-9
     assert mech["table_differed"] <= changed["deals"]

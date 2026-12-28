@@ -18,7 +18,10 @@
 ; again because trumps are out that he cannot pull (S-0126-c). Holding the
 ; highest trump still out, out of crisis, he draws first (bidders-plan.silas,
 ; the book's guideline 1, S-0038-b), and the cash waits (2026-10-14, #146;
-; before, it fired ahead of the draw).
+; before, it fired ahead of the draw). Not in Hand 27 itself: one trump left and
+; five out, so the draw cannot clear them and he will lose the lead whatever he
+; does. There a dead double that calls for count goes ahead of the trump, the
+; 0-0 for the 5-0 and then the 4-4 (2026-12-27).
 ; New: no gate has it. In an 84 it is the defender's watch list run dry
 ; (S-0090-b): a double is kept while some live tile outside the hand could be
 ; the bidder's off in its suit, and dropped when none can.
@@ -40,6 +43,9 @@
     (bidder b)
     (on-lead b)
     (not (no-setter-trump))
-    (or (crisis) (none (roles t) (own-legal t) (boss-trump t)))
+    (or
+      (crisis)
+      (none (roles t) (own-legal t) (boss-trump t))
+      (and (more-trumps-out-than-he-draws) (calls-for-count dd)))
     (own-legal dd)
     (dead-double dd)))

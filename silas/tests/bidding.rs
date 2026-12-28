@@ -1225,7 +1225,7 @@ fn menu_line(policy: &CompiledPolicy, menu: &Arc<[Physics]>, hand: DominoSet) ->
 }
 
 /// The arena pins the same digest of `MenuBidder` (`MENU_DIGEST`).
-const PINNED_MENU: u64 = 0x19cf_56b9_48d0_8a75;
+const PINNED_MENU: u64 = 0xccf2_f909_8212_665a;
 
 #[test]
 fn menu_is_the_arenas_menu_bidder_on_every_hand_of_four_doubles() {
@@ -1258,7 +1258,8 @@ fn menu_is_the_arenas_menu_bidder_on_every_hand_of_four_doubles() {
 fn menu_declares_the_books_ch9_hands() {
     // Hands 23 and 24 at doubles trump, Hand 25 at no trump (W42-p076-a,
     // W42-p078-d, W42-p081-a), each by its rule; Hand 2, four doubles and
-    // threes, at threes, as the book bids it.
+    // threes, at threes, as the book bids it; and Hands 26 and 27, which make no
+    // bid any other way, on two fours (pp. 91-95).
     let (menu_policy, enough) = (policy("menu.silas"), policy("bid-only-enough.silas"));
     let menu = full_menu();
     let declares = |hand: &[&str]| {
@@ -1274,6 +1275,19 @@ fn menu_declares_the_books_ch9_hands() {
     assert_eq!(declares(&hand_24), (Some(Trump::Doubles), rule("doubles")));
     assert_eq!(declares(&hand_25), (Some(Trump::None), rule("no-trump")));
     assert_eq!(declares(&hand_2), (Some(Trump::Suit(Pip::new(3).unwrap())), rule("best-suit")));
+    // Hand 26 may go to 36 and no further; Hand 27 opens at 30 and never raises.
+    let hand_26 = ["3-3", "1-1", "4-4", "6-4", "5-5", "2-2", "5-2"];
+    let hand_27 = ["3-3", "6-2", "4-4", "6-4", "0-0", "2-2", "3-1"];
+    for (hand, calls) in [(&hand_26, "30 32 pass P4"), (&hand_27, "30 pass pass P4")] {
+        assert_eq!(declares(hand).1, rule("two-trumps"));
+        assert!(menu_line(&menu_policy, &menu, tiles(hand)).ends_with(calls), "{hand:?}");
+    }
+    // Doubles worth just 30: five of them go to two trumps, four do not.
+    let five = ["1-0", "1-1", "2-2", "3-3", "4-4", "5-5", "6-5"];
+    let four = ["0-0", "1-0", "1-1", "4-4", "5-5", "6-4", "6-5"];
+    for (hand, calls) in [(&five, "30 32 pass P5"), (&four, "30 pass pass DT")] {
+        assert!(menu_line(&menu_policy, &menu, tiles(hand)).ends_with(calls), "{hand:?}");
+    }
     // Hand 25 has no suit of three: bid-only-enough passes it, the menu opens.
     let opening = first_call(Seat::S0, tiles(&hand_25), &menu);
     assert_eq!(enough.bid(&opening, &mut unlimited()).unwrap().choice, Call::Pass);

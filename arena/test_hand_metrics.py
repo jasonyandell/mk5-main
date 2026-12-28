@@ -9,7 +9,7 @@ from pathlib import Path
 
 from forge.oracle.tables import DOMINOES
 
-from arena.hand_metrics import best_trump, ch9_doubles_loss, evaluate_trump
+from arena.hand_metrics import MenuEval, best_trump, ch9_doubles_loss, evaluate_trump, two_trump_choice
 
 NAME_TO_ID = {f"{h}-{l}": i for i, (h, l) in enumerate(DOMINOES)}
 
@@ -73,6 +73,17 @@ def test_doubles_loss_on_the_books_hands():
              if e["id"] in ("hand-23", "hand-24", "hand-25", "hand-26")}
     loss = {k: ch9_doubles_loss(hand(*("-".join(sorted(t.split("-"), reverse=True)) for t in v))) for k, v in hands.items()}
     assert loss == {"hand-23": 11, "hand-24": 12, "hand-25": 18, "hand-26": 23}
+
+
+def test_two_trumps_are_called_as_the_book_calls_them():
+    """Hands 26 and 27 (W42 pp. 91-95), and what the book's reasons rule out."""
+    assert two_trump_choice(hand("3-3", "1-1", "4-4", "6-4", "5-5", "2-2", "5-2")) == MenuEval(4, 36)
+    # Not deuces: the 6-4 would have to go first (p. 94).
+    assert two_trump_choice(hand("3-3", "6-2", "4-4", "6-4", "0-0", "2-2", "3-1")) == MenuEval(4, 30)
+    # Not the two highest; three offs; three trumps.
+    assert two_trump_choice(hand("3-3", "1-1", "4-4", "5-4", "5-5", "2-2", "5-2")) is None
+    assert two_trump_choice(hand("3-3", "6-2", "4-4", "6-4", "0-0", "5-2", "3-1")) is None
+    assert two_trump_choice(hand("3-3", "1-1", "4-4", "6-4", "5-5", "2-2", "4-2")) is None
 
 
 def test_matches_original_w42_hand_eval():

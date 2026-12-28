@@ -6122,3 +6122,206 @@ Page: [[lem-hand-written-field-net-2026-11-02]]; data on the Hub.
 **Touched pages:** [[lem-blind-read-2026-11-03]] [[clean-neurons-42]] [[index-experiments]]
 **Added:** the blind-read experiment, sealed after a fresh Opus essay review. Of 14 unseen predictions, 8 held, 3 in part, 3 missed.
 **Updated:** the clean-neurons card (L1 39 holds back the 6-5; three units shut trump leads; the net keeps feeding count where Walt stops). Data on the Hub at 37e3bacc.
+
+## [2026-11-02 | claude (Fable, shaker-variants) | Zeb 0.5.0 plays follow-me with the doubles a suit; the survey of Shaker's refused variants]
+
+**Touched pages:** [[shaker-variants]], [[scenario-player]], [[followme-doubles-suit-2026-11-02]]
+**Added:** Jason's family app (Shaker, `~/code/plunge-next`) refuses twelve rule variants because Walt and Zeb cannot truthfully play them. The survey ([[shaker-variants]]) maps them onto the core's rules tables: Shaker's "follow me: doubles a suit" is declaration 8, already derived in the core and held equal to `forge.oracle.tables`, refused by the package only because nello shares the algebra. Zeb 0.5.0 (merged 2026-12-27, not on npm) accepts 8 in `forecast`/`play`/`analyze` and plans it as 9; four parity positions under 8 join the fixtures, the 38 old ones byte-identical; 16 native and 16 JS tests green. The Shaker-side interface (declaration mapping, forecast `declarations`, split `capabilities`) is written out there. Declaration 10 (follow-me, doubles low) was built in a sibling worktree, merged, and adopted by the package the same hour: forge's tables and the core gain the table with 0..9 unchanged. The calibration of the forecasts under 8 and 10 against all-Zeb play-outs, with 9 as the reference, is [[followme-doubles-suit-2026-11-02]]: skill over the base rate for all three, the two table rules' forecasts hot by six or seven points overall where no-trump's is hot by two.
+**Questions opened:** why the two table rules' forecasts run hot in the low bins where no-trump's does not (the modeled rung at the forecast against the full plan in play?); the conditioned fiber for Plunge and Splash declaring (the bidder holds ≥ 4 or ≥ 3 doubles); whether Walt's phone wasm can take a table id under `contract: 'nello'` for the three Nel-O doubles variants.
+
+## [2026-11-09 | bench | Tournament: the 42 Bench builds rated against walt-wasm on the bid30 ladder]
+
+**Touched pages:** [[42-bench-ladder-2026-11-09]] [[tournament]] [[index-experiments]]
+**Added:** kind `walt1-binary`, `add-walt1`, `--anchor`, `work --exclude`; claim-race fix. Every build is below Walt; the control is level; none passes ±50.
+**Flag:** scheduler starves few-cluster players (#261); bench store published to jasonyandell/texas-42-bench.
+
+## [2026-11-09 | bench | 42 Bench round 2: Zeb rates above Walt (budgets not matched); the tie-refining builds reach Walt strength]
+
+**Touched pages:** [[42-bench-ladder-2026-11-09]] [[index-experiments]]
+**Added:** Zeb 0.4.1 1586 [1552, 1621] vs walt-ref 1500 (+1.03 marks/game); v1-sol 1486 [1464, 1508] at 68 ms/decision and v1-haiku 1491 [1460, 1522], both inside ±50; tierefine inside too. Fix: per-participant lock in `materialize`. Round-2 games on jasonyandell/texas-42-bench.
+**Flag:** #262. The canonical bid30 anchor fails closed on main (`arena/hand_metrics.py` pin). The v1 verdicts were read at repeated looks; confirmation is pending.
+
+## [2026-11-15 | claude | walt1: Walt built from WALT.md alone, packaged for npm as @jasonyandell/walt]
+
+**Added:** `walt1/`, a Rust build of the `walt1 play` request written from the spec, with a wasm package shaped like Zeb's (`play` takes the same request, returns the same move), its tests, a `walt1` suite in `scripts/check` and a `publish-walt.yml` workflow for `walt-v*` tags. CC0. Conformance and speed are in `walt1/README.md`. Not published yet; the first publish goes out by hand.
+
+## [2026-11-17 | Demon | Adaptive counter-40]
+
+- [[demon-counter40-2026-11-17]] tests the second-seat raise against Zeb 0.4.1 and the adaptive bidder against the incumbent [[the-demon]]. Work in #264, roster heads-up in #265.
+
+## [2026-11-17 | Demon | Public-play inference wins the drop-30 rematch]
+
+[[demon-drop30-2026-11-17]] records 1,075 wins in 2,048 holdout games against the 100-world Demon with the same fixed bidder, at 79.3% of its whole-seat instructions. [[the-demon]] now has a separate 80-draw drop-30 reader and a versioned reference with the incumbent's native pin.
+
+## [2026-12-24 | desks | The desks, second edition]
+
+**Updated:** [[standing-desks]], `AGENTS.md`, `CLAUDE.md`: five desks work in shifts; shared-core changes need a fresh-context review and a full GREEN check, not the Mayor's gate.
+**Retired:** the six desk agent files in `.claude/agents/`. Charter, cards and state live in Jason's private `desks` repo.
+
+## [2026-12-25 | #245 | Book desk: the trick the bidder cannot spare]
+
+- [[book-line-play-out-2026-10-22]] § The trick he cannot spare: W42 p. 77 licenses a narrow rule for the bidder's duck; Hand 23 makes 0.637, up from 0.575, paired +0.061 [+0.054, +0.069].
+- [[silas]]: `helper-stretch` gains `win-the-trick-that-sets`, the prelude `trick-sets`. The duck with points to spare stays a silence in `silas/GAPS.md`.
+
+## [2026-12-25 | 223f03c0 | Lem: the "missing" contract-decided gate was Walt's tie-break; a make target grows the real one]
+
+**Touched pages:** [[lem-blind-read-2026-11-03]] (P2c corrected) [[clean-neurons-42]] [[index-experiments]]
+**Added:** [[lem-decided-gate-2026-12-25]]; a friction log on the `clean-neuron` skill (score a net against its own target before calling a unit missing). #260 item 3.
+
+## [2026-12-25 | players | The 42 Bench ladder lands on main; reviewed source pins (#262)]
+
+**Touched pages:** [[42-bench-ladder-2026-11-09]] [[tournament]] [[scenario-player]] [[index-experiments]]
+**Added:** `tournament/pins.py`: exact, reviewed source equivalences. The canonical bid30 anchor and every
+Hub bid30 record but one pass their source check on main again; the exception's own adapter changed.
+**Changed:** the bench page no longer says Zeb is clearly stronger than Walt: 61 pairs, unmatched
+budgets (160 worlds against n 40, n0 8), and a table read as it grew.
+
+## [2026-12-25 | players | cpu-slot: a capped job reports 124 again]
+
+**Touched pages:** none
+**Fixed:** on macOS `killpg` answers EPERM when only zombies remain in the group, so cpu-slot died with a
+traceback and exit 1 after a timeout: 13 of 18 capped jobs behind a wrapper, 0 of 18 after. The wait after SIGKILL is bounded.
+**Changed:** three cpu-slot tests assert that jobs overlap or start, not how fast Python starts.
+
+## [2026-12-26 | 389b7319 | Gus on 200 fresh deals: a reader of the plays passes the belief "ceiling"; the second opinion does not replicate]
+
+**Touched pages:** [[belief-bayes-ceiling]] (rewritten) [[gus]] [[gus-line]] [[gus-qmean-router]] [[gus-belief-co-train]] [[router-reality-check]] [[belief-policy-value-algebra]] [[convention-aware-blueprint-search]] [[partnership-wall-research]] [[huggingface-assets]] (4 datasets added)
+**Added:** [[gus-clean-deck-2026-12-26]] (#58, seven registered predictions); `gus/eval/clean_deck.py`; 200 games and every score on the Hub.
+**Retired:** the claim that no belief can pass ~40% top-1. It is what the rules alone say; the plays add 3.6 points.
+
+## [2026-12-26 | ce6a6204 | Burl's native Gemma runs of 19 April could not read one tool answer, and said so]
+
+**Touched pages:** [[gemma-tool-response-shape]] (rewritten: the cause, which runs were blind) [[chat-template-fix-validation]] (rewritten: the first runs that could read) [[iter5-e2-candlewax-null]] (rewritten) [[conditional-outcome-structural-nonuse]] (rewritten) [[rules-as-tools]] [[candlewax]] [[consumption-ledger]] [[burl]] [[burl-line]], and every page that quoted a blind score.
+**Added:** the runs and their check on the Hub, `burl-native-loop/`; two tests that read the rendered prompt.
+**Retired:** "every Burl rollout was blind" (Move 3, Haiku and Opus could read); "rules-as-tools is the one validated win" and "the candlewax fields did not change behaviour" (both runs were blind).
+
+## [2026-12-26 | beea06dd | Burl's run-3c does not play measurably better than base; the −39% paired two harnesses]
+
+**Touched pages:** [[burl-star-run3]] [[burl-harvest-2]] [[commit-discipline-collapse]] (rewritten) [[regret-eval]] [[preserve-thoughts]] [[star]] [[iter-without-regression]] [[batched-eval-resilience]] [[burl]] [[burl-line]]
+**Added:** `did_the_adapter_play_better.py` and its output on the Hub, beside the April evals: who chose each move, and what base's second try is worth.
+**Retired:** "−39% oracle regret" (−0.13 [−0.62, +0.34] on the matched 560, +0.25 [−0.03, +0.54] over 2,000 decisions each); "keeping thoughts improves play" (28 better, 23 worse); "run-4 repaired commit discipline" (12 turns instead of 8 did).
+
+## [2026-12-26 | corrections | The 42 Bench: the budget gap favored Walt, not Zeb]
+
+**Touched pages:** [[42-bench-ladder-2026-11-09]] [[index-experiments]]
+**Corrected:** yesterday's caveat "Zeb thinks over 160 worlds, walt-ref over n 40, and nothing matched their work". The Hub
+records (`jasonyandell/texas-42-bench` @ `9ea71974`) hold the CPU of both sides: 2.97 s a game for Zeb, 68.0 s for
+walt-ref, over the same 122 games. The lead is +1.03 marks/game, [+0.42, +1.65] with an interval that holds at every look.
+**Also corrected:** a sign. The page had Zeb 0.38 marks/game behind tierefine; the records give 91 marks to 85 for Zeb.
+
+## [2026-12-26 | 72678b9d | the two tilts line up on the deals that decide the move]
+
+**Added:** [[two-tilts-2026-12-26]] (six sealed predictions); `scenario/two_tilts.py` and its tests.
+**Flag:** `Walt.reading_likelihood` caches without the declaration; the `ess` diagnostics in `reads_plays` and `reads_soft` reuse one reader and were not rechecked.
+
+## [2026-12-26 | f9cd18ae | naming hidden dominoes is not aim]
+
+**Touched:** [[two-tilts-2026-12-26]] § Aim or trivia; `scenario/two_readers.py` and its test.
+
+## [2026-12-26 | d075dc8e | the lamp: better per world, worse by the clock]
+
+**Added:** [[lamp-2026-12-26]] (three sealed stages); `scenario/lamp.py` and its tests.
+**Changed:** the planner core indexes a hand's reading factor instead of hashing it (ea99cdfc); identical decisions, 9% faster at 160 worlds.
+**Flag:** a small Zeb spends over half its time reading the plays, so equal worlds is not equal time.
+
+## [2026-12-27 | Silas: one row for hidden deal counts]
+
+**Updated:** Physics::count_worlds counts prefixes in descending capacity order with 64 u128 counters (1 KiB maximum). Prepared fibers still retain suffix rows for ranking. The reference tests compare both paths on full hands and every four-tile capacity split with every pattern of called voids.
+
+## [2026-12-27 | 61cfaf34 | Lem field-net paper update]
+
+**Changed:** `lem/paper/README.md` §§7a–7c bring together [[lem-hand-written-field-net-2026-11-02]], [[lem-blind-read-2026-11-03]] and [[lem-decided-gate-2026-12-25]]. Walt breaks ties by tile id. Make-only training produces a silencing gate in three seeds.
+
+## [2026-12-27 | dd6760ed | Silas Metal parity in scripts/check]
+
+**Changed:** [[silas]] now has an Apple silicon suite in `scripts/check` (#248). The runner accepts `--suite silas-metal` alongside its positional syntax.
+
+## [2026-12-27 | silas-construct | Silas constructs query-conditioned worlds and opening families]
+
+**Touched pages:** [[silas]] [[silas-world-constructor-2026-10-14]].
+**Added:** Native count/unrank/sample (`WorldSpace`, `OpeningSpace`, `Physics::prepare_worlds`), checked opening fragment, replayable `silas construct` CLI records, `silas/examples/construction/four-fives.silas`, and lesson/record regression checks.
+**Review:** the shared count table came out 1.7 times slower than main's (every `Frame::new` counts); refilled row by row, it is level with main, with the same counts and world order on 4,000 random kernels.
+
+## [2026-12-27 | gpt-on-42 | stranded work landed: a proposal, a ruling and 15 bench rows]
+
+**Added:** [[gpt-on-42]], the 2026-10-16 proposal behind #175, never built; backlink from [[strategy-fusion]].
+**Changed:** [[strategy-fusion-fence]] gains Jason's 2026-10-16 ruling for learned models: no world in the input. Burl's `perf_ledger.csv` gains 15 rows from 2026-04-28 that were never committed.
+
+## [2026-12-27 | lem | Names that can lose]
+
+**Added:** [[lem-names-that-can-lose-2026-12-27]] and `lem/probe/names.py` (#260 items 1 and 2). A ruler for unit names that passes on the hand-written net (19 of 20 true names hold). On the shipped net 4 of the blind reader's 5 circuits hold, and 8 of 20 names drawn by seed. The 192 names are leads, not labels. [[clean-neurons-42]], [[lem-blind-read-2026-11-03]] and the clean-neuron skill point to it.
+
+## [2026-12-27 | bookstrat | BookStrategyPlayer was built after all; its one result recovered]
+
+**Added:** [[w42-bookstrat-v1-singleton-lead-to-void]]: −0.58 points a hand [−1.43, +0.27], no measurable difference. Code and rows on `pins/book-strategy-player-2026-06`.
+**Changed:** [[book-strategy-player]], [[w42]] and [[w42-book-validation-campaign]] no longer say it was never built; [[gus]] and [[zeb]] no longer say the build is pending.
+
+## [2026-12-27 | 898a58f8 | Book: the repaired stack re-run, the reader with no plan]
+
+**Touched pages:** [[no-plan-2026-10-14]] [[book-assumptions]]
+**Added:** `scenario/book_rerun.py` re-runs a registered book study on the current stack and pairs it with its published games (#245).
+**Updated:** the two p. 77 repairs change K0 by 0.00 [−0.02, +0.03] marks/game, a sealed prediction (above 0) missed; the
+rules are still worth +2.47 [+2.28, +2.65] to a reader with no plan. All 16 control batches came back byte for byte.
+
+## [2026-12-27 | cd9ce536 | Zeb stops raising every early 40]
+
+**Added:** [[zeb-early-40-2026-12-27]] (#268): a 41 gets its own price; 6.3% to 65.4% of games against the counter-40 Demon.
+**Updated:** [[the-demon]], [[demon-counter40-2026-11-17]].
+**Flag:** bids of 38 to 40 still share the pooled price.
+
+## [2026-12-27 | e43f84a3 | Real decisions per player per hand tested on pour40 and pour-a]
+
+**Added:** [[decisions-per-hand-2026-12-27]] (`scripts/decisions_per_hand.py`): 1.22 (pip) and 1.08 (dtnt) >2*SE real decisions per player per hand (85.6% / 89.8% of seat-hands <3).
+**Updated:** [[scenario-player]].
+
+## [2026-12-27 | fix | Schedule on Fisher information after duplicate splits]
+
+**Updated:** [[42-bench-ladder-2026-11-09]] (#261). Seven splits still leave a newcomer in the worker's near-best choices. Published intervals retain the sandwich.
+
+## [2026-12-27 | lem | Names by width]
+
+**Added:** [[lem-names-by-width-2026-12-27]]; `Facts.show`, `word("...")` and `mcc` in `lem/probe/names.py`. Names written from a unit's strongest rows gain more over our list on the 192-neuron nets than on the 24-neuron ones (+0.100 [+0.024, +0.179]), borderline with three nets a width. The namer passed on eight control dials. [[clean-neurons-42]] and the clean-neuron skill point to it.
+
+## [2026-12-27 | 4e42bdd8 | Book: the crisis study re-run, and #245's re-run list closed with a bound]
+
+**Touched pages:** [[crisis-read-reprice-2026-10-14]] and the "Stack version" note of the eleven other listed studies
+**Updated:** the two p. 77 repairs change both arms by +0.01 [0.00, +0.02] marks/game and leave Q the same in every game pair.
+Four control batches with the old rules came back byte for byte.
+**Flag:** nine listed studies were not re-run; they carry the bound (within −0.02 to +0.06, pip trumps, Zeb 0.3.0 opposite).
+
+## [2026-12-27 | roster-0085 | Count-flow early-drop census under Zeb/Walt play]
+
+**Added:** [[count-flow-zeb-drop-2026-12-27]], `zeb/examples/count_flow_drop.rs`, `zeb/tests/count_flow_drop.rs` (closes open loop #21): 22 Count Terrain hands (44 hand-trumps, 512 worlds, seed 0); count-flow droppable is a subset of `scenario_core`'s existing exact-points `settled()` cutoff (trick 6: 53.8% CF vs 74.8% exact; 29.5% root / 33.0% mid-hand nodes saved; `max |dq| = 0.0` at root).
+**Updated:** [[scenario-player]], [[index-experiments]].
+
+## [2026-12-27 | Silas: mixed seat models in the exact player (#251)]
+
+**Updated:** In `silas/src/player`, use `TableType::new` or `with_seat` to mix compiled policies, custom rational kernels and built-in laws. Read the effective model with `seat_model`. Each policy sees its own dealt hand and the public prefix, including during posterior replay. The endgame solver and recount support these models.
+
+## [2026-12-27 | Lem: "Neurons as an Interpretable Basis", translated into a test design]
+
+**Added:** `wiki/topics/neurons-basis-for-lem.md`: what the paper changes for `lem/probe/names.py`, and a design for counting a unit's jobs by ablation. Nothing has been run. Review found that the hand net's unrelated-OR decoy has no readers, so it must be wired to some before it can calibrate the count.
+
+## [2026-12-27 | claude (Opus 5.6, players desk) | Trick 1 solved exactly, for seats that play by a public order]
+
+**Touched pages:** [[exact-trick1-2026-12-27]], [[trick1-ladder-2026-10-22]], [[silas]]
+**Added:** `silas::player::orders`, an exact information-state solver for any decision, trick 1 included, when each other seat ranks its tiles by what the table can see. A play under such an order only crosses holders off tiles, so the posterior is one mask per seat and the whole state between tricks is a 120-bit key. It solves the seven opening leads the horizon ladder left open.
+**Questions opened:** the same solve when a seat's choice also reads its own hand (Zeb's field, the book): the posterior is then three lists of hands, not three masks (#251).
+
+## [2026-12-27 | 294b301a | Book: a table that declares doubles, and a hole in our menu]
+
+**Touched pages:** [[book-doubles-table-2026-12-27]] [[book-assumptions]] [[ch9-at-the-table-2026-10-17]]
+**Added:** `scenario/doubles_table.py`. The p. 77 repairs are worth +0.006 [+0.004, +0.007] of doubles contracts made. Doubles against
+his pip suit: −0.080 [−0.091, −0.069], a registered miss, but +0.055 with both top doubles.
+**Flag:** `menu_choice` never calls doubles with five or six of them (#269), so #189 and #201 cover four-double hands only.
+
+## [2026-12-27 | lem | A namer that revises]
+
+**Added:** [[lem-names-loop-2026-12-27]]; `compile_position` takes `trump`, the pip that was trump before renaming, so written positions choose the count tiles. Three rounds of revision lift names from 0.48 to 0.62 on 48 trained units
+and beat the best searched pair on 38 of them; testing beats more rows alone by +0.036 [+0.012, +0.062]. **Corrected:** the width gap in [[lem-names-by-width-2026-12-27]] halves with a reader that revises, and is open (+0.043 [−0.041, +0.126]).
+
+## [2026-12-27 | 2866fa00 | Zeb stops raising a 37 to 39 on a hopeless hand]
+
+**Added:** [[zeb-early-39-2026-12-27]]: bids of 38 to 40 get their own price; 14.6% to 52.0% of games against the Demon opening at 39.
+**Updated:** [[the-demon]], [[zeb-early-40-2026-12-27]].
+**Flag:** the same Demon opening at 36 still beats Zeb 87 to 13; bids of 35 to 37 keep the pooled price.

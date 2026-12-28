@@ -9,7 +9,8 @@
 ; his only trump. Here the trigger is that reading, certain, where crisis.silas
 ; fires on any two trumps out (its prelude's trumps-he-cannot-draw, marked GAP
 ; likelihood). A lone trump out above all the bidder's is a setter's once the
-; partner is out, read or not, as in crisis.silas.
+; partner is out, read or not, as in crisis.silas; and so is any trump out a
+; setter may hold once the bidder's own are gone (Hand 27, p. 96).
 ; Evidence: in Hand 31 at trick 2 the right setter's 3-2 on the bidder's 2-2 puts
 ; both trumps out with the left setter (5/22 unread, certain read), and the bait
 ; is led as in crisis.silas; where no setter's play says which of them holds the
@@ -22,8 +23,11 @@
 (include book)
 
 (define crisis-as-read (roles)
-  (some (roles p) (bidders-partner p) (shown-out-of-trump p))
-  (or (trump-he-cannot-draw) (and (trumps-he-cannot-draw) (one-setter-holds-the-trumps-out))))
+  (or
+    (out-of-trumps)
+    (and
+      (some (roles p) (bidders-partner p) (shown-out-of-trump p))
+      (or (trump-he-cannot-draw) (and (trumps-he-cannot-draw) (one-setter-holds-the-trumps-out))))))
 
 (policy crisis-read
   (reading one-setter-holds-the-trumps-out
@@ -49,11 +53,20 @@
     (double dd)
     (not (trump-tile dd))
     (count-tile dd))
+  (rule a-dead-double-that-calls-for-count (play dd)
+    (viewer b)
+    (bidder b)
+    (on-lead b)
+    (out-of-trumps)
+    (own-legal dd)
+    (dead-double dd)
+    (calls-for-count dd))
   (rule a-count-double-away-from-his-suit (play dd)
     (viewer b)
     (bidder b)
     (on-lead b)
     (crisis-as-read)
+    (some (roles p) (bidders-partner p) (shown-out-of-trump p))
     (own-legal dd)
     (double dd)
     (not (trump-tile dd))

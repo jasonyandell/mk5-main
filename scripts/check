@@ -66,11 +66,18 @@ def which(*tools):
 
 
 def playwright_browsers():
-    base = os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or (
-        Path.home() / ("Library/Caches" if sys.platform == "darwin" else ".cache") / "ms-playwright")
-    if not any(Path(base).glob("chromium*")):
-        return f"no Playwright Chromium in {base}: run `npx playwright install chromium`"
-    return None
+    # The default headless project launches the shell. Let the installed CLI
+    # resolve its revision, platform overrides and cache location.
+    cli = ROOT / "node_modules/.bin/playwright"
+    if not cli.is_file():
+        return "Playwright CLI missing after node setup"
+    probe = sh([str(cli), "install", "--dry-run", "--only-shell", "chromium"])
+    for location in re.findall(r"(?m)^ +Install location: +(.+)$", probe.stdout):
+        if Path(location).name.startswith("chromium_headless_shell-"):
+            if (Path(location) / "INSTALLATION_COMPLETE").is_file():
+                return None
+            return f"missing {location}: run `npx playwright install chromium`"
+    return "could not determine Playwright's Chromium headless shell build"
 
 
 def no_cuda():
@@ -116,7 +123,7 @@ SUITES = [
           ("node",), lambda: which("node", "npm"),
           what="the strategy-fusion fence guard (also in ts-unit)"),
     Suite("e2e", TS + ("playwright",), [(".", ["npx", "playwright", "test", "--workers=4", "--reporter=line"])],
-          ("node",), lambda: first(which("node", "npm"), playwright_browsers),
+          ("node",), lambda: which("node", "npm"),
           what="Playwright, src/tests/e2e, on its own dev-server port"),
     Suite("silas", ("silas/",), [("silas", ["python3", "run-tests", "--locked"])], (),
           lambda: which("cargo"), what="cargo test --release, the test binaries run side by side (silas/run-tests)"),
@@ -378,6 +385,10 @@ def main():
         bad = next((setup_failed[k] for k in s.setup if k in setup_failed), None)
         if bad:
             return s.name, ("FAIL", bad, 0.0, 0)
+        if s.name == "e2e":
+            missing = playwright_browsers()
+            if missing:
+                return s.name, ("UNAVAILABLE", missing, 0.0, 0)
         log = LOGS / f"{s.name}.log"
         log.write_text("")
         # e2e: a port of its own, so it never reuses another checkout's dev server.

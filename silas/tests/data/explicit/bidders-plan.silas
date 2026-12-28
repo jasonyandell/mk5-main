@@ -206,6 +206,31 @@
           (own-legal lead)
           (off off)
           (stands-for-the-double lead off)))))
+  (rule the-winners-before-the-off
+    (select answer)
+    (guard
+      (query (roles (chair b) (domino lead))
+        (out lead)
+        (pattern
+          (viewer b)
+          (bidder b)
+          (on-lead b)
+          (out-of-trumps)
+          (own-legal lead)
+          (not (can-lose lead))
+          (none (roles (domino o)) (off o) (strips-the-suit-of lead o))))))
+  (rule the-last-winner-before-the-off
+    (select answer)
+    (guard
+      (query (roles (chair b) (domino lead))
+        (out lead)
+        (pattern
+          (viewer b)
+          (bidder b)
+          (on-lead b)
+          (out-of-trumps)
+          (own-legal lead)
+          (not (can-lose lead))))))
   (rule take-the-rest
     (select answer)
     (guard
