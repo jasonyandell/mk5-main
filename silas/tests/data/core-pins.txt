@@ -17,7 +17,7 @@ examples/book/cross-game/last-mark-points.silas 9ca6f0533874f52d
 examples/book/cross-game/last-mark.silas 160317332242028d
 examples/book/cross-game/two-marks-out.silas b9bd7c118c14819c
 examples/book/dead-double.silas 087f8ca885fd6208
-examples/book/defend-the-84.silas b16d2afa0a282656
+examples/book/defend-the-84.silas 78534baad6bfc480
 examples/book/donate-when-safe.silas 3629ffed48140810
 examples/book/first-lead.silas fbc7131214b8add1
 examples/book/follow-low.silas 50e561c29d3ffe0b
@@ -174,9 +174,12 @@ lib/book.silas:out-of-trumps 3be2d379c71702bf
 lib/book.silas:crisis ea74fe4920675c35
 lib/book.silas:watched-by 56e612c8393e89ea
 lib/book.silas:pair-target aee9b617fd57c5cf
+lib/book.silas:pair-needs e89547e19f1a4e1a
 lib/book.silas:keeps-a-pair 8d2220ae7df4ee0b
 lib/book.silas:takes-alone dbd732ddc39d2e5d
 lib/book.silas:top-tile-left 1767401e74a7d559
+lib/book.silas:watched-for 73485ebdb16360d5
+lib/book.silas:fewer-watched-for 9445aa1ac3b85125
 lib/book.silas:protects-a-pair 77a95e6c7b473497
 lib/book.silas:wins-nothing d72874ee2e3c9251
 lib/bidding.silas:pip-suit beee27d6954630b3
