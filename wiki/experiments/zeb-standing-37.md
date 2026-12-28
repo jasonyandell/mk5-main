@@ -2,8 +2,8 @@
 title: "Will they let Zeb play 37?"
 kind: experiment
 first_seen: 2026-12-27
-last_updated: 2026-12-27
-status: active
+last_updated: 2026-12-28
+status: complete
 ---
 
 ## Before play, roster 0182
@@ -20,3 +20,25 @@ Predict fewer raises and more wins at 36. Repeat #0106 seeds and grader,
 256 duplicate pairs per arm. Require strictly more than 93 wins against 36,
 at least 266 against 39, 335 against 40 and 256 against current Zeb, each
 out of 512. This tests a response fit on the same opponent and deals.
+
+## Results, roster 0292
+
+All four gates passed. The grader checked completion, sides, hand seeds and
+dealt tiles for 256 pairs per arm (2,048 games). Intervals resample whole
+pairs 10,000 times with seed 61. Current means the pre-change bidder.
+
+| Opponent | Wins / 512 | Gate | 95% win interval |
+| --- | ---: | ---: | ---: |
+| 36 opener | 260 | >93 | 46.48–55.08% |
+| 39 opener | 266 | ≥266 | 48.05–56.05% |
+| 40 opener | 335 | ≥335 | 61.33–69.34% |
+| Current Zeb | 259 | ≥256 | 49.41–51.95% |
+
+Against 36, raises fell from 4392/4474 to 1809/2279 opportunities.
+Only 75 went to 37, down from 4073. Most now went to 38 (1666).
+The paired gain was 167 games, or 32.62 percentage points (95% interval
+28.12–37.11). Mean mark margin improved from −3.139 to −0.408 per game.
+
+The 39 and 40 win counts matched their baselines exactly. The head-to-head
+interval includes parity. Test fresh deals and different opponents before
+generalizing the gain against the opener used to fit the rule.
