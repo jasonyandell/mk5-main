@@ -10,11 +10,11 @@ Part of THE ALREADY-CLEAN TEST ([[clean-neurons-42]]). Follows [[lem-lead-follow
 
 **The short answer: yes when the two jobs are nearly one job, hardly when they are not.** We trained small nets on both jobs from the start, with one set of input weights and a separate output head for each job.
 
-- **Bidding and defending: yes.** A unit votes for the same tiles in both (likeness 0.99; its untrained twin 0.60) and matters in the same positions. But a net that learned only one of the two already shows it: as Walt plays them, given the position, they are close to one job.
-- **Leading and following: related, but the opposite way.** Most of layer 2's work sits on units that serve both jobs. They matter in somewhat similar positions, and there a unit leans *against* on the follow what it votes *for* on the lead (−0.13 [−0.20, −0.06] on 40 fresh nets; twins 0.03). The lean is weak, and we predicted none.
-- **Zeb's field nets look related in both pairs, but partly because they must.** They have one output head, so a layer 2 unit can only vote one way. Give leading and following a head each and the likeness goes from 0.88 to about 0.
+- **Bidding and defending: yes, almost by necessity.** A unit votes for the same tiles in both (likeness 0.99; its untrained twin 0.60) and matters in the same positions. But a net that learned only one of the two already shows it: as Walt plays them, given the position, they are close to one job.
+- **Leading and following: related, weakly, and leaning opposite.** Units that serve both matter in somewhat similar positions, but what a unit votes for on the lead it tends to vote slightly *against* on the follow (likeness −0.13 [−0.20, −0.06] on 40 fresh narrow nets). Untrained twins (0.03) and equally good nets that read the two jobs in different codes (−0.02) show neither. We had predicted no relation.
+- **One output head forces like votes.** Narrow nets with one head for leading and following vote alike in both (0.88); with a head for each, about 0. Zeb's field nets have one head, so their likeness there (0.89 narrow, 0.85 wide) is no sign of a shared reason.
 
-Four of ten sealed predictions held, one in part, four failed, and the main one got no verdict until a second, sealed batch of nets. The results come after the sealed plan.
+Of twelve sealed predictions, six held, one held in part, four failed, and the main one got no verdict until a second, sealed batch of nets. The results come after the sealed plan.
 
 Two pairs of jobs, no row in both: **leading / following** a trick, and **we bid / they bid** (bidding / defending).
 **Question.** In a net trained whole on both jobs, with one set of input weights, does a unit do related things in the two jobs, more than a unit of its untrained twin? We read votes and worth, not firing: a unit is one function of the input bits, so some likeness is free.
@@ -81,7 +81,7 @@ A second look by the same reader pointed out that the fresh batch beats the twin
 If neither holds, the opposition may be no more than what any net good at both jobs shows.
 
 ## Results
-Means over seeds with 95% t intervals. Loss is counted above the best possible. Likeness is plain correlation for votes; for profiles, other units' pairs are taken off.
+Means over seeds with 95% t intervals. Loss is counted above the best possible. Likeness is plain correlation for votes; for profiles, other units' pairs are taken off (times (n−1)/n, which shrinks narrow layer 1 scores by a sixteenth and layer 2 by an eighth).
 
 ### Likeness between the two jobs, layer 2, 16x8
 
@@ -111,6 +111,7 @@ The ceiling (one job read twice) is 0.92 to 1.00 for votes. For profiles it is o
 | 128x64, less twin | 0.30 [0.26, 0.34] | 0.18 [0.10, 0.25] | 0.08 [−0.01, 0.17] | 0.12 [0.07, 0.17] | 0.29 [0.27, 0.32] |
 
 - The narrow layer 1 result for leading / following is mostly firing: with that regressed out it is gone. Nets that learned only leading, or only following, score as high there (0.24 and 0.30, against 0.17). So that likeness comes free with one job.
+- **Doing both jobs does not make layer 1 more related, and may make it less.** Its pure profile is 0.11 and 0.14 in nets that learned one job, 0.02 in plain nets; plain less only-following is −0.13 [−0.23, −0.02].
 - The wide layer 1 votes lean the *opposite* way in the two jobs (−0.21 [−0.30, −0.12]; the contrast with the twin touches 0). Not predicted.
 
 ### The fresh batch: 40 new seeds, leading / following
@@ -122,14 +123,26 @@ Plain nets and twins, 16x8, judged alone as sealed.
 | votes, layer 1 | −0.21 [−0.29, −0.13] | 0.01 [−0.05, 0.06] | −0.22 [−0.32, −0.11] |
 | squared votes, own pair less other units' pairs, layer 2 | **0.08** [0.05, 0.11] | 0.01 [−0.01, 0.03] | |
 | worth profile, layer 1 | 0.18 [0.16, 0.19] | | 0.09 [0.06, 0.11] |
-| pure profile, layer 1 | 0.04 [0.02, 0.06] | | 0.03 [0.00, 0.05] |
+| pure profile, layer 1 | 0.04 [0.02, 0.06] | | 0.025 [−0.003, 0.052] |
 | pure profile, layer 2 | 0.08 [0.06, 0.09] | | 0.10 [0.08, 0.13] |
 | share of the work on both-job units, layer 2 | 0.71 [0.68, 0.74] | 0.56 [0.53, 0.60] | |
 
 - X1 and X2 both fail, in the same direction: there is a relation, and it is opposition. It varies a lot between nets (−0.59 to 0.43).
-- **Which tiles?** (not sealed) The nets' own trained heads, without refitting, say the same: −0.12 [−0.19, −0.05]. Of that, −0.07 [−0.11, −0.03] comes from the six trumps below the double, −0.03 [−0.05, −0.01] from the other doubles, nothing from the rest. A guess at the reason: a unit that says "lead a trump" or "lead a double" marks a hand that should not spend them when following.
-- Nets that learned **only leading** show it most (−0.29 [−0.42, −0.17] in layer 2, 8 seeds, new following head); only following, none (0.08 [−0.03, 0.20]). So it need not come from doing both.
-- We did not train fresh coded nets, so this batch is compared with the twin only.
+- **Which tiles?** (not sealed) The nets' own trained heads, without refitting, say the same: −0.12 [−0.19, −0.05]. Of that, −0.07 [−0.11, −0.03] comes from the six trumps below the double, −0.03 [−0.05, −0.01] from the other doubles, nothing from the rest. But units are not simply for trumps in one job and against them in the other: weighted by work, exactly half push trumps as a group the same way in both (0.50 [0.44, 0.56], chance). So we have no reason to give yet.
+- Nets that learned **only leading** lean opposite too (−0.29 [−0.42, −0.17] in layer 2, 8 seeds), though the following head fitted on them barely works (loss 0.295, against 0.328 with no head). Only following: 0.08 [−0.03, 0.20].
+- **Mixed signs.** (after the review, not sealed; the nets' own heads) The mean hides units that vote alike and units that vote opposite. Squared likeness, own pair less other pairs: 0.14 [0.07, 0.22] in the first eight narrow nets, 0.25 [0.17, 0.33] at 128x64 where the mean is about 0, 0.05 [−0.05, 0.15] in the first eight coded nets.
+- The work on both-job units is 0.71 against the twin's 0.56, but beyond what shuffled units give it is no more than the twin's (+0.002 [−0.047, 0.052]).
+- **Against coded nets on the same 40 seeds** (third seal), where the two jobs share no readable language and the net is just as good (loss 0.000 [−0.001, 0.002] apart):
+
+| layer 2 unless said | plain | coded | plain less coded |
+|---|---|---|---|
+| votes | −0.13 [−0.20, −0.06] | −0.02 [−0.08, 0.04] | **−0.11** [−0.20, −0.01] |
+| squared votes, own pair less others | 0.08 [0.05, 0.11] | 0.01 [−0.01, 0.04] | **0.07** [0.03, 0.10] |
+| pure profile | 0.08 [0.06, 0.09] | 0.01 [−0.01, 0.03] | 0.07 [0.04, 0.09] |
+| pure profile, layer 1 | 0.04 [0.02, 0.06] | 0.00 [−0.02, 0.01] | 0.04 [0.02, 0.07] |
+| work on both-job units | 0.71 | 0.65 | 0.06 [0.02, 0.11] |
+
+  Both predictions hold, C1 narrowly. So the relation comes from reading both jobs in one language, not from being good at them. Our first read of these coded nets used the wrong seed's code; a loss 0.059 too high gave it away, and the numbers here are from the corrected read.
 
 ### How alike are the jobs, without looking at units?
 
@@ -138,7 +151,7 @@ Plain nets and twins, 16x8, judged alone as sealed.
 | bidding, defending | 0.181, 0.172 | 0.188, 0.176 | 0.356, 0.334 |
 | leading, following | 0.160, 0.167 | 0.563, 1.327 | 0.349, 0.328 |
 
-A bidding head reads defending almost perfectly. A leading head read on following rows is worse than no head at all. (Part of that is reach: a leading head never saw a trick in progress.)
+A bidding head reads defending almost perfectly. Those units can still see which side bid. In nets that learned one job, where that bit is dropped, the head carried over loses 0.189 on defending and 0.213 on bidding, against 0.168 and 0.175 for nets trained on them: small, not nothing. A leading head read on following rows is worse than no head at all. (Part of that is reach: a leading head never saw a trick in progress.)
 
 ### What is one common language worth?
 
@@ -159,7 +172,7 @@ To a narrow net, leading and following might as well be written in two languages
 | bidding / defending, 16x8 | 0.58, 0.27, 1.27 | 0.32, 0.30, 0.20 | 0.89, 0.51 |
 | bidding / defending, 128x64 | 0.36, 0.34, 0.30 | 0.32, 0.41, 0.30 | 0.72, 0.56 |
 
-Even with a new head for each job, units grown under one head vote alike. In the wide field nets the jobs have mostly parted: only 0.19 of layer 2's work sits on units serving both leading and following. A shared head does that by itself: at 128x64 (4 new seeds) one head leaves 0.24 [0.22, 0.26] there, two heads 0.42, a difference of −0.18 [−0.23, −0.13]. A unit that can vote only one way cannot serve two jobs that want opposite votes, so with room the net gives each job its own units. Squeezed, one head costs 0.010 of loss; wide, 0.004 [0.001, 0.006].
+Even with a new head for each job, units grown under one head vote alike. In the wide field nets the jobs have mostly parted: only 0.19 of layer 2's work sits on units serving both leading and following. A shared head does that by itself: at 128x64 (4 new seeds) one head leaves 0.24 [0.22, 0.26] there, two heads 0.42, a difference of −0.18 [−0.23, −0.13]. Our reading, not tested: a unit that can vote only one way serves two jobs badly when they want different votes, so with room the net gives each job its own units. Squeezed, one head costs 0.010 of loss; wide, 0.004 [0.001, 0.006].
 
 ### When does it come? (not sealed)
 Bidding and defending, plain 16x8, layer 2 votes: 0.60 untrained, 0.58 [0.22, 0.94] at step 1,000, 0.98 at 10,000, 0.99 at the end. Leading and following: 0.03, −0.22, −0.30, −0.17 (at 30,000), −0.03, every interval reaching 0 or nearly.
@@ -178,13 +191,18 @@ Bidding and defending, plain 16x8, layer 2 votes: 0.60 untrained, 0.58 [0.22, 0.
 | W8 both jobs draw votes together beyond one job | 0.000 and 0.001, all at 0.99 | **fails**: one job had already done it |
 | X1 fresh batch: votes inside ±0.2 of the twin | −0.16 [−0.25, −0.07] | **fails**: opposite |
 | X2 fresh batch: squared votes no more than other pairs | +0.08 [0.05, 0.11] | **fails**: a relation |
+| C1 votes, plain less coded, below 0 | −0.11 [−0.20, −0.01] | holds, narrowly |
+| C2 squared votes, plain less coded, above 0 | +0.07 [0.03, 0.10] | holds |
 
 ## What we make of it
-- **For the essay.** Where two jobs are kin, a net trained whole uses its units for the same thing in both, well beyond its twin and beyond nets that cannot read both jobs in one language. Even for the distant pair, units that serve both are not paired at random: they matter in related positions, and their votes lean opposite. One distinction with two uses is what the essay means by a gate.
-- **Against it, or at least not for it.** For leading and following the relation is weak and the net gains nothing we can see from a common language. Most of what a squeezed unit does in one of the two is not explained by what it does in the other, by our measures. A gap in our measures comes before packing as the reason, but we have not closed it.
+- **Bidding and defending** fit the essay, but could hardly have failed: their heads are nearly interchangeable, so units that serve one serve the other.
+- **For the essay: leading and following.** Even squeezed to 24 neurons, the pairing is not random. A unit's two uses are related beyond the twin and beyond an equally good coded net, in where they matter and in what they vote for. The relation is weak: −0.13 where bidding and defending have 0.99.
+- **Against it, or not for it.** Most of what a unit does in one of the two is not explained by what it does in the other, by our measures. A squeezed net gains nothing we can see from leading and following sharing a language, and doing both does not make a unit's positions more alike than doing one. A gap in our measures comes before packing as the reason, but we have not closed it.
+- The nearest thing in the essay is its small playground, where two tasks read the same units, each with its own weights.
 - **For reading Lem.** One name can cover bidding and defending. For leading and following, name the position a unit marks, then read its two votes apart. In a one-head net like Zeb's, like votes in the two are forced by the head, so do not count them as a finding.
-- **For 42.** Once a net sees what each side still needs, "we bid" adds little to which tile to play. That is how Walt plays, not a claim about the book.
 
 **Scope.** Small plain ReLU nets, no residuals or normalization, one position at a time, tiles named relative to trump, one teacher (Walt). Votes are average slopes and heads are fitted afterwards. Worth profiles are noisy.
+
+**Review.** The reader who criticised the plan also checked this page against the code and outputs: no bug found, numbers right, eleven sentences too strong or missing something. All are repaired here, and it asked for the third seal. It is the same reader both times, so not a fresh pair of eyes.
 
 **Evidence:** `scratch/lem/whole-2026-12-27` on Jason's Mac (scripts, every checkpoint, reads, both seals; `train.py` had a crash fixed after the first seal and before any training). The public upload waits on a Hugging Face login.

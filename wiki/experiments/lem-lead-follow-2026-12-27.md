@@ -143,7 +143,7 @@ For bidding and defending they bring much more sharing (+0.290 [0.244, 0.336], a
 | we bid / they bid | 0.002 [0.000, 0.004] | 0.012 [0.012, 0.013] | 0.010 [0.008, 0.012] |
 | leading / following | 0.010 [0.009, 0.011] | 0.008 [0.006, 0.010] | −0.002 [−0.004, 0.000] |
 
-With separate weights, a unit that kept its meaning was worth only 0.001 [0.000, 0.002]. So about 0.010 of the 0.011 is the price of making one weight read two languages, and that price is paid only by the kin jobs.
+With separate weights, a unit that kept its meaning was worth only 0.001 [0.000, 0.002]. So about 0.010 of the 0.011 is the price of making one weight read two languages, and a readable language saves it only for the kin jobs. Leading and following pay for sharing weights either way.
 
 ### The sealed predictions
 
