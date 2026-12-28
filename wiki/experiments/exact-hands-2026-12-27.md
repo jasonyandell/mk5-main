@@ -244,11 +244,12 @@ run the release example through `scripts/cpu-slot --threads 2` with
 |---|---:|---:|
 | 0 | 28,759,004 | 140.1 |
 | 1 | 64,499,299 | 264.8 |
+| 2 | 45,870,812 | 211.8 |
 
-Two workers started together. The deadline stops new starts and lets running shares finish.
+Two workers started together. The run used 440.2 CPU seconds in 358.2 wall seconds. The deadline stops new starts and lets running shares finish.
 Even at 140 seconds each, 128 shares on two workers would take about 149 minutes.
-These first two shares leave the value open. Resume from a writable copy of
-`~/code/shared/be3c65fe94b760595ec7ee25/sol364shares` with the same parameters.
+These first three shares leave the value open. Resume from a writable copy of
+`~/code/shared/0e92ba8ef283bf4e76f36849/sol364shares` with the same parameters.
 Each row gives index, wins, **full root mass**, states and seconds. Sum wins and divide once by
 4119031868480540293201920000000000. The partition is by reply branches, so a share's wins divided by
 the root mass give only its contribution.
