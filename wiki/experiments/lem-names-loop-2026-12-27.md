@@ -76,7 +76,7 @@ Run 2026-12-27 as sealed. Every predicate and position was legal after repair. M
 - **A name from 46 rows undersold these units.** With three revisions a sentence of 35 words, passed to someone who sees nothing else, predicts a trained unit better than any pair of our words on 38 of 48.
 - **Most of the gain does not need the test.** The arm that only saw more rows, and tried again, gained +0.087 [+0.060, +0.115] over round 0. Seeing its own errors added about 0.04 on top; on the wide net
   alone that part is not clear of zero (+0.029 [−0.006, +0.066]). Rows and second tries come first, errors second.
-- **It had not levelled off.** The loop's own predicates score 0.49, 0.57, 0.59 and 0.61 over rounds 0 to 3, and 19 of 48 kept the third. The numbers are floors for this reader, not ceilings.
+- **It had not levelled off.** The loop's own predicates score 0.49, 0.57, 0.59 and 0.61 over rounds 0 to 3, and 19 of 48 kept the third. The numbers are floors for this reader, not ceilings. Eight rounds reach 0.64 and are still climbing slowly ([[lem-names-ceiling-2026-12-28]]).
 - **Against the longer search it is close to a tie**: +0.029 [+0.003, +0.056] over units, [−0.008, +0.070] over nets.
 - **The missing idea was often which tiles are count.** The rows hide which pip was trump, but the count tiles give it away, and the units use that. The loop's kept predicates ask it on 22 units, round 0 on 13. In the ten
   where it came in, the gain averaged 0.23; elsewhere 0.11 (post hoc).

@@ -99,7 +99,7 @@ def plan(decl: int, seed: int) -> Config:
     return cfg
 
 
-def deal(decl: int, seed: int) -> dict:
+def deal(decl: int, seed: int, minimum: float = 0.0) -> dict:
     """Forecast at the opening lead, then play the hand out, every seat Zeb."""
     t0 = time.perf_counter()
     state = replace(new_game(seed), decl_id=decl, bidder=0, trick_leader=0)
@@ -109,6 +109,8 @@ def deal(decl: int, seed: int) -> dict:
     p = dict(zip(TARGETS, tails(chosen, a.weights)))
     row = {"decl": decl, "seed": seed, "lead": a.tile, "pmake30": p[30], "pmake42": p[42],
            "mean": sum(m * w for m, w in zip(chosen, a.weights)) / sum(a.weights)}
+    if p[30] < minimum:
+        return row
     nodes, asked = walt.nodes, 0
     while not is_terminal(state):
         seat = current_player(state)

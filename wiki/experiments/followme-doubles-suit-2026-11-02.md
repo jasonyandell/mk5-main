@@ -8,6 +8,8 @@ status: complete
 
 ## Question
 
+See [the screened follow-up](zeb-screen.md) for forecasts on either side of Shaker’s 0.85 cutoff.
+
 Shaker (the family's 42 app, `~/code/plunge-next`) refuses a rule variant its computer player
 cannot truthfully play, and Jason's rule for it is that the players are Walt and Zeb, nothing
 heuristic. Twelve variants are refused today. The cheapest of them is **"Follow me: doubles a

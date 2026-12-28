@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: Jason Yandell
 // SPDX-License-Identifier: CC0-1.0
 
-//! `exact_mixed DECL SEED TRICKS THREADS [LAW]`: a seeded deal at 30, every seat playing LAW (default
+//! `exact_mixed DECL SEED TRICKS THREADS [LAW] [K/N]`: a seeded deal at 30, every seat playing LAW (default
 //! `uniform`; `lean-low`, `lean-high`) up to S0's turn with TRICKS to go; then every tile of S0's, exactly,
-//! against three seats that go on doing so ([`silas::player::mixed`]).
+//! against three seats that go on doing so ([`silas::player::mixed`]). With `K/N`, only the K-th (from 0) of N
+//! shares of the work; the shares' wins add up.
 
 use std::time::Instant;
 
@@ -25,7 +26,7 @@ fn draw(state: &mut u64, below: usize) -> usize {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [decl, seed, tricks, threads, rest @ ..] = args.as_slice() else {
-        panic!("exact_mixed DECL SEED TRICKS THREADS [LAW]");
+        panic!("exact_mixed DECL SEED TRICKS THREADS [LAW] [K/N]");
     };
     let physics = decl.parse::<Straight42>().expect("a declaration").physics();
     let mut state: u64 = seed.parse().expect("a seed");
@@ -33,6 +34,11 @@ fn main() {
     let laws = [SeatLaw::UniformLegal, SeatLaw::LeanLow, SeatLaw::LeanHigh];
     let name = rest.first().map_or("uniform", String::as_str);
     let law = laws.into_iter().find(|l| l.name() == name).expect("a law that mixes");
+
+    let share = rest.get(1).map_or((0, 1), |s| {
+        let (k, n) = s.split_once('/').expect("a share K/N");
+        (k.parse().expect("K"), n.parse().expect("N"))
+    });
 
     let mut deck = Domino::ALL.to_vec();
     for i in (1..deck.len()).rev() {
@@ -56,7 +62,7 @@ fn main() {
     let mixer = Mixed { models, parts };
     let start = Instant::now();
     let solver = Solver::new(&frame, &mixer, Root::Posterior).expect("the record is possible");
-    let x = solver.solve(threads.parse().expect("threads"), 1 << 28, u64::MAX).expect("solved");
+    let x = solver.solve_share(share, threads.parse().expect("threads"), 1 << 26, u64::MAX).expect("solved");
     println!(
         "{name} {decl} seed {seed} plays {} banked {:?} deals {}",
         frame.plays().len(),

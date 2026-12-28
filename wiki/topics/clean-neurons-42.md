@@ -363,6 +363,9 @@ missing words are mostly particular tiles in a particular seat.
 38 of them (17 before). More rows and second tries alone give most of that; seeing the errors adds about 0.04. The width gap above shrinks to +0.043 [−0.041, +0.126], so treat it as open. The idea most often
 missing was which tiles are count, which tells the net which pip was trump. Some revised names are patched lists: leads, not jobs.
 
+**Eight rounds, 2026-12-28** ([[lem-names-ceiling-2026-12-28]]). Five more rounds take the same names from 0.62 to 0.64, and they were still climbing, by about 0.006 a round. Five separate tries from the third name do about as well as five in a row. A blind reader found no unit whose main
+idea changed after round 3: names got sharper or gained exceptions. Untrained units gained as much. On twelve planted units, each a sum of four to six votes in our words, the reader reached 0.98 of the true rule's score, so trained units are harder for it than such sums. Compare scores only at the same number of rounds.
+
 **Watching units grow, 2026-12-27** ([[lem-watch-units-grow-2026-12-27]]). The narrow nets were retrained bit for bit with 90 checkpoints. A unit's new ground is mostly near its old ground through another net's units (unrelated share 0.18 at 24 neurons, 0.11 at 192),
 less so on input bits (0.40, 0.25). Part of that comes free: a step of the same length in another unit's direction reads 0.40 and 0.27 in layer 1, where real steps read 0.15 and 0.11. On input bits real and borrowed steps tie. In seven of eleven units
 whose name is a list, one job came first and another at least four times later in training. **A shared theme is cheap**: a blind reader found a good one in 13 of 40 shuffled pairs.
