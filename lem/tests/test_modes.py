@@ -111,3 +111,50 @@ def test_stratified_takes_every_band_and_leaves_a_boolean_whole():
     at = modes.stratified(a, rng, per_band=50)
     assert len(at) == 200 and (a[at] > 9_900).sum() == 50 and len(np.unique(at)) == 200
     assert len(modes.stratified(np.ones(10_000), rng, per_band=50)) == 200
+
+
+def test_exclusive_alternatives_and_shared_damage():
+    from lem.probe.modes2 import alternatives, memberships
+
+    raw = np.array([[1, 0], [0, 1], [1, 1]])
+    mode = np.array([0, 1, 0])
+    fit = np.array([True, True, False])
+    alike = np.ones((2, 1))
+    assert alternatives(raw, fit, mode, alike).tolist() == [0, 0]
+    split = alternatives(raw, fit, mode, np.eye(2))
+    assert split.tolist() == [0, 1]
+    assert alternatives(raw, ~np.zeros(3, bool), mode, alike).tolist() == [0, 1]
+    assert np.allclose(memberships(raw, fit, mode, split), [[1, 0], [0, 1], [.5, .5]])
+
+
+def test_second_gate_wiring():
+    B = handnet.second_controls(handnet.build())
+    net = B.compile()
+    _, x = _rows(net, 1500, seed=17)
+    a = forward(net, x)
+    partner = x[:, handnet.f_winning("partner")]
+    for name, other in [("exclusive-shared", handnet.f_open(1)), ("exclusive-split", handnet.f_open(1)),
+                        ("lead-split", handnet.f_open(0)), ("overlap-split", handnet.f_ten(handnet.count_slots(5)[0][1]))]:
+        value = a.a1[:, list(B.l1).index(name)]
+        assert np.array_equal(value, partner + x[:, other])
+        if name != "overlap-split":
+            assert value.max() == 1
+        else:
+            assert value.max() == 2
+        for reader in B.l2:
+            if reader.startswith(name + ":"):
+                gate = partner if reader.endswith(":partner-winning") else x[:, other]
+                expected = value if reader.endswith(":shared") else value * gate
+                assert np.array_equal(a.a2[:, list(B.l2).index(reader)], expected)
+
+
+def test_pair_key_excludes_bias_column():
+    from types import SimpleNamespace
+    from lem.probe.modes2 import score_pair
+
+    f = SimpleNamespace(fit=np.zeros(3, bool), raw_in=np.array([[1, 0, 0], [0, 1, 0], [1, 1, 0]]))
+    c = SimpleNamespace(f=f, kl=np.array([1., 2., 3.]))
+    row = {"shares": [1.]}
+    score_pair(c, row, np.ones((3, 1)))
+    assert row["overlap"] == .5
+    assert np.allclose(row["key"], [2.5 / 6, 3.5 / 6])

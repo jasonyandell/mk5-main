@@ -792,3 +792,27 @@ def main(argv: list[str]) -> None:
 
 if __name__ == "__main__":
     main(sys.argv[1:])
+
+
+def second_controls(B: Builder) -> Builder:
+    """Independent fixtures. Return the net with four new additive ORs."""
+    B.one("second-seat", "second to play", "calibration", {f_open(1): 1}, 0, kind="calibration")
+    for name, feature, gate in (
+        ("exclusive-shared", f_open(1), "second-seat"),
+        ("exclusive-split", f_open(1), "second-seat"),
+        ("lead-split", f_open(0), "lead"),
+        ("overlap-split", f_ten(count_slots(5)[0][1]), "decl-fives"),
+    ):
+        B.one(name, f"partner winning or {gate}", "calibration",
+              {f_winning("partner"): 1, feature: 1}, 0, kind="calibration")
+        readers = [("partner-winning", EVEN_TILES, 5000), (gate, ODD_TILES, 2500)]
+        if name == "exclusive-shared":
+            readers = [(None, EVEN_TILES, 5000)]
+        for branch, tiles, vote in readers:
+            reader = f"{name}:{branch or 'shared'}"
+            terms = {name: 1}
+            if branch:
+                terms[branch] = 2
+            B.l2[reader] = Unit(reader, name, "calibration", terms, -2 if branch else 0,
+                                out={t: vote for t in tiles}, kind="calibration")
+    return B
