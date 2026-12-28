@@ -37,7 +37,7 @@ our gate for its reason, not its words.
 - **The rule.** Interval below zero: the menu calls the two trumps on a five-double hand priced at 30 in doubles. Anything else: the menu stays.
   The four-double hands stay in doubles either way.
 - **Second reads, no threshold:** the same on four doubles; both against field-v3 setters; and, because the menu would also let such a hand bid to
-  its two-trump price (36 on 29 of the 35 hands, 31 on 6), how often the two trumps take that many points in these games. They are played for 30, so
+  its two-trump price (36 on 30 of the 35 hands, 31 on 5), how often the two trumps take that many points in these games. They are played for 30, so
   that last read is a guide and no more.
 - **Chance baseline:** both declarations played by lowest tiles.
 - Seeds and deals: book setters 7601-7616, 250 deals each; field-v3 setters 7621-7630, 100 each. No seed was used before. A batch that exits with
@@ -61,15 +61,15 @@ How often five doubles on two trumps, played for 30, take the points of their ow
 
 | price | book setters | field-v3 setters |
 |---|---|---|
-| 36 (29 hands) | 0.838 [0.824, 0.851] | 0.763 [0.732, 0.795] |
-| 31 (6 hands) | 0.894 [0.866, 0.920] | 0.890 [0.831, 0.941] |
+| 36 (30 hands) | 0.838 [0.824, 0.851] | 0.763 [0.732, 0.795] |
+| 31 (5 hands) | 0.894 [0.866, 0.920] | 0.890 [0.831, 0.941] |
 
 ## What changed
 
 - With five doubles, a doubles price of exactly 30 and two trumps to call, the menu calls the two trumps and may bid to their price. The
   other 51,073 hands of four doubles or more call and bid as before, and the Python and the Silas agree on every line.
-- **The higher bid was not played.** These hands used to stop at 30 and may now go to 36 (31 on six). The table above is the only evidence on
-  that: games played for 30, where the bidder does not try for more.
+- **The higher bid was played later the same day** ([[book-two-trumps-at-their-bid-2026-12-27]]): over a standing bid, passing was worth more marks,
+  so the menu now stops these hands at 30. (That page also corrected this one's hand counts: 30 at 36 and 5 at 31, not 29 and 6.)
 - The edge comes through the book's play. A player who throws his lowest tile should call doubles.
 
 ## Links
