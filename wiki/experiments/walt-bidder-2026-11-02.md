@@ -2,7 +2,7 @@
 title: Walt bids — the honest plan's root splat as a live bidder, piloted against the heuristic (2026-11-02)
 kind: experiment
 first_seen: 2026-11-02
-last_updated: 2026-11-02
+last_updated: 2026-12-27
 status: complete
 ---
 
@@ -133,6 +133,8 @@ snapshot, the calibration joins and the three scripts, with SHA256SUMS; block 2'
 are public, CC0, at
 [texas-42-zeb-research-2026-11](https://huggingface.co/datasets/jasonyandell/texas-42-zeb-research-2026-11)
 under `walt-bidder/` ([[publish-data-to-huggingface]]).
+
+The 160-world follow-up is in [[walt-bidder-registered-2026-12-27]].
 
 ## Limits
 

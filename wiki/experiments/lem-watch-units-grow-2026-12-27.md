@@ -100,7 +100,7 @@ often, and placed the new ground the same way. If locality were only the geometr
 - **On input bits that is all of it.** A real step is no nearer than a borrowed one.
 - **Through another net's units a real step is nearer.** Units grow toward positions that a separately trained net also treats as alike, more than their geometry asks. The gap is widest early (steps 1,000 to 4,096), when real and borrowed steps take about
   as much new ground. Late in training real steps take much less ground (0.01 to 0.03 of strong rows, against 0.06 to 0.13) and the gap narrows; in the narrow net's last step it reverses, on 18 branches.
-- That other net learned from the same kind of target. It may see trained steps as orderly because it was trained the same way. This is exploratory, for layer 1 only, and needs a sealed repeat.
+- That other net learned from the same kind of target. It may see trained steps as orderly because it was trained the same way. This is exploratory, for layer 1 only. **Repeated sealed on new seeds: [[lem-borrowed-step-2026-12-27]].** The gap holds, and is smaller through a net with another target.
 
 **What we saw.**
 
@@ -148,7 +148,7 @@ partner's, withhold it if it is the opponents'". A shared theme written by a rea
 
 ## Next
 
-Repeat the borrowed step sealed, on new seeds, with layer 2 and a space from a net trained on another target. Then try to break the thesis: a squeezed net paid for 42 plus something unrelated to it, where packing would have to show as low places.
+The sealed borrowed step is done: [[lem-borrowed-step-2026-12-27]]. Next, try to break the thesis: a squeezed net paid for 42 plus something unrelated to it, where packing would have to show as low places.
 
 ## Review before sealing
 
@@ -157,4 +157,4 @@ the edge prediction dropped as true by construction; G5 scored only on ground no
 
 ## Links
 
-[[clean-neurons-42]] · [[lem-unit-origin-2026-10-20]] · [[lem-formation-2026-10-17]] · [[lem-names-loop-2026-12-27]] · [[lem-the-teacher]]
+[[clean-neurons-42]] · [[lem-unit-origin-2026-10-20]] · [[lem-formation-2026-10-17]] · [[lem-names-loop-2026-12-27]] · [[lem-the-teacher]] · [[lem-borrowed-step-2026-12-27]]
