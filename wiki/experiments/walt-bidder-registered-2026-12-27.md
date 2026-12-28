@@ -43,3 +43,21 @@ prices with the same Walt planner. Raw files and scripts live on the shared Mac
 at `~/code/shared/walt-bidder-0249/`. Run the archived report.py from a directory
 containing the archive as scratch. This tests 160 worlds against the heuristic.
 Champion size, Zeb and cutoff selection remain open.
+
+## Calibration at the winning call
+
+Each cell gives calls, mean predicted probability and observed make share.
+Bins include the lower endpoint. The 20 forced contracts are out.
+
+| Forecast | Walt | Heuristic priced by Walt |
+|---|---|---|
+| Below .80 | 0 | 883, .513 → .510 |
+| .80 to .85 | 199, .817 → .804 | 57, .818 → .789 |
+| .85 to .90 | 82, .864 → .866 | 46, .874 → .826 |
+| .90 to .95 | 25, .912 → .920 | 40, .924 → .950 |
+| .95 through 1 | 4, .980 → 1.000 | 47, .974 → .915 |
+| Overall | 310, .839 → .832 (258 made) | 1,073, .580 → .572 (614 made) |
+
+Walt's own calls came within one percentage point of the forecast overall.
+Only four reached the highest bin. The clearest repeat from the pilot is
+how rarely Walt takes the contract and how often it then makes the bid.
