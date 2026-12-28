@@ -190,7 +190,10 @@ export function overcallBid(allowed, need, after) {
   let pi = CONTESTED_PASS_OURS[key];
   for (let bid = need; bid <= ONE_MARK; bid++) {
     const { decl, pmake } = bestAt(allowed, bid);
-    const t = take(bid, pmake, 'opp', after, CONTESTED_MODEL);
+    // Against the 36 opener, 3915 of 4073 raises to 37 stood.
+    const t = need === 37 && bid === 37 && (after === 1 || after === 2)
+      ? (3915 * pmake + 158 * CONTESTED_OVER_SET) / 4073
+      : take(bid, pmake, 'opp', after, CONTESTED_MODEL);
     if (t > pi) {
       best = { bid, decl, pmake };
       pi = t;
