@@ -335,6 +335,8 @@ struct Run<'a> {
     cost: Cost,
     /// The parts of every `sum` under way, one after another: mass, what the seat may still hold, tile.
     parts: Vec<(u64, u32, u8)>,
+    /// The tile last found best at a like turn: by tiles in hand and place in the trick. Tried first.
+    good: [[u8; 4]; 8],
 }
 
 impl Solver {
@@ -492,7 +494,15 @@ impl Solver {
             for _ in 0..threads.max(1) {
                 scope.spawn(|| {
                     let cost = Cost::default();
-                    let mut run = Run { table: &table, spent: &spent, stop: &stop, budget, cost, parts: Vec::new() };
+                    let mut run = Run {
+                        table: &table,
+                        spent: &spent,
+                        stop: &stop,
+                        budget,
+                        cost,
+                        parts: Vec::new(),
+                        good: [[u8::MAX; 4]; 8],
+                    };
                     let mut local = vec![0u64; menu.len()];
                     loop {
                         let Some((i, st, m)) = parts.lock().expect("the parts are unpoisoned").pop() else { break };
@@ -780,30 +790,51 @@ impl Solver {
     fn choose(&self, st: &St, mass: u64, floor: Option<u64>, run: &mut Run) -> u64 {
         let mut tiles = [(0u32, 0u8); 7];
         let mut n = 0;
+        let (held, place) = (st.hand.count_ones() as usize, usize::from(st.n));
+        let good = run.good[held][place];
         for t in bits(self.legal(st.hand, st)) {
-            tiles[n] = (self.promise(st, t), t);
+            tiles[n] = (if t == good { u32::MAX } else { self.promise(st, t) }, t);
             n += 1;
         }
         tiles[..n].sort_unstable_by(|a, b| b.cmp(a));
-        let (mut best, mut bound) = (floor, 0);
+        let (mut best, mut bound, mut top) = (floor, 0, 0);
         for &(_, t) in &tiles[..n] {
             let v = self.value(&self.own(*st, t), mass, best, run);
             if best.is_none_or(|b| v > b) {
                 best = Some(v);
+                top = t;
                 if v == mass {
                     break;
                 }
             }
             bound = bound.max(v);
         }
-        if best > floor { best.expect("above the floor") } else { bound }
+        if best > floor {
+            run.good[held][place] = top;
+            best.expect("above the floor")
+        } else {
+            bound
+        }
     }
 
     /// Which tile to try first. It orders the search and changes no value.
     #[inline]
     fn promise(&self, st: &St, tile: u8) -> u32 {
-        let lead = if st.n == 0 { tile } else { st.trick[0] };
-        u32::from(self.rules.strength(lead, tile))
+        if st.n == 0 {
+            return u32::from(self.rules.strength(tile, tile));
+        }
+        let best = self.taking(st);
+        let points = u32::from(self.rules.count[usize::from(tile)]);
+        let strength = self.rules.strength(st.trick[0], tile);
+        if strength > self.rules.strength(st.trick[0], st.trick[best]) {
+            // Taking it: with the count first when nobody is left to beat it.
+            1000 + if st.n == 3 { points } else { u32::from(strength) }
+        } else if best + 2 == usize::from(st.n) {
+            // Partner has it: feed him; last to play, that is as good as taking it.
+            if st.n == 3 { 1000 + points } else { 500 + points }
+        } else {
+            100 - points
+        }
     }
 
     /// Another seat's node: its order plays one tile in each world, so the parts add.
