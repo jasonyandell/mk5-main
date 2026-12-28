@@ -210,7 +210,7 @@ The deals and positions are those of the table above: S0 bids 30, and the record
 | 6 | 39 | 2-1, 0.1848 | 2-1, 0.1842 | 171 | | | | |
 
 - **Near ties are solved with five tricks to go in seconds, and with six in minutes.** Every deal of the six tried at five; at six, deals 0, 5 and 39
-  whole. Deals 1, 12 and 15 passed 280 s on one thread; shares would carry them further. The opening lead was not tried.
+  whole. Deals 1, 12 and 15 passed 280 s on one thread; shares would carry them further. One opening lead is solved below.
 - **On these deals wavering changes the value and not the best tile.** That is six deals, not a rate. With four to go it can: deal 39's best
   goes from the 6-2 (0.1412 against the net alone) to the 4-2 (0.1603) at 2^22, where most choices waver.
 
@@ -228,44 +228,41 @@ The deals and positions are those of the table above: S0 bids 30, and the record
 ## What it does not do
 
 - **Say how often the lead changes.** One deal's leads are ranked. A rate needs a drawn sample, and each deal costs several core-hours.
-- **Mix from trick 1.** The counts fit in 128 bits, but five tricks to go already take up to hours of one core, and six were not tried.
+- **Let seats play any legal tile from trick 1.** The counts fit in 128 bits, but five tricks to go already take up to hours of one core, and six
+  were not tried. Seats that waver between near ties do reach trick 1: one lead, below.
 - **Zeb as shipped.** These seats play the field net, which is what Zeb imagines the others play. Zeb itself plans, and is far
   slower to ask.
 - The deal prior is uniform and the auction is not read. The value is make-or-set for a bid of 30, not marks.
 
-## One opening lead against near ties (roster 0364)
+## One opening lead against near ties (rosters 0364, 0378, 0386)
 
-Deal 0, fours, S0 bidding 30 and leading the net's 6-5. With the shipped
-`margin_d250k_h128x64.fnet` and the same make pour as [[exact-trick1-2026-12-27]],
-run the release example through `scripts/cpu-slot --threads 2` with
-`--deals 0 --tiles 7 --margin 131072 --lead 6-5 --shares 128 --threads 2 --seconds 210 --out FILE`.
+Deal 0, fours, S0 bidding 30 and leading the net's 6-5, against three seats that play any tile the net scores within 2^17 of its best.
+All 128 shares are solved. The value is exact:
 
-| Share | States | Wall seconds |
-|---|---:|---:|
-| 0 | 28,759,004 | 140.1 |
-| 1 | 64,499,299 | 264.8 |
-| 2 | 45,870,812 | 211.8 |
+| other three seats | value of leading the 6-5 | |
+|---|---|---|
+| the net alone | 73,015,568 / 399,072,960 | 0.18296 |
+| wavering, 2^17 | 13,012,601,007,716,743 / 71,497,528,403,558,400 | 0.18200 |
 
-Two workers started together. The run used 440.2 CPU seconds in 358.2 wall seconds. The deadline stops new starts and lets running shares finish.
-Even at 140 seconds each, 128 shares on two workers would take about 149 minutes.
-These first three shares leave the value open. Resume from a writable copy of
-`~/code/shared/0e92ba8ef283bf4e76f36849/sol364shares` with the same parameters.
-Each row gives index, wins, **full root mass**, states and seconds. Sum wins and divide once by
-4119031868480540293201920000000000. The partition is by reply branches, so a share's wins divided by
-the root mass give only its contribution.
+- **Wavering costs this lead 0.00096, about a tenth of a point in a hundred.** S0 plays its best answer to each model after the lead.
+- **It does not rank the leads.** The other six were not solved at this margin. Against the net alone the 5-4 leads the 6-5 by 0.0222, but nothing
+  here says how far the 5-4 moves when the net wavers.
+- **It cost 14.8 billion states and about 14 thread-hours** (50,341 seconds summed over shares, on a busy machine), against 9.6 billion states and
+  4,940 CPU-seconds for the net alone. The slowest share took 1,059 seconds.
 
-At five tiles on deal 0 the 4-0's three shares in reverse order summed to 6,462,893,629,440 wins
-out of 10,050,822,144,000, exactly the whole solve. Restarting with only rows 2 and 1 wrote just row 0.
+**Rows:** `~/code/shared/455fc05f75d6b92892cfba19/sol386shares`. Each gives index, wins, **full root mass**, states and seconds. Sum the wins and divide once by
+4119031868480540293201920000000000. The partition is by reply branches, so a share's wins divided by the root mass give only its contribution.
 
-### Restart of the wavering 6-5 (roster 0378)
+**Command:** the shipped `margin_d250k_h128x64.fnet` and the make pour of [[exact-trick1-2026-12-27]], through `scripts/cpu-slot`:
+`exact_net NET POUR --deals 0 --tiles 7 --margin 131072 --lead 6-5 --shares 128 --threads N --seconds S --out FILE`. It skips the shares FILE already holds.
 
-The six-thread restart added 78 shares to the original three. Copy
-`~/code/shared/cafd8b475319d6cfc65db7d0/sol378shares` to a writable file and use the
-0364 command above with that file as `--out`. The 81 rows cover 0–79 and 83.
-All five fields parsed, each index occurred once and each root mass was
-4119031868480540293201920000000000. The first three rows matched the original byte for byte.
+**Checks**
+- All 128 indices occur once, every row has five fields, and every root mass is the same: the deals possible times 217,728,000^3, the draws of three seats.
+- The 81 rows saved by the first two runs are unchanged in the final file.
+- Share 2, solved again by the last build, gave the same wins and mass. It visited 42,883,507 states against 45,870,812, so states depend on the memory
+  allowed (`--room`) and wins do not.
+- At five tiles on deal 0 the 4-0's three shares in reverse order summed to 6,462,893,629,440 wins of 10,050,822,144,000, exactly the whole solve.
 
-With `--seconds 4200`, the outer `cpu-slot --timeout 4800` expired while workers
-were finishing. Share 71 alone took 903.4 seconds. Allow more time for workers
-to finish after the last start. Shares 80–82 and 84–127 remain open. Once all
-128 are present, divide the sum of wins by the common mass once.
+**Running a long one:** `--seconds` stops new starts and lets running shares finish, so leave the slowest share's time before the `cpu-slot` timeout.
+On a busy machine, run one-thread jobs of one share each: a six-thread job waited behind a queue of them. Give each job its own `--out` file,
+filled beforehand with the other 127 indices, and its part of the room (`--room 83333333` for one of six).
