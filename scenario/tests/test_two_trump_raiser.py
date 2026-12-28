@@ -79,7 +79,7 @@ def test_the_zeros_stay_in_the_mean():
 
 def test_the_probe_deals_him_two_trumps(tmp_path, monkeypatch):
     monkeypatch.setattr(responding, "cheap", LowestPlay)
-    responding.probe(3, 40, tmp_path / "p.json", two=True)
+    responding.probe(3, 40, tmp_path / "p.json", RespondingBidder("flat", two=True).answers, two=True)
     rows = json.loads((tmp_path / "p.json").read_text())["rows"]
     assert rows and all(trumps == 2 and least == 31 for _, _, trumps, least, *_ in rows)
 

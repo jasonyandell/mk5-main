@@ -20,8 +20,9 @@ GAME = (7, 0, 0)
 HAND = (0, 1, 3, 6, 2, 5, 9)   # blanks: 0-0 1-0 2-0 3-0, with 1-1, 2-2, 3-3
 
 
-def ctx(hand, seat=0, high=30, holder=1, game=GAME):
-    return BidContext(hand=hand, seat=seat, dealer=0, bids=(-1, high, -1, -1), high_bid=high, high_seat=holder,
+def ctx(hand, seat=0, high=30, holder=1, game=GAME, partner=-1):
+    """Seat 1 bid `high`; `partner`: what his partner said, -1 while he is still to bid."""
+    return BidContext(hand=hand, seat=seat, dealer=0, bids=(-1, high, partner, -1), high_bid=high, high_seat=holder,
                       legal=legal_bids(high), game=game)
 
 
@@ -39,7 +40,8 @@ def test_a_fixed_style_is_kept_all_game_and_a_fresh_one_is_not():
 
 def test_he_answers_only_an_opponents_bid():
     where = situation(ctx(HAND))
-    assert where is not None and where[1:] == (4, 31)
+    assert where is not None and where[1:] == (4, 31, False)
+    assert situation(ctx(HAND, partner=PASS)) == (*where[:3], True)      # a pass is a turn taken
     assert situation(ctx(HAND, high=35))[2] == 32
     assert situation(ctx(HAND, holder=2)) is None            # his partner's
     assert situation(ctx(HAND, high=0, holder=-1)) is None   # opening
@@ -53,11 +55,18 @@ def test_the_answer_turns_on_the_belief():
     answers = Answers({where: [-3.0, 2.0]})             # let the overbidder have it, raise the sound one
     assert not answers.raises(where, [1, 0]) and answers.raises(where, [0, 1])
     assert not answers.raises(where, [1 / 2] * 2)
-    assert not answers.raises((42, 5, 31), [1 / 2] * 2)      # never met: pass
+    assert not answers.raises((42, 5, 31, False), [1 / 2] * 2)      # never met: pass
     for game in range(30):
         c = ctx(HAND, game=(7, game, 0))
         want = 31 if held_style(c.game, 1) == "sound" else PASS
         assert RespondingBidder("known", answers).bid(c, random.Random(0)) == want
+
+
+def test_the_answer_turns_on_his_partners_turn():
+    ceiling, trumps, least, _ = situation(ctx(HAND))
+    regular = RespondingBidder("flat", Answers({(ceiling, trumps, least, False): [-1.0, -1.0], (ceiling, trumps, least, True): [1.0, 1.0]}))
+    assert regular.bid(ctx(HAND), random.Random(0)) == PASS
+    assert regular.bid(ctx(HAND, partner=PASS), random.Random(0)) == 31
 
 
 def test_the_memory_finds_a_fixed_style_and_not_a_fresh_one():
@@ -88,16 +97,16 @@ def test_a_belief_has_a_name():
 
 
 TWO = tuple(sorted(DOMINOES.index(t) for t in ((6, 6), (4, 4), (3, 3), (1, 1), (0, 0), (6, 4), (3, 2))))   # five doubles, 4-4 6-4, one off
-BOTH = Answers({(two_trumps(TWO).bid_ceiling, 2, 31): [-3.0, 1.0]})   # leave the overbidder in, raise the sound one
+BOTH = Answers({(two_trumps(TWO).bid_ceiling, 2, 31, False): [-3.0, 1.0]})   # leave the overbidder in, raise the sound one
 
 
 def test_two_trumps_are_an_answer_to_an_opponents_30_alone():
     assert suit(TWO) is None and two_trumps(TWO).bid_ceiling > 30
-    assert situation(ctx(TWO), two=True) == (two_trumps(TWO).bid_ceiling, 2, 31)
+    assert situation(ctx(TWO), two=True) == (two_trumps(TWO).bid_ceiling, 2, 31, False)
     assert situation(ctx(TWO)) is None                          # a regular without the call
     assert situation(ctx(TWO, high=31), two=True) is None       # 31 is as far as he goes
     assert situation(ctx(HAND), two=True) == situation(ctx(HAND))
-    raiser = RespondingBidder("flat", Answers({(two_trumps(TWO).bid_ceiling, 2, 31): [1.0, 1.0]}), two=True)
+    raiser = RespondingBidder("flat", Answers({(two_trumps(TWO).bid_ceiling, 2, 31, False): [1.0, 1.0]}), two=True)
     assert raiser.bid(ctx(TWO), random.Random(0)) == 31
     for c in (ctx(TWO, holder=2), ctx(TWO, high=0, holder=-1), ctx(TWO, high=31), ctx(TWO, high=35)):
         assert raiser.bid(c, random.Random(0)) == PASS          # his partner's 30, opening, a higher bid

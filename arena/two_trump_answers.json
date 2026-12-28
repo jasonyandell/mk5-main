@@ -1,4 +1,1 @@
-{"deals": 30000, "styles": ["loose", "sound"], "situations": [
-{"ceiling": 31, "trumps": 2, "raise": 31, "met": [1216, 140], "total": [-136.0, 14.0]},
-{"ceiling": 36, "trumps": 2, "raise": 31, "met": [6020, 646], "total": [-430.0, 108.0]}
-]}
+{"deals": 30000, "styles": ["loose", "sound"], "situations": [{"ceiling": 31, "trumps": 2, "raise": 31, "partner has bid": false, "met": [1216, 140], "total": [-136.0, 14.0]}, {"ceiling": 31, "trumps": 2, "raise": 31, "partner has bid": true, "met": [1216, 140], "total": [-136.0, 14.0]}, {"ceiling": 36, "trumps": 2, "raise": 31, "partner has bid": false, "met": [6020, 646], "total": [-430.0, 108.0]}, {"ceiling": 36, "trumps": 2, "raise": 31, "partner has bid": true, "met": [6020, 646], "total": [-430.0, 108.0]}]}
