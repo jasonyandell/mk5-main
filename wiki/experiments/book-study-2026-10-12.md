@@ -509,7 +509,8 @@ positions where the book rule fires another of its rules / none.
 
 **Prices on each book rule's firing set.** Sorted by chance-corrected agreement; the
 second-last column is the band, the last the replaced gates' chance-corrected agreement and
-price from the previous section.
+price from the previous section. These are the encodings of 2026-10-13; the repaired ones are priced in
+[[repaired-book]] (2026-12-27), where eleven of the rules moved.
 
 | book rule | n | legal | book | random | Zeb | chance-corr. [95%] | for / indiff / against | price [95%] | band | gates replaced |
 |---|---|---|---|---|---|---|---|---|---|---|
