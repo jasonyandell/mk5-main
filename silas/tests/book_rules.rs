@@ -1400,9 +1400,74 @@ fn a_lone_tile_goes_before_a_double_unless_it_is_the_top() {
     // the 6-4 still out the 5-4 goes before any double.
     let at = against_84(&["6-6", "5-5", "2-2", "1-1", "5-4", "3-1"], &["4-4", "4-1", "5-0", "5-1", "0-0"]);
     assert_eq!(allows(DEFEND_84, &at, "a-pair-before-a-double"), tiles(&["5-4"]));
-    // The 6-4 is the top four and stands with the doubles: the rule is silent.
+    // The 6-4 is the top four and stands with the doubles. Of the five the 1-1
+    // has the fewest tiles out, the 1-0 alone, and goes first.
     let at = against_84(&["6-6", "5-5", "2-2", "1-1", "6-4", "3-1"], &["4-4", "4-1", "5-0", "5-1", "0-0"]);
-    assert_eq!(fires(DEFEND_84, &at), None);
+    assert_eq!(allows(DEFEND_84, &at, "the-double-with-fewer-out"), tiles(&["1-1"]));
+}
+
+#[test]
+fn s0097a_the_double_with_more_tiles_to_watch_for_stays() {
+    // The book's case (pp. 66, 70): treys trump, the next-to-last trick, the
+    // 2-2 and the 4-4 left, and the 2-0, the 4-2 and the 4-0 still out (with
+    // the 6-5 and the 1-0, ours). The 4-4 watches two tiles and the 2-2 one:
+    // the 4-2 is a four. Counting every deuce out would call it even.
+    let plays = [
+        "3-3", "3-1", "4-3", "3-0", "6-3", "3-2", "5-4", "5-2", "5-3", "6-1", "5-0", "6-4", "6-6", "2-1", "6-0", "6-2",
+        "5-5", "4-1", "0-0", "5-1", "1-1",
+    ];
+    let at = against_84(&["2-2", "4-4"], &plays);
+    assert_eq!(allows(DEFEND_84, &at, "the-double-with-fewer-out"), tiles(&["2-2"]));
+}
+
+#[test]
+fn s0100a_between_even_doubles_the_rule_is_silent() {
+    // Ours: the 2-1 is out too, so each double watches two.
+    let plays = [
+        "3-3", "3-1", "4-3", "3-0", "6-3", "3-2", "5-4", "5-2", "5-3", "6-1", "5-0", "6-5", "6-6", "1-0", "6-0", "6-2",
+        "5-5", "4-1", "0-0", "5-1", "1-1",
+    ];
+    assert_eq!(fires(DEFEND_84, &against_84(&["2-2", "4-4"], &plays)), None);
+}
+
+#[test]
+fn a_top_tile_is_compared_with_a_double() {
+    // Ours: the 4-4 is gone, and the 6-4 takes the 4-2 or the 4-0 where the
+    // 2-2 takes only the 2-0.
+    let plays = [
+        "3-3", "4-3", "6-0", "3-0", "6-3", "3-2", "6-6", "3-1", "5-3", "6-1", "5-1", "6-2", "4-4", "4-1", "5-2", "5-4",
+        "5-5", "2-1", "5-0", "0-0", "1-1",
+    ];
+    let at = against_84(&["2-2", "6-4"], &plays);
+    assert_eq!(allows(DEFEND_84, &at, "the-double-with-fewer-out"), tiles(&["2-2"]));
+}
+
+#[test]
+fn s0100a_the_pair_with_more_tiles_to_watch_for_stays() {
+    // Ours: treys trump, trick four, a pair of sixes and a pair of fours. The
+    // 6-5 takes the 6-4 or the 6-2, the 4-2 only the 4-0: a four goes.
+    let hand = ["6-5", "6-0", "4-2", "4-1"];
+    let plays = ["3-3", "3-0", "3-2", "5-1", "6-3", "5-2", "3-1", "2-0", "5-3", "0-0", "6-1", "1-0", "4-3"];
+    let at = against_84(&hand, &plays);
+    assert_eq!(allows(DEFEND_84, &at, "a-pair-before-a-double"), tiles(&["4-2", "4-1"]));
+    // With the 6-2 played it is one target each, and any of the four may go.
+    let plays = ["3-3", "3-1", "3-2", "3-0", "6-3", "0-0", "6-2", "1-0", "5-3", "6-1", "5-1", "5-2", "4-3"];
+    let at = against_84(&hand, &plays);
+    assert_eq!(allows(DEFEND_84, &at, "a-pair-before-a-double"), tiles(&hand));
+}
+
+#[test]
+fn at_no_trump_no_double_goes_to_save_a_count_tile() {
+    // Ours (p. 82): the 4-1 takes nothing but is count. Whether it or a double
+    // goes the book does not say, so the rule is silent; among three doubles
+    // the 1-1, watching the 1-0 alone, goes first.
+    let plays = [
+        "6-6", "4-3", "6-1", "6-0", "5-5", "5-1", "5-4", "5-0", "3-3", "3-0", "6-3", "3-2", "6-5", "3-1", "6-2", "5-2",
+        "5-3",
+    ];
+    assert_eq!(fires(DEFEND_84, &position("NT", O1, &["1-1", "2-2", "4-1"], &plays)), None);
+    let at = position("NT", O1, &["1-1", "2-2", "4-4"], &plays);
+    assert_eq!(allows(DEFEND_84, &at, "the-double-with-fewer-out"), tiles(&["1-1"]));
 }
 
 #[test]

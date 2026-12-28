@@ -116,6 +116,21 @@ states (3.2 GB). A whole root solved in one run shares its table between leads: 
 1.0 billion states and 114 CPU-seconds, deal 0 3.9 billion and 407, deal 5 7.4 billion and 813. The
 ladder spent 0.6–2.8 × 10¹² plays a root on Metal to reach k = 2 of 6.
 
+**A long lead can be solved in shares** (`Solver::solve_share`, `exact_root --root 6-4 --share 0/36`). The
+other seats' replies in trick 1 cut the belief into parts, and a share is every n-th part. Its value and its
+worlds are exact, and the shares add up to the lead, so the check is that the worlds sum to 399,072,960.
+
+**The table hardly matters.** One share of deal 0's 4-0 under `Table` (a sixth of the lead, 12,578,199 of 64,648,222
+worlds won each time):
+
+| table | memory | states entered |
+|---|---|---|
+| 2²⁶, four threads | 1.6 GB | 152 million |
+| 2²², one thread | 100 MB | 161 million |
+| 2¹⁸, one thread | 6 MB | 185 million |
+
+So many single-thread shares can run side by side where one large table would not fit.
+
 ## What it does not do
 
 - **A public order is not a player.** It cannot say "lead your longest suit", because that depends

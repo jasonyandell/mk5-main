@@ -69,8 +69,9 @@ recompiles funnel guards without the policy's registered reading predicates.
 [Issue #164](https://github.com/jasonyandell/mk5-main/issues/164) tracks it outside
 this integration. The 18 other policies pass CLI coverage; all 19 pass the
 compiled-policy replay described above, which does not use the defective
-diagnostic path. Verification logs and receipt files remain in this worktree's
-`scratch/construction-verification/`.
+diagnostic path. Verification logs and receipt files are kept
+untracked on Jason's Mac, in the main checkout's
+`scratch/rescued-worktrees/silas-world-constructor/scratch/construction-verification/`.
 
 ## Boundaries
 
