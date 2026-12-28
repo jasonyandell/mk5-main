@@ -41,7 +41,8 @@ Two halves, one game:
   measurements of it are the suspect ([[book-authority]]). Where Zeb and the book part, the
   finding is what our arena cannot yet see. The arena seats an opponent who learns your
   bidding across a game's hands and answers it, and against him predictability costs
-  ([[book-responding-regular-2026-12-28]]); it seats none who does so in play, no partner who reads the book's conventions, and, though it now seats opponents who
+  ([[book-responding-regular-2026-12-28]]); in play he has tried
+  one lead, whose worth does not turn on the style ([[book-lead-at-the-tens-2026-12-28]]). It seats no partner who reads the book's conventions, and, though it now seats opponents who
   lose track of voids and of the count, no player who aims at those lapses
   ([[book-assumptions]]). Where one assumption was restored, the book's own game (points to
   250), its edge appeared: as Zeb's near-tie break it wins 53.2% [51.1, 55.2] of games,
