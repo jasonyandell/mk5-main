@@ -412,6 +412,7 @@ impl Solver<'_> {
         let mut best = 0;
         for t in bits(legal(&self.rules, at.hand, &at.table)) {
             let end = self.laid(at, t);
+            // A state has weight, so there is a first deal; every deal has as many tiles in each hand.
             let ends = self.ends_of(&end, pool.count_ones(), deals[0].hands[0].count_ones(), run);
             self.fill(&end, &stands, deals, &ends, kept, run)?;
             let won = |d: &Held| d.weight * ends.0[stands.deal(&d.hands)].load(Ordering::Relaxed);
