@@ -10,13 +10,13 @@ Design note from a full read of the companion method paper to [[clean-neurons-42
 
 The paper studies Qwen3.6-35B-A3B (40 layers, SwiGLU MoE, 5.26M neurons) and builds a three-part method: (1) locate the causally active activation band by ablation, (2) count computational modes per neuron-pole by clustering upstream/downstream circuits and weighting modes by ablation KL damage, and (3) grade natural-language descriptions by prediction, mode classification, blind synthesis, and causal simulation recovery. Below is what transfers to Lem's 2-layer integer ReLU field nets (`zeb/net/margin_d250k_h128x64.fnet` at 192 units; squeezed 16×8 at 24 units; hand-written 150×124), what does not, what changes in `lem/probe/names.py`, and a concrete test design for ablation-based mode counting.
 
-**Status: Step 0 measured (2026-12-27, below); calibration controls wired; Steps 1 to 3 not yet run.** Written by Neon (roster 0052), reviewed against the paper, `lem/` and the experiment pages by Opus (roster 0055). The review changed four things:
+**Status: Step 0 measured; the Step 1 and 2 calibration gate has run and failed (both 2026-12-27, below), so no trained net has been mode-counted.** Written by Neon (roster 0052), reviewed against the paper, `lem/` and the experiment pages by Opus (roster 0055). The review changed four things:
 - **The calibration gate could not have run (now wired).** The hand net's unrelated-OR decoy is a unit *nothing reads* (`with_decoys` in `lem/handnet.py`), so ablating it does no damage and its damage shares are 0/0. `with_calibration()` and `CALIBRATION_SPECS` in `lem/handnet.py` (roster 0190) now wire both versions of the unrelated-OR decoy (`cal-or-shared` with one shared reader and `cal-or-split` with two disjoint context-gated readers) and all seven graded dials from `lem/probe/names.py` (`CONTROLS`) to explicit layer-2 readers and tile votes, leaving `build()` and `with_decoys()` unchanged.
 - **The hand net cannot test activation bands (now covered by wired graded dials).** Its base units are exactly 0 or 1, so every quantile band is the same rows. The seven graded `CONTROLS` wired in `with_calibration()` provide non-degenerate activation bands with exact integer arithmetic and causal downstream damage.
 - **Two of the three "known single-job" units were not safe to predict** (L1 13 and L1 14, below).
 - **[[lem-names-by-width-2026-12-27]] landed in the meantime.** It already names from strong rows, grades on *strong* rather than *open*, and put graded dials in `names.py` (`CONTROLS`). Section 2 marks what that covers.
 
-Every threshold here outside Step 0 (cosines, `N_eff`, shares, sample sizes) is a proposal with no measurement behind it. Settle them on controls, then seal.
+The merge cosines and the temperature were chosen by the gate's run, the cosines by a tie-break. The gate's own bars (`N_eff`, shares) are proposals.
 
 ## 1. Architectural differences that govern translation
 
@@ -145,13 +145,39 @@ A unit with `N_eff > 1.2` and `max_m S_m < 0.90` is flagged for inspection, not 
 - **High `u_in` separation, low `u_out` (reader) separation:** Different input patterns driving the *same* downstream push (convergent / coarse generalization, e.g., two ways to hold a master or L2 1's shared slot-14 push across leads and sixes follows).
 - **High `u_in` AND high `u_out` separation:** Genuinely distinct downstream computations multiplexed through one unit (candidate packing, like the OR decoy). Only these require semantic inspection (and formation-checkpoint checks) to test whether they are unrelated jobs or branched facets.
 
-### Calibration gate (must pass before grading trained nets)
-- Hand-net single-rule units and graded dials: median `N_eff ≤ 1.15`, and ≥90% have dominant-mode damage share `≥ 0.90`.
-- Wired unrelated OR, both versions: exactly the two branches come back, each branch's damage share within 0.10 of the share computed from the key. (A fixed bar such as `N_eff ≥ 1.70` would test how common the two branches are, not the counter.)
-- Reader separation `≥ 0.85` on the two-reader version, and near the shuffled null on the shared-reader version. This is what earns the coarse/multiplexed call in Step 3.
-- Untrained twins are reported beside the trained nets. If they show the same `N_eff`, the count says nothing about training.
+### Calibration gate (must pass before grading trained nets): run 2026-12-27, failed
+**As designed, the counter finds the ways a unit can be switched on, not its jobs. On units we wrote ourselves it called 11 of 17 one-job units one job; the bar was 16. Do not read `N_eff` as a job count on a trained net.** `lem/probe/modes.py`, run by `python -m lem.probe modes`, on the hand net with calibration units only: 304,254 rows of fit deals, 130,281 rows of other deals for the grades, all active firings.
 
-On `16×8` seed-0, read the result against the unit papers, as a comparison and not part of the gate:
+| Bar | Result | |
+|---|---|---|
+| One-job units (7 dials, 10 one-rule units drawn by seed): median `N_eff` ≤ 1.15, and ≥ 90% with a dominant share ≥ 0.90 | median 1.00; 11 of 17 (0.65) | **missed** |
+| `cal-or-shared`: exactly two branches, shares within 0.10 of the key | two branches; partner 0.42 against 0.26, fives 0.58 against 0.74 | **missed** |
+| `cal-or-split`: the same | two branches; 0.16 and 0.84, equal to the key | met |
+| Readers separate `cal-or-split`, AUROC ≥ 0.85 | 1.00 (shuffled 0.50) | met |
+| Readers do not separate `cal-or-shared` | 0.50 (shuffled 0.50) | met |
+
+The verdicts are the same at `T/2` and `2T`, for three other clustering seeds, and on the fit deals at all 25 pairs of merge cosines tried (0.5 to 0.9 each).
+
+- **Why one-job units split.** Six of the 17 do: three dials (second to a trump lead, `N_eff` 6.6, one mode per trump led; an opponent winning a trick with count on it, 4.1, one per count layout; fives led, 5.8, by who led and whether I hold the 5-5) and three one-rule units (`led-4@3`, 3.7, by the tile led; `walker:1-0`, 4.0, and `walker:4-2`, 2.6, by whether each higher tile is gone or in my hand). Each is one rule with several alternative inputs. Alternatives share no input, so the merge rule, which wants alike inputs *and* alike effects, never joins them.
+- **Alternatives can be told from the shared OR (found by the reviewer, after the results).** Where a rule has alternatives, two of them are never on together; the shared OR's two inputs are both on in 14% of its firings. A rule that also joins modes with like effects (cosine ≥ 0.7) whose telltale inputs never meet makes 16 of the 17 one job, enough for the bar, and leaves both ORs at two. Fives led still splits (0.54). It was written knowing the answers, and it would wrongly join two unrelated jobs that never meet, which is just how [[lem-unrelated-job-2026-12-27]] packs them. A control of that kind is missing.
+- **Why the shared OR's shares miss.** Both branches are on in 0.32 of its damage. The key gives half of that to each; the counter gives each whole firing to one mode, so it is off by 0.16 whichever it picks. Halving those firings gives the key exactly.
+- **Two of the three bars met were easy.** `cal-or-shared` has one reader, so its effect always points the same way and separation can only be 0.50. In `cal-or-split`, firings with both branches on push every tile equally and do no damage, so the trouble that sinks the shared version cannot arise.
+- **Many one-rule units pass by construction.** 142 one-rule layer-1 units are alive and move a score, and 130 of them change the legal policy on the graded deals. 93 of the 130 (0.72) show one dominant mode, but many of those read a single input, always the same inputs, or none (a *none of these* rule is driven by its bias).
+- **The two measures together look better, on thin evidence (after the results).** Step 3's flag for a multiplexed unit is `N_eff` > 1.2, a dominant share < 0.90 *and* reader separation. With separation set at 0.85 it catches `cal-or-split`, not `cal-or-shared`, no dial, and 3 of the 130 one-rule units (`led-3@1`, `led-4@1`, `led-5@1`: the suit right led). But units with one reader cannot be flagged at all, so only two dials and about half of the units with several modes put it to the test. And its one true catch is narrow: at `T/2`, `cal-or-split` has `N_eff` 1.23 and a dominant share of 0.897.
+
+**Thresholds in use:** merge cosines 0.7 and 0.7. All 25 pairs meet the same three bars, so a tie-break chose them (most one-job units kept whole, then the highest cosines); 0.5 to 0.7 is a plateau, and at 0.8 one more one-job unit splits. `T` is the median over fit positions of the standard deviation of the legal scores (1,690 on this net). Use smoothed IDF: plain IDF deletes an input that is on in every firing, such as *I lead*, and then only 7 of 17 one-job units show one mode.
+
+**Sealed predictions, 6 of 7 held.** Held: the one-job bar fails at every threshold pair (the reason given, that nothing in the two profiles could tell the cases apart, was wrong); the count and fives dials split; three dials with one common input do not; the split OR's shares; both separation bars; no bar changes with `T`. Missed: the shared OR's shares.
+
+Two earlier runs were thrown out: scikit-network's Leiden ignored its seed, so they were not repeatable. The bars came out the same. The code now seeds it.
+
+**How it differs from the plan above.** Inputs are never negative, so an input's sign is its weight's sign and the driver/opposer split needs no extra columns. Merging joins the closest pair first and recomputes, so two branches are not chained together through the firings where both are on. Ablation reuses the stored activations and is tested equal to `causal.downstream`. Reader separation leaves out firings that change nothing downstream. Not built: the reshuffled damage-per-firing test, the band-by-band track, and `−` poles.
+
+**Before any trained net:** share a two-mode firing between its modes; join alternatives that never meet and act alike; wire more two-job controls, above all two unrelated jobs that never meet, with one reader and with two, and a split OR whose overlap does damage. Seal that gate before it runs, and grade it on units this one did not use.
+
+**Evidence:** `scratch/lem/modes-2026-12-27` on Jason's Mac (every unit, the threshold sweep, the sealed predictions). The public upload waits on a Hugging Face login.
+
+On `16×8` seed-0, read a later result against the unit papers, as a comparison and not part of the gate:
 - **L2 3** ([[lem-unit-lead-doubles-2026-10-20]]) is the fairest single-job case: on for 0.942 of leads and seldom elsewhere.
 - **L1 13** ([[lem-unit-big-double-2026-10-20]]) does its job when *shut* (I hold the slot-14 double). Its `+` side is "everything else", so read the `−` pole by clamping; a high `+` count would not be news.
 - **L1 14** ([[lem-unit-theirs-2026-10-20]]) is on in 0.658 of rows, on lead and when opponents win. One verb, several input patterns: no `N_eff ≈ 1` prediction.
@@ -162,3 +188,39 @@ On `16×8` seed-0, read the result against the unit papers, as a comparison and 
 Applies to Lem's 2-layer ReLU field nets (`16×8`, `128×64`, hand-written `150×124`) over `field-v2` single-position inputs. If Lem moves to a transformer ([[gpt-on-42]] / Gus), the paper's full multi-layer residual-stream and SwiGLU/MLP methods carry over even more directly.
 
 [[clean-neurons-42]] · [[lem-names-that-can-lose-2026-12-27]] · [[lem-names-by-width-2026-12-27]] · [[lem-hand-written-field-net-2026-11-02]] · [[lem-blind-read-2026-11-03]] · [[lem-the-teacher]]
+
+## Second calibration gate (0235)
+
+The [sealed predictions](../../lem/probe/modes2.md) count what the readers can
+distinguish. Partner winning and sitting second never coincide. Sending their
+sum to one reader is observationally identical to a single rule with two
+alternatives. Giving each its own reader makes two jobs identifiable in
+principle. The counter joins exclusive alternatives by the reviewer's rule on
+fit deals and divides a firing's damage equally across matching signatures.
+
+**Verdict: failed calibration.** The one-rule prediction was wrong in a good
+way. Among 120 policy-moving rules outside the first draw, 119 put ≥90% of
+damage in one mode (median effective count 1). Only `partner-led-top:6-0`
+missed. Of 20 rewired twin units, ten were gradeable and seven of those also
+cleared 90%. Concentration alone says little about meaning.
+
+| Control | Before joining → after | Smaller keyed damage share | Verdict |
+| --- | --- | --- | --- |
+| Second or partner, shared | 2 → 1 | — | pass |
+| Second or partner, split | 2 → 2 | 0.00620% | fail |
+| Lead or partner, split | 2 → 2 | 0.00299% | fail |
+| Fives trump or partner, split | 2 → 2 | 0.00390% | fail |
+
+**The positive controls failed to qualify.** Every split recovered two
+clusters, but the answer key itself gives the smaller branch less than the
+2% floor. The readers vote into the same policy and the partner vote stacks
+with other even-tile votes. The overlap carried 0.00162% of damage across
+8,318 eval firings. That is too little to test sharing at ±10 percentage
+points. We learned neither that the counter can recover two substantial
+jobs nor that it misses them. Keep trained nets out. Next time isolate the
+votes and verify both branches clear the floor on fit deals before sealing.
+
+Run `python -m lem.probe.modes2 SAMPLE FIRST_GATE_JSON`; local evidence in
+`scratch/lem/modes-0235/gate.json`. The first scoring attempt included the
+bias column in the both-on test. The corrected run uses the two inputs only,
+with the original bars. The sample is the October 15 audit sample.

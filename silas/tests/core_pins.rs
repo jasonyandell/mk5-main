@@ -82,6 +82,12 @@
 //! `fewer-watched-for`, and moved one file on purpose, `defend-the-84`, pinned
 //! by `tests/book_rules.rs`.
 //!
+//! Lone trump in the trump-set rules (2026-12-27; job 0214) moved one pin on
+//! purpose: `examples/book/trump-set.silas` dropped the C22 gate's
+//! second-trump clause (`(own-legal other) (trump-tile other)`) from its three
+//! ruff rules, pinned by `lone_trump_ruffs_in_a_trump_set` in
+//! `tests/book_rules.rs` and `wiki/experiments/lone-trump-set-2026-12-27.md`.
+//!
 //! Each prelude definition is pinned by the core of a query that calls it on
 //! roles of its parameters' sorts, so a definition no file calls is pinned too;
 //! a number definition by a comparison that reads it, `(<= (name ...) 5)`.

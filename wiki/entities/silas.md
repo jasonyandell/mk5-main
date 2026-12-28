@@ -205,7 +205,8 @@ clauses in source order, counting where it stops over the book's lines and rando
 The crate's files raise one warning (a redundant clause in `crisis`); coverage shows the
 trump-set ruffs never fire in random play (3,000 deals, 84,205 frames: 29 reach the ruff,
 one holds a trump) nor in the book's hands (no narrated position applies them), while
-the feed fires 3 times and the lead 41: rare, not mis-guarded (#141).
+the feed fires 3 times and the lead 41: rare, not mis-guarded (#141). Since 2026-12-27 a
+lone trump ruffs too, and they fire twice there ([[lone-trump-set-2026-12-27]]).
 
 ## Speed (2026-10-13)
 
@@ -467,7 +468,8 @@ The friction met writing #141's bidder populations, fixed without growing the co
   #141's study, which needed Rust, is `silas/examples/populations/` and one command: over
   3,000 contracts each, with the bidder drawing trump and the setters keeping theirs, no
   ruff rule of `trump-set` answers under `bid-only-enough` or `risk-budget`, one does once
-  under a marginal 30, and under the two-suit optimist `trump-a-double` answers in 19 deals.
+  under a marginal 30, and under the two-suit optimist `trump-a-double` answers in 19 deals. (That was with the
+  clause for a second trump, dropped 2026-12-27: [[lone-trump-set-2026-12-27]].)
 - **Kept.** The one lint warning (`crisis`'s redundant `(not (tile his l))`) stays: removing
   it keeps the meaning and changes the pinned core.
 
