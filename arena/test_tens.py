@@ -48,6 +48,7 @@ def test_a_lead_calls_for_a_ten_only_while_one_is_out_and_not_his():
 
 def test_the_choice_is_a_setters_with_the_contract_open():
     assert on_lead(lead(), 35) and not on_lead(lead(), 34) and not on_lead(lead(), 84)
+    assert on_lead(lead(), 30, 30) and not on_lead(lead(), 29, 30)
     assert not on_lead(lead(seat=2), 35)
     assert not on_lead(lead(team_points=(0, 8)), 35)               # already set
     assert not on_lead(lead(team_points=(35, 0)), 35)              # already made

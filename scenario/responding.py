@@ -79,12 +79,12 @@ GAMES = 100                              # game pairs per batch
 SEEDS = tuple(range(9201, 9281))         # 80 batches per arm, 8,000 game pairs (F.X: 20)
 
 
-def cheap():
+def cheap(worlds: int = 16):
     """Zeb's plan on 16 worlds: about 20 ms of CPU a hand."""
     from arena.walt_play import WaltPlay
     from scenario.field import FieldNet
 
-    return WaltPlay(level=0, n_outer=16, floor=4, field=FieldNet.from_bytes(NET.read_bytes()), tie="margin")
+    return WaltPlay(level=0, n_outer=worlds, floor=4, field=FieldNet.from_bytes(NET.read_bytes()), tie="margin")
 
 
 # -- the answers ----------------------------------------------------------------------
