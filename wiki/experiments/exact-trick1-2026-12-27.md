@@ -131,17 +131,22 @@ worlds won each time):
 
 So many single-thread shares can run side by side where one large table would not fit.
 
-**A third off the CPU, the same counts** (33.8 to 23.2 CPU-seconds on a full-size share). One small share of deal 5's 4-3 under `Table`, in processor cycles:
+**About half the CPU, the same counts.** One small share under `Table`, in billions of processor cycles. The two columns were timed
+at different loads, so compare within a column:
 
-| | cycles |
-|---|---|
-| as first built | 3.30 billion |
-| the last trick counted directly | 2.67 billion |
-| and no scratch space zeroed at each state | 2.18 billion |
+| | deal 5, 4-3, first timing | the same share, later |
+|---|---|---|
+| as first built | 3.30 | |
+| the last trick counted directly | 2.67 | |
+| and no scratch space zeroed at each state | 2.18 | 2.77 |
+| and one deal left played out directly | | 2.15 |
 
 - **The last trick needs no search.** If the contract is still open, every point left lies in that trick, so whoever takes it
-  has its way. The value is a count over at most six deals. States entered before this change counted the last trick's plays too.
-- The new code gave the old counts on that share, on a full-size one, and on 14 more across the four deals.
+  has its way. The value is a count over at most six deals.
+- **Half the states hold one deal** (45% to 55% on three small shares). Every hand is then known, the others' plays are forced, and only the viewer
+  chooses. Playing that out directly saved 23%, 17% and 18% more on deals 5, 12 and 39.
+- The new code gave the old counts on 14 small shares across the four deals, and on full-size ones. States entered now count the last trick,
+  and all the play after one deal is left, as one state each, so they are fewer than in the numbers above.
 - **Tried and dropped: relabelling.** Two states whose tiles stand in the same relations (who follows what, trick ranks, points,
   doubles, tile order) have the same value, so they could share an entry. On three small shares that merges only 2%, 8% and 15% of
   the stored states with two tricks left, and fewer with more left. It would not pay for the longer key.
