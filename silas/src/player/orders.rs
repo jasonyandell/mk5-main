@@ -115,7 +115,7 @@ struct St {
 /// What one solve cost.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Cost {
-    /// Information states entered.
+    /// Information states entered. The forced last trick counts as one.
     pub nodes: u64,
     /// States answered from the table.
     pub hits: u64,
@@ -251,6 +251,15 @@ fn deals(may: &[u32; HIDDEN_SEATS], cap: &[u8; HIDDEN_SEATS]) -> u64 {
     total
 }
 
+/// The masks and hand sizes after the seat in `slot` plays `tile` and may still hold `left`.
+#[inline]
+fn after(st: &St, slot: usize, tile: u8, left: u32) -> ([u32; HIDDEN_SEATS], [u8; HIDDEN_SEATS]) {
+    let (mut may, mut cap) = (st.may.map(|m| m & !(1 << tile)), st.cap);
+    may[slot] = left;
+    cap[slot] -= 1;
+    (may, cap)
+}
+
 /// Removes every possibility that no deal uses, so equal beliefs have equal masks: when the
 /// tiles confined to some seats fill those seats, no other tile can go there.
 fn tighten(may: &mut [u32; HIDDEN_SEATS], cap: &[u8; HIDDEN_SEATS]) {
@@ -323,6 +332,8 @@ struct Run<'a> {
     stop: &'a AtomicBool,
     budget: u64,
     cost: Cost,
+    /// The parts of every `sum` under way, one after another: mass, what the seat may still hold, tile.
+    parts: Vec<(u64, u32, u8)>,
 }
 
 impl Solver {
@@ -479,7 +490,8 @@ impl Solver {
         std::thread::scope(|scope| {
             for _ in 0..threads.max(1) {
                 scope.spawn(|| {
-                    let mut run = Run { table: &table, spent: &spent, stop: &stop, budget, cost: Cost::default() };
+                    let cost = Cost::default();
+                    let mut run = Run { table: &table, spent: &spent, stop: &stop, budget, cost, parts: Vec::new() };
                     let mut local = vec![0u64; menu.len()];
                     loop {
                         let Some((i, st, m)) = parts.lock().expect("the parts are unpoisoned").pop() else { break };
@@ -560,24 +572,24 @@ impl Solver {
     }
 
     /// A tile's place in the acting seat's order: lower is played first. A function of the
-    /// trick on the table alone, which is what makes the order public.
+    /// trick on the table alone, which is what makes the order public. `best` is the offset of the
+    /// play now taking that trick (unread when leading). The tile is the low five bits.
     #[inline]
-    fn rank(&self, order: Order, st: &St, tile: u8) -> u32 {
+    fn rank(&self, order: Order, st: &St, best: usize, tile: u8) -> u32 {
         let t = usize::from(tile);
         let points = u32::from(self.rules.count[t]);
         let low = u32::from(tile);
         match order {
             Order::Lowest => low,
-            Order::Highest => 31 - low,
+            Order::Highest => (31 - low) << 5 | low,
             Order::Table if st.n == 0 => {
                 if self.rules.double >> tile & 1 == 1 {
-                    31 - low
+                    (31 - low) << 5 | low
                 } else {
-                    (1 + points) << 5 | low
+                    (32 + points) << 5 | low
                 }
             }
             Order::Table => {
-                let best = self.taking(st);
                 if best + 2 == usize::from(st.n) {
                     return (10 - points) << 5 | low;
                 }
@@ -595,33 +607,46 @@ impl Solver {
     /// belief after it. States no deal reaches may be among them, with mass zero.
     #[inline]
     fn replies(&self, st: &St, mut f: impl FnMut(u8, St)) {
+        self.plays(st, |t, left| f(t, self.played(st, t, left)));
+    }
+
+    /// The belief after the acting seat plays `tile` and may still hold `left`.
+    #[inline]
+    fn played(&self, st: &St, tile: u8, left: u32) -> St {
+        let slot = self.slot[self.actor(st)];
+        let mut next = *st;
+        (next.may, next.cap) = after(st, slot, tile, left);
+        self.lay(&mut next, tile);
+        next
+    }
+
+    /// The tiles of [`Solver::replies`], each with what the seat may still hold after it.
+    #[inline]
+    fn plays(&self, st: &St, mut f: impl FnMut(u8, u32)) {
         let seat = self.actor(st);
         let (slot, order) = (self.slot[seat], self.orders[seat]);
         let follow = self.following(st);
+        let best = if st.n == 0 { 0 } else { self.taking(st) };
         let mut left = st.may[slot];
+        let mut ranks = [0u32; 21];
         // It follows if it can; only a seat with none of the suit plays from the rest.
         for part in [left & follow, left & !follow] {
-            let mut tiles = [(0u32, 0u8); 21];
             let mut n = 0;
             for t in bits(part) {
-                tiles[n] = (self.rank(order, st, t), t);
+                ranks[n] = self.rank(order, st, best, t);
                 n += 1;
             }
             if !matches!(order, Order::Lowest) {
-                tiles[..n].sort_unstable();
+                ranks[..n].sort_unstable();
             }
-            for &(_, t) in &tiles[..n] {
+            for r in &ranks[..n] {
                 // It holds `t` and none ranked before it.
                 if left.count_ones() < u32::from(st.cap[slot]) {
                     return;
                 }
+                let t = (r & 31) as u8;
                 left &= !(1 << t);
-                let mut next = *st;
-                next.may.iter_mut().for_each(|m| *m &= !(1 << t));
-                next.may[slot] = left;
-                next.cap[slot] -= 1;
-                self.lay(&mut next, t);
-                f(t, next);
+                f(t, left);
             }
         }
     }
@@ -673,6 +698,9 @@ impl Solver {
         if run.stop.load(Ordering::Relaxed) {
             return 0;
         }
+        if st.n == 0 && st.hand.count_ones() == 1 {
+            return self.last(st);
+        }
         // Worth remembering with at least two tricks to go.
         let mut st = *st;
         let mut key = None;
@@ -698,6 +726,27 @@ impl Solver {
             run.table.put(k, v, floor.is_none_or(|f| v > f), mass);
         }
         v
+    }
+
+    /// The last trick, every seat down to one tile. No order is asked. The contract is still open,
+    /// and all the points left lie in this trick, so whichever side takes it has its way: the
+    /// value is the count of deals (six at most) in which that is the viewer's.
+    fn last(&self, st: &St) -> u64 {
+        let leader = usize::from(st.leader);
+        let mut tiles = [0u8; 4];
+        tiles[self.viewer] = st.hand.trailing_zeros() as u8;
+        let [a, b, c] = self.seats;
+        let mut won = 0;
+        for x in bits(st.may[0]) {
+            for y in bits(st.may[1] & !(1 << x)) {
+                for z in bits(st.may[2] & !(1 << x | 1 << y)) {
+                    (tiles[a], tiles[b], tiles[c]) = (x, y, z);
+                    let trick: [u8; 4] = core::array::from_fn(|i| tiles[(leader + i) % 4]);
+                    won += u64::from((leader + self.rules.taking(&trick)) % 2 == self.viewer % 2);
+                }
+            }
+        }
+        won
     }
 
     /// The viewer's node: one tile for every world it cannot tell apart.
@@ -732,29 +781,32 @@ impl Solver {
 
     /// Another seat's node: its order plays one tile in each world, so the parts add.
     fn sum(&self, st: &St, mass: u64, floor: Option<u64>, run: &mut Run) -> u64 {
-        let mut parts = [(0u64, *st); 21];
-        let mut n = 0;
-        self.replies(st, |_, next| {
-            let m = deals(&next.may, &next.cap);
+        let slot = self.slot[self.actor(st)];
+        let from = run.parts.len();
+        self.plays(st, |t, left| {
+            let (may, cap) = after(st, slot, t, left);
+            let m = deals(&may, &cap);
             if m > 0 {
-                parts[n] = (m, next);
-                n += 1;
+                run.parts.push((m, left, t));
             }
         });
-        debug_assert_eq!(parts[..n].iter().map(|p| p.0).sum::<u64>(), mass, "a seat's plays part the belief");
+        let to = run.parts.len();
+        debug_assert_eq!(run.parts[from..].iter().map(|p| p.0).sum::<u64>(), mass, "a seat's plays part the belief");
         // The heavy parts first: they say soonest that the floor is out of reach.
-        parts[..n].sort_unstable_by_key(|p| std::cmp::Reverse(p.0));
+        run.parts[from..].sort_unstable_by_key(|p| std::cmp::Reverse(p.0));
         let (mut won, mut rest) = (0, mass);
-        for (m, next) in &parts[..n] {
+        for i in from..to {
+            let (m, left, t) = run.parts[i];
             rest -= m;
             // Above the floor only if this part wins more than the floor less everything else.
             let need = floor.and_then(|f| f.checked_sub(won + rest));
-            won += self.value(next, *m, need, run);
+            won += self.value(&self.played(st, t, left), m, need, run);
             if floor.is_some_and(|f| won + rest <= f) {
-                return won + rest;
+                break;
             }
         }
-        won
+        run.parts.truncate(from);
+        won + rest
     }
 
     /// The hidden seats, by slot, and what each may hold at the root.
