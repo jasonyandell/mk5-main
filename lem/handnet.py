@@ -42,7 +42,7 @@ import numpy as np
 
 from forge.oracle.declarations import PIP_TRUMP_IDS
 from forge.oracle.tables import DOMINO_COUNT_POINTS, DOMINO_HIGH, DOMINO_LOW
-from scenario.field import CANON, N_FEATURES_OF, OFFSET, FieldNet
+from scenario.field import CANON, N_FEATURES_OF, OFFSET, STEPS, FieldNet
 from scenario.rules import N_TILES, rules_for
 
 LAYOUT = "field-v2"
@@ -84,6 +84,10 @@ def above(t: int, suit: int) -> list[int]:
 
 TRUMPS = [t for t in range(N_TILES) if is_trump(t)]
 OFFS = [t for t in range(N_TILES) if not is_trump(t)]
+DOUBLES = [t for t in range(N_TILES) if DOMINO_HIGH[t] == DOMINO_LOW[t]]
+EVEN_TILES = [t for t in range(N_TILES) if t % 2 == 0]
+ODD_TILES = [t for t in range(N_TILES) if t % 2 == 1]
+EVEN_OFFS = [t for t in OFFS if t % 2 == 0]
 
 
 # -- the inputs, by name
@@ -96,6 +100,7 @@ def f_ten(t): return OFFSET["count"] + t
 def f_five(t): return OFFSET["count"] + N_TILES + t
 def f_open(n): return OFFSET["open"] + n
 def f_winning(seat): return OFFSET["winning"] + SEATS.index(seat)
+def f_need(i): return OFFSET["need"] + i
 F_SIDE = OFFSET["side"]
 
 
@@ -416,14 +421,294 @@ def with_decoys(B: Builder) -> Builder:
     """The audit's copy: three layer-1 units nothing reads (no layer-2 weight, so
     play is unchanged), keyed before the audit runs, so the instrument meets a
     grouping it should call related, one it should not, and a near miss."""
-    doubles = [t for t in range(N_TILES) if DOMINO_HIGH[t] == DOMINO_LOW[t]]
     tens6, fives6 = count_slots(5)               # fives trump: the 6-6 slot holds a ten
     B.one("decoy-offshoot", "partner holds the trick (2), or partner led it (1): one idea and a weaker related facet",
           "decoy: recursive generalization", {f_winning("partner"): 2, f_open(2): 1}, 0, kind="decoy")
     B.one("decoy-unrelated", "partner holds the trick, or fives are trump: two unrelated things",
           "decoy: arbitrary packing", {f_winning("partner"): 1, f_ten(tens6[1]): 1}, 0, kind="decoy")
     B.one("decoy-near-miss", "I lead and hold no double",
-          "decoy: a near miss of `lead`", {f_open(0): 1} | {f_hand(t): -2 for t in doubles}, 0, kind="decoy")
+          "decoy: a near miss of `lead`", {f_open(0): 1} | {f_hand(t): -2 for t in DOUBLES}, 0, kind="decoy")
+    return B
+
+
+# Calibration controls wired by `with_calibration(B)` for mode-counting and
+# activation-band calibration (wiki/topics/neurons-basis-for-lem.md).
+# Each entry documents the control unit's name, layer (1 or 2), its layer-2
+# reader unit name(s), the matching `lem.probe.names.CONTROLS` key (if any),
+# the control kind ("or-shared", "or-split", or "graded"), and its downstream
+# tile-vote summary.
+CALIBRATION_SPECS: tuple[dict, ...] = (
+    {
+        "unit": "cal-or-shared",
+        "layer": 1,
+        "readers": ("cal-read:or-shared",),
+        "control": None,
+        "kind": "or-shared",
+        "effect": "+5000 per activation on even canonical tiles (shared coarse reader)",
+    },
+    {
+        "unit": "cal-or-split",
+        "layer": 1,
+        "readers": ("cal-read:or-split-partner", "cal-read:or-split-fives"),
+        "control": None,
+        "kind": "or-split",
+        "effect": "+5000 on even canonical tiles (partner-winning reader) and +5000 on odd canonical tiles (fives-trump reader)",
+    },
+    {
+        "unit": "cal-ctrl:lead-trump-len",
+        "layer": 1,
+        "readers": ("cal-read:lead-trump-len",),
+        "control": "lead with trump length",
+        "kind": "graded",
+        "effect": "+1500 per activation on canonical trumps",
+    },
+    {
+        "unit": "cal-ctrl:second-trump-lead",
+        "layer": 1,
+        "readers": ("cal-read:second-trump-lead",),
+        "control": "second to a trump lead, more with trump",
+        "kind": "graded",
+        "effect": "+1000 per activation on even canonical tiles",
+    },
+    {
+        "unit": "cal-ctrl:bid-nearly-home",
+        "layer": 1,
+        "readers": ("cal-read:bid-nearly-home",),
+        "control": "my side bid and is nearly home",
+        "kind": "graded",
+        "effect": "+600 per activation on odd canonical tiles",
+    },
+    {
+        "unit": "cal-ctrl:lead-trumps-gone",
+        "layer": 1,
+        "readers": ("cal-read:lead-trumps-gone",),
+        "control": "leading after trumps have gone",
+        "kind": "graded",
+        "effect": "+1200 per activation on even off-suit canonical tiles",
+    },
+    {
+        "unit": "cal-ctrl:opp-count-on-trick",
+        "layer": 2,
+        "readers": ("cal-ctrl:opp-count-on-trick",),
+        "control": "opponent winning a trick with count on it",
+        "kind": "graded",
+        "effect": "+400 per activation on even canonical tiles",
+    },
+    {
+        "unit": "cal-ctrl:fives-led-55",
+        "layer": 2,
+        "readers": ("cal-ctrl:fives-led-55",),
+        "control": "fives led, double with the 5-5 in hand",
+        "kind": "graded",
+        "effect": "+2500 per activation on odd canonical tiles",
+    },
+    {
+        "unit": "cal-ctrl:doubles-early",
+        "layer": 2,
+        "readers": ("cal-ctrl:doubles-early",),
+        "control": "doubles in hand, early",
+        "kind": "graded",
+        "effect": "+1200 per activation on odd canonical tiles",
+    },
+)
+
+
+def with_calibration(B: Builder) -> Builder:
+    """Calibration variant of a built hand net (`build()`): appends wired
+    controls with explicit layer-2 readers and downstream tile votes, leaving
+    `build()` and `with_decoys()` unchanged.
+
+    Adds:
+    - Two wired versions of the unrelated-OR decoy (`partner-winning` OR
+      `fives-are-trump`): `cal-or-shared` (one shared L2 reader; coarse
+      generalization) and `cal-or-split` (two disjoint context-gated L2 readers
+      writing to disjoint tile sets; multiplexed packing).
+    - All seven graded dials from `lem.probe.names.CONTROLS`: four exact L1
+      units wired to dedicated L2 pass-through readers (`lead with trump
+      length`, `second to a trump lead, more with trump`, `my side bid and is
+      nearly home`, `leading after trumps have gone`) and three exact L2 units
+      built over L1 helper units (`opponent winning a trick with count on it`,
+      `fives led, double with the 5-5 in hand`, `doubles in hand, early`).
+    """
+    tens6, _ = count_slots(5)               # fives trump: the 6-6 slot holds a ten
+    or_terms = {f_winning("partner"): 1, f_ten(tens6[1]): 1}
+
+    # 1. Wired unrelated-OR decoy: shared-reader (coarse) version
+    or_shared = B.one(
+        "cal-or-shared",
+        "partner holds the trick, or fives are trump (wired to one shared reader)",
+        "calibration: unrelated OR (coarse)",
+        or_terms, 0, kind="calibration",
+    )
+    B.l2["cal-read:or-shared"] = Unit(
+        "cal-read:or-shared",
+        "shared reader for cal-or-shared",
+        "calibration: unrelated OR (coarse)",
+        {or_shared: 1}, 0,
+        out={t: 5000 for t in EVEN_TILES},
+        kind="calibration",
+    )
+
+    # 2. Wired unrelated-OR decoy: two disjoint context-gated readers (multiplexed)
+    or_split = B.one(
+        "cal-or-split",
+        "partner holds the trick, or fives are trump (wired to two disjoint readers)",
+        "calibration: unrelated OR (multiplexed)",
+        or_terms, 0, kind="calibration",
+    )
+    B.l2["cal-read:or-split-partner"] = Unit(
+        "cal-read:or-split-partner",
+        "partner-winning branch reader for cal-or-split",
+        "calibration: unrelated OR (multiplexed)",
+        {or_split: 1, "partner-winning": 2}, -2,
+        out={t: 5000 for t in EVEN_TILES},
+        kind="calibration",
+    )
+    B.l2["cal-read:or-split-fives"] = Unit(
+        "cal-read:or-split-fives",
+        "fives-trump branch reader for cal-or-split",
+        "calibration: unrelated OR (multiplexed)",
+        {or_split: 1, "decl-fives": 2}, -2,
+        out={t: 5000 for t in ODD_TILES},
+        kind="calibration",
+    )
+
+    # 3. Four exact L1 graded controls from lem.probe.names.CONTROLS + L2 readers
+    c_lead_trumps = B.one(
+        "cal-ctrl:lead-trump-len",
+        "lead * max(n_hand(6) - 1, 0)",
+        "calibration: CONTROLS['lead with trump length']",
+        {f_open(0): 7} | {f_hand(t): 1 for t in TRUMPS}, -8, kind="calibration",
+    )
+    B.l2["cal-read:lead-trump-len"] = Unit(
+        "cal-read:lead-trump-len",
+        "reader for cal-ctrl:lead-trump-len",
+        "calibration: CONTROLS['lead with trump length']",
+        {c_lead_trumps: 1}, 0,
+        out={t: 1500 for t in TRUMPS},
+        kind="calibration",
+    )
+
+    c_second_trump = B.one(
+        "cal-ctrl:second-trump-lead",
+        "(second & led(6)) * (2 + n_hand(6))",
+        "calibration: CONTROLS['second to a trump lead, more with trump']",
+        {f_open(1): 10} | {f_trick("right", t): 10 for t in TRUMPS} | {f_hand(t): 1 for t in TRUMPS},
+        -18, kind="calibration",
+    )
+    B.l2["cal-read:second-trump-lead"] = Unit(
+        "cal-read:second-trump-lead",
+        "reader for cal-ctrl:second-trump-lead",
+        "calibration: CONTROLS['second to a trump lead, more with trump']",
+        {c_second_trump: 1}, 0,
+        out={t: 1000 for t in EVEN_TILES},
+        kind="calibration",
+    )
+
+    c_nearly_home = B.one(
+        "cal-ctrl:bid-nearly-home",
+        "bidding * max(16 - need, 0)",
+        "calibration: CONTROLS['my side bid and is nearly home']",
+        {F_SIDE: 16} | {f_need(i): -2 for i in range(len(STEPS))}, 0, kind="calibration",
+    )
+    B.l2["cal-read:bid-nearly-home"] = Unit(
+        "cal-read:bid-nearly-home",
+        "reader for cal-ctrl:bid-nearly-home",
+        "calibration: CONTROLS['my side bid and is nearly home']",
+        {c_nearly_home: 1}, 0,
+        out={t: 600 for t in ODD_TILES},
+        kind="calibration",
+    )
+
+    c_trumps_gone = B.one(
+        "cal-ctrl:lead-trumps-gone",
+        "lead * n_gone(6)",
+        "calibration: CONTROLS['leading after trumps have gone']",
+        {f_open(0): 7} | {f_gone(t): 1 for t in TRUMPS}, -7, kind="calibration",
+    )
+    B.l2["cal-read:lead-trumps-gone"] = Unit(
+        "cal-read:lead-trumps-gone",
+        "reader for cal-ctrl:lead-trumps-gone",
+        "calibration: CONTROLS['leading after trumps have gone']",
+        {c_trumps_gone: 1}, 0,
+        out={t: 1200 for t in EVEN_OFFS},
+        kind="calibration",
+    )
+
+    # 4. Three exact L2 graded controls from lem.probe.names.CONTROLS (over L1 helpers)
+    # 4a. (left_wins | right_wins) * count_on_trick: one L1 unit per count layout, summed in L2
+    layouts: dict[tuple, list[int]] = {}
+    for d in PIP_TRUMP_IDS:
+        tens, fives = count_slots(d)
+        layouts.setdefault((tuple(tens), tuple(fives)), []).append(d)
+    opp_count_units = []
+    for (tens, fives), ds in layouts.items():
+        dn = "/".join(PIP_NAMES[d] for d in ds)
+        terms: dict[int, int] = {f_winning("left"): 25, f_winning("right"): 25}
+        for seat in SEATS:
+            for t in tens:
+                terms[f_trick(seat, t)] = terms.get(f_trick(seat, t), 0) + 10
+            for t in fives:
+                terms[f_trick(seat, t)] = terms.get(f_trick(seat, t), 0) + 5
+        for t in tens:
+            terms[f_ten(t)] = terms.get(f_ten(t), 0) + 25
+        for t in fives:
+            terms[f_five(t)] = terms.get(f_five(t), 0) + 25
+        opp_count_units.append(B.one(
+            f"cal-opp-count:{dn}",
+            f"opponent winning * count_on_trick ({dn} trump)",
+            "calibration: CONTROLS['opponent winning a trick with count on it']",
+            terms, -150, kind="calibration",
+        ))
+    B.l2["cal-ctrl:opp-count-on-trick"] = Unit(
+        "cal-ctrl:opp-count-on-trick",
+        "(left_wins | right_wins) * count_on_trick",
+        "calibration: CONTROLS['opponent winning a trick with count on it']",
+        {u: 1 for u in opp_count_units}, 0,
+        out={t: 400 for t in EVEN_TILES},
+        kind="calibration",
+    )
+
+    # 4b. led(5) * (1 + 2 * hand["5-5"])
+    tile_55 = next(t for t in range(N_TILES) if DOMINO_HIGH[t] == 5 and DOMINO_LOW[t] == 5)
+    h55 = B.all_none(
+        "cal-hand:5-5",
+        "I hold the 5-5",
+        "calibration: CONTROLS['fives led, double with the 5-5 in hand']",
+        req=[f_hand(tile_55)],
+    )
+    B.l1[h55].kind = "calibration"
+    B.l2["cal-ctrl:fives-led-55"] = Unit(
+        "cal-ctrl:fives-led-55",
+        "led(5) * (1 + 2 * hand['5-5'])",
+        "calibration: CONTROLS['fives led, double with the 5-5 in hand']",
+        {"led-5@1": 3, "led-5@2": 3, "led-5@3": 3, h55: 2}, -2,
+        out={t: 2500 for t in ODD_TILES},
+        kind="calibration",
+    )
+
+    # 4c. (trick_no <= 3) * doubles  (trick_no <= 3 iff hand size >= 5)
+    early_u, early_v = B.step(
+        "cal-early-trick",
+        "trick_no <= 3 (at least 5 tiles in hand)",
+        "calibration: CONTROLS['doubles in hand, early']",
+        [f_hand(t) for t in range(N_TILES)], 5,
+    )
+    doubles_u = B.one(
+        "cal-doubles",
+        "number of doubles in hand",
+        "calibration: CONTROLS['doubles in hand, early']",
+        {f_hand(t): 1 for t in DOUBLES}, 0, kind="calibration",
+    )
+    B.l2["cal-ctrl:doubles-early"] = Unit(
+        "cal-ctrl:doubles-early",
+        "(trick_no <= 3) * doubles",
+        "calibration: CONTROLS['doubles in hand, early']",
+        {early_u: 7, early_v: -7, doubles_u: 1}, -7,
+        out={t: 1200 for t in ODD_TILES},
+        kind="calibration",
+    )
+
     return B
 
 
@@ -494,6 +779,13 @@ def main(argv: list[str]) -> None:
     D = with_decoys(build())
     D.compile().save(out / "hand_audit.npz")
     (out / "units_audit.json").write_text(json.dumps({"l1": list(D.l1), "l2": list(D.l2)}, indent=1))
+    C = with_calibration(build())
+    C.compile().save(out / "hand_cal.npz")
+    (out / "units_cal.json").write_text(json.dumps({
+        "l1": list(C.l1), "l2": list(C.l2),
+        "kinds": {u.name: u.kind for u in C.l1.values()},
+        "calibration": CALIBRATION_SPECS,
+    }, indent=1))
     random_twin(build(), 0).compile().save(out / "random_twin.npz")
     print(f"{out}: hand-written field net, {len(B.l1)} × {len(B.l2)} units")
 
