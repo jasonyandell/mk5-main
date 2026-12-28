@@ -3,7 +3,7 @@ title: Does the regular gain by asking whose turn is next? (2026-12-28)
 kind: experiment
 first_seen: 2026-12-28
 last_updated: 2026-12-28
-status: running
+status: active
 ---
 
 ## Summary
