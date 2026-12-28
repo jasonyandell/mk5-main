@@ -203,13 +203,14 @@ The deals and positions are those of the table above: S0 bids 30, and the record
 | 5 | 1 | all, 1 | all, 1 | 0.1 | all, 1 | 0.2 | all, 1 | 1.4 |
 | 5 | 5 | 4-3, 0.8558 | 4-3, 0.8472 | 0.3 | 4-3, 0.8499 | 0.9 | 4-3, 0.9049 | 53 |
 | 5 | 12 | 1-1, 0.9730 | 1-1, 0.9723 | 12.5 | 1-1, 0.9698 | 34 | past 280 s | |
-| 5 | 15 | 4-0, 0.6691 | 4-0, 0.6621 | 18.5 | @@D15@@ | past 280 s | |
+| 5 | 15 | 4-0, 0.6691 | 4-0, 0.6621 | 18.5 | 4-0, 0.6510 | 51 | past 280 s | |
 | 5 | 39 | 6-2, 0.2089 | 6-2, 0.1929 | 3.9 | 6-2, 0.1800 | 10.6 | 6-2, 0.1514 | 185 |
-| 6 | 0 | 5-1, 0.2454 | 5-1, 0.2346 | 51 | | | | |
+| 6 | 0 | 5-1, 0.2454 | 5-1, 0.2346 | 51 | 5-1, 0.2242 | 157, in 12 shares | | |
 | 6 | 5 | 1-1, 0.9388 | 1-1, 0.9319 | 202 | | | | |
+| 6 | 39 | 2-1, 0.1848 | 2-1, 0.1842 | 171 | | | | |
 
-- **Near ties are solved with five tricks to go in seconds, and with six in minutes.** Every deal of the six tried at five; at six, deals 0 and 5
-  whole. @@SIX@@ The opening lead was not tried.
+- **Near ties are solved with five tricks to go in seconds, and with six in minutes.** Every deal of the six tried at five; at six, deals 0, 5 and 39
+  whole. Deals 1, 12 and 15 passed 280 s on one thread; shares would carry them further. The opening lead was not tried.
 - **On these deals wavering changes the value and not the best tile.** That is six deals, not a rate. With four to go it can: deal 39's best
   goes from the 6-2 (0.1412 against the net alone) to the 4-2 (0.1603) at 2^22, where most choices waver.
 
