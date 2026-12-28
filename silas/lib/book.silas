@@ -577,19 +577,14 @@
 ; throwing t gives up taking it (a double's watch list, a pair's targets, or
 ; what one tile takes alone).
 (define watched-for (roles (domino t) (domino x))
-  (or
-    (watched-by t x)
-    (some (roles q) (pair-needs t x q))
-    (some (roles q) (takes-alone t x q))))
+  (or (watched-by t x) (some (roles q) (pair-needs t x q)) (some (roles q) (takes-alone t x q))))
 
 ; Fewer tiles are out that t is kept for than u is (pp. 66, 70, 72). Only tiles
 ; watched for count: with the 2-0, the 4-2 and the 4-0 out the book keeps the
 ; 4-4 over the 2-2, two to one, the 4-2 being a four. more-out, which counts
 ; every tile that follows the suit, calls that a tie.
 (define fewer-watched-for (roles (domino t) (domino u))
-  (<
-    (card (roles x) (watched-for t x))
-    (card (roles x) (watched-for u x))))
+  (< (card (roles x) (watched-for t x)) (card (roles x) (watched-for u x))))
 
 ; t guards a tile p, which the viewer's pair needs or which takes a target
 ; alone, against the double of p's other suit: that double is live outside his
