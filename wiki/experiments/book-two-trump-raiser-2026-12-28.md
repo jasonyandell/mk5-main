@@ -3,8 +3,23 @@ title: A regular who raises sound bidders on two trumps (2026-12-28)
 kind: experiment
 first_seen: 2026-12-28
 last_updated: 2026-12-28
-status: active
+status: complete
 ---
+
+## Summary
+
+**Raise a sound bidder's 30 on two trumps once your partner has bid; if he is still to bid, pass.** On the raise's own hand the two cases differ by
+**+0.315 marks [+0.165, +0.458]** (1,305 raises on fresh deals, registered). With his partner's turn past, the raise gains +0.202
+[+0.106, +0.298]; with his partner to come, it loses 0.113 [0.004, 0.219].
+
+- **The first registered question is not settled.** Allowed the raise at any turn, the learner gains +0.039 marks per 1,000 games [−0.018, +0.095]
+  (1,920,000 games, 1,393 raises). The partner's turn was found in those games afterwards, then registered and tested on new ones.
+- **Why.** With his partner to come, he takes the bid from his partner, not from the other side: had he passed, his partner would have won it 95% of
+  the time.
+- **The memory does its job.** He never raised an overbidder in 480,000 games, and his belief in *sound* averaged 0.99 when he raised.
+- **It is tiny in a game,** because such a hand comes once in about 2,000 deals.
+
+Data: `~/code/shared/eba93aeb355918c08b810ac1/book-two-trump-raiser-2026-12-28.tar.gz`; Hugging Face waits on a login.
 
 ## The question
 
@@ -68,6 +83,50 @@ bidder's (pp. 21-22). It was found by looking, so it gets fresh deals.
 - **Second reads, no threshold:** each half by itself; the same in marks on the whole game; the known belief; and the first registration's primary on
   these games alone. The two runs are not pooled into a new test of the first primary.
 - A failed batch is run once more, then dropped and reported. No effect is read before all batches are in.
+
+## Results (all 108 batches; none dropped)
+
+**Run 1, as registered.** With the call - without it, the same belief on the same games; 95% bootstrap over games.
+
+| table, belief | games he raises in | marks per 1,000 games | marks a game he raises in | games won per 1,000 |
+|---|---|---|---|---|
+| **sound, learned (primary)** | 1,393 | **+0.039 [−0.018, +0.095]** | +0.054 [−0.024, +0.132] | +0.012 [−0.002, +0.025] |
+| sound, known (and always) | 1,645 | +0.053 [−0.009, +0.114] | +0.061 [−0.010, +0.134] | +0.011 [−0.002, +0.025] |
+| loose, always | 1,992 | −0.175 [−0.396, +0.046] | −0.042 [−0.095, +0.011] | −0.031 [−0.079, +0.015] |
+| loose, learned | 0 | 0 | | 0 |
+| flat at both, known at loose | 0 | 0 by construction | | 0 |
+
+The chance baseline, a coin, is half of *always*: +0.026 at the sound table and −0.088 at the loose one. It was worked out, not played.
+
+| both tables, half each | marks per 1,000 games |
+|---|---|
+| learned (and learned - flat) | +0.020 [−0.009, +0.048] |
+| known | +0.026 [−0.004, +0.057] |
+| always | −0.061 [−0.177, +0.053] |
+| learned - always | +0.081 [−0.030, +0.188] |
+| known - learned | +0.007 [−0.007, +0.021] |
+
+**Run 2, as registered.** Sound table, the learner; 95% bootstrap over raises.
+
+| marks | his partner has bid (793) | his partner still to bid (512) | difference |
+|---|---|---|---|
+| **on the raise's own hand (primary 2)** | +0.202 [+0.106, +0.298] | −0.113 [−0.219, −0.004] | **+0.315 [+0.165, +0.458]** |
+| on the whole game | +0.163 [+0.045, +0.284] | −0.072 [−0.203, +0.057] | +0.235 [+0.057, +0.409] |
+| own hand, style known (954 and 619) | +0.206 [+0.120, +0.294] | −0.123 [−0.223, −0.023] | +0.328 [+0.197, +0.457] |
+
+The first primary on these games alone: +0.048 [−0.013, +0.110] marks per 1,000 games for the learner; +0.070 [+0.005, +0.136] with the style known.
+
+## How to read it
+
+- **The turn matters because of who else would raise.** In run 2 his partner, passed to, won the bid on 485 of 512 such hands and made 0.707 of those
+  contracts. Where the two-trump hand took it from him and held it (368), it made 0.630. (Counted afterwards, not registered.) This is
+  *not over his partner* from [[book-two-trumps-sound-bidders-2026-12-28]], one turn earlier. His partner is a regular too, and
+  raises a sound bidder on nearly any suit of three; a shyer partner would leave him more room.
+- **The answers were fitted to an easier table.** The calibration's +0.155 against sound bidders came with a partner who bids plainly
+  and seldom goes over a 30. That is a likely reason the games gave less; it was not tested by itself.
+- **The book already has it,** in part: its 31 over a 30 is the last bidder's (pp. 21-22), whose partner has always spoken.
+- **Open:** the raise on a suit of three has the same blind spot, since its answers do not look at the turn either. The code still raises at any turn, as
+  registered. Next: put his partner's turn into `situation` for both, and fit again.
 
 ## Links
 
