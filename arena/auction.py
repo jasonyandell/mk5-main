@@ -80,6 +80,7 @@ class BidContext:
     marks_to_win: int = 7
     points: tuple[int, int] = (0, 0)  # absolute (team0, team1) points tally (the book's game)
     points_to_win: int | None = None  # the book's game's target; None: the game is to marks_to_win marks
+    game: tuple[int, int, int] | None = None  # (base seed, game, team A's side), for a bidder that remembers
 
     @property
     def team(self) -> int:
@@ -100,7 +101,8 @@ class BidPolicy(Protocol):
     # A bidder may also define `declare_at(ctx: BidContext, rng) -> int`, asked
     # instead of `declare` with the whole auction: `ctx.bids` are all four
     # calls (the forced shaker's 30 among them), `ctx.seat` the winner holding
-    # `ctx.hand`, and the match as at the bidding.
+    # `ctx.hand`, and the match as at the bidding. A bidder with `remembers` set
+    # is shown each finished hand before the next is bid: `observe(ctx.game, hand)`.
 
 
 @dataclass(frozen=True)
@@ -123,6 +125,7 @@ def run_auction(
     marks_to_win: int = 7,
     points: tuple[int, int] = (0, 0),
     points_to_win: int | None = None,
+    game: tuple[int, int, int] | None = None,
 ) -> AuctionResult | None:
     """Run one round of bidding. Returns None if all four players pass.
 
@@ -148,6 +151,7 @@ def run_auction(
             marks_to_win=marks_to_win,
             points=points,
             points_to_win=points_to_win,
+            game=game,
         )
         value = policies[seat].bid(ctx, rng)
         if value == PASS and force_shaker and seat == dealer and high_bid == 0:
@@ -173,7 +177,7 @@ def run_auction(
         decl_id = declare_at(BidContext(
             hand=hands[high_seat], seat=high_seat, dealer=dealer, bids=tuple(bids), high_bid=high_bid,
             high_seat=high_seat, legal=(), marks=marks, marks_to_win=marks_to_win, points=points,
-            points_to_win=points_to_win,
+            points_to_win=points_to_win, game=game,
         ), rng)
     if not 0 <= decl_id < N_RULE_DECLS:
         raise ValueError(f"Illegal declaration {decl_id} from seat {high_seat}")

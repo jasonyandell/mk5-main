@@ -112,6 +112,7 @@ class _LiveGame:
         self.a_team = a_team
         self.cfg = cfg
         self.bid_policies = bid_policies
+        self.key = (cfg.base_seed, game_idx, a_team)  # what a bidder's memory of this game is kept under
         self.marks = [0, 0]
         self.points = [0, 0]
         self.winner: int | None = None
@@ -141,6 +142,7 @@ class _LiveGame:
                 marks_to_win=self.cfg.marks_to_win,
                 points=(self.points[0], self.points[1]),
                 points_to_win=self.cfg.points_to_win,
+                game=self.key,
             )
             if result is not None:
                 break
@@ -221,6 +223,9 @@ class _LiveGame:
             self.state = None
             return
 
+        for bidder in {id(b): b for b in self.bid_policies}.values():
+            if getattr(bidder, "remembers", False):
+                bidder.observe(self.key, self.hands[-1])
         self.hand_idx += 1
         self.dealer = (self.dealer + 1) % 4
         self._deal_and_bid()
