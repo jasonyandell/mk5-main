@@ -2,7 +2,7 @@
 title: Clean neurons for 42 — reading Zeb's own net, concept by concept, as it grows
 kind: topic
 first_seen: 2026-10-15
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 status: active
 ---
 
@@ -384,6 +384,12 @@ Leading and following: units are shared, and their votes lean weakly the *opposi
 **Why the votes oppose, 2026-12-27** ([[lem-why-votes-oppose-2026-12-27]]). It is the ruff. Take what a unit says of the same seat before the trick, the lead its own: Walt's choices ask that reading for opposite votes in the two jobs (−0.15 [−0.17, −0.13], 40 fresh nets, sealed; twins +0.03, coded −0.04). Split afterwards by kind of hand, it is −0.40 where a ruff is open and +0.73 where trumps are led. A trump that is count is the clearest case: a poor lead, a good ruff; even untrained units get that pull. So "following" is not one job, and an opposite vote is not by itself packing.
 
 **Do the two positions belong together? 2026-12-27** ([[lem-belong-2026-12-27]]). They start as one, and training on both jobs loses a good part of that. Ask which of a net's eight units, reading the same seat as leader, best matches what a unit does as follower: its own, for every untrained unit, for 0.92 of units trained only to follow (off tile led), for about 0.6 trained on both jobs, and for 0.16 with no shared language (sealed, 40 nets an arm; two jobs also have less room than one). The tie that stays is not just the deal's count layout: held fixed, 0.71 off trumps. We have not named it. Blind readers mostly miss it (0.18, chance 0.08; untrained units 0.79), but the control gate failed narrowly, so that is a lead.
+
+**What the tie is made of, 2026-12-28** ([[lem-tie-2026-12-28]]). Training replaces what a unit reads: by step 10,000 it is hardly more like its untrained self than like any other unit's. The tie that stays (own correlation 0.34 on both jobs, 0.55 follow-only) is about what sharing the seat's weights gives by itself, so it is weak evidence of one idea. Its largest single part is the count layout, which also says which pip is trump. Room is not all of the loss: two-job nets with twice the units are still less tied than one-job nets (+0.16 [0.12, 0.20], sealed), and nearly all of that is the "I lead" bit plus less shared use of the layout (post hoc). Ask first whether a unit reads the place bits.
+
+**A unit that reads "I lead", 2026-12-28** ([[lem-lead-bit-2026-12-28]]). One name for leading and following serves such a unit worse: it keeps 0.72 of what two names score, against 0.87 for units that read the bit no more than untrained ones (−0.15 [−0.27, −0.03], sealed; planted one-idea units 0.97, two-idea 0.48). The bit marks these units more than it makes them: it explains about a third of the gap. In the first layer it does something plainer: 63 of 80 nets grow neurons that work only when I follow, and the bit is what shuts them when I lead (post hoc, on both batches).
+One watched unit ended as one idea in both jobs: *fours are trump and the 4-4 is still out*.
+
 Open: which units are strongly opposite goes mostly with the rest of the following activation, and whether a unit's two positions belong together. Blind readers paired the opposite units' two names (40 of 60, chance 5) and not the alike units' (4); a rehearsal on other nets went the other way.
 
 **Companion method paper, translated for Lem, 2026-12-27** ([[neurons-basis-for-lem]]; a design, two steps run: the mode counter failed its calibration gate, so no trained net has been counted). What *"Neurons as an Interpretable Basis"* (Goodfire, 2026-11-10) would add to our

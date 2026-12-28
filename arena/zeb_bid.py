@@ -144,8 +144,13 @@ def overcall(fc, need: int, odds: Odds, key: tuple[str, int]) -> tuple[int, int,
     best, pi = None, odds.pass_ours[key]
     for bid in range(need, ONE_MARK + 1):
         decl, p = best_at(fc, bid)
-        if odds.take(bid, p, key) > pi:
-            best, pi = (bid, decl, p), odds.take(bid, p, key)
+        # Against the 36 opener, 3915 of 4073 raises to 37 stood.
+        if need == bid == 37 and key[1] in (1, 2) and odds is ZEB_ODDS_CONTESTED:
+            value = (3915 * p + 158 * odds.over_set) / 4073
+        else:
+            value = odds.take(bid, p, key)
+        if value > pi:
+            best, pi = (bid, decl, p), value
     return best
 
 
