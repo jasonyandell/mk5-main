@@ -269,3 +269,13 @@ With `--seconds 4200`, the outer `cpu-slot --timeout 4800` expired while workers
 were finishing. Share 71 alone took 903.4 seconds. Allow more time for workers
 to finish after the last start. Shares 80–82 and 84–127 remain open. Once all
 128 are present, divide the sum of wins by the common mass once.
+
+### Finishing the wavering 6-5 (roster 0386)
+
+Same command, net and pour, but six one-thread `cpu-slot` jobs that each solve one share, because one
+six-thread job waited behind a queue of one-thread jobs. Each share gets its own `--out` file, filled beforehand with the
+other 127 indices, so that the example solves only that share. `--room 83333333` gives each thread what
+it had among six.
+
+Share 2 was solved again by this build first, with `--room` at its default. Its wins and mass equal the saved row. It visited 42,883,507
+states against 45,870,812 when two threads shared the room, so states depend on the room and wins do not.
