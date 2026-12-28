@@ -42,3 +42,15 @@ The paired gain was 167 games, or 32.62 percentage points (95% interval
 The 39 and 40 win counts matched their baselines exactly. The head-to-head
 interval includes parity. Test fresh deals and different opponents before
 generalizing the gain against the opener used to fit the rule.
+
+## Registered before play, roster 0307
+
+Freeze tournament at aad3f165 and reuse 0292's pre/post binaries. Play
+256 marks7 duplicate pairs per arm, swapping sides. Match old and new
+against the same adaptive Demon with bait_bid 36 and separately 35,
+FaceoffSpec seeds 0x30700024 and 0x30700023 respectively. Play new
+against old at 0x30700048. Check completion, sides, hand seeds and tiles
+and exclude overlap with 0106/0292. Bootstrap pair means 10,000 times
+(seed 61, percentile 95%). Predict positive paired win gain at 36
+(lower bound above zero), no directional prediction at 35 or head to
+head. Report both paired differences and direct win rate against 50%.
