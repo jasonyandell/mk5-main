@@ -14,8 +14,8 @@ status: complete
 player is like that: a player looks at its own hand. Can the exact player sit down with seats that answer
 "what would you do here?" from their own hand, such as Zeb's field net or the book's policies?
 
-**Yes. From trick 2 on it takes seconds to minutes, and one opening lead is solved.** That lead cost about 1.4 CPU-hours, against
-minutes for seats that play by the table alone. Comparing leads needs the other six, which are not done.
+**Yes. From trick 2 on it takes seconds to minutes, and all seven opening leads of one deal are solved.** A lead costs about half an hour
+to two hours of one core, against minutes for seats that play by the table alone.
 
 ## The idea: the belief is three lists
 
@@ -49,7 +49,7 @@ Code: `silas/src/player/hands.rs`. A seat model is a `Reader`; `Models` wraps an
 - **The net itself** (`scenario/core/tests/net_reader.rs`): the same, up to 60 endgames, with a second brute force on the
   planner's own `Rec` and `FieldNet::decide`.
 - **Public orders are the special case**: up to eight positions with four to six tricks left give the mask solver's values.
-- **The book's policies** (`pounce`, `follow-low`): the values of the older player that lists worlds and carries
+- **The book's policies**, one tile a hand (`pounce`, `follow-low`): the values of the older player that lists worlds and carries
   rationals.
 
 ## Results: Zeb's net in the other three seats
@@ -83,17 +83,30 @@ tiles passed 300 s on three threads of a crowded machine. With four tiles left t
 
 ## Trick 1
 
-Deal 0 (fours trumps), S0 to lead with nothing played: all 399,072,960 deals are possible. **Leading the 6-5 wins 73,015,568 of
-them, 0.1830.** The net leads the 6-5 here too. It took 9.6 billion states and 4,940 CPU-seconds
-(`cpu-slot`'s count, leaving out runs that hit the time cap), in 128 shares whose masses add up to every deal.
+Deal 0 (fours trumps), S0 to lead with nothing played: all 399,072,960 deals are possible. Every legal lead, exact, against three seats that
+play the net:
 
-| the others play | the 6-5 on deal 0 wins |
-|---|---|
-| lowest tile ([[exact-trick1-2026-12-27]]) | 0.2268 |
-| **Zeb's field net** | **0.1830** |
-| feed partner, win cheap (same page) | 0.1602 |
+| lead | deals won | share | against lowest tile | against feed partner, win cheap |
+|---|---|---|---|---|
+| **5-4** | 81,884,787 | **0.2052** | 0.2147 | 0.1424 |
+| 4-0 | 77,355,194 | 0.1938 | 0.1637 | **0.1700** |
+| 6-5 | 73,015,568 | 0.1830 | **0.2268** | 0.1602 |
+| 2-1 | 65,448,539 | 0.1640 | 0.1845 | 0.1431 |
+| 3-2 | 65,390,464 | 0.1639 | 0.2033 | 0.1428 |
+| 5-0 | 62,010,231 | 0.1554 | 0.1918 | 0.1364 |
+| 5-1 | 52,562,647 | 0.1317 | 0.1893 | 0.1401 |
 
-One lead has no rival yet, so this does not say the 6-5 is best. The shares: `~/code/shared/251108ff056b6ee526778c5e/exact-net-deal0-lead-6-5.txt`.
+The last two columns are from [[exact-trick1-2026-12-27]]; bold is the best in each column.
+
+- **Three models of the others, three best leads.** One hand, one contract: 5-4 against the net, 6-5 against lowest tile, 4-0 against
+  seats that feed partner.
+- **The net does not lead its own best answer.** It leads the 6-5, third of seven, and gives up 8,869,219 deals, 2.2 points in a hundred.
+- **Not knowing which model is right, the 6-5 risks least here:** at worst it gives up 2.2 points, the 5-4 2.8 and the 4-0 6.3.
+- One deal shows that the best lead can move with the model. It does not say how often.
+
+The masses of each lead's shares add up to every deal. The 6-5 took 9.6 billion states and 4,940 CPU-seconds (`cpu-slot`'s count, leaving
+out runs that hit the time cap). The other six took 2.6 to 5.6 billion states and 1,700 to 7,100 thread-seconds each, on a busy machine.
+Every share of every lead: `~/code/shared/83cc87ca45833852d652a8f1/exact-net-deal0-all-leads.txt`.
 
 Three changes made it affordable. No value moved: deal 0 at six tiles gives the same counts before and after.
 
@@ -111,11 +124,29 @@ Three changes made it affordable. No value moved: deal 0 at six tiles gives the 
   nothing. Their wins and masses add, so a long solve is many short runs, each saved. Each thread takes its own share:
   with all threads on one share, late runs held four threads and used one to two cores. Four shares solved both ways gave the same counts.
 
+## Seats that mix
+
+A seat may also play one of several tiles from the same hand, each with a known chance: any legal tile alike, or a book policy that
+permits two. `silas/src/player/mixed.rs` (a `Mixer`; `Mixed` wraps seat models) solves that exactly too. Each hand on a list carries a
+weight, the chance the seat would have played its part of the record from it, and a deal weighs the product of its three.
+
+**Every count is whole.** A seat holding `k` tiles splits its play into a fixed number of equal draws, and a state is counted in deals
+times all the draws still to come. Then the states after a play add up to the state before, nothing in the solve is larger than the root's
+count, and one check at the start rules out overflow. Letting the number of draws depend on `k` (420 at seven tiles, then 60, 60, 12, 6, 2, 1)
+makes equal chances fit in 128 bits even from trick 1.
+
+- **Checked against the older player** that lists worlds and carries rationals: equal at every position tried with three or fewer tricks to go,
+  for seats that mix differently, for both readings of the record, and for `pounce` permitting several tiles. Where no seat mixes, it
+  gives the plain lists' counts with four tricks to go.
+- **It is far dearer than one tile a hand.** Every tile a seat might play is now a branch, and weighted beliefs almost never meet: with four
+  tricks to go fewer than 2 states in 100 are answered from memory. Three seats that play any legal tile alike took 8.4 s and 15.2 M states
+  on one seeded deal at four tricks to go, 18.7 s and 33.4 M on another, one thread; the net at four took at most 0.11 s. With three to go, 0.13 s.
+  Five or more were not tried. Driver: `silas/examples/exact_mixed.rs`.
+
 ## What it does not do
 
-- **Rank the opening leads.** One of deal 0's seven is solved. The others run the same way, a share at a time.
-- **Policies that mix.** A list holds one play per hand. A mixture needs a weight on each hand; the join would then add
-  products. Refused for now, not approximated.
+- **Say how often the lead changes.** One deal's leads are ranked. A rate needs a drawn sample, and each deal costs several core-hours.
+- **Mix from trick 1.** The counts fit in 128 bits, but five or more tricks to go have not been tried, and four already take seconds.
 - **Zeb as shipped.** These seats play the field net, which is what Zeb imagines the others play. Zeb itself plans, and is far
   slower to ask.
 - The deal prior is uniform and the auction is not read. The value is make-or-set for a bid of 30, not marks.
