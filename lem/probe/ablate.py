@@ -13,6 +13,16 @@ fidelity reaches `KNEE` of the whole net's (which is 1 by definition).
 This is the feature-count curve of stage 4 in its cheapest form, with
 "feature" meaning "neuron"; the chance baseline is the fidelity of the
 empty set (bias-only play) and of k random neurons.
+
+`band` asks the same question inside the units: how much of each unit's *weak*
+firing can go? Every unit j gets its own cut τ_j, and its activations below τ_j
+are set to 0, in both layers at once; the second layer is recomputed from the
+cut first layer. Cuts are integers taken from the fit deals (a percentage of the
+unit's largest activation, or a quantile of its active values) and graded on
+other deals: how often the pick is unchanged, and how much the teacher's regret
+rises. The *effective band* starts at the highest cut that keeps `KNEE` of the picks
+and raises regret by at most `RISE`. The baseline drops the same share of each
+unit's firings at random instead of the weakest.
 """
 from __future__ import annotations
 
@@ -21,7 +31,8 @@ from pathlib import Path
 
 import numpy as np
 
-from lem.probe.net import Activations
+from lem.probe.fidelity import regret_at
+from lem.probe.net import Activations, picks
 from lem.probe.sample import Sample
 from scenario.field import FieldNet
 
@@ -29,6 +40,10 @@ FIT = 20_000
 EVAL = 20_000
 KNEE = 0.95
 SEED = 20261015
+RISE = 0.05
+MAX_PCT = (1, 2, 3, 5, 10, 20, 30, 50)                 # cut at this percentage of the unit's largest activation
+ACTIVE_PCT = (2, 5, 10, 25, 50, 75, 90)                # cut at this percentile of the unit's active values
+BOOT = 1000
 
 
 def _pick_slots(out: np.ndarray, legal: np.ndarray) -> np.ndarray:
@@ -121,6 +136,92 @@ def run(sample: Sample, acts: Activations, net: FieldNet, fit: int = FIT, eval_n
         random_curve.append({"k": k, "eval_mean": float(np.mean(fs)), "eval_min": float(np.min(fs)), "eval_max": float(np.max(fs))})
     return {"curve": curve, "random": random_curve, "knee": knee, "KNEE": KNEE, "fit_rows": int(fit),
             "eval_rows": int(len(eval_rows)), "order": chosen}
+
+
+def max_cut(a: np.ndarray, pct: int) -> np.ndarray:
+    """Per unit, the least integer at or above pct% of its largest activation: a < cut exactly when 100·a < pct·max."""
+    return -(-pct * a.max(axis=0) // 100)
+
+
+def active_cut(a: np.ndarray, pct: int) -> np.ndarray:
+    """Per unit, the least value it took with at least pct% of its firings at or below it; 0 if it never fires."""
+    return np.array([np.percentile(v[v > 0], pct, method="inverted_cdf") if (v > 0).any() else 0 for v in a.T], np.int64)
+
+
+def cut_out(net: FieldNet, a1: np.ndarray, cut1: np.ndarray, cut2: np.ndarray) -> np.ndarray:
+    """Tile scores with every activation below its unit's cut set to 0, layer 2 recomputed from the cut layer 1."""
+    a2 = np.maximum(((a1 * (a1 >= cut1)) @ net.w2.T + net.b2) >> net.s2, 0)
+    return (a2 * (a2 >= cut2)) @ net.w3.T + net.b3
+
+
+def random_out(net: FieldNet, a1: np.ndarray, p1: np.ndarray, p2: np.ndarray, rng) -> np.ndarray:
+    """The baseline: every firing of unit j is dropped with probability p_j, whatever its strength."""
+    a2 = np.maximum(((a1 * (rng.random(a1.shape) >= p1)) @ net.w2.T + net.b2) >> net.s2, 0)
+    return (a2 * (rng.random(a2.shape) >= p2)) @ net.w3.T + net.b3
+
+
+def deal_split(deal: np.ndarray, fit: float = 0.7) -> np.ndarray:
+    """True on the rows of the fit deals; a deal is never on both sides."""
+    ids = np.random.default_rng(SEED).permutation(np.unique(deal))
+    return np.isin(deal, ids[:round(fit * len(ids))])
+
+
+def _dropped(a: np.ndarray, cut: np.ndarray) -> np.ndarray:
+    """Per unit, the share of its firings below its cut."""
+    return ((a > 0) & (a < cut)).sum(axis=0) / np.maximum((a > 0).sum(axis=0), 1)
+
+
+def band(sample: Sample, acts: Activations, net: FieldNet, qm: np.ndarray, log=print) -> dict:
+    """The effective activation band of the whole net; `qm` is `fidelity.mover_q`."""
+    fit = deal_split(sample.deal)
+    ev = ~fit
+    a1f, a2f, a1, a2 = acts.a1[fit], acts.a2[fit], acts.a1[ev], acts.a2[ev]
+    actions, canon, qe = sample.actions[ev], sample.canon()[ev], qm[ev]
+    choice = (actions >= 0).sum(axis=1) > 1
+    ref = picks(acts.out[ev], actions, canon)
+    base = regret_at(qe, actions, ref)
+    assert not np.isnan(base).any(), "every eval row needs the teacher's q"
+    _, row_deal = np.unique(sample.deal[ev], return_inverse=True)
+    n_deals = int(row_deal.max()) + 1
+    rng = np.random.default_rng(SEED)
+    w = rng.multinomial(n_deals, np.full(n_deals, 1 / n_deals), BOOT)
+
+    def ratio(num: np.ndarray, den: np.ndarray) -> dict:
+        n, d = (np.bincount(row_deal, v, n_deals) for v in (num, den))
+        lo, hi = np.percentile((w @ n) / (w @ d), [2.5, 97.5])
+        return {"mean": float(n.sum() / d.sum()), "lo": float(lo), "hi": float(hi)}
+
+    def grade(out: np.ndarray) -> dict:
+        pick = picks(out, actions, canon)
+        same = pick == ref
+        return {"fidelity": ratio(same, np.ones(len(ref))), "fidelity_choice": ratio(same & choice, choice),
+                "rise": ratio(regret_at(qe, actions, pick) - base, base)}
+
+    h1, h2 = a1.shape[1], a2.shape[1]
+    none1, none2 = np.zeros(h1, np.int64), np.zeros(h2, np.int64)
+    rows = []
+    for kind, cut_of, levels in (("max", max_cut, MAX_PCT), ("active", active_cut, ACTIVE_PCT)):
+        for pct in levels:
+            c1, c2 = cut_of(a1f, pct), cut_of(a2f, pct)
+            p1, p2 = _dropped(a1, c1), _dropped(a2, c2)
+            both = np.concatenate([a1, a2], axis=1)
+            weak = (both > 0) & (both < np.concatenate([c1, c2]))
+            r = {"kind": kind, "pct": pct, "dropped_firings": float(weak.sum() / (both > 0).sum()),
+                 "cut": grade(cut_out(net, a1, c1, c2)),
+                 "layer1": grade(cut_out(net, a1, c1, none2)), "layer2": grade(cut_out(net, a1, none1, c2)),
+                 "random": grade(random_out(net, a1, p1, p2, rng))}
+            r["passes"] = r["cut"]["fidelity"]["mean"] >= KNEE and r["cut"]["rise"]["mean"] <= RISE
+            rows.append(r)
+            log(f"  {kind} {pct}%: dropped {r['dropped_firings']:.3f} of firings; same pick {r['cut']['fidelity']['mean']:.3f} "
+                f"(random {r['random']['fidelity']['mean']:.3f}), regret {r['cut']['rise']['mean']:+.3f}"
+                f"{' passes' if r['passes'] else ''}")
+    return {"KNEE": KNEE, "RISE": RISE, "fit_rows": int(fit.sum()), "eval_rows": int(ev.sum()), "eval_deals": n_deals,
+            "choice_share": float(choice.mean()), "base_regret": float(base.mean()),
+            "live": [int((a1f > 0).any(axis=0).sum()), int((a2f > 0).any(axis=0).sum())],
+            "on_per_row": [float((a1 > 0).sum(axis=1).mean()), float((a2 > 0).sum(axis=1).mean())],
+            "all_zeroed": grade(np.broadcast_to(net.b3, (len(a1), len(net.b3)))),
+            "band": {k: max((r["pct"] for r in rows if r["kind"] == k and r["passes"]), default=None) for k in ("max", "active")},
+            "rows": rows}
 
 
 def write(result: dict, path: str | Path) -> None:

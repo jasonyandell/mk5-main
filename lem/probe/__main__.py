@@ -42,6 +42,7 @@ def main(argv=None) -> None:
     s = sub.add_parser("readers"); s.add_argument("cards"); s.add_argument("out_dir")
     s.add_argument("--workers", type=int, default=6); s.add_argument("--model", default="haiku")
     s = sub.add_parser("ablate"); s.add_argument("sample"); s.add_argument("out"); s.add_argument("--net", default=NET)
+    s = sub.add_parser("band"); s.add_argument("sample"); s.add_argument("q_dir"); s.add_argument("out"); s.add_argument("--net", default=NET)
     s = sub.add_parser("aa"); s.add_argument("sample"); s.add_argument("labels"); s.add_argument("audit_dir"); s.add_argument("belief_parts"); s.add_argument("out_dir")
     s.add_argument("--net", default=NET)
     s = sub.add_parser("squeeze-train"); s.add_argument("pours", nargs="+"); s.add_argument("--out", required=True)
@@ -184,6 +185,14 @@ def main(argv=None) -> None:
         result = ablate.run(sample, acts, net, log=log)
         ablate.write(result, a.out)
         log(f"knee at k={result['knee']} (eval fidelity >= {ablate.KNEE})")
+    elif a.cmd == "band":
+        from lem.probe import ablate, fidelity
+        from lem.probe.net import forward, load_net
+        from lem.probe.sample import Sample
+        sample, net = Sample(a.sample), load_net(a.net)
+        result = {"net": a.net} | ablate.band(sample, forward(net, sample.x), net, fidelity.mover_q(sample, a.q_dir), log)
+        ablate.write(result, a.out)
+        log(f"effective band starts at {result['band']}")
     elif a.cmd == "belief":
         from lem.probe import belief
         from lem.probe.net import forward, load_net
