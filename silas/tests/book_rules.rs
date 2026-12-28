@@ -1344,8 +1344,9 @@ fn s0144i_the_bidder_keeps_count_off_the_setters_trick() {
 
 #[test]
 fn s0057a_any_bare_off_goes_on_the_partners_trick() {
-    // Ours, on p. 37. Treys; the partner takes trick one and leads the 1-1. He
-    // led it for the bidder's offs: the 4-1 may go as well as the 2-1.
+    // Ours. Treys; the partner takes trick one and leads the 1-1, for the
+    // bidder's offs (p. 37): the 4-1 may go as well as the 2-1. The left setter
+    // may still trump it; whether the count should then wait is open (GAPS.md).
     let hand = ["4-1", "2-1", "3-3", "3-1", "6-0", "5-4"];
     let at = position("P3", B, &hand, &["3-2", "3-0", "6-3", "4-3", "1-1", "6-1"]);
     assert_eq!(allows(FOLLOW_OFF, &at, "play-the-bare-off"), tiles(&["4-1", "2-1"]));

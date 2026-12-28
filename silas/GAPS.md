@@ -581,8 +581,10 @@ or Zeb's best tile inside the set) still decides:
   trick the rule plays only a plain bare off (roster 0237). Where the count is his only bare off it is
   silent: a five lost counts against the bid (pp. 30, 32), an off his double protects should be kept
   (p. 11), and nothing weighs the two together. Its two bidders whose own count falls to the setters
-  hold no other tile to play (pp. 101, 108). On his partner's trick any bare off goes (p. 37); the
-  book does not say whether that holds for count while a setter may still trump it.
+  hold no other tile to play (pp. 101, 108). On his partner's trick any bare off goes:
+  p. 37 calls it safe to throw one on the partner's double. The pages pull two ways where a setter
+  may still beat that trick, since pp. 37-38 have the helper give count only on a sure one. Holding
+  the count back there too was tried and priced at -0.044 where it left only a plain off (4,835 positions).
 - **The follower who is not last and can take the trick** (`low-from-a-pair.silas`,
   `take-the-trick.silas`). The book's pair rule does not treat a higher tile that takes the
   bidder's side's trick (the catalog's note on S-0071-c); its "win any trick you can" (S-0056-b)

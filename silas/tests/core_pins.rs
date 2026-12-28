@@ -95,7 +95,7 @@
 //!
 //! Count kept off the setters' trick (roster 0237, 2026-12-27) moved one pin on
 //! purpose, `follow-with-the-off`, whose off is count only while his partner is
-//! taking the trick (pp. 37 and 111), pinned by `tests/book_rules.rs`
+//! taking the trick (p. 111), pinned by `tests/book_rules.rs`
 //! (`s0144i_the_bidder_` and `s0057a_the_bidder_`).
 //!
 //! Each prelude definition is pinned by the core of a query that calls it on

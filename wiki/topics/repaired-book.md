@@ -111,13 +111,14 @@ clause stopped 17 of those by accident, left 18, and refused 8 plain offs. Witho
 **Count stays off the setters' trick (roster 0237).** Those 35 plays are answered now. No page says which off the bidder plays when one of them is count, but
 p. 111 (Hand 33) shows his partner in the same spot: he keeps a five from a trick the setters will take and plays the plain tile. We carry that to the bidder. While a
 setter is taking the trick he plays a plain bare off; if the count is his only bare off the rule is silent, because no page weighs a five lost (pp. 30, 32) against an
-off his double protects (p. 11). On his partner's trick any off still goes (p. 37). Against the walk before:
+off his double protects (p. 11). On his partner's trick any off still goes, as before. Against the walk before:
 - *Silent now, 3,652 positions.* Playing the count there cost 0.061.
 - *Only the plain off now, 15,203 positions.* The rule had allowed nearly every legal tile there, the count among them. Playing the plain one costs 0.005; Zeb's best tiles all lie outside the rule in 13%.
 
-A first version also kept count off a partner's trick that a setter might still beat. We priced it, and it cost 0.044 at the 4,835 positions where it left only a plain off.
-That sent us back to the pages, and p. 37 has the partner lead his doubles so that the bidder can throw an off on them, with no word about count. So the condition
-was ours, and it went. We chose this version after seeing the first one's price, so the gain is not a blind test.
+**Open: the partner's trick that a setter may still beat.** The pages pull two ways. P. 37 has the partner lead his doubles so that the bidder can safely throw an off on them;
+the same page and the next have the *helper* give count only where the trick is sure. A first version carried the second to the bidder too. Zeb priced it at −0.044 at the
+4,835 positions where it left only a plain off. We kept to the question asked, the setters' trick, and left the partner's as it was. That choice was made after seeing the
+price, so it is not a blind test, and the book does not settle it.
 
 What is left is the count itself. Where the rule was silent and now allows nothing but count, 3,203 positions with the bid open, Zeb prices it at −0.058. Where it was
 silent and now has a plain off to play, 13,071 positions, −0.005. The book does not say on p. 24 whether such an off goes, and that is the next thing to settle.

@@ -26,11 +26,14 @@
 ; is taking the trick. The bidder himself counts each five he loses against
 ; his bid (pp. 30, 32: a trick to spare, but no more count), and where his own
 ; count does fall to the setters he holds no other tile to play (Hand 29,
-; p. 101; Hand 31, p. 108). On his partner's trick any bare off goes: the
-; partner leads his doubles so that the bidder can throw one on them (p. 37,
-; S-0057-a), and that page asks nothing about count or a trump still out. With
-; no plain bare off on a setter's trick the rule is silent: no page chooses
-; between losing the count and spending an off his double protects (GAPS.md).
+; p. 101; Hand 31, p. 108). With no plain bare off on a setter's trick the
+; rule is silent: no page chooses between losing the count and spending an off
+; his double protects (GAPS.md).
+; On his partner's trick any bare off goes, as before: the partner leads his
+; doubles so that the bidder can throw an off safely (p. 37, S-0057-a). The same
+; page and the next have the helper give count only where the trick is sure
+; (S-0057-c, S-0058-b). We do not carry that to the bidder, for whom p. 37 has
+; its own word; whether it holds for a count off a setter may yet beat is open.
 ; New: no gate has it.
 
 (include book)
