@@ -27,6 +27,8 @@
 
 mod js;
 mod position;
+mod sevens;
+pub use sevens::sevens;
 
 pub use position::{Error, Position};
 

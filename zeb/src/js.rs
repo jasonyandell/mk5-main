@@ -277,3 +277,14 @@ fn int(v: &JsValue, what: &str, range: RangeInclusive<u8>) -> Result<u8, Error> 
         _ => refuse!("{what} must be an integer from {} to {}", range.start(), range.end()),
     }
 }
+
+/// Exact probability of the bidder winning every trick in Sevens.
+#[wasm_bindgen]
+pub fn sevens(#[wasm_bindgen(unchecked_param_type = "readonly Tile[]")] hand: JsValue) -> Result<f64, JsError> {
+    let tiles = array(&hand, "hand")?
+        .iter()
+        .enumerate()
+        .map(|(i, v)| int(&v, &format!("hand[{i}]"), 0..=27))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(crate::sevens(&tiles)?)
+}
