@@ -589,7 +589,7 @@ in plays. At the bidder's lead, k = 2 leaves 75–295‰ unproved on five of sev
 ranking of the tiles that depends only on what the table can see). The posterior is then one mask
 of possible tiles per seat, never a list of worlds, and the information state between tricks packs
 into 120 bits. All seven leads the ladder left open are solved, every legal tile exact
-([[exact-trick1-2026-12-27]]; a drawn sample is under way in [[lead-sample-2026-12-27]]).
+([[exact-trick1-2026-12-27]]), and so are the sixteen drawn deals of [[lead-sample-2026-12-27]].
 
 `silas::player::hands` does the same for seats that *read their own hand* (a `Reader`: Zeb's field net, a
 book policy). The posterior is one list of hands per seat, joined by counting disjoint triples. With the
