@@ -1375,6 +1375,17 @@ fn s0095a_one_tile_takes_the_off_once_the_double_is_gone() {
 }
 
 #[test]
+fn doubles_trump_put_no_double_ahead_of_the_off() {
+    // Ours: doubles trump. The live 4-4 is a trump and cannot pull the 6-4, so
+    // the 6-4 alone takes the 4-0 or another four, and he keeps it.
+    let plays = ["6-6", "3-0", "1-1", "5-5", "3-3", "3-1", "2-2", "5-0", "0-0"];
+    let at = Position { bid: 84, ..position("DT", O1, &["6-4", "5-3", "2-1", "2-0", "1-0"], &plays) };
+    let allowed = allows(DEFEND_84, &at, "throw-what-wins-nothing");
+    assert!(!allowed.contains(tile("6-4")), "{allowed:?}");
+    assert!(allowed.contains(tile("1-0")), "{allowed:?}");
+}
+
+#[test]
 fn the_lone_tile_has_its_guard() {
     // Ours (p. 72): the 6-2 is all that keeps the 6-6 from forcing the 6-4,
     // which takes the 4-2 or the 4-0 alone.

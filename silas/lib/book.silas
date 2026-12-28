@@ -550,9 +550,10 @@
       (beats high x q))))
 
 ; t takes the live tile x by itself if x is the bidder's off: x leads suit q,
-; t follows it higher, and the double of q has been played, so none can come
-; ahead of the off and no second tile is needed (p. 69: whichever tile could
-; win the last trick, a double or not).
+; t follows it higher, and no double that leads q is live, so none can come
+; ahead of the off to pull t and no second tile is needed (p. 69: whichever
+; tile could win the last trick, a double or not). With doubles trump no double
+; leads a pip suit, so none ever comes ahead.
 (define takes-alone (roles (domino t) (domino x) (context q))
   (live x)
   (not (mine x))
@@ -563,12 +564,10 @@
   (not (trump-tile t))
   (beats t x q))
 
-; t is the top tile left in a suit whose double has been played, with a live
-; tile to take: it now does what the double did.
+; t is the top tile left in a suit with no double ahead, and there is a live
+; tile to take: it does what the double would.
 (define top-tile-left (roles (domino t))
-  (some (roles x q)
-    (takes-alone t x q)
-    (none (roles y) (live y) (in y q) (beats y t q))))
+  (some (roles x q) (takes-alone t x q) (none (roles y) (live y) (in y q) (beats y t q))))
 
 ; t guards a tile p, which the viewer's pair needs or which takes a target
 ; alone, against the double of p's other suit: that double is live outside his
