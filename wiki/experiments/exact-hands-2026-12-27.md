@@ -256,3 +256,16 @@ the root mass give only its contribution.
 
 At five tiles on deal 0 the 4-0's three shares in reverse order summed to 6,462,893,629,440 wins
 out of 10,050,822,144,000, exactly the whole solve. Restarting with only rows 2 and 1 wrote just row 0.
+
+### Restart of the wavering 6-5 (roster 0378)
+
+The six-thread restart added 78 shares to the original three. Copy
+`~/code/shared/cafd8b475319d6cfc65db7d0/sol378shares` to a writable file and use the
+0364 command above with that file as `--out`. The 81 rows cover 0–79 and 83.
+All five fields parsed, each index occurred once and each root mass was
+4119031868480540293201920000000000. The first three rows matched the original byte for byte.
+
+With `--seconds 4200`, the outer `cpu-slot --timeout 4800` expired while workers
+were finishing. Share 71 alone took 903.4 seconds. Allow more time for workers
+to finish after the last start. Shares 80–82 and 84–127 remain open. Once all
+128 are present, divide the sum of wins by the common mass once.
