@@ -98,16 +98,27 @@ invention, not a fit to anybody's play. The same deals, exact:
 | 0 (P4) | 4-0 0.1700 · 6-5 0.1602 · 2-1 0.1431 · 3-2 0.1428 · 5-4 0.1424 · 5-1 0.1401 · 5-0 0.1364 | 4-0 |
 | 1 (P6) | 6-5 0.9481 · 6-6 0.9481 · 2-2 0.9349 · 3-3 0.9347 · 4-0 0.9116 · 5-5 0.8383 · 6-3 0.6638 | 6-5 |
 | 2 (P5) | 6-4 0.3114 · 5-1 0.2760 · 5-3 0.2721 · 3-3 0.2678 · 6-6 0.2560 · 2-0 0.2316 · 3-0 0.2187 | 6-4 |
+| 5 (P2) | 2-2 0.7436 · 2-0 0.7343 · 1-1 0.7281 · 4-2 0.7254 · 4-3 0.6644 · 6-4 0.6591 · 3-2 0.5726 | 2-2 |
+| 12 (P3) | 3-3 0.8726 · 1-1 0.8713 · 6-6 0.8658 · 3-0 0.8646 · 4-4 0.8556 · 4-3 0.8531 · 6-4 0.6612 | 3-0 |
+| 15 (P0) | 0-0 0.8168 · 6-0 0.8168 · 5-3 0.7665 · 5-1 0.7428 · 2-1 0.6997 · 2-0 0.5590 · 4-0 0.4910 | 0-0 |
 
-- **The best lead moves.** On deal 0 it goes from 6-5 to 4-0, which was the *worst* of the seven against
-  `Lowest`. On deal 1 five leads were certain; against `Table` none is, and two of the five tie for best.
-- **The contract is harder** against seats that help each other: 0.2268 falls to 0.1700 on deal 0,
-  0.5005 to 0.3114 on deal 2, although the bidder's partner helps too.
-- **Walt's recorded lead is a best lead on all three** against `Table` (tied on deal 1), and on four of
-  seven against `Lowest`. Three deals are an observation, not a rate: seven tiles and a tie make that
-  agreement easy to get by luck.
-- Deals 5, 12, 15 and 39 were not finished under `Table`, and the 21 follow roots were not run. The machine was
-  busy and the shift ended; nothing refused them.
+- **The best lead moves on three of the six.** The best lead against `Lowest`, played against `Table` instead:
+
+  | deal | best against `Lowest` | best against `Table` | the first gives up, against `Table` |
+  |---|---|---|---|
+  | 0 | 6-5 | 4-0, the *worst* of seven against `Lowest` | 1.0 point in a hundred |
+  | 1 | five leads, all certain | 6-5 or 6-6, two of those five; no lead is certain | none, if it is one of the two |
+  | 2 | 6-4 | 6-4 | none |
+  | 5 | 6-4 | 2-2, fifth against `Lowest` | 8.5, 33,739,463 deals |
+  | 12 | 1-1 | 3-3 | 0.1, 515,072 deals |
+  | 15 | 0-0 or 6-0 | 0-0 or 6-0 | none |
+
+- **The contract is harder** against seats that help each other, on all six, although the bidder's partner helps too: 0.2268 falls to 0.1700 on
+  deal 0, 0.5005 to 0.3114 on deal 2, 0.9005 to 0.7436 on deal 5.
+- **The leads spread apart.** Between best and worst on deal 15 there are 14.7 points against `Lowest` and 32.6 against `Table`; on deal 12, 3.7 and 21.1.
+- **Walt's recorded lead is a best lead on five of the six** against `Table` (tied on deals 1 and 15). On deal 12 its 3-0 is
+  fourth and gives up 0.8 points. Against `Lowest` it is a best lead on four of all seven. Six deals are an observation, not a rate.
+- Deal 39 is not finished under `Table`, and the 21 follow roots were not run.
 
 ## Cost
 
