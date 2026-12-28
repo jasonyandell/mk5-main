@@ -31,6 +31,7 @@ from pathlib import Path
 
 import numpy as np
 
+from arena.auction import bidding_order
 from arena.engine import ArenaConfig, GameRecord, _LiveGame, hand_seed, run_half
 from arena.play import LowestPlay
 from arena.responding import (NAMES, PLAIN, STYLES, TWO_ANSWERS, Answers, RespondingBidder, StyledBidder, bids, held_style,
@@ -155,6 +156,34 @@ def shown(v: np.ndarray) -> dict:
     return {"mean": round(float(v[0]), 4), "ci95": [round(float(lo), 4), round(float(hi), 4)]}
 
 
+def on_the_hand(r: dict) -> float:
+    """What the raise did on its own hand: marks to his side with the call, less without it."""
+    side = r["raise"]["seat"] % 2
+    at = [r[g]["hands"][r["raise"]["hand"]] for g in ("two", "none")]
+    mine, other = (1 if h["made"] == (h["bidder"] % 2 == side) else -1 for h in at)
+    return float(mine - other)
+
+
+def partner_has_bid(r: dict) -> bool:
+    """Whether his partner had had his turn before the raise."""
+    order = bidding_order(r["none"]["hands"][r["raise"]["hand"]]["dealer"])
+    seat = r["raise"]["seat"]
+    return order.index((seat + 2) % 4) < order.index(seat)
+
+
+def by_turn(met: list[dict], rng: np.random.Generator) -> dict:
+    """The gain of a raise by whether his partner had bid, and the difference between the two."""
+    out: dict = {}
+    for name, value in (("hand", on_the_hand), ("game", lambda r: float(r["two"]["marks"] - r["none"]["marks"]))):
+        sides = [np.array([value(r) for r in met if partner_has_bid(r) == spoken]) for spoken in (True, False)]
+        if min(map(len, sides)) < 2:
+            continue
+        v = [np.array([x.mean(), *x[rng.integers(0, len(x), (RESAMPLES, len(x)))].mean(axis=1)]) for x in sides]
+        out[f"marks on the {name}"] = {"partner has bid": shown(v[0]), "partner still to bid": shown(v[1]),
+                                       "difference": shown(v[0] - v[1])}
+    return out | {"raises, partner has bid": sum(map(partner_has_bid, met)), "raises": len(met)}
+
+
 def read(runs: Path) -> dict:
     rng = np.random.default_rng(0)
     games = dict.fromkeys(TABLES, 0)
@@ -170,6 +199,8 @@ def read(runs: Path) -> dict:
         return float(r["two"][key]) - float(r["none"][key]) if r else 0.0
 
     for (table, arm), by in rows.items():
+        if not games[table]:
+            continue
         met = [r for r in by.values() if len(r["none"]["hands"]) > r["raise"]["hand"]]   # the game lasted to the raise
         cell: dict = {"games he raises in": len(met)}
         for key in ("marks", "won"):
@@ -185,7 +216,8 @@ def read(runs: Path) -> dict:
             left = [h["made"] for h, r in zip(theirs, met) if h["bidder"] == r["raise"]["holder"]]
             cell |= {"his 31 stood": len(took), "his 31 made": float(np.mean(took)) if took else None,
                      "the 30 stood without it": len(left), "that 30 made": float(np.mean(left)) if left else None,
-                     "believed sound, mean": float(np.mean([r["raise"]["believed sound"] for r in met]))}
+                     "believed sound, mean": float(np.mean([r["raise"]["believed sound"] for r in met])),
+                     "by his partner's turn": by_turn(met, rng)}
         out["arms"][f"{table}, {arm}"] = cell
 
     def paired(a: str, b: str, table: str) -> np.ndarray:

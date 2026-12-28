@@ -3,7 +3,7 @@ title: A regular who raises sound bidders on two trumps (2026-12-28)
 kind: experiment
 first_seen: 2026-12-28
 last_updated: 2026-12-28
-status: running
+status: active
 ---
 
 ## The question
@@ -54,6 +54,20 @@ belief without the call, on the same games. Every seat plays Zeb's plan on 16 wo
 **Scope.** Two made-up styles, both opponents alike. Zeb plays every seat, not the book's rules, so this is not the table 0321 measured. Bidding does not
 look at the score. The size per game will be tiny because the hand is rare; the gain per raise says whether the call is right.
 Violated as ever: A2 ([[book-assumptions]]).
+
+## Registration 2 (committed before any of its games)
+
+All 60 batches of the first run are in, none dropped, and its primary is **not settled**: +0.039 [−0.018, +0.095] marks per 1,000 games. Looking for the
+reason, with no registration, we split the learner's 1,393 raises at the sound table by his partner's turn. On the raise's own hand: +0.141 [+0.046, +0.233]
+marks when his partner had bid, −0.134 [−0.239, −0.028] when his partner was still to bid. It fits the book, whose example of a 31 over a 30 is the last
+bidder's (pp. 21-22). It was found by looking, so it gets fresh deals.
+
+- **The same players and the same code for them**, sound table only, seeds 9901-9948, 40,000 games a seed. Only the reads are new (`by_turn`).
+- **Primary 2:** the learner's raises, marks on the raise's own hand, *partner has bid* - *partner still to bid*, 95% bootstrap over raises.
+  Predicted above zero.
+- **Second reads, no threshold:** each half by itself; the same in marks on the whole game; the known belief; and the first registration's primary on
+  these games alone. The two runs are not pooled into a new test of the first primary.
+- A failed batch is run once more, then dropped and reported. No effect is read before all batches are in.
 
 ## Links
 

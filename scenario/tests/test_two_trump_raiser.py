@@ -82,3 +82,15 @@ def test_the_probe_deals_him_two_trumps(tmp_path, monkeypatch):
     responding.probe(3, 40, tmp_path / "p.json", two=True)
     rows = json.loads((tmp_path / "p.json").read_text())["rows"]
     assert rows and all(trumps == 2 and least == 31 for _, _, trumps, least, *_ in rows)
+
+
+def test_a_raise_is_read_on_its_own_hand_and_by_his_partners_turn():
+    def row(seat, dealer, two, none):
+        return {"raise": {"hand": 0, "seat": seat}, "two": {"hands": [two | {"dealer": dealer}]},
+                "none": {"hands": [none | {"dealer": dealer}]}}
+
+    his, theirs = {"bidder": 1, "made": True}, {"bidder": 0, "made": True}
+    last = row(1, 1, his, theirs)             # he shakes, so he bids last
+    assert study.partner_has_bid(last) and study.on_the_hand(last) == 2.0
+    early = row(1, 3, {"bidder": 1, "made": False}, {"bidder": 0, "made": False})   # his partner shakes
+    assert not study.partner_has_bid(early) and study.on_the_hand(early) == -2.0
