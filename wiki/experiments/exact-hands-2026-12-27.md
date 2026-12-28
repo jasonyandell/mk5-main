@@ -245,10 +245,7 @@ All 128 shares are solved. The value is exact:
 | wavering, 2^17 | 13,012,601,007,716,743 / 71,497,528,403,558,400 | 0.18200 |
 
 - **Wavering costs this lead 0.00096, about a tenth of a point in a hundred.** S0 plays its best answer to each model after the lead.
-- **It does not rank the leads.** The other six were not solved at this margin. Against the net alone the 5-4 leads the 6-5 by 0.0222, but nothing
-  here says how far the 5-4 moves when the net wavers.
-- **It cost 14.8 billion states and about 14 thread-hours** (50,341 seconds summed over shares, on a busy machine), against 9.6 billion states and
-  4,940 CPU-seconds for the net alone. The slowest share took 1,059 seconds.
+- The follow-up below solves the 5-4 at the same margin.
 
 **Rows:** `~/code/shared/455fc05f75d6b92892cfba19/sol386shares`. Each gives index, wins, **full root mass**, states and seconds. Sum the wins and divide once by
 4119031868480540293201920000000000. The partition is by reply branches, so a share's wins divided by the root mass give only its contribution.
@@ -266,3 +263,13 @@ All 128 shares are solved. The value is exact:
 **Running a long one:** `--seconds` stops new starts and lets running shares finish, so leave the slowest share's time before the `cpu-slot` timeout.
 On a busy machine, run one-thread jobs of one share each: a six-thread job waited behind a queue of them. Give each job its own `--out` file,
 filled beforehand with the other 127 indices, and its part of the room (`--room 83333333` for one of six).
+
+## The 5-4 keeps its lead over the 6-5 (2026-12-28, roster 0397)
+
+On deal 0, fours, bid 30, the **5-4** makes **13315718212156903/64997753094144000 = 0.20486428** against the same three wavering seats.
+Subtracting the 6-5 above gives **961581779797559/42057369649152000**, or 2.286 percentage points.
+The gap against the deterministic net was about 2.22 points. The other five leads remain unsolved at this margin.
+
+Repeat the command above with `--lead 5-4`, one thread per share as described above.
+In `~/code/shared/c3aad496ad39c92ba02156e6/shares54` all 128 five-field rows have distinct indices covering 0 through 127
+and the same full root mass 4119031868480540293201920000000000. Sum column two and divide once by that mass.
