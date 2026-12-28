@@ -1,3 +1,11 @@
+---
+title: Zeb at Shaker's 0.85 cutoff
+kind: experiment
+first_seen: 2026-12-28
+last_updated: 2026-12-28
+status: active
+---
+
 # Zeb at Shaker's 0.85 cutoff
 
 ## Pre-registration, 2026-12-28 (0314)
