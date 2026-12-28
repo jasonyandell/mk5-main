@@ -3,7 +3,7 @@ title: Does the regular gain by asking whose turn is next? (2026-12-28)
 kind: experiment
 first_seen: 2026-12-28
 last_updated: 2026-12-28
-status: active
+status: complete
 ---
 
 ## Summary
@@ -16,9 +16,11 @@ held-out deals, registered). With no memory it costs him: −0.70 [−1.26, −0
 - **What the turn changes:** with three trumps over a *sound* bidder's 30, pass while your partner is still to bid (but for a ceiling of 32, where the fit
   is level). With two trumps too. With four trumps, raise at any turn.
 - **What the new fit changes, mostly:** he no longer raises a *loose* bidder's 30 on three trumps and little at risk. He leaves him in.
-- **Whole games are running,** the learner with the new answers against the same games with the old; registered below, not yet read.
+- **It holds in whole games.** The regular who learns the style as he plays gains **+55.7 [+40.8, +70.4]** marks per 1,000 games with the new answers over the
+  old, and wins 7.7 [4.8, 10.8] more of them (39,600 games, registered). The games do not say how much of it is the turn.
 
-Data: `~/code/shared/c3548ff3c1bf0e731ab4af94/book-partners-turn-2026-12-28.tar.gz`; Hugging Face waits on a login.
+Data: `~/code/shared/c3548ff3c1bf0e731ab4af94/book-partners-turn-2026-12-28.tar.gz` (fits and deals), `~/code/shared/13191f0e452fbe4de71b2a9f/book-partners-turn-games-2026-12-28.tar.gz`
+(games); Hugging Face waits on a login.
 
 ## The question
 
@@ -80,6 +82,18 @@ Marks per 1,000 deals, 95% bootstrap over deals; both partners bid by the arm.
 - **With no memory they part on the other:** his partner has bid, and *turn* raises on two kinds of three-trump hand (a ceiling of 37 or 42). That loses 0.024
   [0.005, 0.043] a choice (17,370).
 
+## Results in whole games (all 132 batches, none dropped, ended 08:30)
+
+The learner's side with *turn* less the same games with *today*, 39,600 games to 7 marks, 95% bootstrap over games.
+
+| per 1,000 games | *turn* - *today* |
+|---|---|
+| **marks (primary 3)** | **+55.7 [+40.8, +70.4]** |
+| games won | +7.7 [+4.8, +10.8] |
+
+The auctions differ somewhere in 28,781 games, and the marks in 13,307. *Turn* alone wins 2,015 games and *today* alone 1,709. The same answers twice would give
+exactly zero. The gain is at the top of the range the deals suggested (30 to 55).
+
 ## How to read it
 
 - **The blind spot was real and cheap.** On the second fit's deals, the commonest three-trump raise over a sound 30 (a ceiling under 32) gains 0.28 marks once his partner has bid and loses 0.03 while he is
@@ -87,7 +101,9 @@ Marks per 1,000 deals, 95% bootstrap over deals; both partners bid by the arm.
   a raise is worth far more often than it changes whether to raise.
 - **Where the rest came from** (counted afterwards on the fitting deals, not registered). Two answers to the loose bidder's 30, on three trumps with a ceiling of 32 or of 42,
   flipped from raise to pass; the 32 is nine tenths of the gain. The old fit had it at +0.009 marks a choice, the new one at −0.052. Two things differ
-  between the fits, a partner who answers and four times the deals, and we did not separate them.
+  between the fits, a partner who answers and four times the deals. The old fit's standard error there was 0.018, so its 80,000 deals could not tell raise from
+  pass. Beside a partner who answers, the first fit said −0.021 (0.013) and the second −0.052 (0.009). Thin data is enough to explain the wrong answer; whether the
+  partner moved it too is not settled, since we picked this cell for its change.
 - **The no-memory loss is a warning about thin answers.** The two raises were fitted at a sum close to zero, beside a partner who knew the styles. Splitting
   by turn halves the deals behind every answer, and on those two it fitted noise, or the wrong partner. A regular with no memory does better on *blind*.
 - **It fits the book,** whose 31 over a 30 is the last bidder's (pp. 21-22), after his partner has spoken.
