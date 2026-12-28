@@ -180,6 +180,51 @@ Seats that play any legal tile alike, fours trumps unless it says otherwise, S0 
   player that carries rationals agrees at three or fewer. At five tricks the old code and the new agree on every tile of seed 2; on four
   other deals the old code passed a 240 s cap, so there is nothing to compare.
 
+### Seats that waver between near ties (2026-12-28)
+
+Seats that play any legal tile are nobody's play. A more useful model is Zeb's net when it cannot quite decide: each other seat plays any tile
+the net scores within a margin of its best, all alike (`NetMixer`, `scenario/core/src/reader.rs`; `exact_net --margin M`). The margin says how
+narrow the wavering is. On the net's own play of 5,000 deals, the three other seats (62,011 choices between two or more legal tiles):
+
+| margin | choices that waver | tiles a choice allows |
+|---|---|---|
+| 2^17 | 0.140 | 1.16 |
+| 2^18 | 0.246 | 1.30 |
+| 2^20 | 0.519 | 1.78 |
+| 2^22, which Zeb reads the other seats by | 0.769 | 2.43 |
+
+So 2^17 and 2^18 are near ties. 2^20 and up is not narrow at all.
+
+The deals and positions are those of the table above: S0 bids 30, and the record is the net's own play. One thread, CPU seconds, best tile and its value.
+
+| tricks to go | deal | net alone | wavering, 2^17 | CPU | 2^18 | CPU | 2^20 | CPU |
+|---|---|---|---|---|---|---|---|---|
+| 5 | 0 | 4-0, 0.6643 | 4-0, 0.6430 | under 0.1 | 4-0, 0.6230 | 0.1 | 4-0, 0.4345 | 0.2 |
+| 5 | 1 | all, 1 | all, 1 | 0.1 | all, 1 | 0.2 | all, 1 | 1.4 |
+| 5 | 5 | 4-3, 0.8558 | 4-3, 0.8472 | 0.3 | 4-3, 0.8499 | 0.9 | 4-3, 0.9049 | 53 |
+| 5 | 12 | 1-1, 0.9730 | 1-1, 0.9723 | 12.5 | 1-1, 0.9698 | 34 | past 280 s | |
+| 5 | 15 | 4-0, 0.6691 | 4-0, 0.6621 | 18.5 | 4-0, 0.6510 | 51 | past 280 s | |
+| 5 | 39 | 6-2, 0.2089 | 6-2, 0.1929 | 3.9 | 6-2, 0.1800 | 10.6 | 6-2, 0.1514 | 185 |
+| 6 | 0 | 5-1, 0.2454 | 5-1, 0.2346 | 51 | 5-1, 0.2242 | 157, in 12 shares | | |
+| 6 | 5 | 1-1, 0.9388 | 1-1, 0.9319 | 202 | | | | |
+| 6 | 39 | 2-1, 0.1848 | 2-1, 0.1842 | 171 | | | | |
+
+- **Near ties are solved with five tricks to go in seconds, and with six in minutes.** Every deal of the six tried at five; at six, deals 0, 5 and 39
+  whole. Deals 1, 12 and 15 passed 280 s on one thread; shares would carry them further. The opening lead was not tried.
+- **On these deals wavering changes the value and not the best tile.** That is six deals, not a rate. With four to go it can: deal 39's best
+  goes from the 6-2 (0.1412 against the net alone) to the 4-2 (0.1603) at 2^22, where most choices waver.
+
+- **The last two choices now serve seats that read the table.** The net looks at the voids and the points, so the voids stay in every key, an
+  answer is good only at its own table, and a deal's outcome is worked out when some belief first holds that deal. Seats that read the *order* of
+  past play (a Silas policy, today) still go on lists to the end.
+- **That made it cheaper, not cheap.** Old code and new give the same counts: with four tricks to go at 2^22, 1.1, 2.2 and 3.5 times fewer
+  instructions on deals 5, 39 and 12; with five to go at 2^20, 1.3 and 1.4 times fewer on deals 0 and 5. What sets the reach is how often the seats waver.
+- **The net is most of what is left.** On deal 5 at 2^20, 61% of the hands it is asked about late were asked before at the same table; on two
+  smaller solves, 21% and 30%. Remembering them was not built: the net is under half the time.
+- **Checks:** at up to 30 seeded endgames for each of the margins 2^22 and 2^24, two to four tricks left, every value equals listing every deal by its weight
+  (`scenario/core/tests/net_reader.rs`). At margin 0 the shares are the plain net's. A made-up seat whose play turns on everything the
+  table shows gives what the lists give (`silas/tests/mixed.rs`); dropping the voids from the keys, or keeping an answer for the next table, turns that test red.
+
 ## What it does not do
 
 - **Say how often the lead changes.** One deal's leads are ranked. A rate needs a drawn sample, and each deal costs several core-hours.
