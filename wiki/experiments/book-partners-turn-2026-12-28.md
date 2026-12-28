@@ -39,4 +39,15 @@ every other deal. Every seat plays Zeb's plan on 16 worlds. Where the arms end i
 - **Whole games only if they could show it.** If *turn* - *today* is wholly above zero and at least 2.6 marks per 1,000 deals (about 0.03 a game), the learner with each
   arm's answers plays games to 7 marks against fixed styles, registered below before it runs. Smaller than that, games would need more than this Mac has to give.
 
+## Registration 2, whole games (committed before any of them)
+
+*turn* - *today* passed the bar above (+4.64 marks per 1,000 deals, interval above zero), so the learner is seated: `partner_turn games`, belief learned in the
+game, both seats of the other side in fixed styles, games to 7 marks, Zeb's plan on 16 worlds in every seat, *turn* and *today* on the same games. *blind* is not
+seated: at 0.4 marks per 1,000 deals from *turn*, games could not tell them apart.
+
+- **Primary 3:** *turn* - *today*, marks per 1,000 games, 95% bootstrap over games. Predicted above zero; the deals suggest 30 to 55.
+- **Second read:** games won per 1,000.
+- **Games:** seeds 10501-10632, 300 games each (39,600). Pilot, seed 10000, excluded: 0.37 s of CPU a game with three arms, 78 of 100 games differ in some arm.
+  The run stops at 09:15 at the batches then written. A batch that fails is run once more, then dropped and reported. No effect is read before the run stops.
+
 **Scope.** Two made-up styles; Zeb in every seat; bidding does not look at the score. A2 is violated as ever ([[book-assumptions]]).

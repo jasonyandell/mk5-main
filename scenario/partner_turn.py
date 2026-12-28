@@ -14,8 +14,8 @@ Both regulars of a deal bid by the same arm. The other side has a style a seat.
 `worth` bids each deal once for each arm and belief (known style, or flat: no memory).
 Where the arms reach one contract their difference is exactly zero and nothing is played;
 otherwise each contract is played out by `scenario.responding.cheap` in all four seats.
-The zeros stay in every mean. `games` does the same with whole games to 7 marks and a
-learned belief: a game whose auctions all agree is the same game twice.
+The zeros stay in every mean. `games` does the same for `turn` and `today`, with whole games
+to 7 marks and a learned belief: a game whose auctions all agree is the same game twice.
 
     python -m scenario.partner_turn worth --today DIR --seed S --deals N --out FILE.json [--two]
     python -m scenario.partner_turn games --today DIR --seed S --games N --out FILE.json
@@ -40,6 +40,7 @@ from scenario.responding import Answering, Told, cheap, dealt
 from scenario.two_trump_raiser import MOST_HANDS, per_thousand, shown
 
 ARMS = ("turn", "blind", "today", "coin")
+SEATED = ("turn", "today")              # the arms that play whole games
 BELIEFS = ("known", "flat")
 
 
@@ -104,7 +105,7 @@ def calls(seed: int, game: int, a_team: int, answers: Answers) -> list[tuple[int
 def games(today: Path, seed: int, n: int, out: Path) -> None:
     """The first `n` games of base seed `seed`, the regular as team 0 in odd ones: a row for each
     whose auctions depend on the arm, with his marks less the others' and whether he won, by arm."""
-    by, zeb, rows = {arm: a for arm, a in arms(today).items()}, cheap(), []
+    by, zeb, rows = {arm: a for arm, a in arms(today).items() if arm in SEATED}, cheap(), []
     for a_team in (0, 1):
         only = [g for g in range(a_team, n, 2)
                 if len({tuple(calls(seed, g, a_team, a)) for a in by.values()}) > 1]
@@ -157,8 +158,7 @@ def read(runs: Path) -> dict:
                         cell[f"{name}, turn {'raises' if raised else 'passes'}"] = {
                             "choices": len(x), "marks a choice": shown(np.array([x.mean(), *means]))}
     if "games" in n:
-        out["games, learned"] = {f"{a} - {b}": {key: per(rows["games"], a, b, n["games"], key) for key in ("marks", "won")}
-                                 for a, b in PAIRS[:3]}
+        out["games, learned, turn - today"] = {key: per(rows["games"], *SEATED, n["games"], key) for key in ("marks", "won")}
     return out
 
 

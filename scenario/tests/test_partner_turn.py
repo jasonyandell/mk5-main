@@ -95,7 +95,7 @@ def test_the_auctions_find_every_game_that_differs(tmp_path, today, monkeypatch)
         a_team = g % 2
         ended = {arm: run_half(a_team=a_team, cfg=ArenaConfig(base_seed=5), only=[g], play_a=LowestPlay(), play_b=LowestPlay(),
                                bid_a=StyledBidder(fixed=True), bid_b=RespondingBidder("learned", a, two=True))[0]
-                 for arm, a in by.items()}
+                 for arm, a in by.items() if arm in study.SEATED}
         marks = {arm: r.b_marks - r.a_marks for arm, r in ended.items()}
         assert kept[g] == marks if g in kept else len(set(marks.values())) == 1
     assert 0 < len(kept) < 24
