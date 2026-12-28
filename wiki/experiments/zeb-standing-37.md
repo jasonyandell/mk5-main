@@ -54,3 +54,26 @@ and exclude overlap with 0106/0292. Bootstrap pair means 10,000 times
 (seed 61, percentile 95%). Predict positive paired win gain at 36
 (lower bound above zero), no directional prediction at 35 or head to
 head. Report both paired differences and direct win rate against 50%.
+
+## Fresh deals, roster 0307
+
+The registered prediction passed. Against 36, Zeb gained 138 wins in
+512 games, but still lost more than it won. The adaptive Demon saw Zeb
+raise on 2,068 of 2,512 early opportunities over 36, down from 4,410 of
+4,495. Of the 444 passes, 426 left the opponents playing 36 and Zeb set
+them 261 times.
+
+| Opponent | Old wins | New wins | Win gain in percentage points (95% CI) | Change in mean mark margin per game (95% CI) |
+|---|---:|---:|---:|---:|
+| Demon opening 36 | 91 | 229 | +26.95 [22.46, 31.45] | +2.262 [1.945, 2.574] |
+| Demon opening 35 | 111 | 111 | 0 [0, 0] | 0 [0, 0] |
+
+At 35 every pair had the same win count and margin under both versions.
+The zero-width interval describes that sample. Directly against old Zeb,
+new Zeb won 258/512, 50.39% [49.02%, 51.76%], with mean mark margin
++0.025 [−0.059, +0.109]. The gain repeated on fresh deals against 36.
+Neither other comparison establishes a broader advantage.
+
+All 1,280 pairs passed the registered checks through the cpu-slot run
+and grader. The 9,111 distinct hand seeds were disjoint from the 13,391
+in the earlier sample. Local records are in ~/code/local/zeb-0307/.

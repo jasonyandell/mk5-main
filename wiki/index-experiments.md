@@ -11,7 +11,7 @@ Grouped by workstream. Route via the family trail first; this is the fallback ca
 
 - [[experiments/demon-drop30-2026-11-17|demon-drop30-2026-11-17]] — 80 weighted draws beat the 100-world Demon at fixed bid 30, using 79.3% of the instructions (complete).
 
-- [[experiments/zeb-standing-37|zeb-standing-37]] — Pricing 37 over 36 lifts wins from 93 to 260 of 512 against the same opener (complete)
+- [[experiments/zeb-standing-37|zeb-standing-37]] — Pricing 37 over 36 lifts fresh wins from 91 to 229 of 512 against 36, unchanged at 35 (complete)
 - [[experiments/zeb-early-36-2026-12-27|zeb-early-36-2026-12-27]] — Pricing 35 to 37 by seats left lifts wins from 12.7% to 18.2% against the 36 opener (complete)
 - [[experiments/zeb-early-39-2026-12-27|zeb-early-39-2026-12-27]] — 38 to 40 priced by themselves: 14.6% to 52.0% of games against the same Demon opening at 39, level at 40 and head to head; an opener at 36 still wins 87% (complete)
 
