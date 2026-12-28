@@ -30,6 +30,10 @@ excluded). The answers are fitted on `FIT_SEEDS` alone.
              in three hands turns on the style.
 An interval that covers 0 is a null and is reported with its interval. A failed batch is dropped, not rerun.
 All batches run before any effect is read.
+Amended after the fit and before any test file was read: the table is not run. On the fitted deals the
+answers for the two styles agree in sign nearly everywhere, so knowing the style changes 1,788 leads of 34,015
+and is worth 18 marks in 200,000 deals, in the very sample it was fitted to. B is therefore about 0.001 marks
+a game, far under what 4,000 pairs can see. The leads on `TEST_SEEDS` stand as registered.
 
 *Fence.* Both leads are played out by seats that see their own hands, and averaged
 over deals; no clairvoyant value is used ([[strategy-fusion-fence]]).

@@ -101,9 +101,9 @@ def test_the_engine_tells_a_remembering_policy_its_games_and_hands():
     rec = _Recorder()
     games = run_paired(half=2, cfg=ArenaConfig(marks_to_win=2, base_seed=4), bid_a=HeuristicBidder(),
                        bid_b=HeuristicBidder(), play_a=rec, play_b=RandomPlay(1))
-    assert rec.keys == {(i, t) for t in (0, 1) for i in range(2)}
+    assert rec.keys == {(4, i, t) for t in (0, 1) for i in range(2)}
     for g in games:
-        assert rec.seen[(g.game_idx, g.a_team)] == [h.hand_idx for h in g.hands]
+        assert rec.seen[(4, g.game_idx, g.a_team)] == [h.hand_idx for h in g.hands]
 
 
 def test_a_regular_remembers_within_a_game_only():
