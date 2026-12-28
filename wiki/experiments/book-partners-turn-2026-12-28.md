@@ -34,6 +34,8 @@ every other deal. Every seat plays Zeb's plan on 16 worlds. Where the arms end i
 - **Chance baseline:** *coin* - *blind*.
 - **Deals:** seeds 10301-10360 of 10,000 (600,000), and seeds 10401-10420 of 5,000 with a two-trump hand (100,000). Pilot, seed 10000, excluded: counts and times only.
   A batch that fails is run once more, then dropped and reported. No effect is read before all batches are in.
+  *Amended at 07:18, before any registered batch ran:* the Mac is full, so the run stops at 07:45 at the batches then written, and those are the sample. The random
+  deals go first.
 - **Whole games only if they could show it.** If *turn* - *today* is wholly above zero and at least 2.6 marks per 1,000 deals (about 0.03 a game), the learner with each
   arm's answers plays games to 7 marks against fixed styles, registered below before it runs. Smaller than that, games would need more than this Mac has to give.
 

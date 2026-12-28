@@ -84,11 +84,14 @@ def test_the_memory_finds_a_fixed_style_and_not_a_fresh_one():
     assert on[True] > 0.75 and abs(on[False] - 1 / 2) < 0.15
 
 
-def test_the_fitted_answers_set_the_loose_and_raise_the_sound():
-    """The commonest situation, a suit of three over a standing 30: W42 p. 56's answer."""
-    answers, where = Answers.load(), (27, 3, 31)
-    assert not answers.raises(where, [1, 0]) and answers.raises(where, [0, 1])
-    assert not answers.raises(where, [1 / 2] * 2)
+def test_the_fitted_answers_wait_for_his_partner():
+    """The commonest situation, a suit of three over a standing 30: set the loose bidder, raise the
+    sound one (W42 p. 56), and leave even that raise to a partner still to bid."""
+    answers = Answers.load()
+    for spoken in (False, True):
+        assert not answers.raises((27, 3, 31, spoken), [1, 0])
+        assert answers.raises((27, 3, 31, spoken), [0, 1]) == spoken
+        assert not answers.raises((27, 3, 31, spoken), [1 / 2] * 2)
 
 
 def test_a_belief_has_a_name():
@@ -134,11 +137,11 @@ def test_he_names_the_two_trumps_only_when_he_raised_on_them():
     assert PlainBidder().declare(HAND, 31, rng) == suit(HAND).trump
 
 
-def test_the_fitted_two_trump_answers_wait_for_a_sound_bidder():
-    """Raise the bidder known sound, leave the overbidder in, and pass with no memory."""
+def test_the_fitted_two_trump_answers_wait_for_a_sound_bidder_and_his_partner():
+    """Raise the bidder known sound once his partner has bid; else pass."""
     assert len(two_trump_hands()) == 581
     answers = Answers.load(TWO_ANSWERS)
-    assert set(answers.total) == {(31, 2, 31), (36, 2, 31)}
+    assert set(answers.total) == {(price, 2, 31, spoken) for price in (31, 36) for spoken in (False, True)}
     for where in answers.total:
-        assert not answers.raises(where, [1, 0]) and answers.raises(where, [0, 1])
+        assert not answers.raises(where, [1, 0]) and answers.raises(where, [0, 1]) == where[3]
         assert not answers.raises(where, [1 / 2] * 2)
