@@ -3,7 +3,7 @@ title: Does the regular gain by asking whose turn is next? (2026-12-28)
 kind: experiment
 first_seen: 2026-12-28
 last_updated: 2026-12-28
-status: active
+status: complete
 ---
 
 ## Summary
@@ -16,9 +16,11 @@ held-out deals, registered). With no memory it costs him: −0.70 [−1.26, −0
 - **What the turn changes:** with three trumps over a *sound* bidder's 30, pass while your partner is still to bid (but for a ceiling of 32, where the fit
   is level). With two trumps too. With four trumps, raise at any turn.
 - **What the new fit changes, mostly:** he no longer raises a *loose* bidder's 30 on three trumps and little at risk. He leaves him in.
-- **Whole games are running,** the learner with the new answers against the same games with the old; registered below, not yet read.
+- **It holds in whole games.** The regular who learns the style as he plays gains **+55.7 [+40.8, +70.4]** marks per 1,000 games with the new answers over the
+  old, and wins 7.7 [4.8, 10.8] more of them (39,600 games, registered). The games do not say how much of it is the turn.
 
-Data: `~/code/shared/c3548ff3c1bf0e731ab4af94/book-partners-turn-2026-12-28.tar.gz`; Hugging Face waits on a login.
+Data: `~/code/shared/c3548ff3c1bf0e731ab4af94/book-partners-turn-2026-12-28.tar.gz` (fits and deals), `~/code/shared/13191f0e452fbe4de71b2a9f/book-partners-turn-games-2026-12-28.tar.gz`
+(games); Hugging Face waits on a login.
 
 ## The question
 
@@ -79,6 +81,18 @@ Marks per 1,000 deals, 95% bootstrap over deals; both partners bid by the arm.
   marks a choice (7,141 choices), and +0.080 [+0.021, +0.137] on the deals with a two-trump hand (1,428).
 - **With no memory they part on the other:** his partner has bid, and *turn* raises on two kinds of three-trump hand (a ceiling of 37 or 42). That loses 0.024
   [0.005, 0.043] a choice (17,370).
+
+## Results in whole games (all 132 batches, none dropped, ended 08:30)
+
+The learner's side with *turn* less the same games with *today*, 39,600 games to 7 marks, 95% bootstrap over games.
+
+| per 1,000 games | *turn* - *today* |
+|---|---|
+| **marks (primary 3)** | **+55.7 [+40.8, +70.4]** |
+| games won | +7.7 [+4.8, +10.8] |
+
+The auctions differ somewhere in 28,781 games, and the marks in 13,307. *Turn* alone wins 2,015 games and *today* alone 1,709. The same answers twice would give
+exactly zero. The gain is at the top of the range the deals suggested (30 to 55).
 
 ## How to read it
 
