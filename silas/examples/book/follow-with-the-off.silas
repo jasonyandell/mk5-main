@@ -17,9 +17,20 @@
 ; this trick, and led later it can lose its own suit. The book asks for both
 ; suits of an off (p. 11), and calls a tile safe when it is high in both (p. 79).
 ; A clause refusing such an off was here from 2026-10-14 (#146) to 2026-12-27;
-; no page states it. The book does not say whether an off that is itself count
-; goes on a trick the setters are taking (GAPS.md, the book's silences); the
-; rule still plays it.
+; no page states it.
+; Count: no page says whether the bidder plays an off that is itself count when
+; he has a plain one beside it. What the book says of his partner we carry to
+; him, since both play for one bid: in Hand 33 trick 3 (p. 111, S-0144-i) the
+; partner follows with the plain tile and keeps his five, because the setters
+; will take the trick. So here an off that is count stays home while a setter
+; is taking the trick. The bidder himself counts each five he loses against
+; his bid (pp. 30, 32: a trick to spare, but no more count), and where his own
+; count does fall to the setters he holds no other tile to play (Hand 29,
+; p. 101; Hand 31, p. 108). On his partner's trick any bare off goes: the
+; partner leads his doubles so that the bidder can throw one on them (p. 37,
+; S-0057-a), and that page asks nothing about count or a trump still out. With
+; no plain bare off on a setter's trick the rule is silent: no page chooses
+; between losing the count and spending an off his double protects (GAPS.md).
 ; New: no gate has it.
 
 (include book)
@@ -32,4 +43,5 @@
     (not (trump q))
     (not (can-take-it))
     (follower o)
-    (bare-off o)))
+    (bare-off o)
+    (or (count o 0) (partner-winning))))

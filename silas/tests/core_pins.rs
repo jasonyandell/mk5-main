@@ -93,6 +93,11 @@
 //! ruff rules, pinned by `lone_trump_ruffs_in_a_trump_set` in
 //! `tests/book_rules.rs` and `wiki/experiments/lone-trump-set-2026-12-27.md`.
 //!
+//! Count kept off the setters' trick (roster 0237, 2026-12-27) moved one pin on
+//! purpose, `follow-with-the-off`, whose off is count only while his partner is
+//! taking the trick (pp. 37 and 111), pinned by `tests/book_rules.rs`
+//! (`s0144i_the_bidder_` and `s0057a_the_bidder_`).
+//!
 //! Each prelude definition is pinned by the core of a query that calls it on
 //! roles of its parameters' sorts, so a definition no file calls is pinned too;
 //! a number definition by a comparison that reads it, `(<= (name ...) 5)`.

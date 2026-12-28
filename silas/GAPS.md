@@ -574,13 +574,15 @@ or Zeb's best tile inside the set) still decides:
 - **Which setting lead** (`setter-leads.silas`, `lead-the-count-that-sets`). The book's two
   hands choose between a lead that sets and one that does not; among leads that all set it
   states no order (Hand 28 trick 4 picks by "the odds", not by reach). No order is encoded.
-- **A count off on the setters' trick** (`follow-with-the-off.silas`). The book plays the off
-  the first time its suit is led and does not say whether an off that is itself count goes
-  on a trick the setters are taking. The rule still plays it. Of the 43 plays the census
-  marked here, 35 were this: a five or the 6-4 put on the setters' trick. #146 answered with
-  a clause about another thing, an off nothing left beats in the suit led, which stopped 17
-  of the 35 and refused 8 plain offs with them; no page states it and it is gone (roster
-  0218). p. 32 bears on the question: there the bidder can spare tricks but no more count.
+- **The bidder's off that is itself count** (`follow-with-the-off.silas`). Read for it: chs. 2-5
+  (pp. 9-52), 9 (pp. 75-82) and 12 (pp. 91-121); no page says which off the bidder plays when one of
+  them is count. We carry over what the book shows of his partner, who in Hand 33 (p. 111) keeps a
+  five from a trick the setters will take and plays the plain tile: while a setter is taking the
+  trick the rule plays only a plain bare off (roster 0237). Where the count is his only bare off it is
+  silent: a five lost counts against the bid (pp. 30, 32), an off his double protects should be kept
+  (p. 11), and nothing weighs the two together. Its two bidders whose own count falls to the setters
+  hold no other tile to play (pp. 101, 108). On his partner's trick any bare off goes (p. 37); the
+  book does not say whether that holds for count while a setter may still trump it.
 - **The follower who is not last and can take the trick** (`low-from-a-pair.silas`,
   `take-the-trick.silas`). The book's pair rule does not treat a higher tile that takes the
   bidder's side's trick (the catalog's note on S-0071-c); its "win any trick you can" (S-0056-b)
