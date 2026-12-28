@@ -147,7 +147,15 @@ impl Kept {
 impl Solver<'_> {
     /// Works out the deals of `held` that `ends` does not know. The caller has checked that the draws to come fit in
     /// 64 bits.
-    fn fill(&self, end: &End, stands: &Stands, held: &[Held], ends: &Ends, kept: &mut Kept, run: &mut Run) -> Result<()> {
+    fn fill(
+        &self,
+        end: &End,
+        stands: &Stands,
+        held: &[Held],
+        ends: &Ends,
+        kept: &mut Kept,
+        run: &mut Run,
+    ) -> Result<()> {
         let unknown = |d: &Held| {
             let place = stands.deal(&d.hands);
             (ends.0[place].load(Ordering::Relaxed) == UNKNOWN).then_some((place, d.hands, 1))
@@ -364,13 +372,7 @@ impl Solver<'_> {
 
     /// Asks the seat to play what it may lay from those of `hands` it has not been asked about, all at once. Returns
     /// the row its answers are in, good until the next call.
-    fn learn(
-        &self,
-        table: &Public,
-        hands: impl Iterator<Item = u32>,
-        kept: &mut Kept,
-        run: &mut Run,
-    ) -> Result<usize> {
+    fn learn(&self, table: &Public, hands: impl Iterator<Item = u32>, kept: &mut Kept, run: &mut Run) -> Result<usize> {
         if kept.answers.is_empty() {
             kept.answers.resize(HERE + 1, Vec::new());
         }
