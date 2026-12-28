@@ -3,7 +3,7 @@ title: "Naming neurons by their votes as well as their rows (Lem)"
 kind: experiment
 first_seen: 2026-12-28
 last_updated: 2026-12-28
-status: active
+status: complete
 ---
 
 The next step of [[lem-names-ceiling-2026-12-28]]. There, eight rounds of revising names from firing rows alone never turned up a new idea after the third round, and we guessed that the reader needed other evidence, not more tries.
@@ -65,6 +65,59 @@ V1 and V5 together would mean that rows alone let a reader recognise the votes a
 
 **Already seen.** The rehearsal: all steps on 12 other trained, 6 untrained and 6 planted units (the last are among the 24 here; their calls are made anew). There D was −0.007 with a spread of 0.066 a unit, own table from the rows name 0.75, votes names two terms shorter, and lent votes did the same; V1, V5 and V7 lean on it. The rules' own scores on unseen deals. The votes of five units of this study and how often their tiles can be played, while choosing the layout. No name of these units exists.
 
+## Results
+
+Run 2026-12-28 as sealed. Means on unseen deals of the kept name:
+
+| arm | 95 trained, **blind** | own predicate after 0, 1, 2, 3 revisions | 15 untrained, blind | 24 planted, blind | share of the planted rule's score |
+|---|---:|---|---:|---:|---:|
+| `rows` | 0.604 | 0.488, 0.571, 0.598, 0.615 | 0.247 | 0.829 | 0.95 |
+| `votes` | **0.621** | 0.510, 0.586, 0.609, 0.628 | 0.254 | 0.824 | 0.95 |
+| `other` (lent votes) | 0.600 | 0.474, 0.564, 0.594, 0.613 | 0.241 | 0.811 | 0.93 |
+| `hint` | | | | 0.846 | 0.97 |
+
+**D = +0.017 [+0.005, +0.031]** over units; whole nets resampled [−0.000, +0.039]. By own predicate +0.012 [+0.004, +0.021]; nets [+0.001, +0.024]. By the sealed rule, *votes help*. The gain is small.
+
+| prediction | result |
+|---|---|
+| G1 planted units reach ≥ 0.80 of the true rule's score in both arms, swapped within ±0.05 | **held**: 0.95 and 0.95; +0.007, +0.008 |
+| G2 `hint` beats `rows` after three revisions, own | **held, barely**: +0.016 [+0.0002, +0.034]; blind +0.016 [−0.000, +0.033]; first name +0.047 [−0.001, +0.094] |
+| G3 `votes` names pick their own table more often, from the name alone | **failed**: 0.77 against 0.72, +0.053 [−0.021, +0.137] |
+| V1 any difference is smaller than 0.02 | **failed**: D is above zero, and may be as large as 0.03 |
+| V2 votes help at the first name, and more than after three revisions | **held in part**: +0.023 [+0.006, +0.039] at the first name; the shrinking, 0.010 [−0.007, +0.028], is not settled |
+| V3 right votes beat lent ones | **held**: +0.022 [+0.006, +0.038]; lent votes against rows −0.005 [−0.023, +0.013] |
+| V4 planted D inside ±0.02 | **held**: −0.005 [−0.017, +0.007] |
+| V5 `rows` names pick the unit's own votes above chance | **held**: 0.72 [0.62, 0.81], chance 0.25; untrained 0.20; lead +0.52 [+0.28, +0.72] |
+| V6 no new idea | **held**: another main idea in 0.02 of units, against 0.08 between two `rows` chains; −0.058 [−0.111, −0.011] |
+| V7 `votes` and `other` names shorter | **failed**: `votes` names are longer by 1.0 term [0.2, 1.8], `other` −0.2 [−1.2, +0.8] |
+
+Six of the ten held, one in part, three failed, our main one (a tie) among them.
+
+## Reading it
+
+Worked out after the results, with the second reader (below). "Own" is the reader's own predicate, before a sentence is written and read.
+
+- **The votes help, and it is this unit's votes that do it.** From another unit's table we saw no gain (−0.005 [−0.023, +0.013]). The gain is alike in both chains (+0.016 [−0.003, +0.038], +0.018 [+0.001, +0.037]), and it stands without the 20 units that have a hardly ever playable tile (+0.017).
+- **It is about 0.01, not 0.02.** Two of the largest blind gains (+0.37, +0.33) are not the votes' doing: the blind writer misread one `rows` sentence of each (0.79 to 0.11, 0.91 to 0.31). Without those two units D is +0.010 [+0.001, +0.019], close to the own figure of +0.012 [+0.004, +0.021]. Five more rounds of revising were worth 0.02.
+  The median unit gains 0.003 blind and 0.006 own; 52 go up, 42 down.
+- **A second try from rows does at least as well, at twice the calls.** One chain with votes less the better of two `rows` chains (picked by fit score): +0.001 [−0.022, +0.020] blind, −0.011 [−0.019, −0.002] own.
+- **A separate finding: from when a neuron fires, a reader can often tell what it votes for.** From a name made of rows alone, a blind reader picks the unit's own votes among four tables 0.72 of the time; for untrained units 0.20, no better than chance, on 15 units with poor names. Some of this may be plain sense about what a player does in such a position:
+  planted units, whose votes were fitted from a trained net's scores, are matched as often (0.71). We expected this to explain why votes add so little, but the split does not show it: units whose `rows` name already picks its votes gain as much (+0.017) as the others (+0.015).
+- **Seeing votes seldom gave another main idea** (0.02 of units). The 0.08 between two `rows` chains is no fair yardstick for "less often", since those also had different first rows. Names got a term longer (over nets [−0.2, +2.2]).
+- **How deaf is the loop?** On planted units, three true conditions handed over bought only +0.016, where little room was left, and fitted votes bought nothing. So a small D speaks of this reader and this score as much as of the votes.
+
+Three units, scores by own predicate, first chain then second:
+
+| unit | votes for, against | from rows | with votes |
+|---|---|---|---|
+| 32+16, seed 0, 15 | 4-1, 5-4, 4-3, 4-2; not 4-4, 4-0 | 0.51, 0.67: not leading, no four in hand, the 4-4 is a ten, and I hold a trump | 0.74, 0.73: the same, or an opponent has just played the 4-4 |
+| 128+64, seed 1, 19 | fives; not fours | 0.31: I lead and no opponent can trump. 0.40: another rule, on count tiles and my trumps | 0.49, 0.45: I lead, the 4-4 is a ten, and nobody can trump or my side bid with trumps in hand |
+| 128+64, seed 0, 4 | low trumps; not 6-6, 3-3 | 0.30, 0.43: not leading, I hold no trump, four or more are gone | 0.29, 0.27: the same |
+
+**What we do from here.** Show the votes: they cost a few lines and no call. Where calls are free, try again as well. Votes are no rescue for a unit that rows leave unnamed: of the 8 units with both `rows` names below 0.4, the best `votes` name reached 0.50. The next evidence to try is what feeds a layer-2 unit: which layer-1 neurons, by name.
+
+**Evidence.** Prompts, answers, scripts and grades are in the team store as `lem-names-votes-2026-12-28.tar.gz` (sha256 a545b489f0aefaa0…). The Hub upload (`lem/names-votes-2026-12-28/`) is waiting on a login.
+
 ## What this can and cannot show
 
 - One way of showing votes. A reader who could ask for a tile's rows, or saw what the votes change in play, might gain more.
@@ -77,3 +130,12 @@ V1 and V5 together would mean that rows alone let a reader recognise the votes a
 A fresh-context Opus subagent read the essay, the page before this one, this page, the code and the rehearsal. It found no scoring bug and seven things to change, all taken: the matching could be passed by copying the table (now also from the name alone); ±0.03 was wider than a gain the last page counted as real (now ±0.02);
 the evidence gate stood at the first name, not where D is read; V3 could hold because lent votes hurt; "interval contains zero" on 24 units was no tie; V1 with V5 does not show that votes only repeat the rows; and our sentence on playable tiles was false. Also taken: the same-idea reader, the counts of terms against `other`, distractors from other nets for every kind.
 Rehearsing the changed matcher then showed a bug of our own (two items could share an id), mended before the seal.
+
+## Review after the results
+
+A second fresh-context Opus subagent read the essay, the sealed plan, the outputs and our draft. It found no scoring bug and four claims to change, all changed: that the match between firing and votes *explains* the small gain; that the gain is under half of what five more rounds bought (it is 0.004 to 0.021 by own predicate); that votes "sharpen but do not change" a name, which leaned on a yardstick with other first rows;
+and "more calls do as much", which hid that they cost twice as many and that by own predicate they do better. It also gave the figure without the two misread units, the planted match, and the count of unnamed units. We reran its checks.
+
+## Links
+
+[[lem-names-ceiling-2026-12-28]] · [[lem-names-loop-2026-12-27]] · [[lem-why-votes-oppose-2026-12-27]] · [[clean-neurons-42]] · [[neurons-basis-for-lem]]
