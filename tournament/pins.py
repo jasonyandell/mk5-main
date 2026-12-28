@@ -41,8 +41,11 @@ SAME_PLAY: dict[str, tuple[str, dict[str, str]]] = {
                 "changes menu_choice, which only MenuBidder reads; best_trump is untouched (#269)",
         }),
     "arena/auction.py": (
-        "7ab3f9cf368fdf979f99fbf9d4ae3b5036472a306330fd4f7cf5d6ae0f2949fe",
+        "fc90d1ba081617bf2d1402c316ea268b037345d90a75e14e5fee5a3952462e4f",
         {
+            # fcc4e873
+            "7ab3f9cf368fdf979f99fbf9d4ae3b5036472a306330fd4f7cf5d6ae0f2949fe":
+                "names the game in BidContext, which only RespondingBidder reads; 4,499 hands replay alike (roster 0290)",
             # fac58fbd
             "fd5b5abc663ed0c906eed95f3736821de3e6013bdbe2739cdd1c3ad59bdc12ab":
                 "the declaration guard also lets 10 through, which no pinned bidder declares (#255)",
