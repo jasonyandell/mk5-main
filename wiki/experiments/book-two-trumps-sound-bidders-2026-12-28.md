@@ -87,7 +87,8 @@ The splits had no threshold and were not corrected for their number.
 
 - **The registered sentence said too much.** It had an answer above zero mean that the book's 35 or 36 stands against sound bidders. The primary
   tests the bid he actually makes, nearly always 31. It says he should compete. It does not say he should compete to 36.
-- **What the 36 test is.** The holder is held to one under his price, and he sets that contract more often than he would make his own at 36. The
+- **What the 36 test is.** The holder is held to one under his price. An opponent there makes only 0.259, so he sets three in four, and his own contract
+  at the price makes 0.619. The
   book's claim is that 35 or 36 makes most of the time (p. 92), and it does here: 0.607 [0.593, 0.620] at 36. Whether to go that high over a
   bidder already at 35 is a question p. 92 does not take up.
 - **Even sound contracts make less against him:** 0.398, where the sound style makes about 0.68 over all deals ([[book-responding-regular-2026-12-28]],
