@@ -405,9 +405,10 @@ Closed by the aggregate (#135, 2026-10-13; README, Semantics and Short forms):
     declaring rules of `bid-only-enough` are two. Every call and declaration of the three
     policies is pinned equal to the old encodings' on all 1,184,040 hands; `risk-budget`'s
     call costs 20 µs, not 150.
-- **Statable, not yet written:** the 84 watch list's "keep the double with more tiles out"
-  (pp. 66-81: `more-out`; `defend-the-84.silas` encodes doubles before pairs and allows either
-  suit between two doubles or two pairs), and C15's choice by what sets
+- **Written since (2026-12-27):** the 84 defender keeps the double, or the pair, with more tiles
+  out (pp. 66-72): the prelude's `fewer-watched-for`, read by `defend-the-84.silas`. It counts the
+  tiles the keeper could take, not `more-out`'s every tile of the suit, which ties the book's own case.
+- **Statable, not yet written:** C15's choice by what sets
   over several called tiles (`lead-sets` sums one called tile, `(count called)`, since #144; a
   `points` over the called count tiles states the general case).
 - **Not the aggregate's:** the trump set's "trumps as strong as the bidder's" reads the

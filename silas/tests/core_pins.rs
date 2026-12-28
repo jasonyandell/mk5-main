@@ -77,6 +77,11 @@
 //! `bidding/menu` (the two-trump call). It moved again that day, when five
 //! doubles worth just 30 went to two trumps (`tests/bidding.rs`).
 //!
+//! The 84 defender's choice between two doubles or two pairs (S-0097-a,
+//! 2026-12-27) added the prelude's `pair-needs`, `watched-for` and
+//! `fewer-watched-for`, and moved one file on purpose, `defend-the-84`, pinned
+//! by `tests/book_rules.rs`.
+//!
 //! Each prelude definition is pinned by the core of a query that calls it on
 //! roles of its parameters' sorts, so a definition no file calls is pinned too;
 //! a number definition by a comparison that reads it, `(<= (name ...) 5)`.
