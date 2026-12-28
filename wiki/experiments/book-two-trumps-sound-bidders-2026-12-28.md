@@ -3,7 +3,7 @@ title: Hand 26's group over a sound bidder's bid (2026-12-28)
 kind: experiment
 first_seen: 2026-12-28
 last_updated: 2026-12-28
-status: registered
+status: active
 ---
 
 ## The question
