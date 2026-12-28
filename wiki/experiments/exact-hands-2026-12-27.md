@@ -14,8 +14,8 @@ status: complete
 player is like that: a player looks at its own hand. Can the exact player sit down with seats that answer
 "what would you do here?" from their own hand, such as Zeb's field net or the book's policies?
 
-**Yes, from the first trick.** A lead against the net costs about two CPU-hours, against minutes for seats that play by
-the table alone.
+**Yes. From trick 2 on it takes seconds to minutes, and one opening lead is solved.** That lead cost about 1.4 CPU-hours, against
+minutes for seats that play by the table alone. Comparing leads needs the other six, which are not done.
 
 ## The idea: the belief is three lists
 
@@ -64,6 +64,7 @@ record is one the model makes. The value is the number of deals S0's side wins u
 | 39 | 6 | 1,024,191 of 3,699,696 | 2-1, 0.1848 | 1-1, 0.1776 | 51.9 M | 66.1 s |
 | 1 | 6 | 12,412,092 of 17,153,136 | 6-3 or 6-5, 1.0000 | 4-0, 0.9920 | 72.0 M | 21.5 s, new code |
 | 2 | 6 | 15,328 of 150,612 | already set, 21 points to 0 | | 0 | |
+| 15 | 6 | 2,820,972 of 11,435,424 | 0-0, 0.6880 | 0-0 | 471.2 M | 121 s, new code |
 | 0 | 5 | 426 of 41,580 | 4-0, 0.6643 | 4-0 | 6.0 k | 5 ms |
 | 1 | 5 | 3,472 of 26,460 | all five, 1.0000 | 6-5, 1.0000 | 22 k | 49 ms |
 | 2 | 5 | 240 of 6,930 | already set, 27 points to 0 | | 0 | |
@@ -72,16 +73,27 @@ record is one the model makes. The value is the number of deals S0's side wins u
 | 15 | 5 | 156,861 of 756,756 | 4-0, 0.6691 | 2-1, 0.5794 | 9.1 M | 7.7 s |
 | 39 | 5 | 56,246 of 252,252 | 6-2, 0.2089 | 4-4, 0.1983 | 1.8 M | 1.7 s |
 
-Two threads at six tiles, three at five, on a shared machine; wall is descriptive. Deals 2, 12
-and 15 were not run at six. With four tiles left the slowest of the seven took 0.11 s.
+Two threads at six tiles, three at five, on a shared machine; wall is descriptive. "New code" rows ran on three or four threads
+instead, after the changes under Trick 1. Deal 12 at six
+tiles passed 300 s on three threads of a crowded machine. With four tiles left the slowest of the seven took 0.11 s.
 
-- **What the others played says a lot.** In the table, the plays leave between 1% and 28% of the deals the voids allow.
+- **What the others played says a lot.** In the table, the plays leave between 1% and 72% of the deals the voids allow.
 - **The net's tile is not always the best answer to the net.** At these positions it gives up between nothing and nine points
-  in a hundred. That is not a rate over deals: they are seven, not a sample.
+  in a hundred. That is not a rate over deals: they are seven, not a sample. [[net-best-reply-2026-12-27]] draws one.
 
 ## Trick 1
 
-@@T1@@
+Deal 0 (fours trumps), S0 to lead with nothing played: all 399,072,960 deals are possible. **Leading the 6-5 wins 73,015,568 of
+them, 0.1830.** The net leads the 6-5 here too. It took 9.6 billion states and 4,940 CPU-seconds
+(`cpu-slot`'s count, leaving out runs that hit the time cap), in 128 shares whose masses add up to every deal.
+
+| the others play | the 6-5 on deal 0 wins |
+|---|---|
+| lowest tile ([[exact-trick1-2026-12-27]]) | 0.2268 |
+| **Zeb's field net** | **0.1830** |
+| feed partner, win cheap (same page) | 0.1602 |
+
+One lead has no rival yet, so this does not say the 6-5 is best. The shares: `~/code/shared/251108ff056b6ee526778c5e/exact-net-deal0-lead-6-5.txt`.
 
 Three changes made it affordable. No value moved: deal 0 at six tiles gives the same counts before and after.
 
@@ -96,10 +108,12 @@ Three changes made it affordable. No value moved: deal 0 at six tiles gives the 
   code, so its own questions to the net are cheaper too, with the same answers. Zeb's clock was not measured.
 - **Most states hold one deal** (about 70% on deal 0 at six tiles). The viewer then knows every hand and no choice is hidden from it.
 - **A lead is opened once and solved in shares.** The belief splits at the viewer's next turn into parts that share
-  nothing. Their wins and masses add, so a long solve is many short runs, each saved.
+  nothing. Their wins and masses add, so a long solve is many short runs, each saved. Each thread takes its own share:
+  with all threads on one share, late runs held four threads and used one to two cores. Four shares solved both ways gave the same counts.
 
 ## What it does not do
 
+- **Rank the opening leads.** One of deal 0's seven is solved. The others run the same way, a share at a time.
 - **Policies that mix.** A list holds one play per hand. A mixture needs a weight on each hand; the join would then add
   products. Refused for now, not approximated.
 - **Zeb as shipped.** These seats play the field net, which is what Zeb imagines the others play. Zeb itself plans, and is far

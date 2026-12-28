@@ -47,6 +47,8 @@ struct Tally {
     /// For each live deal: whether the net's tile is best, a random legal tile's chance to be, and what the net's tile gives up.
     live: Vec<(bool, f64, f64)>,
     unsolved: usize,
+    /// Deals whose declaration is not a pip suit: the reader does not play them.
+    skipped: usize,
 }
 
 impl Tally {
@@ -70,7 +72,10 @@ impl Tally {
             let half = 1.96 * (var / n).sqrt();
             format!("{m:.4} [{:.4}, {:.4}]", m - half, m + half)
         };
-        println!("live {} dead {} unsolved {}", self.live.len(), self.dead, self.unsolved);
+        println!("live {} dead {} unsolved {} skipped {}", self.live.len(), self.dead, self.unsolved, self.skipped);
+        if self.live.len() < 2 {
+            return;
+        }
         println!("net's tile is a best one: {}", mean(&|l| f64::from(u8::from(l.0))));
         println!("a random legal tile is:   {}", mean(&|l| l.1));
         println!("the net's tile gives up:  {}", mean(&|l| l.2));
@@ -138,7 +143,8 @@ fn main() {
     for d in deals {
         let decl = decls[d];
         if decl > 6 {
-            continue; // the reader plays the seven pip declarations only
+            tally.skipped += 1;
+            continue;
         }
         let rules = Rules::new(decl).unwrap();
         let (mut rec, mut plays) = (Rec::opening(0), Vec::new());
