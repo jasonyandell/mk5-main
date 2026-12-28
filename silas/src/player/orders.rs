@@ -115,7 +115,8 @@ struct St {
 /// What one solve cost.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Cost {
-    /// Information states entered. The forced last trick counts as one.
+    /// Information states entered. The forced last trick counts as one, and so does all the play
+    /// after a single deal is left.
     pub nodes: u64,
     /// States answered from the table.
     pub hits: u64,
@@ -698,6 +699,11 @@ impl Solver {
         if run.stop.load(Ordering::Relaxed) {
             return 0;
         }
+        if mass == 1 {
+            let mut st = *st;
+            tighten(&mut st.may, &st.cap);
+            return u64::from(self.known(st));
+        }
         if st.n == 0 && st.hand.count_ones() == 1 {
             return self.last(st);
         }
@@ -726,6 +732,27 @@ impl Solver {
             run.table.put(k, v, floor.is_none_or(|f| v > f), mass);
         }
         v
+    }
+
+    /// One deal left, so each mask is that seat's hand: the other seats' plays are forced, and the
+    /// viewer looks for any line that has its way. It could tell this deal from every other, so no
+    /// choice is made with knowledge it lacks.
+    fn known(&self, mut st: St) -> bool {
+        loop {
+            if let Some(won) = self.decided(&st) {
+                return won;
+            }
+            let seat = self.actor(&st);
+            if seat == self.viewer {
+                return bits(self.legal(st.hand, &st)).any(|t| self.known(self.own(st, t)));
+            }
+            let slot = self.slot[seat];
+            let best = if st.n == 0 { 0 } else { self.taking(&st) };
+            let first = bits(self.legal(st.may[slot], &st)).map(|t| self.rank(self.orders[seat], &st, best, t)).min();
+            let tile = (first.expect("an open contract has tiles left") & 31) as u8;
+            st.may[slot] &= !(1 << tile);
+            self.lay(&mut st, tile);
+        }
     }
 
     /// The last trick, every seat down to one tile. No order is asked. The contract is still open,
