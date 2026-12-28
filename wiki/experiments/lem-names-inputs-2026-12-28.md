@@ -142,6 +142,4 @@ Also changed: the small reading, which credited the lists with conditions that n
 
 [[lem-names-votes-2026-12-28]] · [[lem-names-ceiling-2026-12-28]] · [[lem-names-loop-2026-12-27]] · [[clean-neurons-42]] · [[neurons-basis-for-lem]]
 
-## Files
-
-Code, seals, every call's answer, both reviews and both rehearsals: [names-inputs-2026-12-28](https://huggingface.co/datasets/jasonyandell/texas-42-zeb-research-2026-11/tree/main/lem/names-inputs-2026-12-28) (CC0).
+**Evidence.** Prompts, answers, scripts, both reviews, both rehearsals and grades are in the team store as `lem-names-inputs-2026-12-28.tar.gz` (sha256 9a7406ec73f2ced9…). The Hub upload (`lem/names-inputs-2026-12-28/`) is waiting on a login.
