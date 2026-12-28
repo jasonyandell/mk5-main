@@ -138,6 +138,8 @@ As one rule: third, partner winning, his tile not a double. Partner's double can
 - **For the essay.** It says to study a net's own neurons, and to ask what they do to the flow. Here one neuron holds one idea of play, a blind reader said it in one sentence, other nets grew it again, and taking it out spoils that play and little else. That is one neuron. The rest are less tidy: these are small plain nets, the kind the essay expects to be messy, and four in ten following-only units have no good name yet. The nets share their data and teacher, which may be all that recurrence says. We did not look at how the units grew.
 - **Next.** Start from ideas of play and look for their neurons: write twenty things a 42 player would say when following, and ask in how many nets one neuron does each job. The 26 units without a good name are a second question: more rounds, or more words?
 
+**Later the same day** ([[lem-ideas-first-2026-12-28]]): twenty ideas were tried. Counted so that a neuron must also *cover* the situation, the partner neuron is in 6 of 40 new nets, and *I play last and partner is winning* is mostly a dial for plain *partner is winning*.
+
 **Scope.** Small plain ReLU nets with no residuals or normalization, one position at a time, uniform beliefs, no history, one teacher (Walt), one namer, tiles named relative to trump. Names' intervals resample nets, not deals. What we learned from these nets, not all of 42, yet.
 
 **Evidence:** `scratch/lem/following-2026-12-28` on Jason's Mac (scripts, nets, names, tables); the public upload waits on a Hugging Face login. Sealed at b9a33f7f.
