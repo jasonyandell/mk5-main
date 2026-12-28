@@ -33,3 +33,10 @@ him less room to open.
 **Saved prices.** The runner is 0370's: it keeps each hand's forecast and each move on disk so a run cut at five minutes resumes. The
 shipped bidder has to give the same games with it and without it. One unscored pair (base seed 7399) is played plain, with an
 empty store, and again from the full store; hands, games and snapshots must match byte for byte before any scored game.
+
+## The saved prices hold
+
+The unscored pair (24 hands) came out byte for byte the same three ways: played plain, from an empty store, and again from the full
+one. Hands, games and snapshots all matched. The pair held 17 of Zeb's contracts, one of them a mark bid. It holds by construction too: the store
+keeps the raw forecast, which depends on the hand alone, and the shipped bidder's calibration, overcalls and match pricing are
+worked out after it on every call.
