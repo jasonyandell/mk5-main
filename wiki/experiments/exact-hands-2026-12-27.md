@@ -49,7 +49,7 @@ Code: `silas/src/player/hands.rs`. A seat model is a `Reader`; `Models` wraps an
 - **The net itself** (`scenario/core/tests/net_reader.rs`): the same, up to 60 endgames, with a second brute force on the
   planner's own `Rec` and `FieldNet::decide`.
 - **Public orders are the special case**: up to eight positions with four to six tricks left give the mask solver's values.
-- **The book's policies** (`pounce`, `follow-low`): the values of the older player that lists worlds and carries
+- **The book's policies**, one tile a hand (`pounce`, `follow-low`): the values of the older player that lists worlds and carries
   rationals.
 
 ## Results: Zeb's net in the other three seats
@@ -124,11 +124,29 @@ Three changes made it affordable. No value moved: deal 0 at six tiles gives the 
   nothing. Their wins and masses add, so a long solve is many short runs, each saved. Each thread takes its own share:
   with all threads on one share, late runs held four threads and used one to two cores. Four shares solved both ways gave the same counts.
 
+## Seats that mix
+
+A seat may also play one of several tiles from the same hand, each with a known chance: any legal tile alike, or a book policy that
+permits two. `silas/src/player/mixed.rs` (a `Mixer`; `Mixed` wraps seat models) solves that exactly too. Each hand on a list carries a
+weight, the chance the seat would have played its part of the record from it, and a deal weighs the product of its three.
+
+**Every count is whole.** A seat holding `k` tiles splits its play into a fixed number of equal draws, and a state is counted in deals
+times all the draws still to come. Then the states after a play add up to the state before, nothing in the solve is larger than the root's
+count, and one check at the start rules out overflow. Letting the number of draws depend on `k` (420 at seven tiles, then 60, 60, 12, 6, 2, 1)
+makes equal chances fit in 128 bits even from trick 1.
+
+- **Checked against the older player** that lists worlds and carries rationals: equal at every position tried with three or fewer tricks to go,
+  for seats that mix differently, for both readings of the record, and for `pounce` permitting several tiles. Where no seat mixes, it
+  gives the plain lists' counts with four tricks to go.
+- **It is far dearer than one tile a hand.** Every tile a seat might play is now a branch, and weighted beliefs almost never meet: with four
+  tricks to go fewer than 2 states in 100 are answered from memory. Three seats that play any legal tile alike took 8.4 s and 15.2 M states
+  on one seeded deal at four tricks to go, 18.7 s and 33.4 M on another, one thread; the net at four took at most 0.11 s. With three to go, 0.13 s.
+  Five or more were not tried. Driver: `silas/examples/exact_mixed.rs`.
+
 ## What it does not do
 
 - **Say how often the lead changes.** One deal's leads are ranked. A rate needs a drawn sample, and each deal costs several core-hours.
-- **Policies that mix.** A list holds one play per hand. A mixture needs a weight on each hand; the join would then add
-  products. Refused for now, not approximated.
+- **Mix from trick 1.** The counts fit in 128 bits, but five or more tricks to go have not been tried, and four already take seconds.
 - **Zeb as shipped.** These seats play the field net, which is what Zeb imagines the others play. Zeb itself plans, and is far
   slower to ask.
 - The deal prior is uniform and the auction is not read. The value is make-or-set for a bid of 30, not marks.
