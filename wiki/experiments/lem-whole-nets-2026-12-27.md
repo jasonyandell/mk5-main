@@ -74,6 +74,12 @@ W1 came out −0.052 [−0.349, +0.244]: no verdict, the interval is too wide. S
 - **X2.** Squared vote likeness, a unit's own pair less other units' pairs, in the plain nets: interval includes 0. (Squared, so that steadily *opposite* votes count as a relation too.)
 Also one descriptive run, no prediction: one head at 128x64, 4 seeds, to see whether a shared head by itself parts leading and following units, as the wide field nets seem to.
 
+## Third seal: the coded baseline on the same fresh seeds (written after the second batch, before these nets exist)
+A second look by the same reader pointed out that the fresh batch beats the twin but was never held against coded nets, which our own plan asks for. So: coded, leading / following, 16x8, seeds 100 to 139, paired by seed.
+- **C1.** Layer 2 votes, plain less coded: interval below 0.
+- **C2.** Layer 2 squared votes (own pair less other units' pairs), plain less coded: interval above 0.
+If neither holds, the opposition may be no more than what any net good at both jobs shows.
+
 ## Results
 Means over seeds with 95% t intervals. Loss is counted above the best possible. Likeness is plain correlation for votes; for profiles, other units' pairs are taken off.
 
