@@ -90,3 +90,11 @@ in memory with a check for exactly two overlaps and retained every game and all 
 
 The four Demon comparisons meet freshness. The direct match needs a fresh replication
 before integration. Candidate ab7ea1b6 stays on roster/0350.
+
+## Replacement registration (0423)
+
+Before play, replace all H pairs with FaceoffSpec seed 0x42300048, using the same
+0350 binaries, pair count, bootstrap order and five gates. Retain all eight Demon
+arms. Reject any replacement hand seed found in any prior directory or any 0350
+game including discarded H. Check the first 32 hands with redeal counts 0–7
+before play and every actual hand afterward. Scripts and games in ~/code/local/zeb-0423/.
