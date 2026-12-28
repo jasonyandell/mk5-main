@@ -3,7 +3,7 @@ title: "How often does the best opening lead depend on who you think you are pla
 kind: experiment
 first_seen: 2026-12-27
 last_updated: 2026-12-27
-status: running
+status: active
 ---
 <!-- SPDX-FileCopyrightText: Jason Yandell -->
 <!-- SPDX-License-Identifier: CC0-1.0 -->
@@ -13,6 +13,8 @@ status: running
 [[exact-trick1-2026-12-27]] solved seven opening leads exactly under two public models of the other three seats. The best lead moved on
 some of them, and Walt's own lead was often a best one. Those seven were the first deal of each trump suit, not a sample, so
 they give no rate. This page draws a sample.
+
+**No result yet.** The solves are running.
 
 ## Registration (committed before any of these deals was solved)
 

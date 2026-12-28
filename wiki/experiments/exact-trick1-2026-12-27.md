@@ -160,6 +160,11 @@ at different loads, so compare within a column:
   chooses. Playing that out directly saved 23%, 17% and 18% more on deals 5, 12 and 39.
 - The new code gave the old counts on 14 small shares across the four deals, and on full-size ones. States entered now count the last trick,
   and all the play after one deal is left, as one state each, so they are fewer than in the numbers above.
+- **A better first try, about a quarter off.** The viewer's node now tries first a tile that takes the trick or feeds a partner who holds it, and
+  before that the tile last found best at a like turn. Shares of deals 5 and 12 took 26% to 28% fewer cycles, with the same counts. The search order changes no value.
+- **Tried and dropped: listing the last few deals.** Most states hold fewer than eight deals. Playing those out as a list
+  of deals instead of masks gave the same counts and saved at most 5%, since the masks are what lets histories meet.
+- **Tried and dropped: scores that need the same.** Raising the points still needed to the next reachable total merges some scores. It saved 2% to 3% of the states.
 - **Tried and dropped: relabelling.** Two states whose tiles stand in the same relations (who follows what, trick ranks, points,
   doubles, tile order) have the same value, so they could share an entry. On three small shares that merges only 2%, 8% and 15% of
   the stored states with two tricks left, and fewer with more left. It would not pay for the longer key.
