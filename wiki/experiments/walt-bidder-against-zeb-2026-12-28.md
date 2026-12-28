@@ -63,6 +63,7 @@ Both forecasts are within about two points of the makes overall. Zeb's .85 to .9
 577 calls at .850 (.853 made), with 138 under 0.8 that made 109 (79.0%). So a likely reason for the margin is the
 contracts Walt lets go: hands he prices just under the line that make nearly four times in five. This was not a
 registered test, and the calls are selected by the auction. The test is a lower cutoff for Walt.
+That test is [[walt-bidder-cutoff-2026-12-28]]: at 0.70 Walt's bidder comes out ahead of Zeb's.
 
 ## What this does not show
 
