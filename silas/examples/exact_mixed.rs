@@ -49,6 +49,7 @@ fn main() {
         let tile = legal[draw(&mut state, legal.len())];
         frame = at(s, [frame.plays(), &[tile]].concat()).expect("a legal play");
     }
+    let frame = at(0, frame.plays().to_vec()).expect("S0's own view");
 
     let models = Models { seats: std::array::from_fn(|_| law.into()), auction, physics };
     let parts = if law == SeatLaw::UniformLegal { EVEN } else { EVEN.map(|n| 2 * n) };
