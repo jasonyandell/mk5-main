@@ -24,4 +24,5 @@ hidden world is refused by Silas before it can label anything
     python -u -m lem.probe readers  CARDS_DIR OUT_DIR        # Haiku explain + score
     python -u -m lem.probe ablate   SAMPLE.npz OUT.json      # the neuron-count curve
     python -u -m lem.probe band     SAMPLE.npz Q_DIR OUT.json      # how weak a firing can go
+    python -u -m lem.probe modes    SAMPLE.npz Q_DIR OUT.json      # counting a unit's jobs, on the hand net's controls
 """

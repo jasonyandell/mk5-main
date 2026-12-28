@@ -932,6 +932,22 @@ fn s0074c_the_last_setter_trumps_a_double_that_holds_count() {
 }
 
 #[test]
+fn lone_trump_ruffs_in_a_trump_set() {
+    // 2026-12-27: dropping the C22 gate's second-trump clause lets a lone
+    // remaining trump ruff a non-trump double in all three ruff rules.
+    let lone_hand = ["5-2", "1-1", "3-3", "1-0", "4-0", "0-0"];
+    let at = position("P2", O1, &lone_hand, &[&ALONE[..], &["6-6"]].concat());
+    assert_eq!(allows(TRUMP_SET, &at, "trump-a-big-double"), tiles(&["5-2"]));
+    let at = position("P2", O1, &["5-2", "1-1", "1-0", "4-0", "6-6", "0-0"], &[&ALONE[..], &["3-3"]].concat());
+    assert_eq!(allows(TRUMP_SET, &at, "trump-a-double"), tiles(&["5-2"]));
+    let alone_o2 = ["2-2", "6-0", "6-1", "2-0"];
+    let at = position("P2", O2, &lone_hand, &[&alone_o2[..], &["6-6", "6-4", "6-3"]].concat());
+    assert_eq!(allows(TRUMP_SET, &at, "trump-in-on-count"), tiles(&["5-2"]));
+    let at = position("P2", O2, &lone_hand, &[&alone_o2[..], &["6-6", "6-5", "6-3"]].concat());
+    assert_eq!(fires(TRUMP_SET, &at), None);
+}
+
+#[test]
 fn s0075a_the_setter_on_lead_leads_the_trump_that_beats_the_rest() {
     // Ours (p. 52): deuces. The bidder leads the 2-0 and the left setter, who
     // holds the 2-2, takes it with the others void: the trump set, and he is
