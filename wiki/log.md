@@ -8,7 +8,7 @@ Entry prefix convention: `## [YYYY-MM-DD | shortsha | subject]` so `grep "^## \[
 
 **Stitching and rotation** happen on main after a merge, by script: `python -u scripts/wiki_log_rotate.py` first stitches the `log.d/` fragments in here, newest first, then keeps the newest 10 entries once there are more than 15, moves the rest verbatim into [[log-archive]] and sets the digest's count; whoever runs it folds their gist into the digest.
 
-## Digest (2026-04-09 → 2026-12-27, 571 archived entries)
+## Digest (2026-04-09 → 2026-12-28, 637 archived entries)
 
 What the log recorded, phase by phase. The story itself lives in the hubs and trails linked here; this is only a map of when the wiki ingested what.
 
@@ -65,63 +65,57 @@ What the log recorded, phase by phase. The story itself lives in the hubs and tr
 - **The exact player's endgames, the trick-1 rungs** (2026-10-22, 2 archived entries) — [[exact-player-s0-2026-10-22]], [[exact-player-s1-2026-10-22]], [[exact-gpu-2026-10-22]].
 - **Field nets read and written by hand; Walt bids** (2026-11-02 → 11-03, 6 archived entries) — [[zeb-weight-space-2026-11-02]], [[bourne-written-field-2026-11-02]], [[lem-hand-written-field-net-2026-11-02]], [[lem-blind-read-2026-11-03]], [[walt-bidder-2026-11-02]].
 - **The ladder, desks, Book, neural readers and exact play** (2026-11-02 → 12-27, 38 archived entries) — [[42-bench-ladder-2026-11-09]], [[standing-desks]], [[book-doubles-table-2026-12-27]], [[lem-names-loop-2026-12-27]], [[zeb-early-39-2026-12-27]], [[log-archive]].
+- **Book bids, exact play and neural readers** (2026-12-28) — [[book-assumptions]], [[exact-hands-2026-12-27]], [[lem]], [[log-archive]].
 ---
 
-## [2026-12-27 | book | Five doubles priced at 30 go to two trumps]
+## [2026-12-28 | players | Rust Walt agrees with an integer mirror of Lean on two positions]
 
-**Added:** [[book-doubles-at-30-2026-12-27]]. On fresh seeds, five-double hands priced at 30 in doubles make 0.093 [0.078, 0.109] more of their contracts on the book's two trumps; four-double hands make 0.056 [0.025, 0.086] more in doubles. `menu_choice` and `menu.silas` follow: 35 hands moved.
-**Flag:** those hands may now bid to 36 (31 on six); the games were played for 30, so the higher bid is untested.
-**Touched pages:** [[book-assumptions]] [[book-doubles-two-trumps-2026-12-27]]
+**Experiment:** Run `cargo test --release planner::lean` in `scenario/core`. All 24 first-best decisions and 60 action means agreed across rungs 0 and 1, horizons 1, 5 and full, margin and make. Four sampled rows delegated in thin cells. Enumerating 90 deals disabled delegation. The mirror shares the game inputs, including sampling and dice. It checks the recursion on these inputs (roster 0433).
+**Touched pages:** [[walt-spec]]
 
-## [2026-12-27 | 3380ca51 | Wait for cpu-slot admission and check the pinned headless shell]
+## [2026-12-28 | 6de9f166 | Solve the 4-0 against wavering Zeb]
 
-**Updated:** #267 on top of 3380ca51. The tests hold temporary slots until explicit release and observe registration before opening capacity. The e2e check asks the installed Playwright CLI for its headless shell after node setup and reports UNAVAILABLE if that build lacks its installation marker.
+**Touched pages:** [[exact-hands-2026-12-27]]
+**Added:** Deal 0's exact 4-0 result, share file and gap behind 5-4.
 
-## [2026-12-27 | lem | A second, unrelated job]
+## [2026-12-28 | players | The 5-4 still beats the 6-5 when Zeb wavers]
 
-**Added:** [[lem-unrelated-job-2026-12-27]]. A net that plays 42 and names clothes from photos puts both jobs on the same units when they never meet in one row, with arbitrary pairs. Trained halves glued together cross when narrow and mostly do not when wide. When every row carries both, a wide net
-parts them. So "coarser, never mixed" needs conditions. **Changed:** [[clean-neurons-42]], and rung 5 of the clean-neuron skill.
+**Experiment:** All 128 shares on deal 0 at margin 131072 give 0.204864 for the 5-4 versus 0.18200 for the 6-5 (roster 0397, 0427).
+**Touched pages:** [[exact-hands-2026-12-27]]
 
-## [2026-12-27 | book | Doubles or two trumps, on hands that fit both]
+## [2026-12-28 | players | Zeb prices contested raises of 36 and up as standing]
 
-**Added:** [[book-doubles-two-trumps-2026-12-27]]. Doubles − two trumps −0.047 [−0.061, −0.033] of contracts made where doubles price at 30 (primary), −0.060 under, +0.070 over. A record no world agrees with is no reading, so `crisis-read` no longer ends a game (#270).
-**Touched pages:** [[book-assumptions]] [[book-doubles-gate-2026-12-27]]
-**Flag:** the menu still calls doubles at a price of 30; the repair wants fresh seeds.
+**Experiment:** The replacement direct match gave Zeb 265/512 wins [50.00%, 53.52%]. All five gates passed (0350, 0423).
+**Touched pages:** [[zeb-standing-36-plus]], [[index-experiments]]
 
-## [2026-12-27 | 818bb854 | Zeb passes some early 36s]
+## [2026-12-28 | lem | What holds a neuron shut, in words]
 
-**Added:** [[zeb-early-36-2026-12-27]] reports 28 extra wins in 512 games against the 36 opener.
-**Updated:** [[the-demon]]. Zeb still raises 98% of early 36s.
+**Added:** [[lem-names-brakes-2026-12-28]]. Sealed on 96 new second-layer units of three wide nets. Whether a trained unit is on is plain: one word of our old list tells held rows from on rows at 0.66 (untrained 0.35), a sentence at 0.78 once the reader has seen eight held rows. The unit's brakes by name add 0.021 to that sentence and under 0.02 to the name for *strong*. Found afterwards: a brake holds almost as soon as it is on, and we named brakes by when they are strong.
+**Touched pages:** [[clean-neurons-42]] [[index-experiments]]
 
-## [2026-12-27 | book | Book: two trumps, called and played as Hands 26 and 27 do]
+## [2026-12-28 | players | Walt's forecast in the rule Zeb ships leans ahead, unresolved]
 
-**Changed:** `menu_choice` and `menu.silas` call a suit of exactly two trumps, its two highest, when a hand of four doubles or more cannot bid 30 any other way (*Winning 42* pp. 91-95): up to 36 with one off or none (Hand 26), 30 with two (Hand 27). The two agree on all 51,108 hands of four doubles or more. A bidder out of trumps with one still out is now in a crisis: dead doubles that call for count first, then the count doubles, then the other winners, the off last. With one trump left and more out than it can draw, the dead double goes ahead of it. With two high trumps and one off, trumps go first.
-**Touched pages:** [[book-assumptions]] [[book-doubles-gate-2026-12-27]] [[silas]]
-**Ours, not the book's:** the price of the offs, 36 with no off, and preferring a doubles bid of 30 (the book prefers two trumps on Hand 26). The 84 it allows on Hand 26 when far behind is not in the menu.
+**Experiment:** `waltbid` takes `met`, `over` and `contested`; at 0.70 against `zeb:n160,met,over,cal,contested`, Walt playing every seat, 64 fresh pairs: 67 of 128 games, +0.469 marks/game capped at seven [0.000, +0.953], lower end exactly zero, so unresolved (#254, roster 0394).
+**Touched pages:** [[walt-bidder-shipped-rule-2026-12-28]], [[walt-bidder-shipped-zeb-2026-12-28]], [[scenario-player]], [[index-experiments]]
 
-## [2026-12-27 | lem | Watching units grow]
+## [2026-12-28 | players | The opening 6-5 is exact when the net wavers between near ties]
 
-**Added:** [[lem-watch-units-grow-2026-12-27]]. New ground is mostly near a unit's old ground through another net's units (unrelated share 0.18 narrow, 0.11 wide), but a step borrowed from another unit is already part of the way there (0.40, 0.27 in layer 1), and on input bits
-the two tie. The sealed control, a net trained on random targets, was void because its units died. 2 of 6 predictions held. A reader's shared theme is cheap: 13 of 40 shuffled pairs got a good one.
+**Found:** deal 0, margin 2^17, all 128 shares: 13012601007716743/71497528403558400 = 0.18200, against 0.18296 for the net alone (0386).
+**Touched pages:** [[exact-hands-2026-12-27]], [[silas]], [[index-experiments]]
+**Open:** the other six leads at this margin.
 
-## [2026-12-27 | book | Book: doubles called as Chapter 9 calls them]
+## [2026-12-28 | lem | Brakes: how a wide net keeps most positions out]
 
-**Added:** [[book-doubles-gate-2026-12-27]]. `menu_choice` and `menu.silas` weigh doubles from four up with no pip suit of three, or one that leaves a high off, and price them by the book's line played out (#269). Doubles − pip +0.190 [+0.180, +0.200] of contracts made; level at +0.004 [−0.010, +0.019] against a pip suit of three.
-**Touched pages:** [[book-assumptions]] [[book-doubles-table-2026-12-27]] [[ch9-at-the-table-2026-10-17]]
-**Flag:** a book rule can stop a batch on a zero-mass belief (#270).
+**Added:** [[lem-brakes-2026-12-28]]. The post hoc lead of [[lem-names-inputs-2026-12-28]] sealed on fresh nets: training makes a wide net's second layer mostly gates held shut (0.89 of the rise from silent to on through negative weights, untrained 0.39), late, and by the size of the weights. A net with only brakes between its layers beats one with only drivers at 128 and 64 units, not at 32 and 16.
+**Touched pages:** [[clean-neurons-42]] [[index-experiments]]
 
-## [2026-12-27 | sol | Silas splits the remaining tiles at the opening]
+## [2026-12-28 | players | Walt's bidder and the one Zeb ships come out level]
 
-**Touched pages:** [[exact-hands-2026-12-27]], [[silas]]
-**Found:** 3,432 complementary splits per opening hand give 399,072,960 deals. Every hand survives.
-Deal 1 reached the 2,000-state limit after 2.0 s building the belief and 354.4 s searching.
-The short-list scan and indexed split agree with explicit triples on small cases.
-**Open:** #251, solving the opening against the field net.
+**Experiment:** Walt's bidder at 0.70 against `zeb:n160,met,over,cal,contested`, Walt playing every seat, 64 fresh pairs: 62 of 128 games, +0.203 marks/game [−0.391, +0.836], unresolved; +0.000 [−0.555, +0.578] with marks capped at seven (#254, roster 0385).
+**Touched pages:** [[walt-bidder-shipped-zeb-2026-12-28]], [[walt-bidder-cutoff-2026-12-28]], [[scenario-player]], [[index-experiments]]
 
-## [2026-12-27 | players | exact play against seats that read their own hand]
+## [2026-12-28 | roster-0387 | thirty without partner help: Hand 24 holds, Hand 25 misses its bar, and the partner is not why]
 
-**Added:** [[exact-hands-2026-12-27]], `silas/src/player/hands.rs`, `scenario/core/src/reader.rs`.
-**Touched pages:** [[silas]], [[exact-trick1-2026-12-27]], [[index-experiments]]
-**Found:** the exact posterior for own-hand policies is three lists of hands with no tile shared. With Zeb's field net in the
-other seats, S0's decision is exact from trick 3 in seconds and from trick 2 in about a minute on three of four deals tried.
-**Open:** trick 1 (the join, then the number of states); policies that mix.
+**Added:** [[book-no-partner-help-2026-12-28]], `scenario/no_help.py`.
+**Touched pages:** [[book-line-play-out-2026-10-22]], [[index-experiments]]
+**Closes:** #245.

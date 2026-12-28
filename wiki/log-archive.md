@@ -6325,3 +6325,359 @@ and beat the best searched pair on 38 of them; testing beats more rows alone by 
 **Added:** [[zeb-early-39-2026-12-27]]: bids of 38 to 40 get their own price; 14.6% to 52.0% of games against the Demon opening at 39.
 **Updated:** [[the-demon]], [[zeb-early-40-2026-12-27]].
 **Flag:** the same Demon opening at 36 still beats Zeb 87 to 13; bids of 35 to 37 keep the pooled price.
+
+## [2026-12-27 | players | exact play against seats that read their own hand]
+
+**Added:** [[exact-hands-2026-12-27]], `silas/src/player/hands.rs`, `scenario/core/src/reader.rs`.
+**Touched pages:** [[silas]], [[exact-trick1-2026-12-27]], [[index-experiments]]
+**Found:** the exact posterior for own-hand policies is three lists of hands with no tile shared. With Zeb's field net in the
+other seats, S0's decision is exact from trick 3 in seconds and from trick 2 in about a minute on three of four deals tried.
+**Open:** trick 1 (the join, then the number of states); policies that mix.
+
+## [2026-12-27 | sol | Silas splits the remaining tiles at the opening]
+
+**Touched pages:** [[exact-hands-2026-12-27]], [[silas]]
+**Found:** 3,432 complementary splits per opening hand give 399,072,960 deals. Every hand survives.
+Deal 1 reached the 2,000-state limit after 2.0 s building the belief and 354.4 s searching.
+The short-list scan and indexed split agree with explicit triples on small cases.
+**Open:** #251, solving the opening against the field net.
+
+## [2026-12-27 | book | Book: doubles called as Chapter 9 calls them]
+
+**Added:** [[book-doubles-gate-2026-12-27]]. `menu_choice` and `menu.silas` weigh doubles from four up with no pip suit of three, or one that leaves a high off, and price them by the book's line played out (#269). Doubles − pip +0.190 [+0.180, +0.200] of contracts made; level at +0.004 [−0.010, +0.019] against a pip suit of three.
+**Touched pages:** [[book-assumptions]] [[book-doubles-table-2026-12-27]] [[ch9-at-the-table-2026-10-17]]
+**Flag:** a book rule can stop a batch on a zero-mass belief (#270).
+
+## [2026-12-27 | lem | Watching units grow]
+
+**Added:** [[lem-watch-units-grow-2026-12-27]]. New ground is mostly near a unit's old ground through another net's units (unrelated share 0.18 narrow, 0.11 wide), but a step borrowed from another unit is already part of the way there (0.40, 0.27 in layer 1), and on input bits
+the two tie. The sealed control, a net trained on random targets, was void because its units died. 2 of 6 predictions held. A reader's shared theme is cheap: 13 of 40 shuffled pairs got a good one.
+
+## [2026-12-27 | book | Book: two trumps, called and played as Hands 26 and 27 do]
+
+**Changed:** `menu_choice` and `menu.silas` call a suit of exactly two trumps, its two highest, when a hand of four doubles or more cannot bid 30 any other way (*Winning 42* pp. 91-95): up to 36 with one off or none (Hand 26), 30 with two (Hand 27). The two agree on all 51,108 hands of four doubles or more. A bidder out of trumps with one still out is now in a crisis: dead doubles that call for count first, then the count doubles, then the other winners, the off last. With one trump left and more out than it can draw, the dead double goes ahead of it. With two high trumps and one off, trumps go first.
+**Touched pages:** [[book-assumptions]] [[book-doubles-gate-2026-12-27]] [[silas]]
+**Ours, not the book's:** the price of the offs, 36 with no off, and preferring a doubles bid of 30 (the book prefers two trumps on Hand 26). The 84 it allows on Hand 26 when far behind is not in the menu.
+
+## [2026-12-27 | 818bb854 | Zeb passes some early 36s]
+
+**Added:** [[zeb-early-36-2026-12-27]] reports 28 extra wins in 512 games against the 36 opener.
+**Updated:** [[the-demon]]. Zeb still raises 98% of early 36s.
+
+## [2026-12-27 | book | Doubles or two trumps, on hands that fit both]
+
+**Added:** [[book-doubles-two-trumps-2026-12-27]]. Doubles − two trumps −0.047 [−0.061, −0.033] of contracts made where doubles price at 30 (primary), −0.060 under, +0.070 over. A record no world agrees with is no reading, so `crisis-read` no longer ends a game (#270).
+**Touched pages:** [[book-assumptions]] [[book-doubles-gate-2026-12-27]]
+**Flag:** the menu still calls doubles at a price of 30; the repair wants fresh seeds.
+
+## [2026-12-27 | lem | A second, unrelated job]
+
+**Added:** [[lem-unrelated-job-2026-12-27]]. A net that plays 42 and names clothes from photos puts both jobs on the same units when they never meet in one row, with arbitrary pairs. Trained halves glued together cross when narrow and mostly do not when wide. When every row carries both, a wide net
+parts them. So "coarser, never mixed" needs conditions. **Changed:** [[clean-neurons-42]], and rung 5 of the clean-neuron skill.
+
+## [2026-12-27 | 3380ca51 | Wait for cpu-slot admission and check the pinned headless shell]
+
+**Updated:** #267 on top of 3380ca51. The tests hold temporary slots until explicit release and observe registration before opening capacity. The e2e check asks the installed Playwright CLI for its headless shell after node setup and reports UNAVAILABLE if that build lacks its installation marker.
+
+## [2026-12-27 | book | Five doubles priced at 30 go to two trumps]
+
+**Added:** [[book-doubles-at-30-2026-12-27]]. On fresh seeds, five-double hands priced at 30 in doubles make 0.093 [0.078, 0.109] more of their contracts on the book's two trumps; four-double hands make 0.056 [0.025, 0.086] more in doubles. `menu_choice` and `menu.silas` follow: 35 hands moved.
+**Flag:** those hands may now bid to 36 (31 on six); the games were played for 30, so the higher bid is untested.
+**Touched pages:** [[book-assumptions]] [[book-doubles-two-trumps-2026-12-27]]
+
+## [2026-12-27 | neon | Silas counts hidden worlds from three small arrays]
+
+**Touched pages:** [[silas]]
+**Found:** Tested our reading of Jason's 2026-10-13 parked idea ("3 uint[3]s") in `silas/src/physics.rs` beside `Allocation::count_only`. With Vandermonde's identity collapsing the third pair-sum into one binomial lookup, `count_three_arrays` matches `count_only` on all 66,969 exhaustive 0–4-tile cases, 20,000 random full-size pools with voids, impossible allocations (0), and the full hand (399,072,960). Release timings (1M iters): opening 6.1 ns vs 1,522.9 ns (250.6×), mid-hand with voids 15.6 ns vs 321.3 ns (20.5×), worst shape 31.1 ns vs 1,337.6 ns (42.9×). `count_worlds` now uses it; `count_only` is the test oracle; `PreparedFiber` is unchanged.
+**Open:** Fresh-context review and full `scripts/check` before merging to `main`.
+
+## [2026-12-27 | players | one opening lead against the net, and how often the net answers itself best]
+
+**Added:** [[net-best-reply-2026-12-27]].
+**Touched pages:** [[exact-hands-2026-12-27]], [[silas]], [[index-experiments]]
+**Found:** deal 0, lead 6-5 against Zeb's field net wins 73,015,568 of 399,072,960 deals (0.1830). At trick 3 on 300 drawn deals the net's own tile
+is a best reply in 0.586 [0.509, 0.663] of the 157 live positions; a random legal tile, 0.286.
+**Open:** the other six leads of deal 0; policies that mix.
+
+## [2026-12-27 | book | The repaired book is a page]
+
+**Added:** [[repaired-book]] (#121). The book's eighteen rules, each with when it speaks, its reason, Zeb's price and tie share, and a deal to check by hand where another tile wins. Seventeen deals are new, late positions checked by `silas/tests/book_exceptions.rs`; the first lead keeps its two of 2026-10-13. The deals are chosen, not a sample.
+**Flag:** the defence of the 84 throws a lone top tile once its double has been played, against p. 69: our encoding's miss (#271). The prices predate the encoding repairs.
+**Touched pages:** [[w42]] [[book-study-2026-10-12]]
+
+## [2026-12-27 | neon | First test of "one tiny model per hand" on unseen beliefs]
+
+**Touched pages:** [[one-model-per-hand-2026-12-27]]
+**Found:** Added reproducible seeded Rust experiment `walt1/examples/one_model_per_hand.rs` fixing seat 0's sixes-trump bid-30 opening hand (`[6, 11, 17, 20, 22, 25, 27]`), walking 80 reachable non-forced positions (64 seen / 16 unseen), and labeling 3,442 `(position, belief)` pairs across 46 exact void-mask beliefs (28 train, 12 unseen compositional double-voids, 6 unseen novel single-voids) with `walt1` (`N=128`, `n0=8`). On seen positions × unseen beliefs (1,041 pairs, 3,645 moves), a 13.6k-param belief-conditioned MLP cut splat MAE 47.3% vs a 9.5k-param belief-blind baseline (`0.0414` vs `0.0786`, estimated MC error `0.0169`) with predicted-vs-actual shift correlation `r = +0.8397` (`+0.8785` compositional, `+0.7155` novel-void, `+0.8442` on never-seen partner-void-in-trumps). On unseen positions × unseen beliefs, MAE dropped `0.1978 → 0.1681` with `r = +0.5395`, still 4× noisier than seen positions.
+**Open:** Test more opening hands and denser position coverage.
+
+## [2026-12-27 | lem | Leading and following, glued]
+
+**Added:** [[lem-lead-follow-2026-12-27]]. Two halves of 42 that never meet in a row, glued. In a 24-neuron net it makes no difference to the finished net whether units keep their meaning when they meet the other job. In a 192-neuron net it triples sharing in layer 1. Bidding and defending, closer kin, do share a reason. One of seven sealed predictions held, one in part.
+**Touched pages:** [[clean-neurons-42]]
+
+## [2026-12-27 | book | The defence of the 84 keeps a lone winner]
+
+**Repaired:** `defend-the-84` (#271). Once a suit's double has been played, one tile above a tile still out is a winner (`takes-alone` in the prelude), and the top tile left is kept as long as a live double (`top-tile-left`; that rank is ours, p. 72 does not name it).
+**Touched pages:** [[repaired-book]] (a new exception deal for the rule) [[silas]]
+**Flag:** the study's prices of this rule are unaffected: the pour has no bid of marks.
+
+## [2026-12-27 | lem | How much weak firing a field net can lose]
+
+**Added:** `lem.probe band`, which zeroes every unit's activations below its own cut, and Step 0 of [[neurons-basis-for-lem]]. To keep 95% of picks, only the weakest 5% (24 units) to 10% (192 units) of firings can go. By value, 192 units lose about 3% of their advantage when the weakest quarter goes. 24 units are less sparse than 192, in three seed pairs of three. Two of six sealed predictions held.
+**Touched pages:** [[clean-neurons-42]]
+**Flag:** the *strong* cuts in the naming studies (0.3 of the maximum, half the 99.9th percentile) describe what drives a unit hardest. They are not the only part of its firing that matters to play.
+
+## [2026-12-27 | neon | Lone trump in the trump-set rules]
+
+**Touched pages:** [[experiments/lone-trump-set-2026-12-27]], [[index-experiments]]
+**Found:** Tested dropping `(own-legal other) (trump-tile other)` from the three ruff rules of `silas/examples/book/trump-set.silas` across six 3,000-deal populations (`random-unbid`, `bid-only-enough`, `risk-budget`, `marginal-30`, `optimist-2`, `optimist-3`). It adds 2, 25, 22, 19, 100, and 240 ruff frames (285 non-forced choice positions). Across those 285 positions, ruffing with a lone trump uniquely sets 71 vs 4 double-dummy (96 vs 1 against low non-count) and raises `draw-trump` paired-playout set rate from 25.2% to 60.1% (+34.8 pp, 176/100/9 by position); under the three non-optimist bidding policies 24 of 28 choices set either way. Removed the second-trump clause from `trump-set.silas` and updated `core-pins.txt`, `book_rules.rs`, and `cli.rs`.
+**Open:** The book player (`arena/book_play.py`) reads this file and has not been replayed against Zeb with it.
+
+## [2026-12-27 | players | A long opening lead solves in shares]
+
+**Added:** `Solver::solve_share` in `silas/src/player/orders.rs`; `exact_root --share k/n`.
+**Touched pages:** [[exact-trick1-2026-12-27]] (Cost: shares, and a table 250 times smaller costs a fifth more states).
+**Open:** the `Table` leads of deals 5, 12, 15 and 39 are running.
+
+## [2026-12-27 | book | The repaired rules priced against Zeb again]
+
+**Result:** all eighteen rules at the 4,343,426 planned positions of the 250,000-deal pour, with the encodings as repaired. Eleven moved, six allow the same tiles everywhere, `defend-the-84` never speaks there. Largest: `partner-plays-the-top-trump` −0.040 → −0.016, `low-from-a-pair` −0.020 → −0.009 (below the noise floor). `follow-with-the-off` moved away from Zeb; the clause that did it is our reading, not the book's.
+**New:** `scenario/book_prices.py` (walk and read), with `scenario/tests/test_book_prices.py`. October's table comes out again from October's output.
+**Touched pages:** [[repaired-book]] [[book-study-2026-10-12]]
+
+## [2026-12-27 | book | The defence of the 84 keeps the suit with more tiles out]
+
+**Closed:** the last aggregate gap in `defend-the-84` (pp. 66, 70, 72). Between two doubles, or two pairs, the one with fewer tiles to watch for goes; even, either pair may go and between doubles the rule is silent. The count is of tiles the keeper could take (`fewer-watched-for`): `more-out`, which counts every tile of the suit, ties the book's own example.
+**Touched pages:** [[repaired-book]] [[silas]]
+**Flag:** not measured in play; the pour has no bid of marks.
+
+## [2026-12-27 | lem | Counting a unit's jobs: the calibration gate failed]
+
+**Added:** `lem.probe modes`, which clusters a unit's firings by what drives them and weighs each cluster by ablation damage, and its gate on the hand net in [[neurons-basis-for-lem]]. It calls 11 of 17 one-job units one job (bar: 16). It counts the ways a unit is switched on, which is not the number of its jobs. A reviewer's extra rule, joining alternatives that never meet, would reach that bar, but it was written after the results.
+**Touched pages:** [[clean-neurons-42]]
+**Flag:** no trained net has been mode-counted, and `N_eff` should not be quoted as a job count.
+
+## [2026-12-27 | lem | Second mode gate failed on its controls]
+
+**Added:** [[neurons-basis-for-lem]] records 119/120 held-out rules with one dominant mode. The three split controls all had a branch below 2% even in the answer key. Reader separation remains untested by this gate.
+**Flag:** isolate the votes before trying again.
+
+## [2026-12-27 | book | A clause of ours comes out of follow-with-the-off]
+
+**Result:** the rule no longer refuses an off that nothing left can beat in the suit led (#146's clause, roster 0218). No page states the refusal; pp. 11 and 79 lean against it. Chance-corrected +0.11 → +0.20, price −0.008 → −0.005 (both below the noise floor), at 66,940 positions; the other seventeen rules did not move. Of the 43 census plays it was made for, 35 were count put on the setters' trick, a separate silence (−0.058 where count is all the rule allows).
+**Touched pages:** [[repaired-book]]
+
+## [2026-12-27 | players | The exact player for public orders costs about half the CPU]
+
+**Changed:** `silas/src/player/orders.rs`: the last trick is counted directly, one deal left is played out directly, no scratch zeroed per state. Same counts.
+**Touched pages:** [[exact-trick1-2026-12-27]] (Cost). Relabelling tiles to merge states was tried and dropped: it merges 2% to 15%.
+**Open:** the `Table` leads of deals 12, 15 and 39 are running; deal 5 is solved and goes on the page with them.
+
+## [2026-12-27 | players | Seven opening leads, exact against Zeb's net]
+
+**Result:** deal 0's seven leads are all solved with the field net in the other three seats. Best is 5-4, 81,884,787 of 399,072,960 deals (0.2052); the net's own 6-5 is third (0.1830). Against lowest-tile seats the 6-5 is best, against partner-feeding seats the 4-0: three models, three best leads. One deal, not a rate.
+**Touched pages:** [[exact-hands-2026-12-27]], [[silas]]
+
+## [2026-12-27 | 0466d9a4 | Walt bids on fresh deals]
+
+**Added:** [[walt-bidder-registered-2026-12-27]] follows [[walt-bidder-2026-11-02]] with 64 mirrored pairs (#254).
+
+## [2026-12-27 | lem | Leading and following without glue]
+
+**Added:** [[lem-whole-nets-2026-12-27]]. Nets trained whole on two jobs. A unit votes the same when bidding and defending. When leading and following it is shared, but its votes lean weakly the opposite way (40 fresh nets; equally good nets with one job in code do not), which we did not predict. A shared output head forces like votes and, with room, parts the units.
+**Corrected:** [[lem-lead-follow-2026-12-27]]: about 0.010 of the 0.011 that readable rows gained in the bidding split is a common input language, not kept meaning.
+**Touched pages:** [[clean-neurons-42]]
+
+## [2026-12-27 | players | The exact player against seats that mix their plays]
+
+**Built:** `silas/src/player/mixed.rs` (roster 0247): three weighted lists, every count whole in 128 bits. Equal to the rational player that lists worlds at three or fewer tricks to go, for both readings of the record, and to the plain lists where no seat mixes.
+**Cost:** seconds at four tricks to go for seats that play any legal tile alike (8.4 s and 18.7 s on two deals); weighted beliefs almost never meet, so memory hardly helps. Five or more not tried.
+**Touched pages:** [[exact-hands-2026-12-27]], [[silas]]
+
+## [2026-12-27 | players | Table leads of deals 5, 12 and 15, exact]
+
+**Result:** the opening leads of deals 5, 12 and 15 are solved exactly with partner-feeding seats (roster 0207). The best lead differs from the one against lowest-tile seats on three of six deals (0, 5, 12), costing up to 8.5 points in a hundred on deal 5. Walt's recorded lead is a best one on five of six; on deal 12 it is fourth.
+**Touched pages:** [[exact-trick1-2026-12-27]]
+**Open:** deal 39 is running.
+
+## [2026-12-27 | book | Five doubles on two trumps, played at the bid]
+
+**Added:** [[book-two-trumps-at-their-bid-2026-12-27]]. The 35 hands make 0.844 [0.833, 0.855] at their two-trump price, level in marks with doubles at 30. Over a standing bid, going on is worth 0.068 marks less than passing [−0.106, −0.029], so `menu_choice` and `menu.silas` stop them at 30.
+**Touched pages:** [[book-doubles-at-30-2026-12-27]] [[index-experiments]]
+**Corrected:** 30 of the 35 hands are priced at 36 and 5 at 31, not 29 and 6.
+
+## [2026-12-27 | lem | The borrowed step, sealed]
+
+**Added:** [[lem-borrowed-step-2026-12-27]]. On fresh nets a layer-1 unit's step lands nearer its old ground than a borrowed one (+0.29 at 24 neurons, +0.15 at 192). Through a net with another target it holds at 24 and is not settled at 192. Layer 2 is open once the ground is matched. 3 of 7 sealed predictions held.
+**Touched pages:** [[lem-watch-units-grow-2026-12-27]] [[clean-neurons-42]] [[index-experiments]]
+
+## [2026-12-27 | book | The bidder keeps count off the setters' trick]
+
+**Result:** `follow-with-the-off` plays a plain bare off, not a five or the 6-4, while a setter is taking the trick, and is silent when the count is the only one (roster 0237). No page names the bidder's choice; the rule carries over his partner's play on p. 111. Chance-corrected +0.20 → +0.41, price −0.005 → −0.003 (below the noise floor), at 63,288 positions; playing the count where the rule is now silent cost 0.061. `trump-set` is re-priced after its own change: +0.06 → +0.11, −0.030 → −0.031.
+**Touched pages:** [[repaired-book]]
+
+## [2026-12-27 | players | A drawn sample of opening leads, registered; deal 39 finishes the seven]
+
+**Result:** sixteen drawn deals are registered for exact opening leads under public orders (roster 0266); the solves are running. Deal 39 under partner-feeding seats is solved: 1-0 and 2-1 tie at 0.7198, and Walt's lead is one of them, so his lead is a best one on six of the seven ladder deals there (roster 0207). The solver costs about a quarter less.
+**Touched pages:** [[lead-sample-2026-12-27]], [[exact-trick1-2026-12-27]], [[silas]]
+
+## [2026-12-27 | players | Zeb counts Sevens deals]
+
+**Updated:** [[shaker-variants]] C2. The bidder must beat even its partner. Zeb counts the winning deals exactly and exposes the probability and a marks-only bidding entry (#258).
+
+## [2026-12-27 | lem | Why some votes oppose]
+
+**Added:** [[lem-why-votes-oppose-2026-12-27]]. The standing facts a unit reads both when leading and when following ask for opposite votes (−0.15 [−0.17, −0.13], 40 fresh nets), and a split made afterwards puts it in the ruff (−0.40), not in following a trump lead (+0.73). The main prediction about names failed, reversed. 6 of 10 sealed predictions held.
+**Touched pages:** [[lem-whole-nets-2026-12-27]] [[clean-neurons-42]] [[index-experiments]]
+
+## [2026-12-27 | lem | Do a unit's two positions belong together?]
+
+**Added:** [[lem-belong-2026-12-27]]. A unit's leading and following readings start as one function; training on both jobs loses a good part of that (own reading first for 0.92 of follow-only units, about 0.6 of units trained on both, 0.16 with no shared language). All three sealed predictions on that check held. The names' control gate failed narrowly, so the name results are reported without a verdict.
+**Touched pages:** [[lem-why-votes-oppose-2026-12-27]] [[clean-neurons-42]] [[index-experiments]]
+
+## [2026-12-28 | book | Hand 26's group at the bid]
+
+**Added:** [[book-two-trumps-under-30-2026-12-27]]. Over a standing bid, going on is worth 0.137 marks less than passing [−0.169, −0.105] against the book's rules, so `menu_choice` and `menu.silas` stop two trumps at 30 (521 hands moved). Field-v3 on the other side does not agree: +0.060 [−0.026, +0.146].
+**Touched pages:** [[book-two-trumps-at-their-bid-2026-12-27]] [[book-assumptions]] [[index-experiments]]
+
+## [2026-12-28 | players | Zeb lets more early 36s stand]
+
+**Updated:** [[zeb-standing-37]] (roster 0182, 0292). Pricing 37 by how often it stood over 36 raised wins from 93 to 260 of 512 against that opener. All four gates passed on the registered deals. Head-to-head was 259/512 against the previous bidder.
+**Touched pages:** [[zeb-early-36-2026-12-27]]
+
+## [2026-12-28 | lem | What ties a unit's two positions, and what loses the tie?]
+
+**Added:** [[lem-tie-2026-12-28]]. The second job costs tie even with room to spare (+0.16 [0.12, 0.20]); nearly all of that is the "I lead" bit plus less shared use of the count layout. The count layout is the largest single part of the tie that stays. Units keep almost nothing of their untrained selves, and shuffled trick weights give as strong a tie. All thirteen sealed predictions held, most of them already seen on the pilot; the second reviewer overturned four of our readings.
+**Touched pages:** [[lem-belong-2026-12-27]] [[clean-neurons-42]] [[index-experiments]]
+
+## [2026-12-28 | book | a regular who learns your bidding and answers it]
+
+**Added:** [[book-responding-regular-2026-12-28]]. The first opponent who changes his own bidding by what he learned of yours. Varying your style is worth +0.094 [+0.063, +0.124] marks a game more against him than against one with no memory; he gains 0.059 by learning a fixed style. Count caution, #149's style, taught nothing worth acting on; suit length did.
+**Touched pages:** [[book-assumptions]] [[book-authority]] [[index-experiments]]
+
+## [2026-12-28 | lem | A unit that reads "I lead": one name or two?]
+
+**Added:** [[lem-lead-bit-2026-12-28]]. One name for both jobs keeps 0.72 of what two names score in units that read the bit, 0.87 in units that do not (−0.15 [−0.27, −0.03], sealed). The bit explains about a third of the gap in tie. Found afterwards on both batches of nets: first-layer neurons that work only when I follow, shut by that bit. All seven sealed predictions held; the second reviewer changed several readings.
+**Touched pages:** [[lem-tie-2026-12-28]] [[clean-neurons-42]] [[index-experiments]]
+
+## [2026-12-28 | players | Exact replies behind the seven recorded leads]
+
+**Updated:** [[exact-trick1-2026-12-27]] (roster 0313). All three followers solved under both public orders. On deal 39 the first follower, missing from the October ladder, prefers 5-4 under Lowest and 6-3 under Table.
+**Touched pages:** [[trick1-ladder-2026-10-22]]
+
+## [2026-12-28 | players | The best opening lead depends on the model on 10 of 16 drawn deals]
+
+**Result:** all sixteen registered deals are solved exactly under three public models (roster 0266). Between lowest-tile and partner-feeding seats the best lead changes on 10 of 16, 0.625 [0.354, 0.848]; playing for the wrong one costs about 2 points in a hundred on average and 11 at worst. Walt's recorded lead is a best one on 7 of 16 [0.198, 0.701] and 8 of 16 [0.247, 0.753]; a random lead, 0.18 and 0.19. With highest-tile seats added, no lead is best under all three on 13 of 16 [0.544, 0.960].
+**Touched pages:** [[lead-sample-2026-12-27]], [[exact-trick1-2026-12-27]], [[silas]], [[index-experiments]]
+
+## [2026-12-28 | book | Hand 26's group over sound bidders]
+
+**Added:** [[book-two-trumps-sound-bidders-2026-12-28]]. With sound bidders in the other three seats, going on beats passing by +0.052 [+0.019, +0.086] marks, where our overbidders gave −0.137. It is the 31 over an opponent that pays; 36, and going over his partner, do not. The menu does not move.
+**Touched pages:** [[book-two-trumps-under-30-2026-12-27]] [[index-experiments]]
+
+## [2026-12-28 | lem | Neurons that work only when I follow: names, and do they recur?]
+
+**Added:** [[lem-following-only-2026-12-28]]. A good name for 0.59 [0.48, 0.71] of 64 following-only first-layer units; the sealed primary (interval clear of half) failed, eight other predictions held. They are no easier to name than matched two-job units. They recur in other nets, the gate only weakly. Found afterwards: one idea of play (third, partner winning with a tile that is not a double) is one neuron in 32 of 120 nets, and it does that job.
+**Touched pages:** [[lem-lead-bit-2026-12-28]] [[clean-neurons-42]] [[index-experiments]]
+
+## [2026-12-28 | players | Zeb at Shaker's bidding cutoff]
+
+**Experiment:** Screen the same deals under three rules and split the top bin at 0.85 (0314).
+**Touched pages:** [[zeb-screen]], [[followme-doubles-suit-2026-11-02]], [[index-experiments]]
+
+## [2026-12-28 | players | Seats that mix their plays: exact with five tricks to go]
+
+**Result:** the exact player for seats that mix now solves five tricks to go: 3 CPU-seconds to 2,816 on five seeded deals solved whole, more on two others not finished (roster 0325). At four tricks it is 3 to 17 times faster, every count unchanged. The viewer's last two choices are solved deal by deal, and beliefs in proportion are solved once. Six tricks were not tried.
+**Added:** `silas/src/player/last.rs`, `Solver::solve_share`.
+**Touched pages:** [[exact-hands-2026-12-27]], [[silas]]
+
+## [2026-12-28 | book | the lead at an overbidder's tens]
+
+**Added:** [[book-lead-at-the-tens-2026-12-28]]. A regular who learns who bids 35 on ten-count offs and leads at the tens (p. 48). A null: the bidder's style moves the low tile's worth by +0.004 [−0.008, +0.016] of a set, so the games were not played. Leading the double that calls for a ten beats cheap Zeb's own tile by 0.022, unregistered, on two sets of deals.
+**Touched pages:** [[book-assumptions]] [[book-responding-regular-2026-12-28]] [[index-experiments]]
+
+## [2026-12-28 | lem | Eight rounds of revising names, and still climbing]
+
+**Added:** [[lem-names-ceiling-2026-12-28]]. The revising namer went from three rounds to eight: 0.620 to 0.641 on 48 trained units, no ceiling found. Separate tries from round 3 do about as well as thinking on, no main idea changed after round 3, and untrained units gained as much. Twelve planted rules are named to 0.98 of the true rule's score.
+**Touched pages:** [[lem-names-loop-2026-12-27]] [[clean-neurons-42]] [[index-experiments]]
+
+## [2026-12-28 | lem | Ideas of play written first, then looked for]
+
+**Added:** [[lem-ideas-first-2026-12-28]]. Nineteen new ideas of play, saved before any net was asked: hardly any has a first-layer neuron (1.4 in 100), while the broader distinction inside them often does (55 in 100, mostly who is winning). Found afterwards: many nets have a dial for *partner is winning*, highest when I play last. The last page's partner neuron is rarer when coverage counts (6 of 40 nets).
+**Touched pages:** [[lem-following-only-2026-12-28]] [[clean-neurons-42]] [[index-experiments]]
+
+## [2026-12-28 | players | Zeb gains 138 wins on fresh deals against 36]
+
+**Experiment:** No win gain at 35, 258/512 head to head (0307).
+**Touched pages:** [[zeb-standing-37]], [[index-experiments]]
+
+## [2026-12-28 | lem | The partner-is-winning dial, sealed, and watched as it grows]
+
+**Added:** [[lem-dial-2026-12-28]]. In 34 of 40 fresh nets a first-layer neuron is on whenever partner is winning and highest when I play last. The winner push comes first, the seat push joins between steps 1,000 and 7,000, then both grow in step. The height is part of how freely the net gives partner count.
+**Touched pages:** [[lem-ideas-first-2026-12-28]] [[clean-neurons-42]] [[index-experiments]]
+
+## [2026-12-28 | players | The exact player sits with seats that waver between near ties]
+
+**Experiment:** Zeb's net sharing its near ties in the other three seats (`NetMixer`), solved exactly at five tricks to go in seconds and at six in minutes (three deals of six); the last two choices now serve seats that read the table (roster 0338).
+**Touched pages:** [[exact-hands-2026-12-27]], [[silas]], [[index-experiments]]
+
+## [2026-12-28 | lem | A play traced without its neuron, and a play missed because it is rare]
+
+**Added:** [[lem-trace-2026-12-28]]. Small nets vote tile by tile for what beats the tile on the table and leave most of the question of what I hold to the filter for legal tiles. They miss a choice within an off suit (0.53, Walt 0.81); one input bit or five times as many such rows brings 0.72.
+**Touched pages:** [[lem-ideas-first-2026-12-28]] [[clean-neurons-42]] [[index-experiments]]
+
+## [2026-12-28 | book | the double that calls for a ten]
+
+**Added:** [[book-double-for-a-ten-2026-12-28]]. The registered test of p. 47's double at 30-34 and 35 and up, with Zeb on 16 worlds, 160 worlds and as deployed. On 160 worlds a null at 30-34 (−0.001 [−0.009, +0.007]) and just above zero at 35 and up (+0.006 [+0.0001, +0.012]); against the deployed Zeb none (−0.002 [−0.007, +0.003]). The earlier +0.022 was mostly a 16-world Zeb.
+**Touched pages:** [[book-lead-at-the-tens-2026-12-28]] [[index-experiments]]
+
+## [2026-12-28 | players | Saved opening shares against near ties]
+
+**Experiment:** Deal 0, 6-5, margin 131072. Three shares took 140, 265 and 212 seconds. Sum wins and use the root mass once (0364).
+**Touched pages:** [[exact-hands-2026-12-27]]
+
+## [2026-12-28 | lem | One input bit, or twice the width, for a rare play in a net of the field net's size]
+
+**Added:** [[lem-field-net-bit-2026-12-28]]. The bit *I am out of the suit led* helps a little over all plays (regret 0.332 against 0.339) and much on the rare play (0.23 against 0.33); doubling both layers does as much there and far more elsewhere. Averaging the last three saved weights is free and gains about as much as the bit.
+**Touched pages:** [[lem-trace-2026-12-28]] [[clean-neurons-42]] [[scenario-player]] [[index-experiments]]
+
+## [2026-12-28 | players | Zeb's bidder beats Walt's by half a mark a game]
+
+**Experiment:** 64 fresh mirrored pairs, one 0.8 rule, Walt playing every seat: Walt's bidder 58/128, −0.508 marks/game [−0.914, −0.102] (#254, roster 0346).
+**Touched pages:** [[walt-bidder-against-zeb-2026-12-28]], [[walt-bidder-registered-2026-12-27]], [[walt-bidder-2026-11-02]], [[scenario-player]], [[index-experiments]]
+
+## [2026-12-28 | book | Raising a sound bidder on two trumps]
+
+**Added:** [[book-two-trump-raiser-2026-12-28]], `RespondingBidder(two=True)`, `scenario/two_trump_raiser.py`. Raising at any turn is not settled over whole games (+0.039 [−0.018, +0.095] marks per 1,000 games). Split by his partner's turn, on fresh registered deals: +0.202 marks a raise once his partner has bid, −0.113 while his partner is still to bid, a difference of +0.315 [+0.165, +0.458].
+**Touched pages:** [[book-two-trumps-sound-bidders-2026-12-28]] [[book-responding-regular-2026-12-28]] [[index-experiments]]
+
+## [2026-12-28 | players | Does the best reply survive near ties?]
+
+**Experiment:** Paired exact replies at S0's third play on deals 1300–1399, registered at cc18e557 (0374).
+**Touched pages:** [[net-waver-2026-12-28]], [[index-experiments]]
+
+## [2026-12-28 | book | The partner's turn in the regular's answers]
+
+**Added:** [[book-partners-turn-2026-12-28]], the partner's turn in `arena.responding.situation`, `scenario/partner_turn.py`, `scenario.responding probe --partner`. Both answer files are fitted again. On 600,000 held-out deals the turn alone is worth +0.38 [+0.07, +0.69] marks per 1,000 deals with the bidder's style known and −0.70 [−1.26, −0.14] with no memory; new answers against old, +4.64 [+3.68, +5.61]. Whole games are running.
+**Touched pages:** [[book-two-trump-raiser-2026-12-28]] [[book-responding-regular-2026-12-28]] [[index-experiments]]
+
+## [2026-12-28 | lem | Names from a neuron's votes as well as its rows]
+
+**Added:** [[lem-names-votes-2026-12-28]]. Showing a layer-2 unit's 28 output weights beside its rows lifts names by 0.017 [0.005, 0.031] at the same calls (sealed as a tie: failed), nearer 0.01 without two misread sentences. Another unit's votes give no gain. From rows alone a blind reader can pick a unit's votes 0.72 of the time.
+**Touched pages:** [[clean-neurons-42]] [[index-experiments]]
+
+## [2026-12-28 | players | A bolder Walt outbids Zeb]
+
+**Experiment:** Walt's bidder with its cutoff down from 0.80 to 0.70 (chosen on old deals), Walt playing every seat: +0.586 marks/game [+0.102, +1.062] over Zeb's at 0.80 on 64 fresh pairs, +0.375 [+0.078, +0.680] with both at 0.70 on 128 (#254, roster 0370).
+**Touched pages:** [[walt-bidder-cutoff-2026-12-28]], [[walt-bidder-against-zeb-2026-12-28]], [[scenario-player]], [[index-experiments]]
+
+## [2026-12-28 | book | The partner's turn: whole games read]
+
+**Updated:** [[book-partners-turn-2026-12-28]] is complete. Over 39,600 registered games the learning regular with the new answers beats the same games with the old by +55.7 [+40.8, +70.4] marks per 1,000 games, and wins 7.7 [4.8, 10.8] more. The old answer to a loose bidder's 30 was within its own noise of zero.
+**Touched pages:** [[book-partners-turn-2026-12-28]] [[index-experiments]]
+
+## [2026-12-28 | lem | Names from a neuron's named inputs as well]
+
+**Added:** [[lem-names-inputs-2026-12-28]]. Showing a layer-2 unit's twelve hardest feeders by blind name lifts its name by 0.011 [0.001, 0.021] over rows and votes at the same calls; planted circuits gain 0.047. Even perfect strong-or-not names for the feeders lose most of what they carry. A lead: in wide nets, training makes brakes that keep most positions out.
+**Touched pages:** [[clean-neurons-42]] [[index-experiments]]
