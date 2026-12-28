@@ -593,7 +593,8 @@ into 120 bits. All seven leads the ladder left open are solved, every legal tile
 
 `silas::player::hands` does the same for seats that *read their own hand* (a `Reader`: Zeb's field net, a
 book policy). The posterior is one list of hands per seat, joined by counting disjoint triples. With the
-net in the other seats, S0 is exact from trick 3 in seconds. One opening lead is solved too, in saved shares, for about 1.4 CPU-hours ([[exact-hands-2026-12-27]]).
+net in the other seats, S0 is exact from trick 3 in seconds. All seven opening leads of one deal are solved too, in saved shares, for half an
+hour to two core-hours each: the best is not the net's own ([[exact-hands-2026-12-27]]).
 
 `silas-metal/` is the track's Metal crate on Silas. It holds the field epoch, M3's h8 gate (H
 and C equal texas-42's audit) and the trick-1 ladder gather. Each is equal to its CPU twin bit

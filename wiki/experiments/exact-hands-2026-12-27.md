@@ -14,8 +14,8 @@ status: complete
 player is like that: a player looks at its own hand. Can the exact player sit down with seats that answer
 "what would you do here?" from their own hand, such as Zeb's field net or the book's policies?
 
-**Yes. From trick 2 on it takes seconds to minutes, and one opening lead is solved.** That lead cost about 1.4 CPU-hours, against
-minutes for seats that play by the table alone. Comparing leads needs the other six, which are not done.
+**Yes. From trick 2 on it takes seconds to minutes, and all seven opening leads of one deal are solved.** A lead costs about half an hour
+to two hours of one core, against minutes for seats that play by the table alone.
 
 ## The idea: the belief is three lists
 
@@ -83,17 +83,30 @@ tiles passed 300 s on three threads of a crowded machine. With four tiles left t
 
 ## Trick 1
 
-Deal 0 (fours trumps), S0 to lead with nothing played: all 399,072,960 deals are possible. **Leading the 6-5 wins 73,015,568 of
-them, 0.1830.** The net leads the 6-5 here too. It took 9.6 billion states and 4,940 CPU-seconds
-(`cpu-slot`'s count, leaving out runs that hit the time cap), in 128 shares whose masses add up to every deal.
+Deal 0 (fours trumps), S0 to lead with nothing played: all 399,072,960 deals are possible. Every legal lead, exact, against three seats that
+play the net:
 
-| the others play | the 6-5 on deal 0 wins |
-|---|---|
-| lowest tile ([[exact-trick1-2026-12-27]]) | 0.2268 |
-| **Zeb's field net** | **0.1830** |
-| feed partner, win cheap (same page) | 0.1602 |
+| lead | deals won | share | against lowest tile | against feed partner, win cheap |
+|---|---|---|---|---|
+| **5-4** | 81,884,787 | **0.2052** | 0.2147 | 0.1424 |
+| 4-0 | 77,355,194 | 0.1938 | 0.1637 | **0.1700** |
+| 6-5 | 73,015,568 | 0.1830 | **0.2268** | 0.1602 |
+| 2-1 | 65,448,539 | 0.1640 | 0.1845 | 0.1431 |
+| 3-2 | 65,390,464 | 0.1639 | 0.2033 | 0.1428 |
+| 5-0 | 62,010,231 | 0.1554 | 0.1918 | 0.1364 |
+| 5-1 | 52,562,647 | 0.1317 | 0.1893 | 0.1401 |
 
-One lead has no rival yet, so this does not say the 6-5 is best. The shares: `~/code/shared/251108ff056b6ee526778c5e/exact-net-deal0-lead-6-5.txt`.
+The last two columns are from [[exact-trick1-2026-12-27]]; bold is the best in each column.
+
+- **Three models of the others, three best leads.** One hand, one contract: 5-4 against the net, 6-5 against lowest tile, 4-0 against
+  seats that feed partner.
+- **The net does not lead its own best answer.** It leads the 6-5, third of seven, and gives up 8,869,219 deals, 2.2 points in a hundred.
+- **Not knowing which model is right, the 6-5 risks least here:** at worst it gives up 2.2 points, the 5-4 2.8 and the 4-0 6.3.
+- One deal shows that the best lead can move with the model. It does not say how often.
+
+The masses of each lead's shares add up to every deal. The 6-5 took 9.6 billion states and 4,940 CPU-seconds (`cpu-slot`'s count, leaving
+out runs that hit the time cap). The other six took 2.6 to 5.6 billion states and 1,700 to 7,100 thread-seconds each, on a busy machine.
+Every share of every lead: `~/code/shared/83cc87ca45833852d652a8f1/exact-net-deal0-all-leads.txt`.
 
 Three changes made it affordable. No value moved: deal 0 at six tiles gives the same counts before and after.
 
@@ -113,7 +126,7 @@ Three changes made it affordable. No value moved: deal 0 at six tiles gives the 
 
 ## What it does not do
 
-- **Rank the opening leads.** One of deal 0's seven is solved. The others run the same way, a share at a time.
+- **Say how often the lead changes.** One deal's leads are ranked. A rate needs a drawn sample, and each deal costs several core-hours.
 - **Policies that mix.** A list holds one play per hand. A mixture needs a weight on each hand; the join would then add
   products. Refused for now, not approximated.
 - **Zeb as shipped.** These seats play the field net, which is what Zeb imagines the others play. Zeb itself plans, and is far
