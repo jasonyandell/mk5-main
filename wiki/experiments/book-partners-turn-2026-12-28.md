@@ -6,6 +6,20 @@ last_updated: 2026-12-28
 status: running
 ---
 
+## Summary
+
+**Looking at whose turn is next pays the regular, but very little: +0.38 marks per 1,000 deals [+0.07, +0.69]** when he knows the bidder's style (600,000
+held-out deals, registered). With no memory it costs him: −0.70 [−1.26, −0.14].
+
+- **Fitting his answers again is worth ten times more.** The new answers beat the old ones by +4.64 [+3.68, +5.61] marks per 1,000 deals, and +4.26 of that
+  comes without the turn. That is about one mark in 18 games.
+- **What the turn changes:** with three trumps over a *sound* bidder's 30, pass while your partner is still to bid (but for a ceiling of 32, where the fit
+  is level). With two trumps too. With four trumps, raise at any turn.
+- **What the new fit changes, mostly:** he no longer raises a *loose* bidder's 30 on three trumps and little at risk. He leaves him in.
+- **Whole games are running,** the learner with the new answers against the same games with the old; registered below, not yet read.
+
+Data: `~/code/shared/c3548ff3c1bf0e731ab4af94/book-partners-turn-2026-12-28.tar.gz`; Hugging Face waits on a login.
+
 ## The question
 
 [[book-two-trump-raiser-2026-12-28]]: on two trumps over a sound opponent's 30, the regular's raise gains 0.20 marks once his partner has bid and loses 0.11 while
@@ -50,4 +64,37 @@ seated: at 0.4 marks per 1,000 deals from *turn*, games could not tell them apar
 - **Games:** seeds 10501-10632, 300 games each (39,600). Pilot, seed 10000, excluded: 0.37 s of CPU a game with three arms, 78 of 100 games differ in some arm.
   The run stops at 09:15 at the batches then written. A batch that fails is run once more, then dropped and reported. No effect is read before the run stops.
 
+## Results on the held-out deals (all 80 batches, none dropped)
+
+Marks per 1,000 deals, 95% bootstrap over deals; both partners bid by the arm.
+
+| | random deals, style known | random deals, no memory | a two-trump hand, style known | a two-trump hand, no memory |
+|---|---|---|---|---|
+| **turn - blind (primary: first cell)** | **+0.38 [+0.07, +0.69]** | −0.70 [−1.26, −0.14] | +1.14 [+0.32, +1.98] | −1.84 [−2.62, −1.06] |
+| turn - today | +4.64 [+3.68, +5.61] | +2.67 [+1.68, +3.71] | +7.72 [+6.16, +9.28] | +5.32 [+3.80, +6.86] |
+| blind - today | +4.26 [+3.36, +5.20] | +3.37 [+2.42, +4.32] | +6.58 [+5.28, +7.88] | +7.16 [+5.80, +8.52] |
+| coin - blind (chance baseline) | −4.20 [−4.72, −3.65] | −2.67 [−3.44, −1.91] | −0.40 [−1.48, +0.70] | +0.04 [−0.92, +1.00] |
+
+- **Style known, *turn* and *blind* part on one kind of choice:** a sound bidder's 30, his partner still to bid. *Turn* passes. That gains +0.032 [+0.008, +0.059]
+  marks a choice (7,141 choices), and +0.080 [+0.021, +0.137] on the deals with a two-trump hand (1,428).
+- **With no memory they part on the other:** his partner has bid, and *turn* raises on two kinds of three-trump hand (a ceiling of 37 or 42). That loses 0.024
+  [0.005, 0.043] a choice (17,370).
+
+## How to read it
+
+- **The blind spot was real and cheap.** On the second fit's deals, the commonest three-trump raise over a sound 30 (a ceiling under 32) gains 0.28 marks once his partner has bid and loses 0.03 while he is
+  still to bid. The gap is as wide as on two trumps, but the early raise loses so little that passing instead saves little. The turn changes how much
+  a raise is worth far more often than it changes whether to raise.
+- **Where the rest came from** (counted afterwards on the fitting deals, not registered). Two answers to the loose bidder's 30, on three trumps with a ceiling of 32 or of 42,
+  flipped from raise to pass; the 32 is nine tenths of the gain. The old fit had it at +0.009 marks a choice, the new one at −0.052. Two things differ
+  between the fits, a partner who answers and four times the deals, and we did not separate them.
+- **The no-memory loss is a warning about thin answers.** The two raises were fitted at a sum close to zero, beside a partner who knew the styles. Splitting
+  by turn halves the deals behind every answer, and on those two it fitted noise, or the wrong partner. A regular with no memory does better on *blind*.
+- **It fits the book,** whose 31 over a 30 is the last bidder's (pp. 21-22), after his partner has spoken.
+- **The code now uses the turn,** for both suits of three and two trumps, at any belief.
+
 **Scope.** Two made-up styles; Zeb in every seat; bidding does not look at the score. A2 is violated as ever ([[book-assumptions]]).
+
+## Links
+
+[[book-two-trump-raiser-2026-12-28]] · [[book-responding-regular-2026-12-28]] · [[book-authority]] · [[book-assumptions]] · [[strategy-fusion-fence]]
