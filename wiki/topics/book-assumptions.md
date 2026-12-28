@@ -2,7 +2,7 @@
 title: The book's implicit assumptions — what Winning 42 assumes, what our arena omits, and the ledger to completion
 kind: topic
 first_seen: 2026-10-14
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 status: active
 ---
 
@@ -31,7 +31,7 @@ trick.
 
 | # | the book assumes | lessons that depend on it (row ids) | the arena | measured nearby | cheapest measurement |
 |---|---|---|---|---|---|
-| A1 | **Opponents model you across hands**: they learn your style and exploit it, so varying your play and keeping a reputation have value | S-0080-b, S-0080-c, S-0081-a, S-0081-b, S-0089-e, S-0156-b, S-0070-a, S-0189-a, S-0037-a, S-0154-a; the bait lead of Hand 28 (S-0129-d) | **absent**: memoryless seats; deterministic Zeb; self-play pour | reads by the book (within hand, tile location only): null. Exploiter endgames: knowing Zeb exactly gains +0.004 contract probability per three-trick endgame. **#149** (a regular who learns bidding caution within a game, reads only): interaction +0.04 [−0.15, +0.22] marks/game, null ([[regulars-table-2026-10-14]]) | a responding regular (#116, #130 slice 5); play-ε learning |
+| A1 | **Opponents model you across hands**: they learn your style and exploit it, so varying your play and keeping a reputation have value | S-0080-b, S-0080-c, S-0081-a, S-0081-b, S-0089-e, S-0156-b, S-0070-a, S-0189-a, S-0037-a, S-0154-a; the bait lead of Hand 28 (S-0129-d) | **held at the auction since 2026-12-28**: a regular who learns a bidder's style in a game and answers it (`arena.responding`); absent in play and in deployed Zeb | reads by the book (within hand, tile location only): null. Exploiter endgames: knowing Zeb exactly gains +0.004 contract probability per three-trick endgame. **#149** (a regular who learns bidding caution within a game, reads only): interaction +0.04 [−0.15, +0.22] marks/game, null ([[regulars-table-2026-10-14]]). **A regular who also answers** (2026-12-28): varying your style is worth +0.094 [+0.063, +0.124] marks/game more against him than at a table with no memory, the book's sign ([[book-responding-regular-2026-12-28]]) | an answer in play as well (the lead at an overbidder's tens, S-0070-a); the straight-off 84 (#116) |
 | A2 | **Partners play one system and read each other by it** | S-0041-a, S-0041-b, S-0041-e, S-0047-d, S-0056-a, S-0057-a..d, S-0058-a, S-0060-c, S-0099-b, S-0100-b, S-0100-c, S-0148-h, S-0150-d..i, S-0151-g, S-0152-a, S-0180-c | **restored at the fallback and inside a rule's set** (`read=`, #150); a rule's guard still cannot read (gap 1) | convention overlay (gates, self-play partners): null. Book partners reading each other's plays and calls by the book: +0.10 [−0.06, +0.26] marks/game, null ([[book-partners-read-2026-10-14]]) | a guard that reads a partner posterior (#128; `silas/GAPS.md` 1) |
 | A3 | **Opponents are fallible**: they lose track, misdiscard, can be lured | S-0088-a, S-0083-b, S-0079-a, S-0079-b, S-0169-b, S-0080-a, S-0078-d | **two dimensions measured**: a field that forgets a seat's voids with probability p per decision (#151); a field that loses the count, sticky, in a seat's view (#172) | forgetting voids costs the field 0.32 [0.23, 0.41] marks/game at p = 0.4 ([[fallible-field-2026-10-15]]); losing the count costs it 0.71 [0.60, 0.82] at p = 0.2 ([[count-lapse-2026-10-15]]). Both times the book player and Zeb collect it equally: ΔG(0.4) = −0.03 [−0.14, +0.08], ΔG(0.2) = +0.07 [−0.08, +0.22]; p* beyond the grid | a player that *aims* at the lapse, with the lapse as a parameter of its model of the other seat (#182, [[lem-the-teacher]]); #168, the sticky void lapse |
 | A4 | **The auction is a signal made by a known method**: a bid tells its level's shape | S-0021-a, S-0027-b, S-0027-d, S-0077-c, S-0077-d, S-0078-a, S-0078-b, S-0155-b, S-0165-a | **one bidder measured** (#117): Zeb reading every opposing auction turn under the field's known heuristic rule; the levels carry only the lowest legal bid | pilot: a deterministic opening carries 0.93 of 1.58 bits about strength. The read by a known method: K = +0.17 [+0.06, +0.29] marks/game, but a re-seeded field reads +0.12 [+0.02, +0.23], so K − Za = +0.05 [−0.09, +0.19] ([[auction-read-2026-10-16]]); against a seed-varied field K = +0.12 [+0.00, +0.23] ([[seed-varied-2026-10-16]]); the estimator is calibrated and both A/A misses were chance ([[estimator-calibration-2026-10-16]]); pooled, exploratory, +0.14 [+0.06, +0.22] | the book's level semantics need a bidder whose levels mean something (#134) |
@@ -55,7 +55,9 @@ trick.
   84** (what a bid or a straight off tells a learner who has seen the bidder before), not in
   trick play. That is #149's design. Jason's assumption is adopted: a tool that cannot reward
   modeling across hands is suspect for that reason, and Zeb's arena margin is presumed to
-  contain the value of never being modeled until #149 says how much.
+  contain the value of never being modeled until #149 says how much. **Seen, 2026-12-28:** a regular
+  who learns a style and answers it at the auction makes predictability cost, by 0.094 marks a game
+  between two made-up styles ([[book-responding-regular-2026-12-28]]). The auction was the place, as predicted.
 - **A2: the head-to-head charged the book every convention's cost and credited none of its
   benefit.** The book team sends (the donation, the top-trump lead, the partner's leads) to a
   partner whose worlds stay uniform. A convention is a joint deviation; pricing the sender alone

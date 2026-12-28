@@ -2,7 +2,7 @@
 title: The Book Authority — Winning 42 is the authority; our measurement is the suspect
 kind: topic
 first_seen: 2026-10-14
-last_updated: 2026-10-14
+last_updated: 2026-12-28
 status: active
 ---
 
@@ -48,7 +48,8 @@ hands. The first cross-hand opponent our arena seats, a regular who learns each 
 caution within a game and reads the auction by it, cannot yet see the book's predictability
 lesson: the interaction is +0.04 [−0.15, +0.22] marks/game (A/A −0.02), though the regular
 does identify a deterministic bidder ([[regulars-table-2026-10-14]], #149). Its omissions are
-named there: it never responds, and its memory is one number per seat for one game.
+named there: it never responds, and its memory is one number per seat for one game. One that does respond, at the
+auction, sees it: +0.094 [+0.063, +0.124] marks/game ([[book-responding-regular-2026-12-28]]).
 
 **A2's first restoration (#150).** Seated against deployed Zeb 0.3.0, the book team whose
 partners read each other's plays and calls by the book scores +0.10 [−0.06, +0.26] marks/game
