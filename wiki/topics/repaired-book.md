@@ -31,7 +31,7 @@ The rules are in our words, with the book's page numbers. None of its text is he
 | `defend-the-84` | throw what can win nothing, then what protects a pair or a lone winner, then a pair; keep a live double, or the top tile once its double is gone, longest; of two doubles or two pairs, keep the one with more tiles out to catch | a setter discarding against a bid of every trick, or at no trump | only the tile that takes the last trick matters | 69-73, 82 |
 | `donate-when-safe` | give count, the biggest first; none on a trick that can be lost | your partner is winning and nothing can change it | count is worth giving only where your side keeps it | 25, 37-38 |
 | `follow-low` | play the lowest | following trump, or the bidder's lead as his partner, with no win and no count to weigh | higher tiles can still beat something | the played hands, from 98 |
-| `follow-with-the-off` | play the off no double of yours covers | the bidder following a suit he cannot win | lose it the first time the suit is led, while the others still hold tiles of it | 11, 24, 32, 102-103 |
+| `follow-with-the-off` | play the off no double of yours covers; one that is count only on your partner's trick | the bidder following a suit he cannot win | lose it the first time the suit is led, while the others still hold tiles of it; do not feed the setters | 11, 24, 32, 37, 102-103, 111 |
 | `helper-stretch` | win with the lowest tile sure to win; win the trick that would set you | the bidder's side, on a trick a setter is taking | keep the double for a lead of your own | 37, 40, 77 |
 | `low-from-a-pair` | play the lower of two | a setter following with exactly two of the suit | the higher one catches the off when the suit comes back | 49, 70 |
 | `partner-leads` | a double or the top of a suit; else what calls for no count, then a five, then a ten; never trump | the bidder's partner leading | the bidder can throw an off on a sure winner; if you cannot help, do not hurt | 5, 37-40 |
@@ -57,6 +57,7 @@ bid when it must play the rule's best tile. They were taken on 2026-12-27 with t
 | `protect-the-count` | 75,865 | +0.57 [+0.57, +0.58] | 76 / 8 / 16 | −0.009 [−0.009, −0.009]† |
 | `helper-stretch` | 5,282 | +0.48 [+0.46, +0.50] | 63 / 20 / 18 | −0.019 [−0.021, −0.017] |
 | `partner-leads` | 241,408 | +0.48 [+0.47, +0.48] | 65 / 11 / 25 | −0.016 [−0.016, −0.015] |
+| `follow-with-the-off` | 63,288 | +0.41 [+0.40, +0.42] | 70 / 21 / 9 | −0.003 [−0.003, −0.003]† |
 | `take-the-trick` | 421,130 | +0.40 [+0.39, +0.40] | 45 / 29 / 26 | −0.025 [−0.025, −0.025] |
 | `crisis` | 31,813 | +0.38 [+0.37, +0.39] | 49 / 11 / 40 | −0.025 [−0.026, −0.024] |
 | `bidders-plan` | 187,080 | +0.38 [+0.38, +0.38] | 45 / 30 / 25 | −0.014 [−0.014, −0.014]† |
@@ -64,23 +65,20 @@ bid when it must play the rule's best tile. They were taken on 2026-12-27 with t
 | `pounce` | 321,282 | +0.33 [+0.33, +0.33] | 59 / 15 / 26 | −0.016 [−0.016, −0.016] |
 | `donate-when-safe` | 213,493 | +0.27 [+0.27, +0.27] | 53 / 19 / 28 | −0.022 [−0.022, −0.021] |
 | `first-lead` | 243,897 | +0.21 [+0.21, +0.21] | 43 / 2 / 55 | −0.023 [−0.023, −0.023] |
-| `follow-with-the-off` | 66,940 | +0.20 [+0.19, +0.21] | 71 / 21 / 9 | −0.005 [−0.006, −0.005]† |
 | `setter-leads` | 290,098 | +0.17 [+0.17, +0.18] | 46 / 19 / 36 | −0.028 [−0.029, −0.028] |
 | `follow-low` | 151,096 | +0.14 [+0.14, +0.15] | 47 / 18 / 36 | −0.007 [−0.007, −0.007]† |
+| `trump-set` | 6,754 | +0.11 [+0.10, +0.13] | 21 / 54 / 25 | −0.031 [−0.033, −0.029] |
 | `shed-for-a-void` | 473,186 | +0.11 [+0.11, +0.11] | 33 / 27 / 40 | −0.035 [−0.035, −0.034] |
 | `dead-double` | 369,387 | +0.10 [+0.10, +0.10] | 23 / 26 / 51 | −0.020 [−0.020, −0.020] |
 | `low-from-a-pair` | 170,315 | +0.09 [+0.09, +0.10] | 45 / 19 / 36 | −0.009 [−0.010, −0.009]† |
-| `trump-set` | 5,718 | +0.06 [+0.04, +0.07] | 17 / 57 / 26 | −0.030 [−0.032, −0.027] |
 | `defend-the-84` | none | | | the pour has no bid of marks |
 
 † Below the noise floor the study set for a price.
 
-`trump-set` changed after this table was taken ([[lone-trump-set-2026-12-27]]); its row is for the rule before that.
-
 ### What the repairs moved
 
-The table before this one was taken on 2026-10-13, before the repairs of #146, #153, #245 and the later ones. Eleven rules moved. Six did not
-(`partner-leads`, `take-the-trick`, `pounce`, `follow-low`, `shed-for-a-void`, `trump-set`): they allow the same tiles at every position.
+The table before this one was taken on 2026-10-13, before the repairs of #146, #153, #245 and the later ones. Twelve rules moved. Five did not
+(`partner-leads`, `take-the-trick`, `pounce`, `follow-low`, `shed-for-a-void`): they allow the same tiles at every position.
 
 | rule | positions, October → now | chance-corrected | price | what changed |
 |---|---|---|---|---|
@@ -94,9 +92,10 @@ The table before this one was taken on 2026-10-13, before the repairs of #146, #
 | `crisis` | 206,401 → 31,813 | +0.29 → +0.38 | −0.021 → −0.025 | waits until the partner has shown out of trump; what is left is the dear part, and cost the same in October |
 | `setter-leads` | 286,093 → 290,098 | +0.18 → +0.17 | −0.028, the same | the order of the low count-calling leads |
 | `helper-stretch` | 4,869 → 5,282 | +0.48, the same | −0.017 → −0.019 | 413 new plays, the bidder winning the trick that would set him, at −0.047 |
-| `follow-with-the-off` | 71,292 → 66,940 | +0.21 → +0.20 | −0.006 → −0.005† | an off is spared where the top tile left stands for its double; a clause of ours came and went (below) |
+| `follow-with-the-off` | 71,292 → 63,288 | +0.21 → +0.41 | −0.006 → −0.003† | an off is spared where the top tile left stands for its double; count stays off the setters' trick; a clause of ours came and went (below) |
+| `trump-set` | 5,718 → 6,754 | +0.06 → +0.11 | −0.030 → −0.031 | a setter's lone trump ruffs too ([[lone-trump-set-2026-12-27]]) |
 
-All eleven moved toward Zeb, or away by 0.01 or less. That is not why they were made, and does not show that they are right: each was made because the
+All twelve moved toward Zeb, or away by 0.01 or less. That is not why they were made, and does not show that they are right: each was made because the
 encoding had left its own statement of the book.
 
 **A clause of ours was taken out of `follow-with-the-off`.** From 2026-10-14 (#146) the rule refused an off that nothing left could beat in the suit led. With
@@ -108,6 +107,17 @@ with or without the clause, so they do not decide it.
 The 43 plays the clause was made for hold a different fault. In 35 the bidder puts count on a trick a setter is taking. The
 clause stopped 17 of those by accident, left 18, and refused 8 plain offs. Without it the rule speaks at 21,708 more positions and allows other tiles at
 16,564, and goes from +0.11 to +0.20; no other rule moved. (Part of that is arithmetic: at the 16,564 it now allows nearly every legal tile.)
+
+**Count stays off the setters' trick (roster 0237).** Those 35 plays are answered now. No page says which off the bidder plays when one of them is count, but
+p. 111 (Hand 33) shows his partner in the same spot: he keeps a five from a trick the setters will take and plays the plain tile. We carry that to the bidder. While a
+setter is taking the trick he plays a plain bare off; if the count is his only bare off the rule is silent, because no page weighs a five lost (pp. 30, 32) against an
+off his double protects (p. 11). On his partner's trick any off still goes (p. 37). Against the walk before:
+- *Silent now, 3,652 positions.* Playing the count there cost 0.061.
+- *Only the plain off now, 15,203 positions.* The rule had allowed nearly every legal tile there, the count among them. Playing the plain one costs 0.005; Zeb's best tiles all lie outside the rule in 13%.
+
+A first version also kept count off a partner's trick that a setter might still beat. We priced it, and it cost 0.044 at the 4,835 positions where it left only a plain off.
+That sent us back to the pages, and p. 37 has the partner lead his doubles so that the bidder can throw an off on them, with no word about count. So the condition
+was ours, and it went. We chose this version after seeing the first one's price, so the gain is not a blind test.
 
 What is left is the count itself. Where the rule was silent and now allows nothing but count, 3,203 positions with the bid open, Zeb prices it at −0.058. Where it was
 silent and now has a plain off to play, 13,071 positions, −0.005. The book does not say on p. 24 whether such an off goes, and that is the next thing to settle.
@@ -194,13 +204,13 @@ Aces trump, 30 bid, points 18 to 11. The right setter led, and the trick so far 
 
 ### follow-with-the-off
 
-Sixes trump, 30 bid, points 23 to 6. The right setter led, and the trick so far is 1-1; the bidder plays.
+Treys trump, 30 bid, points 8 to 1. The right setter led, and the trick so far is 5-4; the bidder plays.
 
-- *Hands:* bidder 3-1 4-1 6-0; left setter 4-0 4-4 5-0; partner 1-0 2-1 5-4; right setter 5-1 5-2.
-- *The rule's 4-1:* 4-1 5-0 2-1, 5-2 6-0 4-4 5-4, 3-1 4-0 1-0 5-1 (25, set).
-- *The 3-1 instead:* 3-1 5-0 2-1, 5-2 4-1 4-4 5-4, 1-0 5-1 6-0 4-0 (30, made).
-- *Why:* The off is itself a five, and the left setter, out of aces, adds the 5-0. Eleven points set the bid. The 3-1 in its place gives them six and leaves them one point short.
-- *How often:* of the 560 deals the bidder cannot tell apart, only the 4-1 wins in 261 and only the 3-1 in 25. In all 25 the left setter is out of aces, and in 30 of the 261.
+- *Hands:* bidder 3-3 5-0 5-2; left setter 0-0 4-0 6-4; partner 4-1 6-1 6-5; right setter 5-5 6-6.
+- *The rule's 5-2:* 5-2 4-0 6-5, 6-1 6-6 5-0 6-4, 5-5 3-3 0-0 4-1 (25, set).
+- *The 5-0 instead:* 5-0 4-0 6-5, 6-1 6-6 5-2 6-4, 5-5 3-3 0-0 4-1 (30, made).
+- *Why:* The rule keeps the five off the right setter's 5-4, but the partner holds the 6-5 and takes the trick. The 5-0 was safe there. Kept, it falls with the 6-4 on the right setter's 6-6, sixteen points where twelve more set the bid.
+- *How often:* of the 560 deals the bidder cannot tell apart, only the 5-2 wins in 82 and only the 5-0 in 15. In all 15 the right setter holds the 5-5, and in none of the 82.
 
 ### helper-stretch
 
@@ -311,7 +321,8 @@ Sixes trump, 30 bid, points 18 to 6. The bidder led, and the trick so far is 4-4
 - **Several exceptions turn on a tile doing two jobs.** The partner's ten that is also the top four, the lower six that is also a
   deuce, the trey that guards against the 5-0. The rules look at the trick in hand; the exceptions are about the next one.
 - **A double can hurt its own side.** Under `bidders-plan` it pulls the partner's winner, and under `helper-stretch` it goes on a trick the 4-2 would have won.
-- `follow-with-the-off` shows a silence, not a fault: the book does not say whether an off that is itself count goes on a trick the setters are taking.
+- `follow-with-the-off` first showed a silence: no page says whether the bidder's off that is itself count goes on the setters' trick. The rule now keeps it off
+  (p. 111, the partner's play), and its exception is the other way round: his partner could have caught the five.
 
 ## How the deals were found
 
@@ -332,8 +343,10 @@ with `scenario_core` built from the same checkout; its header has the commands. 
 
 As a control, `read` run on October's own per-position output gives October's table again (one interval end differs by a rounding), and the two walks hold the
 same positions and the same values. The output, the rules as run and the position-by-position comparison are in `~/code/shared/a685db21200e9819820037bd/book-prices-2026-12-27.tar`, not yet on Hugging Face.
-The same walk after the clause came out of `follow-with-the-off` gave the other seventeen rules the same tiles at every position; the table's row for it is from there, in
+The same walk after the clause came out of `follow-with-the-off` gave the other seventeen rules the same tiles at every position; that walk is
 `~/code/shared/ad058b3a21e0fb7d6e7bf673/book-prices-0218-2026-12-27.tar`, not yet on Hugging Face either.
+The table is from a third walk, with count kept off the setters' trick and `trump-set` as it now stands; the other sixteen rules allow the same tiles as in the second at every position.
+It is `~/code/shared/24dd5f1fce80c29efaea184a/book-prices-0237-2026-12-27.tar`, not on Hugging Face either.
 
 ## What our model leaves out
 
