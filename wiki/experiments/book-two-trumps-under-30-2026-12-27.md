@@ -98,7 +98,7 @@ Four-double hands are priced at 30 and never raise. Bids of 33 are too few to re
 | two trumps at 30 | 0.831 [0.819, 0.842] | +0.661 | 0.759 [0.733, 0.786] | +0.518 |
 | **two trumps at the price (primary)** | **0.715 [0.701, 0.729]** | **+0.430 [+0.402, +0.459]** | 0.653 [0.623, 0.682] | +0.306 |
 | the same, four doubles (30) | 0.780 [0.722, 0.834] | +0.561 | 0.604 [0.472, 0.736] | +0.208 |
-| the same, five doubles (36 or 31) | 0.712 [0.697, 0.726] | +0.423 | 0.654 [0.624, 0.685] | +0.308 |
+| the same, five doubles (36 or 31) | 0.712 [0.697, 0.726] | +0.424 | 0.654 [0.624, 0.685] | +0.308 |
 | lowest tiles, two trumps at the price | 0.271 [0.257, 0.284] | −0.459 | 0.191 [0.167, 0.216] | −0.618 |
 | deals | 4,000 | | 1,000 | |
 
