@@ -523,17 +523,20 @@ impl FieldNet {
     #[allow(clippy::too_many_arguments)]
     pub fn allowed(&self, rules: &Rules, seat: u8, own: u32, rec: &Rec, bid: i32, bt: usize, margin: i64) -> u32 {
         let mut set = 0;
-        self.legal_scores(rules, seat, &[own], rec, bid, bt, |scores| {
-            let best = scores.iter().map(|s| s.1).max().expect("a legal play exists");
-            set = scores.iter().filter(|s| s.1 >= best.saturating_sub(margin)).fold(0, |a, s| a | 1 << s.0);
-        });
+        self.legal_scores(rules, seat, &[own], rec, bid, bt, |scores| set = within(scores, margin));
         set
     }
 }
 
+/// The tiles scoring within `margin` of the best, as a mask.
+fn within(scores: &[(u8, i64)], margin: i64) -> u32 {
+    let best = scores.iter().map(|s| s.1).max().expect("a legal play exists");
+    scores.iter().filter(|s| s.1 >= best.saturating_sub(margin)).fold(0, |a, s| a | 1 << s.0)
+}
+
 /// A [`FieldNet`] under one contract, its first layer summed ahead: rows for seven tiles at a
 /// time in place of one row a tile. It plays what [`FieldNet::decide_each`] plays, for a caller
-/// that asks millions of times about one contract. It holds about two megabytes.
+/// that asks millions of times about one contract; and allows what [`FieldNet::allowed`] allows. It holds about two megabytes.
 pub struct FieldAt {
     net: FieldNet,
     rules: Rules,
@@ -612,6 +615,21 @@ impl FieldAt {
 
     /// [`FieldNet::decide_each`] under this contract.
     pub fn decide_each(&self, seat: u8, hands: &[u32], rec: &Rec, out: &mut Vec<u8>) {
+        self.legal_scores(seat, hands, rec, |scores| {
+            // The first of the best: ties to the lowest tile id.
+            let best = scores.iter().copied().reduce(|best, s| if s.1 > best.1 { s } else { best });
+            out.push(best.expect("a legal play exists").0);
+        });
+    }
+
+    /// [`FieldNet::allowed`] under this contract, for each of `hands`.
+    pub fn allowed_each(&self, seat: u8, hands: &[u32], rec: &Rec, margin: i64, out: &mut Vec<u32>) {
+        self.legal_scores(seat, hands, rec, |scores| out.push(within(scores, margin)));
+    }
+
+    /// Gives `each` the legal tiles of each of `hands` with their scores, tiles ascending.
+    #[inline]
+    fn legal_scores(&self, seat: u8, hands: &[u32], rec: &Rec, mut each: impl FnMut(&[(u8, i64)])) {
         let narrow = self.net.narrow.as_ref().expect("built only on a narrow net");
         let (seat, n) = (seat as usize, rec.n as usize);
         let mut table = self.base[seat % 2].clone();
@@ -630,19 +648,16 @@ impl FieldAt {
             narrow.first(&mut table, [WINNING + (best + 4 - n) % 4 - 1]);
         }
         let (mut first, mut h2) = (table.clone(), vec![0; self.net.h2]);
+        let mut scores = Vec::with_capacity(HELD);
         for &own in hands {
             assert!(own.count_ones() as usize <= HELD, "a hand holds at most seven tiles");
             first.copy_from_slice(&table);
             self.add(&mut first, 0, own);
             narrow.second(&self.net, &first, &mut h2);
-            let mut best: Option<(usize, i64)> = None;
-            for t in tiles(self.rules.legal(own, rec.led())) {
-                let v = narrow.score(&self.net, self.canon[t] as usize, &h2);
-                if best.is_none_or(|(_, b)| v > b) {
-                    best = Some((t, v));
-                }
-            }
-            out.push(best.expect("a legal play exists").0 as u8);
+            let legal = tiles(self.rules.legal(own, rec.led()));
+            scores.clear();
+            scores.extend(legal.map(|t| (t as u8, narrow.score(&self.net, self.canon[t] as usize, &h2))));
+            each(&scores);
         }
     }
 }
@@ -812,6 +827,10 @@ mod tests {
                 let margin = draw(20_000) as i64;
                 let allowed = |net: &FieldNet| net.allowed(&rules, seat, own, &rec, bid, bt, margin);
                 assert_eq!(allowed(&net), allowed(&wide));
+                let mut sets = Vec::new();
+                at.allowed_each(seat, &several, &rec, margin, &mut sets);
+                let one = |h: &u32| wide.allowed(&rules, seat, *h, &rec, bid, bt, margin);
+                assert_eq!(sets, several.iter().map(one).collect::<Vec<_>>());
                 rec = rec.advance(scores[draw(scores.len())].0, &rules);
             }
         }
