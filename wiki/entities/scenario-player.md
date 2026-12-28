@@ -683,6 +683,8 @@ the held-out tenth (434,535 positions) and in the arena against the champion:
 | margin 128×64 | 0.35 | 0.34 | 53% | **+0.11 [−0.19, +0.41]**, +0.15 pts/hand | 37.4% vs 36.5% |
 | margin 512×256 | **0.26** | **0.19** | 55% | **+0.13 [−0.17, +0.44]**, +0.09 pts/hand | 37.5% vs 36.4% |
 
+(2026-12-28: averaging the last three saved weights takes 0.349 to 0.339 for a 128×64 net at no cost, 16 nets, not played in the arena; [[lem-field-net-bit-2026-12-28]].)
+
 The imitation kept improving — the wide net finally has the rows to use its
 capacity (regret 0.38 → 0.26, hinge regret 0.45 → 0.19 from 50k to 250k) —
 and the arena did not move: +0.11 → +0.13, inside the noise of a flat line.

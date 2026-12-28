@@ -66,7 +66,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from arena.responding import ANSWERS, NAMES, STYLES, PlainBidder, RespondingBidder, StyledBidder, situation
+from arena.responding import ANSWERS, NAMES, STYLES, PlainBidder, RespondingBidder, StyledBidder, situation, two_trump_hands
 from scenario import book_batches
 from scenario.regulars import NET
 from scenario.small_n import _games, _meta, contrast, pairs
@@ -89,7 +89,9 @@ def cheap(worlds: int = 16):
 
 # -- the answers ----------------------------------------------------------------------
 
-def probe(seed: int, deals: int, out: Path) -> None:
+def probe(seed: int, deals: int, out: Path, two: bool = False) -> None:
+    """The plain side's choices on `deals` deals. With `two`, one plain seat is dealt a hand of
+    `arena.responding.two_trumps`, drawn uniformly, and only its two-trump choices are kept."""
     from arena.auction import PASS, run_auction, score_hand
     from scenario.doubles_table import deal, play, start
 
@@ -100,7 +102,7 @@ def probe(seed: int, deals: int, out: Path) -> None:
             self.at, self.raises, self.met = at, raises, []
 
         def bid(self, ctx, rng):
-            if (where := situation(ctx)) is not None:
+            if (where := situation(ctx, two)) is not None and (where[1] == 2) == two:
                 self.met.append((ctx.seat, ctx.high_seat, where))
             if ctx.seat == self.at:
                 return ctx.high_bid + 1 if self.raises else PASS
@@ -113,10 +115,21 @@ def probe(seed: int, deals: int, out: Path) -> None:
         def style(self, ctx, rng):
             return STYLES[self.name]
 
+    def dealt():
+        """The hands, the shaker, and the plain side."""
+        if not two:
+            return deal(rng), rng.randrange(4), None
+        mine, seat = rng.choice(fitting), rng.randrange(4)
+        rest = [t for t in range(28) if t not in mine]
+        rng.shuffle(rest)
+        hands = [tuple(rest[7 * k:7 * k + 7]) for k in range(3)]
+        return tuple(hands[:seat] + [mine] + hands[seat:]), rng.randrange(4), seat % 2
+
+    fitting = two_trump_hands() if two else []
     rng, zeb, rows = random.Random(seed), cheap(), []
     for index in range(deals):
-        hands, shaker, styles = deal(rng), rng.randrange(4), [rng.choice(NAMES) for _ in range(4)]
-        side = rng.randrange(2)   # the plain side
+        (hands, shaker, plain_side), styles = dealt(), [rng.choice(NAMES) for _ in range(4)]
+        side = rng.randrange(2) if plain_side is None else plain_side
 
         def auction(plain):
             seats = tuple(plain if s % 2 == side else Held(styles[s]) for s in range(4))
@@ -206,11 +219,12 @@ def main() -> None:
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--deals", type=int, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--two", action="store_true", help="two-trump hands over a 30 ([[book-two-trump-raiser-2026-12-28]])")
     p = sub.add_parser("fit")
     p.add_argument("--runs", nargs="+", required=True)
     p.add_argument("--out", type=Path, default=ANSWERS)
     a = ap.parse_args()
-    probe(a.seed, a.deals, a.out) if a.cmd == "probe" else fit(a.runs, a.out)
+    probe(a.seed, a.deals, a.out, a.two) if a.cmd == "probe" else fit(a.runs, a.out)
 
 
 if __name__ == "__main__":
