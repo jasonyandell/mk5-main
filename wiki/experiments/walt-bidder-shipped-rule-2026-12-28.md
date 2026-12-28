@@ -3,7 +3,7 @@ title: Walt's forecast in the rule Zeb ships, against the bidder Zeb ships (#254
 kind: experiment
 first_seen: 2026-12-28
 last_updated: 2026-12-28
-status: registered
+status: complete
 ---
 
 ## Registration
@@ -41,3 +41,59 @@ Expected: Walt ahead by about 0.3, more likely than not unresolved, since 64 pai
 
 **Saved prices.** The runner is 0385's. One unscored pair (base seed 7399, 24 hands, 14 of them A's contracts) was played plain, from an empty store, and again from the
 full one: hands, games and snapshots came out byte for byte the same.
+
+## Result
+
+**Unresolved, by the width of a line.** Walt won **67/128** games. The registered margin, marks capped at seven, is **+0.469 marks a game
+[0.000, +0.953]** (chance is zero). The rule asked for a lower end above zero, and it is exactly zero, so this is not an edge
+for Walt. It leans his way: we expected +0.3 and unresolved.
+
+As the arena scores it the margin is +0.703 [+0.195, +1.234]. That interval clears zero, but it was registered as no claim, and for this
+reason: it counts 32 marks Walt's side and 2 Zeb's scored past seven, after the game was won.
+
+Pairs up / level / down for Walt: 39 / 3 / 22.
+
+| Bidder | Contracts | Mean bid | Made | Forced |
+|---|---:|---:|---:|---:|
+| Walt | 651 of 1,351 (48.2%) | 35.0 | 61.8% | 9 |
+| Zeb | 700 (51.8%) | 40.6 | 55.6% | 16 |
+
+With the overcalls Walt buys half the contracts; on his fixed cutoff he bought a quarter ([[walt-bidder-shipped-zeb-2026-12-28]], other deals).
+
+| Winning call, forced ones left out | Walt | Zeb |
+|---|---:|---:|
+| Point bid, first to speak up | 250, 77.2% made | 149, 83.2% |
+| Point bid over the other side | 370, 50.5% | 445, 46.5% |
+| Mark bid | 22, 86.4% | 90, 52.2% |
+
+## Forecast at the winning call
+
+Mean own forecast before any calibration → share made, forced contracts left out. The lower end belongs to the bin.
+
+| Forecast | Walt | Zeb |
+|---|---|---|
+| under .70 | 333, .452 → .480 | 443, .440 → .406 |
+| .70 to .75 | 176, .720 → .773 | 20, .724 → .700 |
+| .75 to .80 | 82, .767 → .744 | 18, .774 → .722 |
+| .80 to .85 | 28, .822 → .714 | 117, .818 → .795 |
+| .85 to .90 | 13, .865 → .923 | 55, .869 → .873 |
+| .90 to .95 | 4, .917 → 1.000 | 15, .925 → .933 |
+| .95 through 1 | 6, .964 → 1.000 | 16, .970 → 1.000 |
+| Overall | 642, .598 → .621 | 684, .580 → .553 |
+
+## What this does not show
+
+- That Walt's bidder beats the one Zeb ships. The old deals that chose the cutoff also leaned his way, but they chose it, so the two may not
+  be added together.
+- That Walt's forecast is the better one. The cutoffs differ (0.70 and 0.80), and on the old deals the cutoff alone was worth 0.6 marks.
+  Zeb's shipped rule at 0.70 has not been tried.
+- Anything with Zeb playing the hands, or about what Walt's forecast costs in time.
+
+## Run notes
+
+The registration is 205a3e7d, before any scored game. All 32 shards were in before the report ran on them, and it ran once; the script had been
+tried on the old deals first. It counts every margin twice, from the score sheet and rebuilt from the hands, and the two agree.
+Mirrored games opened on the same deal in 48 of 64 pairs. The match took 41 minutes on two to ten cores of a crowded Mac.
+
+Games, hands, snapshots, forecasts, moves and scripts are on the shared Mac at `~/code/shared/walt-bidder-0394/`, with SHA256SUMS. They
+are not on Hugging Face yet: this Mac has no login there.

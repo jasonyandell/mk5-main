@@ -71,7 +71,9 @@ of (rung, seat, remaining hand, record) and is cached as such.
   at 0.80 by +0.586 [+0.102, +1.062] on 64 fresh pairs, and Zeb's at 0.70 by +0.375 [+0.078, +0.680] on 128
   ([[walt-bidder-cutoff-2026-12-28]]). Against the bidder
   Zeb ships it is unresolved: 62 of 128 games, +0.203 [−0.391, +0.836], 0 with marks capped at seven
-  ([[walt-bidder-shipped-zeb-2026-12-28]]).
+  ([[walt-bidder-shipped-zeb-2026-12-28]]). In Zeb's own shipped rule (`waltbid:...,c0.7,met,over,contested`) his
+  forecast leans ahead of that bidder, still unresolved: 67 of 128, +0.469 capped [0.000, +0.953]
+  ([[walt-bidder-shipped-rule-2026-12-28]]).
 - **Seven clean-room `walt1 play` builds vs walt-wasm (2026-11-09).** On the bid30 ladder, with a
   reseeded walt-ref as the chance baseline (level, 1502 [1465, 1539]), every build lies 35–50 Elo
   below Walt. The fastest (Fable, 33 ms per decision, about 20× faster) is −33 [−53, −13], so none
