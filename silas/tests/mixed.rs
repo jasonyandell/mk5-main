@@ -166,6 +166,17 @@ fn deal_by_deal_and_in_shares_the_values_are_the_same() {
             sum.iter_mut().zip(part.actions).for_each(|(s, a)| s.1 += a.1);
         }
         assert_eq!(sum, x.actions, "i {i}");
+        for &(lead, wins) in &x.actions {
+            let mut total = 0;
+            for k in 0..3 {
+                let part = solver.solve_lead_share(lead, (k, 3), 1, 1 << 20, u64::MAX).unwrap();
+                assert_eq!(part.mass, x.mass);
+                assert_eq!(part.actions.len(), 1);
+                assert_eq!(part.actions[0].0, lead);
+                total += part.actions[0].1;
+            }
+            assert_eq!(total, wins, "i {i} lead {lead}");
+        }
         // Keeping the voids in every key, for seats that do not read them, moves nothing.
         let table = Claims { mixer: blind, record: false };
         let table = Solver::new(&frame, &table, Root::Posterior).unwrap().solve(1, 1 << 20, u64::MAX).unwrap();

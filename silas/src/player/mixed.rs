@@ -339,7 +339,39 @@ impl<'a> Solver<'a> {
     /// [`Solver::solve`] on the `k`-th of `n` shares of the belief a few plays on, counted from 0. The
     /// shares' wins add up to the whole's, out of the same mass, so a long solve can be many short ones.
     pub fn solve_share(&self, (k, n): (usize, usize), threads: usize, room: usize, budget: u64) -> Result<Weighed> {
-        let menu: Vec<u8> = bits(legal(&self.rules, self.start.hand, &self.start.table)).collect();
+        self.solve_menu(None, (k, n), threads, room, budget)
+    }
+
+    /// One legal lead alone. Sum wins across shares and use the root mass once.
+    pub fn solve_lead_share(
+        &self,
+        lead: Domino,
+        part: (usize, usize),
+        threads: usize,
+        room: usize,
+        budget: u64,
+    ) -> Result<Weighed> {
+        self.solve_menu(Some(lead), part, threads, room, budget)
+    }
+
+    fn solve_menu(
+        &self,
+        lead: Option<Domino>,
+        (k, n): (usize, usize),
+        threads: usize,
+        room: usize,
+        budget: u64,
+    ) -> Result<Weighed> {
+        if k >= n {
+            return Err(error(format!("invalid share {k}/{n}")));
+        }
+        let mut menu: Vec<u8> = bits(legal(&self.rules, self.start.hand, &self.start.table)).collect();
+        if let Some(tile) = lead {
+            menu.retain(|&t| Domino::ALL[usize::from(t)] == tile);
+            if menu.is_empty() {
+                return Err(error(format!("illegal lead {tile}")));
+            }
+        }
         let memo: Vec<Mutex<Shard>> = (0..SHARDS).map(|_| Mutex::default()).collect();
         let ends: Vec<Mutex<EndShard>> = (0..SHARDS).map(|_| Mutex::default()).collect();
         let lost: Vec<Mutex<LostShard>> = (0..SHARDS).map(|_| Mutex::default()).collect();
