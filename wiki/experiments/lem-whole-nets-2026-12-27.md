@@ -59,3 +59,9 @@ With separate weights, kept meaning gained only 0.001. So about 0.010 of the 0.0
 
 ## Review before sealing
 One fresh Opus reader read the essay and the first draft. It asked for the coded nets as a second baseline, one-job nets, ceilings on the same number of rows, an equivalence bound for W1, a primary prediction, t intervals, the pure profile and the swapped heads; all are here. It had made a crude version of the twin reading (8 random 16x8 nets: 0.38 for bidding, -0.08 for leading; ceilings 0.70, 0.64, 0.81, 0.34), so we knew roughly where the twin sits when we wrote W1 and W2. We had also seen one field twin's ceiling, from a test of the script.
+
+## Second seal: a fresh batch for W1 (written after the first results, before these nets exist)
+W1 came out −0.052 [−0.349, +0.244]: no verdict, the interval is too wide. So 40 fresh seeds (100 to 139), leading / following, plain 16x8 and their twins, judged **alone**, with the same bound.
+- **X1.** Layer 2 votes, plain less twin: whole interval inside ±0.2.
+- **X2.** Squared vote likeness, a unit's own pair less other units' pairs, in the plain nets: interval includes 0. (Squared, so that steadily *opposite* votes count as a relation too.)
+Also one descriptive run, no prediction: one head at 128x64, 4 seeds, to see whether a shared head by itself parts leading and following units, as the wide field nets seem to.

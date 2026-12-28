@@ -13,7 +13,7 @@ Part of THE ALREADY-CLEAN TEST ([[clean-neurons-42]]). Follows [[lem-unrelated-j
 - **Squeezed (24 neurons), the net ends up as good either way** (difference 0.000 [−0.001, 0.001]), and in the sealed contrast we found no reliable effect on how much crosses over. The plan counts this against the essay. Our other narrow contrasts, one shared set of input weights among them, do show more crossing in layer 1 with meaning.
 - **With room (192 neurons), units that keep their meaning take on three times as much of the other job in layer 1** (0.17 against 0.05), and the net ends up slightly better.
 - **Early on, squeezed, wrong meaning is a handicap** more than true meaning is a help: a scrambled unit learns slower than a blank one.
-- **Bidding and defending are closer kin**: a unit comes to vote for the same tiles in both; between leading and following it does not. With one shared set of input weights, as in an ordinary net, understandable rows then bring far more sharing (+0.29 in layer 1) and a better net (0.030 gained against 0.019 when one job is in code). That arm was added after the results, and its code also makes the problem harder.
+- **Bidding and defending are closer kin**: a unit comes to vote for the same tiles in both; between leading and following it does not. With one shared set of input weights, as in an ordinary net, understandable rows then bring far more sharing (+0.29 in layer 1) and a better net (0.030 gained against 0.019 when one job is in code). That arm was added after the results. **Corrected later the same day:** nearly all of that gain comes from one readable language serving both jobs throughout, not from what a unit already meant (see the table below, and [[lem-whole-nets-2026-12-27]]).
 
 One of seven sealed predictions held outright, one in part. The results come after the sealed plan.
 
@@ -134,7 +134,16 @@ Giving each job its own input weights made the comparison fair, but Zeb's net ha
 | they bid in code | 0.178 [0.142, 0.222] | 0.018 [0.016, 0.019] | 0.020 [0.017, 0.023] |
 
 This is a different problem and not only a different start: in code, one weight has to serve two languages all the way through. For leading and following, real rows bring more sharing in layer 1 (+0.109 [0.073, 0.139]) and a slightly *worse* net (−0.002 [−0.004, −0.001]).
-For bidding and defending they bring much more sharing (+0.290 [0.244, 0.336], and +0.175 [0.123, 0.229] in layer 2), the same votes (0.97), and a better net (+0.011 [0.010, 0.012]). Reuse pays when the jobs really are alike.
+For bidding and defending they bring much more sharing (+0.290 [0.244, 0.336], and +0.175 [0.123, 0.229] in layer 2), the same votes (0.97), and a better net (+0.011 [0.010, 0.012]). A shared language pays when the jobs really are alike.
+
+**Where the 0.011 comes from** (added after a cold look, t intervals). Compare with the arms that have input weights for each job:
+
+| loss | one set of weights costs, real rows | in code | difference |
+|---|---|---|---|
+| we bid / they bid | 0.002 [0.000, 0.004] | 0.012 [0.012, 0.013] | 0.010 [0.008, 0.012] |
+| leading / following | 0.010 [0.009, 0.011] | 0.008 [0.006, 0.010] | −0.002 [−0.004, 0.000] |
+
+With separate weights, a unit that kept its meaning was worth only 0.001 [0.000, 0.002]. So about 0.010 of the 0.011 is the price of making one weight read two languages, and that price is paid only by the kin jobs.
 
 ### The sealed predictions
 
@@ -151,13 +160,13 @@ For bidding and defending they bring much more sharing (+0.290 [0.244, 0.336], a
 ## What we make of it
 
 - **Against the essay.** Squeezed, a unit that knows nothing of the other job ends up as useful to it as a unit that half knows it. In the sealed contrast the intervals shut out the 0.1 we set beforehand.
-- **For it.** Where jobs are close kin and share their input weights, meaning pays: more sharing, the same votes, a better net. With room, the work goes to the units whose meaning suits it. Squeezed, layer 1 leans the same way in every contrast, mostly by a little. Nonsense gets rewritten more than sense, and the closest pair of jobs comes to share its votes.
+- **For it.** Where jobs are close kin and share their input weights, a common language pays: more sharing, the same votes, a better net. That is a point for reuse, not for a unit's earlier meaning steering it. With room, the work goes to the units whose meaning suits it. Squeezed, layer 1 leans the same way in every contrast, mostly by a little. Nonsense gets rewritten more than sense, and the closest pair of jobs comes to share its votes.
 - **Our reading, not tested.** Squeezed, every unit is needed and ends up drafted. With room, the work goes to whoever is quickest to it.
 - **For reading Lem.** A guess, since most of these nets had separate input weights and Zeb's has one set: in a 24-neuron net, name what a unit does when leading and when following apart, then ask whether the two agree. In a wide net a shared reason is likelier in layer 1.
 
 **Scope.** Small plain ReLU nets, no residuals or normalization, halves glued by us, one position at a time as input, mostly separate input weights. The essay warns that poor architecture makes messier units. Crossed share says who does the work, not what the unit means.
 
-**Review.** A fresh Opus reader checked this page against the essay, the code and the outputs. It found that we had left out the blank arm's early path, which turned our "head start" into a handicap for wrong meaning, and several departures from the plan that are now stated. The bidding split with one set of weights finished after that review and has not been reviewed.
+**Review.** A fresh Opus reader checked this page against the essay, the code and the outputs. It found that we had left out the blank arm's early path, which turned our "head start" into a handicap for wrong meaning, and several departures from the plan that are now stated. The bidding split with one set of weights finished after that review. It had its own cold look later: code and numbers right, one inference too strong, corrected above.
 
 **Next.** The same contrast without glue: does an ordinary narrow net's unit do related things when leading and when following, more than its untrained twin? And these nets with residuals and normalization.
 
