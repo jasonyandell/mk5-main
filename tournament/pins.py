@@ -19,8 +19,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # path: (the version reviewed, {pinned version: why play is the same})
 SAME_PLAY: dict[str, tuple[str, dict[str, str]]] = {
     "arena/hand_metrics.py": (
-        "7f086ffd461e63ac3b7505a2c0306babfcf094e0b243cfc597a90aaeaaf6e4c2",
+        "668268f3c063088c0288eb5393a309895bb4ec0eeba2bf1a5e2e216ee6432dd9",
         {
+            # 176ba184
+            "7f086ffd461e63ac3b7505a2c0306babfcf094e0b243cfc597a90aaeaaf6e4c2":
+                "stops 521 more hands of menu_choice at 30, which only MenuBidder reads (roster 0264)",
             # 3380ca51
             "80e512fd373ccf5573ca8df51ecc0ec30db41cbd17c6f37030242d2c51af2c52":
                 "stops 35 hands of menu_choice at 30, which only MenuBidder reads (roster 0225)",

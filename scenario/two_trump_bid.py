@@ -1,13 +1,19 @@
 # SPDX-FileCopyrightText: Jason Yandell
 # SPDX-License-Identifier: CC0-1.0
 
-"""Five doubles on two trumps, played at the bid ([[book-two-trumps-at-their-bid-2026-12-27]]).
+"""Hands our menu calls two trumps on, played at the bid ([[book-two-trumps-at-their-bid-2026-12-27]],
+[[book-two-trumps-under-30-2026-12-27]]).
 
-Our menu (`arena.hand_metrics.menu_choice`) calls two trumps on the 35 hands of
-five doubles that are worth just 30 as doubles. It let them bid to their
-two-trump price, 36 or 31, until this study stopped them at 30; `Priced` is the
-menu as it was. Here the hand ("he") wins the auction at a table of `Priced`,
-as `doubles_table.contest` deals it, and the deal is played out once per arm.
+`arena.hand_metrics.menu_choice` calls two trumps on two groups of hands, by
+their price as doubles (`--hands`):
+  at      35 hands of five doubles, worth just 30. The menu let them bid to
+          their two-trump price, 36 or 31, until the first study stopped them at 30
+  under   546 hands worth less than 30, Hand 26 among them: 515 of five doubles
+          and 6 of six, priced 36 or 31, and 25 of four doubles, priced 30.
+          The second study stopped these at 30 too
+`Priced` is the menu that lets every one bid to its two-trump price. Here the
+hand ("he") wins the auction at a table of `Priced`, as `doubles_table.contest`
+deals it, and the deal is played out once per arm. A directory of runs holds one group.
 
 Contests (`--contest`):
   price   he won at 30. He plays doubles at 30, two trumps at 30, and two trumps
@@ -21,7 +27,7 @@ Arms named `lowest` seat the lowest legal tile on his side: the chance baseline.
 His side plays the book's rules. The other side (`--others`) plays the book's
 rules, or Zeb's search on Lem's field-v3 net, whether it sets or bids.
 
-    python -u -m scenario.two_trump_bid batch --contest raise --others book --seed S --deals N --out FILE.jsonl
+    python -u -m scenario.two_trump_bid batch --hands under --contest raise --others book --seed S --deals N --out FILE.jsonl
     python -u -m scenario.two_trump_bid read --runs DIR --out FILE.json
 """
 from __future__ import annotations
@@ -49,17 +55,18 @@ PAIRS = {
 }
 
 
-def five_doubles(hand: tuple[int, ...]) -> bool:
-    return sum(DOMINO_IS_DOUBLE[t] for t in hand) == 5
+def doubles(hand: tuple[int, ...]) -> int:
+    return sum(DOMINO_IS_DOUBLE[t] for t in hand)
 
 
 class Priced(MenuBidder):
-    """The menu, with the 35 hands bidding to their two-trump price."""
+    """The menu, with every hand it calls two trumps on bidding to its two-trump price."""
 
     def bid(self, ctx, rng):
-        if ctx.hand in fitting("at") and five_doubles(ctx.hand):
+        two = two_trump_choice(ctx.hand)
+        if two and menu_choice(ctx.hand).decl == two.decl:
             target = max(30, ctx.high_bid + 1)
-            return target if target <= two_trump_choice(ctx.hand).bid_ceiling else PASS
+            return target if target <= two.bid_ceiling else PASS
         return super().bid(ctx, rng)
 
 
@@ -68,10 +75,10 @@ class Passes(Priced):
         return PASS
 
 
-def deals(which: str, seed: int):
-    """The deals of `seed` he wins with one of the 35 hands: at 30 (`price`), or over a standing bid (`raise`)."""
-    for index, hands, shaker, auction in contest(seed, "at", Priced()):
-        if five_doubles(hands[auction.winner]) and (auction.high_bid > 30) == (which == "raise"):
+def deals(group: str, which: str, seed: int):
+    """The deals of `seed` he wins with a hand of `group`: at 30 (`price`), or over a standing bid (`raise`)."""
+    for index, hands, shaker, auction in contest(seed, group, Priced()):
+        if (group == "under" or doubles(hands[auction.winner]) == 5) and (auction.high_bid > 30) == (which == "raise"):
             yield index, hands, shaker, auction
 
 
@@ -104,7 +111,7 @@ def contracts(which: str, hands, shaker: int, auction) -> dict[str, tuple]:
 LOWEST = {"price": ("doubles at 30", "two at price"), "raise": ("go on", "pass")}
 
 
-def batch(which: str, others: str, seed: int, n: int, out: Path) -> None:
+def batch(group: str, which: str, others: str, seed: int, n: int, out: Path) -> None:
     from arena.auction import score_hand
     from arena.book_play import BookPlay
     from arena.play import LowestPlay
@@ -116,7 +123,7 @@ def batch(which: str, others: str, seed: int, n: int, out: Path) -> None:
         from scenario.ch9 import v3_player
         them = v3_player()
     rows = []
-    for index, hands, shaker, auction in islice(deals(which, seed), n):
+    for index, hands, shaker, auction in islice(deals(group, which, seed), n):
         he = auction.winner
         arms = contracts(which, hands, shaker, auction)
         row = {"seed": seed, "deal": index, "hands": hands, "shaker": shaker, "he": he,
@@ -144,11 +151,14 @@ def reads(which: str, rows: list[dict], rng: np.random.Generator) -> dict:
     def pairs(rows):
         return {f"{a} - {b}": interval(of(rows, "marks", a) - of(rows, "marks", b), rng) for a, b in PAIRS[which]}
 
-    splits = {f"price {p}": [r for r in rows if r["price"] == p] for p in (31, 36)}
+    splits = {f"price {p}": [r for r in rows if r["price"] == p] for p in (30, 31, 36)}
+    splits |= {f"{n} doubles": [r for r in rows if doubles(r["hands"][r["he"]]) == n] for n in (4, 5, 6)}
     if which == "raise":
         splits |= {f"his bid {b}": [r for r in rows if r["arms"]["go on"]["bid"] == b] for b in range(31, 37)}
         splits |= {"over his partner": [r for r in rows if r["holder is partner"]],
                    "over the other side": [r for r in rows if not r["holder is partner"]],
+                   "his bid 31, over the other side": [
+                       r for r in rows if r["arms"]["go on"]["bid"] == 31 and not r["holder is partner"]],
                    "price 36, holder good for 35": [
                        r for r in rows if r["price"] == 36 and r["holder's price"] >= 35]}
     arms = list(rows[0]["arms"])
@@ -175,6 +185,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("batch")
+    b.add_argument("--hands", choices=("at", "under"), required=True)
     b.add_argument("--contest", choices=CONTESTS, required=True)
     b.add_argument("--others", choices=OTHERS, required=True)
     b.add_argument("--seed", type=int, required=True)
@@ -185,7 +196,7 @@ def main() -> None:
     r.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     if a.cmd == "batch":
-        batch(a.contest, a.others, a.seed, a.deals, a.out)
+        batch(a.hands, a.contest, a.others, a.seed, a.deals, a.out)
     else:
         text = json.dumps(read(a.runs), indent=1)
         a.out.write_text(text + "\n")

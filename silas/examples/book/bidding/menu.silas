@@ -17,10 +17,10 @@
 ;
 ; - two trumps when the hand cannot bid 30 any other way (pp. 91-95, Hands 26
 ;   and 27), or holds five doubles worth just 30 as trumps: a suit of exactly
-;   two, its two highest. With one off, led last, the call may rise to 42 less
-;   what it costs, 36 at most (Hand 26: a trick and the 5-0). With two, one must
-;   be a straight off that calls no count, led first, and the other sits behind
-;   its double; the call is 30 (Hand 27);
+;   two, its two highest, that loses 12 points or less. One off is led last
+;   (Hand 26: a trick and the 5-0). With two, one must be a straight off that
+;   calls no count, led first, and the other sits behind its double (Hand 27).
+;   The call is 30 and never rises;
 ; - else the best suit, as bid-only-enough declares it.
 ;
 ; The book prices a doubles hand by playing its line out (pp. 76-79), which
@@ -28,9 +28,10 @@
 ; The two-trump price leaves out the 40% of deals where a setter holds three
 ; trumps or more. Against doubles worth 30 the call was settled by play, not by
 ; price: two trumps with five doubles, doubles with four
-; (wiki/experiments/book-doubles-at-30-2026-12-27.md). Those five-double hands
-; stop at 30: over a standing bid, passing was worth more marks
-; (wiki/experiments/book-two-trumps-at-their-bid-2026-12-27.md).
+; (wiki/experiments/book-doubles-at-30-2026-12-27.md). The book lets Hand 26
+; bid 35 or 36 (p. 92). At our table, whose bidders overbid, passing over a
+; standing bid was worth more marks than going on, so two trumps stop at 30
+; (wiki/experiments/book-two-trumps-under-30-2026-12-27.md).
 ; Nor does it bid the 84 the book allows Hand 26 when far behind (p. 92): the
 ; score is not in this menu.
 ; tests/bidding.rs holds this file to MenuBidder on every hand of four doubles
@@ -206,11 +207,8 @@
       (doubles-hand)
       (<= (+ (least-raise) (doubles-loss)) 42))
     (rule raise-on-two-trumps (bid least-raise)
-      (<= (least-raise) 36)
-      (some (roles t)
-        (two-trump-hand t)
-        (<= (+ (least-raise) (two-trump-loss t)) 42)
-        (or (<= (least-raise) 30) (and (offs-at-most t 1) (< 12 (doubles-loss))))))
+      (<= (least-raise) 30)
+      (some (roles t) (two-trump-hand t)))
     (rule raise-at-no-trump (bid least-raise)
       (no-trump-hand)
       (<= (+ (least-raise) (points (roles c) (no-trump-exposed c))) 42)))

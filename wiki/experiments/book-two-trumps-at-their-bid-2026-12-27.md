@@ -104,7 +104,8 @@ for their number.
 - **Raising to 31 is a tie, not a loss.** The rule was for the bid as a whole, so the menu stops at 30; the cost sits at 32 and over his own partner.
 - **Not a verdict on the book's 35 or 36.** The book bids those to win an auction from bidders who bid soundly, in a game to 250 points. Played as
   an opening bid it holds up as p. 92 says. What our arena lacks is the bidder who must be outbid.
-- **Not tested:** the hands on two trumps because doubles price under 30 (Hand 26 is one) keep their price of 36. The same question stands there.
+- **Tested since:** the 546 hands on two trumps because doubles price under 30 (Hand 26 is one) stop at 30 too
+  ([[book-two-trumps-under-30-2026-12-27]]).
 
 ## Links
 

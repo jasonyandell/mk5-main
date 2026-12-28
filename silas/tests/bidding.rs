@@ -1225,7 +1225,7 @@ fn menu_line(policy: &CompiledPolicy, menu: &Arc<[Physics]>, hand: DominoSet) ->
 }
 
 /// The arena pins the same digest of `MenuBidder` (`MENU_DIGEST`).
-const PINNED_MENU: u64 = 0xd911_2827_c6f0_6192;
+const PINNED_MENU: u64 = 0xdae9_900c_16cb_32a2;
 
 #[test]
 fn menu_is_the_arenas_menu_bidder_on_every_hand_of_four_doubles() {
@@ -1275,10 +1275,10 @@ fn menu_declares_the_books_ch9_hands() {
     assert_eq!(declares(&hand_24), (Some(Trump::Doubles), rule("doubles")));
     assert_eq!(declares(&hand_25), (Some(Trump::None), rule("no-trump")));
     assert_eq!(declares(&hand_2), (Some(Trump::Suit(Pip::new(3).unwrap())), rule("best-suit")));
-    // Hand 26 may go to 36 and no further; Hand 27 opens at 30 and never raises.
+    // Hands 26 and 27 open at 30 and never raise.
     let hand_26 = ["3-3", "1-1", "4-4", "6-4", "5-5", "2-2", "5-2"];
     let hand_27 = ["3-3", "6-2", "4-4", "6-4", "0-0", "2-2", "3-1"];
-    for (hand, calls) in [(&hand_26, "30 32 pass P4"), (&hand_27, "30 pass pass P4")] {
+    for (hand, calls) in [(&hand_26, "30 pass pass P4"), (&hand_27, "30 pass pass P4")] {
         assert_eq!(declares(hand).1, rule("two-trumps"));
         assert!(menu_line(&menu_policy, &menu, tiles(hand)).ends_with(calls), "{hand:?}");
     }
