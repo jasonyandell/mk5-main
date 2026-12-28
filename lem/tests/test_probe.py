@@ -220,6 +220,63 @@ def test_ablate_candidates_equal_direct_fidelity(net):
         assert cands[j] == ablate.fidelity(net, acts.a1, legal, ref, k2)
 
 
+def _rows_x(rows) -> np.ndarray:
+    x = np.zeros((len(rows), N_FEATURES), np.uint8)
+    for i, (decl, seat, own, bidder, bid, plays, rec) in enumerate(rows):
+        x[i, features(rules_for(decl), seat, own, rec, bid, bidder % 2, V2)] = 1
+    return x
+
+
+def test_cutting_at_zero_is_the_whole_net_and_above_the_max_is_no_hidden_layer(net):
+    from lem.probe import ablate
+    acts = forward(net, _rows_x(_random_positions(200, seed=8)))
+    zero = ablate.max_cut(acts.a1, 0), ablate.max_cut(acts.a2, 0)
+    assert not zero[0].any() and not zero[1].any()
+    assert np.array_equal(ablate.cut_out(net, acts.a1, *zero), acts.out)
+    top1 = acts.a1.max(axis=0) + 1
+    gone1 = ablate.cut_out(net, acts.a1, top1, zero[1])                    # layer 1 zeroed: layer 2 runs on its bias
+    assert np.array_equal(gone1, np.broadcast_to(np.maximum(net.b2 >> net.s2, 0) @ net.w3.T + net.b3, acts.out.shape))
+    top2 = np.maximum(acts.a2.max(axis=0), np.maximum(net.b2 >> net.s2, 0)) + 1
+    assert np.array_equal(ablate.cut_out(net, acts.a1, top1, top2), np.broadcast_to(net.b3, acts.out.shape))
+    h = net.b1.shape[0] + net.b2.shape[0]
+    assert np.array_equal(ablate.cut_out(net, acts.a1, top1, top2),
+                          ablate._out_with(net, acts.a1, np.zeros(net.b1.shape[0], np.int64), np.zeros(h - net.b1.shape[0], np.int64)))
+
+
+def test_cuts_are_exact_integers_and_cut_only_what_is_below_them(net):
+    from lem.probe import ablate
+    acts = forward(net, _rows_x(_random_positions(200, seed=9)))
+    for pct in (5, 10, 30, 50):
+        cut = ablate.max_cut(acts.a1, pct)
+        assert np.array_equal(acts.a1 < cut, 100 * acts.a1 < pct * acts.a1.max(axis=0))
+    for pct in (25, 90):
+        cut = ablate.active_cut(acts.a1, pct)
+        for a, c in zip(acts.a1.T, cut):
+            on = a[a > 0]
+            assert c == 0 if not len(on) else c in on and (on < c).mean() <= pct / 100 <= (on <= c).mean()
+    c1, c2 = ablate.max_cut(acts.a1, 30), ablate.active_cut(acts.a2, 50)
+    out = ablate.cut_out(net, acts.a1, c1, c2)
+    for i in range(0, 200, 40):                                            # one row, by hand
+        a1 = [int(v) if v >= c else 0 for v, c in zip(acts.a1[i], c1)]
+        a2 = [max((sum(int(w) * v for w, v in zip(ws, a1)) + int(b)) >> net.s2, 0) for ws, b in zip(net.w2, net.b2)]
+        a2 = [v if v >= c else 0 for v, c in zip(a2, c2)]
+        assert [sum(int(w) * v for w, v in zip(ws, a2)) + int(b) for ws, b in zip(net.w3, net.b3)] == out[i].tolist()
+
+
+def test_the_band_split_never_parts_a_deal():
+    from lem.probe import ablate
+    deal = np.repeat(np.arange(0, 1000, 10), 17)
+    fit = ablate.deal_split(deal)
+    assert set(deal[fit]).isdisjoint(deal[~fit]) and len(set(deal[fit])) == 70
+
+
+def test_regret_at_reads_the_picked_tile():
+    from lem.probe.fidelity import regret_at
+    qm = np.array([[0.5, 0.75, -np.inf], [np.nan] * 3])
+    r = regret_at(qm, np.array([[3, 9, -1], [2, 4, 5]]), np.array([3, 4]))
+    assert r[0] == 0.25 and np.isnan(r[1])
+
+
 def test_v2_concepts_compile_viewer_only_and_name_the_declaration():
     from scenario_core import SilasBelief, SilasFrame
     from scenario.atlas import deal

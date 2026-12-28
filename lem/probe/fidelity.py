@@ -56,29 +56,30 @@ def collect(sample: Sample, pour_dir: str | Path, k: int, log=print) -> dict[str
     return {"rows": rows, "q": q, "sign": sign}
 
 
+def mover_q(sample: Sample, q_dir: str | Path) -> np.ndarray:
+    """[N, 7] the teacher's q of each legal move in the mover's units, in the row's `actions` order;
+    −inf where there is no move, NaN over a whole row where no q was collected."""
+    q = np.full((len(sample), MAX_ACTIONS), np.nan)
+    for f in sorted(Path(q_dir).glob("q_*.npz")):
+        with np.load(f) as z:
+            q[z["rows"]] = np.where(np.isfinite(z["q"]), z["q"] * z["sign"][:, None], -np.inf)
+    return q
+
+
+def regret_at(qm: np.ndarray, actions: np.ndarray, pick: np.ndarray) -> np.ndarray:
+    """Per row: the teacher's best q minus the q of the tile picked (NaN where no q was collected)."""
+    at = actions == pick[:, None]
+    q_pick = np.where(at.any(axis=1), np.where(at, qm, -np.inf).max(axis=1), np.nan)
+    return qm.max(axis=1) - q_pick
+
+
 def regret(sample: Sample, acts: Activations, q_dir: str | Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Per row: the student's regret (NaN where no q was collected), the teacher's
     best-minus-second gap (how decisive the position is), and the number of legal moves."""
-    n = len(sample)
-    q = np.full((n, MAX_ACTIONS), np.nan)
-    sign = np.zeros(n, np.int8)
-    for f in sorted(Path(q_dir).glob("q_*.npz")):
-        with np.load(f) as z:
-            q[z["rows"]] = z["q"]
-            sign[z["rows"]] = z["sign"]
-    pick = picks(acts.out, sample.actions, sample.canon())           # real tile ids
-    actions = sample.actions.astype(np.int64)
-    qm = q * sign[:, None]                                            # the mover's way up
-    qm[np.isneginf(q) | np.isposinf(q)] = -np.inf
-    best = qm.max(axis=1)
-    at = (actions == pick[:, None])
-    q_pick = np.where(at.any(axis=1), (np.where(at, qm, -np.inf)).max(axis=1), np.nan)
-    r = best - q_pick
+    qm = mover_q(sample, q_dir)
+    r = regret_at(qm, sample.actions, picks(acts.out, sample.actions, sample.canon()))
     srt = np.sort(np.where(np.isfinite(qm), qm, -np.inf), axis=1)
-    gap = srt[:, -1] - srt[:, -2]
-    n_legal = (actions >= 0).sum(axis=1)
-    r[np.isnan(q).all(axis=1)] = np.nan
-    return r, gap, n_legal
+    return r, srt[:, -1] - srt[:, -2], (sample.actions >= 0).sum(axis=1)
 
 
 def by_group(values: np.ndarray, groups: dict[str, np.ndarray], deals: np.ndarray, rng) -> dict:

@@ -49,32 +49,56 @@ Zeb's best tiles against each rule's set, over every position of the 4.3 million
 still open (a bid of 30, [[book-study-2026-10-12]]). *Chance-corrected* is 0 for a player picking legal tiles at random and 1 for
 one always inside the rule's set. *For, indifferent, against*: Zeb's best tiles all inside the
 set, on both sides of it (a tie, which is not agreement), or all outside. The price is the change in Zeb's own estimate of making or setting the
-bid when it must play the rule's best tile. **These were taken on 2026-10-13, before the encodings were repaired** (#146, #153,
-#245), and no re-price of the whole table exists. They price the encoding in an arena where no seat models another across hands
-([[book-assumptions]] A1).
+bid when it must play the rule's best tile. They were taken on 2026-12-27 with the encodings as they now stand (`scenario/book_prices.py`,
+[below](#how-the-prices-were-taken)), in an arena where no seat models another across hands ([[book-assumptions]] A1).
 
 | rule | positions | chance-corrected | for / indifferent / against, % | price |
 |---|---|---|---|---|
-| `helper-stretch` | 4,869 | +0.48 [+0.46, +0.50] | 63 / 19 / 18 | −0.017 [−0.019, −0.015] |
+| `protect-the-count` | 75,865 | +0.57 [+0.57, +0.58] | 76 / 8 / 16 | −0.009 [−0.009, −0.009]† |
+| `helper-stretch` | 5,282 | +0.48 [+0.46, +0.50] | 63 / 20 / 18 | −0.019 [−0.021, −0.017] |
 | `partner-leads` | 241,408 | +0.48 [+0.47, +0.48] | 65 / 11 / 25 | −0.016 [−0.016, −0.015] |
-| `protect-the-count` | 95,394 | +0.45 [+0.44, +0.45] | 66 / 15 / 18 | −0.012 [−0.013, −0.012]† |
 | `take-the-trick` | 421,130 | +0.40 [+0.39, +0.40] | 45 / 29 / 26 | −0.025 [−0.025, −0.025] |
-| `bidders-plan` | 139,137 | +0.33 [+0.33, +0.34] | 38 / 36 / 26 | −0.016 [−0.017, −0.016] |
+| `crisis` | 31,813 | +0.38 [+0.37, +0.39] | 49 / 11 / 40 | −0.025 [−0.026, −0.024] |
+| `bidders-plan` | 187,080 | +0.38 [+0.38, +0.38] | 45 / 30 / 25 | −0.014 [−0.014, −0.014]† |
+| `partner-plays-the-top-trump` | 34,611 | +0.35 [+0.34, +0.35] | 59 / 8 / 33 | −0.016 [−0.016, −0.016] |
 | `pounce` | 321,282 | +0.33 [+0.33, +0.33] | 59 / 15 / 26 | −0.016 [−0.016, −0.016] |
-| `crisis` | 206,401 | +0.29 [+0.29, +0.29] | 40 / 4 / 56 | −0.021 [−0.022, −0.021] |
-| `donate-when-safe` | 213,454 | +0.25 [+0.25, +0.25] | 53 / 19 / 28 | −0.022 [−0.023, −0.022] |
-| `follow-with-the-off` | 71,292 | +0.21 [+0.20, +0.22] | 70 / 21 / 9 | −0.006 [−0.006, −0.006]† |
-| `first-lead` | 243,897 | +0.18 [+0.18, +0.19] | 42 / 2 / 56 | −0.024 [−0.024, −0.024] |
-| `setter-leads` | 286,093 | +0.18 [+0.18, +0.18] | 46 / 19 / 36 | −0.028 [−0.029, −0.028] |
+| `donate-when-safe` | 213,493 | +0.27 [+0.27, +0.27] | 53 / 19 / 28 | −0.022 [−0.022, −0.021] |
+| `first-lead` | 243,897 | +0.21 [+0.21, +0.21] | 43 / 2 / 55 | −0.023 [−0.023, −0.023] |
+| `setter-leads` | 290,098 | +0.17 [+0.17, +0.18] | 46 / 19 / 36 | −0.028 [−0.029, −0.028] |
 | `follow-low` | 151,096 | +0.14 [+0.14, +0.15] | 47 / 18 / 36 | −0.007 [−0.007, −0.007]† |
-| `partner-plays-the-top-trump` | 49,393 | +0.11 [+0.10, +0.12] | 46 / 8 / 46 | −0.040 [−0.041, −0.039] |
 | `shed-for-a-void` | 473,186 | +0.11 [+0.11, +0.11] | 33 / 27 / 40 | −0.035 [−0.035, −0.034] |
-| `dead-double` | 403,530 | +0.08 [+0.08, +0.08] | 22 / 24 / 54 | −0.024 [−0.024, −0.024] |
-| `trump-set` | 5,718 | +0.06 [+0.05, +0.07] | 17 / 57 / 26 | −0.030 [−0.032, −0.027] |
-| `low-from-a-pair` | 209,369 | +0.00 [−0.00, +0.00] | 41 / 18 / 41 | −0.020 [−0.020, −0.020] |
+| `follow-with-the-off` | 50,666 | +0.11 [+0.10, +0.12] | 65 / 19 / 16 | −0.008 [−0.008, −0.008]† |
+| `dead-double` | 369,387 | +0.10 [+0.10, +0.10] | 23 / 26 / 51 | −0.020 [−0.020, −0.020] |
+| `low-from-a-pair` | 170,315 | +0.09 [+0.09, +0.10] | 45 / 19 / 36 | −0.009 [−0.010, −0.009]† |
+| `trump-set` | 5,718 | +0.06 [+0.04, +0.07] | 17 / 57 / 26 | −0.030 [−0.032, −0.027] |
 | `defend-the-84` | none | | | the pour has no bid of marks |
 
 † Below the noise floor the study set for a price.
+
+### What the repairs moved
+
+The table before this one was taken on 2026-10-13, before the repairs of #146, #153, #245 and the later ones. Eleven rules moved. Six did not
+(`partner-leads`, `take-the-trick`, `pounce`, `follow-low`, `shed-for-a-void`, `trump-set`): they allow the same tiles at every position.
+
+| rule | positions, October → now | chance-corrected | price | what changed |
+|---|---|---|---|---|
+| `partner-plays-the-top-trump` | 49,393 → 34,611 | +0.11 → +0.35 | −0.040 → −0.016 | silent where the trump cannot win the trick; those plays cost 0.096 each |
+| `low-from-a-pair` | 209,369 → 170,315 | +0.00 → +0.09 | −0.020 → −0.009† | silent where the higher tile takes the trick; those cost 0.066 |
+| `protect-the-count` | 95,394 → 75,865 | +0.45 → +0.57 | −0.012 → −0.009† | silent where the setter can beat the lead himself |
+| `dead-double` | 403,530 → 369,387 | +0.08 → +0.10 | −0.024 → −0.020 | not cashed while the bidder can still draw; those cost 0.068 |
+| `bidders-plan` | 139,137 → 187,080 | +0.33 → +0.38 | −0.016 → −0.014† | speaks at 47,943 more leads, at −0.008 |
+| `first-lead` | 243,897, the same | +0.18 → +0.21 | −0.024 → −0.023 | other tiles on 32,986 hands: −0.015 → −0.006 there |
+| `donate-when-safe` | 213,454 → 213,493 | +0.25 → +0.27 | −0.022, the same | other tiles at 4,444: −0.061 → −0.037 there |
+| `crisis` | 206,401 → 31,813 | +0.29 → +0.38 | −0.021 → −0.025 | waits until the partner has shown out of trump; what is left is the dear part, and cost the same in October |
+| `setter-leads` | 286,093 → 290,098 | +0.18 → +0.17 | −0.028, the same | the order of the low count-calling leads |
+| `helper-stretch` | 4,869 → 5,282 | +0.48, the same | −0.017 → −0.019 | 413 new plays, the bidder winning the trick that would set him, at −0.047 |
+| `follow-with-the-off` | 71,292 → 50,666 | +0.21 → +0.11 | −0.006 → −0.008† | refuses an off nothing left can beat in the suit led |
+
+Ten of the eleven moved toward Zeb, or by 0.01 or less. That is not why they were made, and does not show that they are right: each was made because the
+encoding had left its own statement of the book. **`follow-with-the-off` went the other way.** At the 13,694 positions where it now allows other tiles, Zeb's
+best were all inside the old set at 82% and inside the new one at 41%. With the 0-0 on the table and the 5-0 and 2-0 in hand it keeps the 5-0, since no
+blank left can beat it; but the 0-0 already does, and led later the 5-0 is a five. The book does not state this refusal; it is our reading of #146, and is
+to be looked at again. (Part of the drop is arithmetic: the old set was wider.)
 
 Agreeing on a tile is not agreeing on a reason. The reason report ([[scenario-player]]) looked at 44 positions where Zeb's
 price went against five of the older, cruder encodings, and found a nameable reason in 32. Two became repairs, both of the first lead.
@@ -287,6 +311,15 @@ Each rule was asked by itself, and `crisis` by its first form, not the reading f
 The count of deals uses a solver that sees all four hands ([[strategy-fusion-fence]]). It sorts deals and never stands for a seat's value.
 `silas/tests/book_exceptions.rs` rebuilds every position, asks the rule for its tile, recounts the deals, replays both lines and
 compares this page with the data (`silas/examples/book/exceptions.json`).
+
+## How the prices were taken
+
+`scenario/book_prices.py` asks each rule for its tiles at all 4,343,426 planned positions of the 250,000-deal pour (`jasonyandell/texas-42-zeb-pour-250k`),
+with `scenario_core` built from the same checkout; its header has the commands. The 30 parts took about 50 seconds of processor time each. The pour's planner is
+`k0,n512`, utility `make`; intervals are 95%, 1,000 bootstrap draws over deals. `crisis` is priced in its first form, as in the exceptions.
+
+As a control, `read` run on October's own per-position output gives October's table again (one interval end differs by a rounding), and the two walks hold the
+same positions and the same values. The output, the rules as run and the position-by-position comparison are in `~/code/shared/a685db21200e9819820037bd/book-prices-2026-12-27.tar`, not yet on Hugging Face.
 
 ## What our model leaves out
 

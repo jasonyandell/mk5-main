@@ -10,13 +10,13 @@ Design note from a full read of the companion method paper to [[clean-neurons-42
 
 The paper studies Qwen3.6-35B-A3B (40 layers, SwiGLU MoE, 5.26M neurons) and builds a three-part method: (1) locate the causally active activation band by ablation, (2) count computational modes per neuron-pole by clustering upstream/downstream circuits and weighting modes by ablation KL damage, and (3) grade natural-language descriptions by prediction, mode classification, blind synthesis, and causal simulation recovery. Below is what transfers to Lem's 2-layer integer ReLU field nets (`zeb/net/margin_d250k_h128x64.fnet` at 192 units; squeezed 16×8 at 24 units; hand-written 150×124), what does not, what changes in `lem/probe/names.py`, and a concrete test design for ablation-based mode counting.
 
-**Status: calibration controls wired; experiments not yet run.** Written by Neon (roster 0052), reviewed against the paper, `lem/` and the experiment pages by Opus (roster 0055). The review changed four things:
+**Status: Step 0 measured (2026-12-27, below); calibration controls wired; Steps 1 to 3 not yet run.** Written by Neon (roster 0052), reviewed against the paper, `lem/` and the experiment pages by Opus (roster 0055). The review changed four things:
 - **The calibration gate could not have run (now wired).** The hand net's unrelated-OR decoy is a unit *nothing reads* (`with_decoys` in `lem/handnet.py`), so ablating it does no damage and its damage shares are 0/0. `with_calibration()` and `CALIBRATION_SPECS` in `lem/handnet.py` (roster 0190) now wire both versions of the unrelated-OR decoy (`cal-or-shared` with one shared reader and `cal-or-split` with two disjoint context-gated readers) and all seven graded dials from `lem/probe/names.py` (`CONTROLS`) to explicit layer-2 readers and tile votes, leaving `build()` and `with_decoys()` unchanged.
 - **The hand net cannot test activation bands (now covered by wired graded dials).** Its base units are exactly 0 or 1, so every quantile band is the same rows. The seven graded `CONTROLS` wired in `with_calibration()` provide non-degenerate activation bands with exact integer arithmetic and causal downstream damage.
 - **Two of the three "known single-job" units were not safe to predict** (L1 13 and L1 14, below).
 - **[[lem-names-by-width-2026-12-27]] landed in the meantime.** It already names from strong rows, grades on *strong* rather than *open*, and put graded dials in `names.py` (`CONTROLS`). Section 2 marks what that covers.
 
-Every threshold here (cosines, `N_eff`, shares, sample sizes) is a proposal with no measurement behind it. Settle them on controls, then seal.
+Every threshold here outside Step 0 (cosines, `N_eff`, shares, sample sizes) is a proposal with no measurement behind it. Settle them on controls, then seal.
 
 ## 1. Architectural differences that govern translation
 
@@ -25,7 +25,7 @@ Every threshold here (cosines, `N_eff`, shares, sample sizes) is a proposal with
 | Nonlinearity | Bipolar SwiGLU (`silu(gate) * up * w_router`); never truly 0 while routed; 4 quadrants including double-negative Q3 | Unipolar ReLU (`a = max(z >> s, 0)`); `a == 0` is a true off state; no Q3/Q4 regime |
 | Poles | Both `+` and `−` poles write to the residual stream | Only `+` (`a > 0`) writes downstream; `−` (`z < 0`, `a == 0`) is a shut-off/restraint gate |
 | Depth & routing | 40 layers, residual stream, thousands of upstream/downstream neurons per unit | 2 hidden layers, no residual stream: L1 reads ~220–300 binary `field-v2` bits and writes to L2 (8 or 64 units); L2 reads L1 (16 or 128 units) and writes to 28 canonical tile scores |
-| Sparsity | ~92.2% of routed activations ablatable (layer top-320/4,096, roughly p97/3) with light fine-tuning recovery | Whole-unit curve (`lem/probe/ablate.py`) needs 165/192 units for 0.95 pick fidelity; within-unit activation-band sparsity is unmeasured |
+| Sparsity | ~92.2% of routed activations ablatable (layer top-320/4,096, roughly p97/3) with light fine-tuning recovery | Whole-unit curve (`lem/probe/ablate.py`) needs 165/192 units for 0.95 pick fidelity; about 80% of a trained 192-unit net is already off on a given row, and to keep 0.95 of picks only the weakest 5 to 10% of the remaining firings can go (Step 0) |
 
 Because our nets are 2-layer ReLU MLPs without RMSNorm or attention, **input and reader attributions are exact**—not first-order Taylor approximations. Conversely, any method that relies on SwiGLU quadrants, router weights, or top-50 neuron set overlap must be adapted to our layer widths (8–128) and exact integer arithmetic.
 
@@ -35,9 +35,9 @@ Because our nets are 2-layer ReLU MLPs without RMSNorm or attention, **input and
 - **Paper:** First proves empirically that weak activations carry little causal weight and that the extreme tail (p97/3 overall; p99.9+ for ~73% of single-neuron ablation KL damage) carries the work. Every downstream metric (detection, mode classification, simulation) is then reported **stratified by activation band**, showing that precision and mode purity rise sharply with activation strength.
 - **In [[lem-names-that-can-lose-2026-12-27]]:** `lem/probe/names.py` graded `Facts.eval` with a single global `auc(midranks(z), mask)` across all 434,535 rows' pre-activations `z`, plus unweighted activation `coverage`, and evaluated `compile_position` drives against a borrowed `0.3 * max_heldout_a` threshold.
 - **Where the gap bit us:** In [[lem-names-that-can-lose-2026-12-27]], 5 of 12 failing drawn names (L1 7, 123; L2 23, 35, 58) scored 0.79–0.998 global AUC yet 0/25 strong drive positions. Global AUC over `z` rewards naming where a unit is *open* (`a > 0`) rather than what drives its *causally consequential tail*.
-- **Since then:** [[lem-names-by-width-2026-12-27]] names from each unit's strongest rows and scores the predicate against *strong* (half the 99.9th percentile). That closes most of this gap for on/off names. The cut is still a convention, not a measured causal band.
+- **Since then:** [[lem-names-by-width-2026-12-27]] names from each unit's strongest rows and scores the predicate against *strong* (half the 99.9th percentile). That closes most of this gap for on/off names. The cut is still a convention, not a causal band.
 - **Change for Lem:**
-  1. Measure the within-unit activation-band sparsity curve on our 24- and 192-unit nets (extending `lem/probe/ablate.py` from whole-unit zeroing to thresholded activation zeroing) to replace both cuts (`0.3 * max`, half of p99.9) with an empirically grounded causal band.
+  1. Measure the within-unit activation-band sparsity curve on our 24- and 192-unit nets (extending `lem/probe/ablate.py` from whole-unit zeroing to thresholded activation zeroing) to replace both cuts (`0.3 * max`, half of p99.9) with an empirically grounded causal band. **Done for the whole net (Step 0): a net-wide cut gives no such replacement.** Cutting every unit at 0.3 × its maximum changes over 40% of the picks. One unit's own band is untested. Until it is, *strong* describes what drives a unit hardest, not all that matters.
   2. Report `lem/probe/names.py` metrics (`auc`, `coverage`, drive rates) **stratified by activation band** (all rows vs. active `a > 0` vs. top-10% and top-1% of active rows), so an open-boundary name cannot masquerade as a strong-regime explanation.
 
 ### B. Counting modes per unit by ablation
@@ -79,8 +79,44 @@ Because our nets are 2-layer ReLU MLPs without RMSNorm or attention, **input and
 
 Settle thresholds on the controls and seal them before scoring trained nets (per `desks/lem/CARD.md`).
 
-### Step 0 — Effective activation band (sparsity check)
-Extend `lem/probe/ablate.py` to zero activations `a < τ` per unit across thresholds `τ = f * max(a)` (`f ∈ {0.05, 0.1, 0.2, 0.3, 0.5}`) and per-unit active quantiles (`q ∈ {0.25, 0.50, 0.75, 0.90}`) on `16×8` seed-0 and `128×64`. Measure move-pick fidelity and mean teacher regret rise (`lem/probe/causal.py`). Define the **effective band** as the highest cutoff preserving ≥95% pick fidelity (and ≤5% relative regret rise). Report whether the 24-unit net is less activation-sparse than 192.
+### Step 0 — Effective activation band (sparsity check): measured 2026-12-27
+**To keep 95 of 100 picks, only the weakest 5% (24 units) to 10% (192 units) of firings can go. By value the nets forgive more: with the weakest quarter cut, 192 units keep about 97% of their advantage over a net with every unit off, and 24 units keep 86 to 94%.**
+
+`lem.probe band` gives every unit its own cut and sets its activations below the cut to 0, in all units of both layers at once, with the second layer recomputed from the cut first. Cuts are exact integers taken from 70% of the deals and graded on the other 30% (7,500 deals, about 130,000 rows, every one a real choice). *Same pick* is how often the net still plays the same tile. *Regret rise* is the relative rise in the teacher's regret. The effective band starts at the highest cut that keeps 95% of picks and raises regret by at most 5%.
+
+| Net | Band starts at, % of max | Band starts at, active percentile | Weakest 25% cut: same pick | regret rise | Cut at 30% of max: same pick | regret rise |
+|---|---|---|---|---|---|---|
+| 24 units (16×8), seed 0 | 3 | 5 | 0.801 | +29% | 0.551 | +103% |
+| 24 units, seed 1 | 3 | 5 | 0.766 | +27% | 0.576 | +83% |
+| 24 units, seed 2 | 3 | 10 | 0.821 | +16% | 0.557 | +112% |
+| 192 units (128×64), seed 0 | 3 | 10 | 0.868 | +14% | 0.579 | +142% |
+| 192 units, seed 1 | 3 | 10 | 0.879 | +10% | 0.557 | +181% |
+| 192 units, seed 2 | 3 | 10 | 0.865 | +15% | 0.543 | +180% |
+| 192 units, shipped (margin target) | 5 | 10 | 0.866 | +10% | 0.569 | +151% |
+
+Deal intervals are at most ±0.003 on picks and ±0.07 on the regret rises shown (relative), so the seeds are the real spread. The percentile grid jumps from 10 to 25, so each edge lies somewhere above the number shown. The shipped net's 5 is a knife edge, not a difference: it keeps 0.952 there, and the others 0.943 to 0.950. With every unit off, a net keeps 0.35 to 0.40 of its picks: that is the floor. The grid asked for (5, 10, 20, 30, 50% of maximum; active quantiles 25, 50, 75, 90) would have reported a band for the shipped net only, at 5%; we added the lower cuts (1, 2, 3%; 2, 5, 10) before running.
+
+Share of the net's advantage over all-units-off that survives the cut (added after the results):
+
+| Weakest firings cut | 192 units (4 nets) | 24 units (3 nets) |
+|---|---|---|
+| 25% | 0.96 to 0.97 | 0.86 to 0.94 |
+| 50% | 0.82 to 0.85 | 0.64 to 0.70 |
+| 75% | 0.40 to 0.52 | 0.29 to 0.37 |
+
+- **Is the 24-unit net less activation-sparse? Yes, on both counts.** On an average row 10 to 12 of 24 units are on (about 45%), against 38 to 41 of 192 (about 20%). And at the same share of firings cut, 192 units keep more picks in all three seed pairs (by 0.04 to 0.11 at 25%, 0.07 to 0.11 at 50%). Untrained nets of the two sizes show part of that second gap (0.02 to 0.03 at 25%, 0.04 to 0.07 at 50%), so some of it is only having more units to absorb a cut. On this grid both widths start at 3% of maximum, but at 5% and 10% of maximum 192 again keeps more in all three pairs.
+- **Strong firings matter more than average ones.** Dropping the same share of each unit's firings at random costs far more (0.54 to 0.64 of picks kept at 25%, against 0.77 to 0.88). The gap closes only at the deepest cuts.
+- **Keeping picks under a cut does not by itself separate trained from untrained nets.** Untrained twins keep 0.82 to 0.88 of their own picks at 25%, more than the trained net in 4 of 6 pairs. Training shows elsewhere. An untrained 192-unit net has 88 to 96 units on per row, a trained one about 40. And at 24 units, choosing the weakest firings over random ones saves 0.23 to 0.27 of picks after training, 0.09 to 0.16 before.
+- **What a light cut breaks is mostly close calls, more so in the wide nets** (checked after the results, 30,000 rows). At the 10th percentile, 68 to 71% of the changed picks at 192 units fall in the fifth of rows where the net's own top two tiles were closest, against 42 to 58% at 24 units; chance is 20%.
+- **Against the essay** in [[clean-neurons-42]]. It reports that almost all weak activations can go at almost no cost, and that what is lost is near-ties. It scores accuracy at the task; our 95% rule scores agreement with the net's own pick, which is stricter. On value, the weakest quarter does go nearly free at 192 units, and near-ties are what breaks. "Almost all" does not hold: cutting three quarters loses about half the advantage or more. The essay names its own exceptions, early layers that act as dials in vision models and the last layer in language models. Our nets have only two layers and no residual path around them. We did not test which of these is the cause.
+
+**Sealed predictions, 2 of 6 held.** Held: no band as high as 30% of maximum; 192 units keep more picks than 24. Missed: weakest-first beats random at every level (it ties or loses at the deepest cuts in two nets); regret fails before picks (picks fail first, or both together, in all seven); layer 1 costs more than layer 2 in all seven (six of seven, by active quantile); untrained twins keep fewer picks than trained nets in all six (true in two).
+
+**Limits.** The cut is to zero, not to the unit's average, so it also shifts what the next layer sees. It hits every unit at once: how much of *one* unit's own damage sits in its weak firings is a different question, still open. Relative regret has different bases (about 0.008 at 192 units, 0.013 at 24), so compare widths by picks. The random baseline matches each layer-2 unit's drop to the uncut net, so at deep cuts the shares differ a little.
+
+**What it changes below:** assign and weigh *all* active firings in Step 2, not only a strong band; the damage weights will say which firings matter.
+
+**Evidence:** `scratch/lem/band-2026-12-27` on Jason's Mac (every curve, `grade.txt`, the sealed predictions). The public upload waits on a Hugging Face login.
 
 ### Step 1 — Deal-grouped split and controls
 Split the 434,535-row held-out pour by **deal ID** into 70% fit deals (clustering, centroids, isotonic tables) and 30% eval deals (mode assignment, reader classification, ablation damage). Run the identical pipeline on four groups:
@@ -93,7 +129,7 @@ Split the 434,535-row held-out pour by **deal ID** into 70% fit deals (clusterin
 For each live unit `j` (`(a > 0).sum() >= 200`):
 1. **Stratified sampling (fit split; skip the bands for 0/1 units):** Sample up to `M = 2,000` active firings across 4 activation bands (`[band_min, p50)`, `[p50, p90)`, `[p90, p99)`, `≥p99` of active rows; 500 per band).
 2. **Cluster `u_in`:** Build a `k = 15` cosine kNN graph on `u_in` and run Leiden community detection (fixed seed and resolution). Merge clusters whose fit-split centroids satisfy both `cos(u_in) ≥ τ_in` and `cos(u_out) ≥ τ_out`.
-3. **Assign eval firings & measure causal damage:** Assign every eval-split active firing in the effective band to its nearest fit-split `u_in` centroid. Zero unit `j` via `lem/probe/causal.py:downstream` and record per-firing:
+3. **Assign eval firings & measure causal damage:** Assign every eval-split active firing (Step 0 found no strong band to restrict to) to its nearest fit-split `u_in` centroid. Zero unit `j` via `lem/probe/causal.py:downstream` and record per-firing:
    - continuous policy KL `kl(i) = KL(softmax(out_base_legal / T) || softmax(out_abl_legal / T))` (the nets are trained and played by argmax and their score scales differ, so `T` is a free choice: fix one rule for it per net before sealing, and check the mode shares at `T/2` and `2T`),
    - discrete move flip `flip(i) = (pick_abl[i] != pick_base[i])`,
    - teacher regret rise `dregret(i) = regret(out_abl[i]) - regret(out_base[i])`.
