@@ -9,7 +9,8 @@ their price as doubles (`--hands`):
   at      35 hands of five doubles, worth just 30. The menu let them bid to
           their two-trump price, 36 or 31, until the first study stopped them at 30
   under   546 hands worth less than 30, Hand 26 among them: 515 of five doubles
-          and 6 of six, priced 36 or 31, and 25 of four doubles, priced 30
+          and 6 of six, priced 36 or 31, and 25 of four doubles, priced 30.
+          The second study stopped these at 30 too
 `Priced` is the menu that lets every one bid to its two-trump price. Here the
 hand ("he") wins the auction at a table of `Priced`, as `doubles_table.contest`
 deals it, and the deal is played out once per arm. A directory of runs holds one group.

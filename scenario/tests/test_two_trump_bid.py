@@ -32,7 +32,7 @@ def test_the_hands_worth_less_than_30_as_doubles_and_their_prices():
     hands = fitting("under")
     assert Counter((doubles(h), two_trump_choice(h).bid_ceiling) for h in hands) == {
         (4, 30): 25, (5, 31): 92, (5, 36): 423, (6, 36): 6}
-    assert all(menu_choice(h) == two_trump_choice(h) for h in hands)
+    assert all(menu_choice(h) == MenuEval(two_trump_choice(h).decl, 30) for h in hands)
 
 
 @pytest.mark.parametrize("group", ["at", "under"])
