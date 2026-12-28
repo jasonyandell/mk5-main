@@ -1328,6 +1328,30 @@ fn s0135g_s0040a_the_bidder_follows_with_the_off_his_double_does_not_protect() {
     assert_eq!(fires(FOLLOW_OFF, &book_at("hand-33", 13, B)), None);
 }
 
+#[test]
+fn s0144i_the_bidder_keeps_count_off_the_setters_trick() {
+    // Ours, on p. 111's reason (Hand 33 trick 3, the partner's 5-2 for his
+    // 3-2). Treys; the right setter took trick one and leads the 1-1. The 4-1
+    // and the 2-1 are both bare offs, and the 4-1 is a five: the 2-1 goes.
+    let plays = ["3-2", "3-0", "4-3", "6-3", "1-1"];
+    let at = position("P3", B, &["4-1", "2-1", "5-5", "3-3", "3-1", "0-0"], &plays);
+    assert_eq!(allows(FOLLOW_OFF, &at, "play-the-bare-off"), tiles(&["2-1"]));
+    // With the 5-1 under his 5-5 in the 2-1's place, the 4-1 is his only bare
+    // off, and the rule is silent: lose the five, or spend the guarded off?
+    let at = position("P3", B, &["4-1", "5-1", "5-5", "3-3", "3-1", "0-0"], &plays);
+    assert_eq!(fires(FOLLOW_OFF, &at), None);
+}
+
+#[test]
+fn s0057a_any_bare_off_goes_on_the_partners_trick() {
+    // Ours. Treys; the partner takes trick one and leads the 1-1, for the
+    // bidder's offs (p. 37): the 4-1 may go as well as the 2-1. The left setter
+    // may still trump it; whether the count should then wait is open (GAPS.md).
+    let hand = ["4-1", "2-1", "3-3", "3-1", "6-0", "5-4"];
+    let at = position("P3", B, &hand, &["3-2", "3-0", "6-3", "4-3", "1-1", "6-1"]);
+    assert_eq!(allows(FOLLOW_OFF, &at, "play-the-bare-off"), tiles(&["4-1", "2-1"]));
+}
+
 // -- defend-the-84 (new)
 
 #[test]

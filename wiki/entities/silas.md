@@ -129,7 +129,7 @@ its id, that the gate fails and the rule passes.
 | `helper-stretch` | new | win low with the second tile and keep the double; the bidder wins a trump lead a setter is taking whose loss sets the bid (#245) | — |
 | `follow-low` | new | following trump with no way to take it and no count among the trumps, the lowest; the partner likewise in any suit | — |
 | `take-the-trick` | new | take the other side's trick with the lowest tile that does: last, following or trumping; void, the lowest trump that beats it; the trump-set holder last trumps only count | — |
-| `follow-with-the-off` | new | the bidder following a suit he cannot win plays the off his double does not protect | — |
+| `follow-with-the-off` | new | the bidder following a suit he cannot win plays the off his double does not protect; one that is count, only while his partner is taking the trick | — |
 | `defend-the-84` | new | against an 84 (or no trump, keeping count): keep doubles with tiles out, pairs with targets and, once a double is played, a tile that takes a target alone; throw what wins nothing, then a guard, then a pair tile, a double or a top tile last; of two pairs or two doubles, the one with fewer tiles to watch for first | likelihood |
 
 The prelude (`silas/lib/book.silas`) grew the concepts these rules share: the safe trick,
@@ -589,7 +589,7 @@ in plays. At the bidder's lead, k = 2 leaves 75–295‰ unproved on five of sev
 ranking of the tiles that depends only on what the table can see). The posterior is then one mask
 of possible tiles per seat, never a list of worlds, and the information state between tricks packs
 into 120 bits. All seven leads the ladder left open are solved, every legal tile exact
-([[exact-trick1-2026-12-27]]).
+([[exact-trick1-2026-12-27]]; a drawn sample is under way in [[lead-sample-2026-12-27]]).
 
 `silas::player::hands` does the same for seats that *read their own hand* (a `Reader`: Zeb's field net, a
 book policy). The posterior is one list of hands per seat, joined by counting disjoint triples. With the
