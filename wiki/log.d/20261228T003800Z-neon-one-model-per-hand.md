@@ -1,0 +1,5 @@
+## [2026-12-27 | neon | First test of "one tiny model per hand" on unseen beliefs]
+
+**Touched pages:** [[one-model-per-hand-2026-12-27]]
+**Found:** Added reproducible seeded Rust experiment `walt1/examples/one_model_per_hand.rs` fixing seat 0's sixes-trump bid-30 opening hand (`[6, 11, 17, 20, 22, 25, 27]`), walking 80 reachable non-forced positions (64 seen / 16 unseen), and labeling 3,442 `(position, belief)` pairs across 46 exact void-mask beliefs (28 train, 12 unseen compositional double-voids, 6 unseen novel single-voids) with `walt1` (`N=128`, `n0=8`). On seen positions × unseen beliefs (1,041 pairs, 3,645 moves), a 13.6k-param belief-conditioned MLP cut splat MAE 47.3% vs a 9.5k-param belief-blind baseline (`0.0414` vs `0.0786`, estimated MC error `0.0169`) with predicted-vs-actual shift correlation `r = +0.8397` (`+0.8785` compositional, `+0.7155` novel-void, `+0.8442` on never-seen partner-void-in-trumps). On unseen positions × unseen beliefs, MAE dropped `0.1978 → 0.1681` with `r = +0.5395`, still 4× noisier than seen positions.
+**Open:** Test more opening hands and denser position coverage.
