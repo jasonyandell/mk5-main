@@ -98,12 +98,12 @@ def fitting(group: str) -> tuple[tuple[int, ...], ...]:
     return tuple(found)
 
 
-def contest(seed: int, group: str):
-    """Deals won at auction by a hand of `group`, with the auction."""
+def contest(seed: int, group: str, bidder=None):
+    """Deals won at auction by a hand of `group`, with the auction: `bidder` in every seat, or the menu's."""
     from arena.auction import run_auction
     from arena.bidders import MenuBidder
 
-    rng, bidders = random.Random(seed), (MenuBidder(),) * 4
+    rng, bidders = random.Random(seed), (bidder or MenuBidder(),) * 4
     index = 0
     while True:
         mine, seat, shaker = rng.choice(fitting(group)), rng.randrange(4), index % 4

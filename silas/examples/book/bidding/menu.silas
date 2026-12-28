@@ -28,7 +28,9 @@
 ; The two-trump price leaves out the 40% of deals where a setter holds three
 ; trumps or more. Against doubles worth 30 the call was settled by play, not by
 ; price: two trumps with five doubles, doubles with four
-; (wiki/experiments/book-doubles-at-30-2026-12-27.md).
+; (wiki/experiments/book-doubles-at-30-2026-12-27.md). Those five-double hands
+; stop at 30: over a standing bid, passing was worth more marks
+; (wiki/experiments/book-two-trumps-at-their-bid-2026-12-27.md).
 ; Nor does it bid the 84 the book allows Hand 26 when far behind (p. 92): the
 ; score is not in this menu.
 ; tests/bidding.rs holds this file to MenuBidder on every hand of four doubles
@@ -208,7 +210,7 @@
       (some (roles t)
         (two-trump-hand t)
         (<= (+ (least-raise) (two-trump-loss t)) 42)
-        (or (offs-at-most t 1) (<= (least-raise) 30))))
+        (or (<= (least-raise) 30) (and (offs-at-most t 1) (< 12 (doubles-loss))))))
     (rule raise-at-no-trump (bid least-raise)
       (no-trump-hand)
       (<= (+ (least-raise) (points (roles c) (no-trump-exposed c))) 42)))
