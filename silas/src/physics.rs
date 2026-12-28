@@ -186,7 +186,7 @@ impl Physics {
     pub fn count_worlds(&self, kernel: &Kernel) -> u128 {
         let capacities = kernel.hidden().map(|h| h.capacity);
         let allowed = std::array::from_fn(|slot| kernel.allowed(self, slot));
-        Allocation::<HIDDEN_SEATS>::count_only(kernel.pool(), capacities, allowed)
+        Allocation::<HIDDEN_SEATS>::count_three_arrays(kernel.pool(), capacities, allowed)
     }
 
     /// Those worlds, each exactly once, lazily, in a fixed order.
@@ -320,7 +320,110 @@ pub(crate) struct Allocation<const N: usize> {
     ways: Vec<u128>,
 }
 
+const MAX_POOL: usize = HIDDEN_SEATS * MAX_CAPACITY;
+
+/// Binomial coefficients `C(n, k)` for `0 <= k <= n <= MAX_POOL`.
+const BINOM: [[u64; MAX_POOL + 1]; MAX_POOL + 1] = {
+    let mut table = [[0u64; MAX_POOL + 1]; MAX_POOL + 1];
+    let mut n = 0;
+    while n <= MAX_POOL {
+        table[n][0] = 1;
+        table[n][n] = 1;
+        let mut k = 1;
+        while k < n {
+            table[n][k] = table[n - 1][k - 1] + table[n - 1][k];
+            k += 1;
+        }
+        n += 1;
+    }
+    table
+};
+
 impl Allocation<HIDDEN_SEATS> {
+    /// Count hidden deals from three small arrays of three: capacities
+    /// `[k0, k1, k2]`, single-seat tiles `[n0, n1, n2]`, and two-seat tiles
+    /// `[n01, n02, n12]`, with three-seat tiles `n012` as the remainder.
+    ///
+    /// After placing the forced singletons (`c_i = k_i - n_i`), choosing `a`
+    /// of `n01` and `b` of `n02` for seat 0 leaves `r0 = c0 - a - b` of `n012`
+    /// for seat 0. The remaining `n12 + (n012 - r0)` tiles can go to either
+    /// seat 1 or seat 2, so Vandermonde's identity collapses the sum over `n12`
+    /// into `C(n12 + n012 - r0, c1 - (n01 - a))`.
+    fn count_three_arrays(pool: DominoSet, capacities: [usize; 3], allowed: [DominoSet; 3]) -> u128 {
+        debug_assert_eq!(capacities.iter().sum::<usize>(), pool.len());
+        debug_assert!(capacities.iter().all(|c| *c <= MAX_CAPACITY));
+
+        let p = pool.bits();
+        let m0 = allowed[0].bits() & p;
+        let m1 = allowed[1].bits() & p;
+        let m2 = allowed[2].bits() & p;
+        if (m0 | m1 | m2) != p {
+            return 0;
+        }
+
+        let only_one = [
+            (m0 & !m1 & !m2).count_ones() as usize,
+            (!m0 & m1 & !m2).count_ones() as usize,
+            (!m0 & !m1 & m2).count_ones() as usize,
+        ];
+        if only_one[0] > capacities[0] || only_one[1] > capacities[1] || only_one[2] > capacities[2] {
+            return 0;
+        }
+
+        let mut c = [
+            capacities[0] - only_one[0],
+            capacities[1] - only_one[1],
+            capacities[2] - only_one[2],
+        ];
+        let mut only_two = [
+            (m0 & m1 & !m2).count_ones() as usize,
+            (m0 & !m1 & m2).count_ones() as usize,
+            (!m0 & m1 & m2).count_ones() as usize,
+        ];
+        let n012 = (m0 & m1 & m2).count_ones() as usize;
+
+        // Place the largest pair-count in `only_two[2]` (eliminated by Vandermonde).
+        if only_two[0] >= only_two[1] && only_two[0] >= only_two[2] {
+            c.swap(0, 2);
+            only_two.swap(0, 2);
+        } else if only_two[1] >= only_two[2] {
+            c.swap(0, 1);
+            only_two.swap(1, 2);
+        }
+
+        let [c0, c1, c2] = c;
+        let [n01, n02, n12] = only_two;
+
+        let a_lo = n01.saturating_sub(c1);
+        let a_hi = n01.min(c0);
+        if a_lo > a_hi {
+            return 0;
+        }
+        let b_lo_base = n02.saturating_sub(c2);
+
+        let mut total = 0u64;
+        for (a_off, &ca) in BINOM[n01][a_lo..=a_hi].iter().enumerate() {
+            let a = a_lo + a_off;
+            let rem_c0 = c0 - a;
+            let b_lo = b_lo_base.max(rem_c0.saturating_sub(n012));
+            let b_hi = n02.min(rem_c0);
+            if b_lo > b_hi {
+                continue;
+            }
+            let r1_base = c1 - (n01 - a);
+            let mut inner = 0u64;
+            for (b_off, &cb) in BINOM[n02][b_lo..=b_hi].iter().enumerate() {
+                let b = b_lo + b_off;
+                let r0 = rem_c0 - b;
+                let rem = n012 - r0;
+                inner += cb * BINOM[n012][r0] * BINOM[n12 + rem][r1_base];
+            }
+            total += ca * inner;
+        }
+        u128::from(total)
+    }
+
+    #[cfg(test)]
     fn count_only(pool: DominoSet, capacities: [usize; 3], allowed: [DominoSet; 3]) -> u128 {
         debug_assert_eq!(capacities.iter().sum::<usize>(), pool.len());
         let ([stride, _, _], width) = Self::layout(capacities);
@@ -414,5 +517,140 @@ impl<const N: usize> Allocation<N> {
             }
         }
         hands
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn set_from_mask(bits: u32) -> DominoSet {
+        DominoSet::from_bits(bits).expect("mask within 28 dominoes")
+    }
+
+    fn next_u64(state: &mut u64) -> u64 {
+        // SplitMix64: deterministic, dependency-free PRNG for tests.
+        *state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut z = *state;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        z ^ (z >> 31)
+    }
+
+    #[test]
+    fn count_three_arrays_matches_count_only_exhaustively_up_to_4_tiles() {
+        // Every pool size m in 0..=4, every capacity triple summing to m,
+        // and every assignment of the 8 seat-subsets to each of the m tiles
+        // (66,969 cases total).
+        let mut checked = 0usize;
+        for m in 0..=4usize {
+            let pool = set_from_mask((1u32 << m) - 1);
+            let total_assignments = 1usize << (3 * m);
+            for k0 in 0..=m {
+                for k1 in 0..=m - k0 {
+                    let capacities = [k0, k1, m - k0 - k1];
+                    for code in 0..total_assignments {
+                        let mut bits = [0u32; 3];
+                        for tile in 0..m {
+                            let seat_mask = (code >> (3 * tile)) & 0b111;
+                            for (s, slot) in bits.iter_mut().enumerate() {
+                                if seat_mask & (1 << s) != 0 {
+                                    *slot |= 1 << tile;
+                                }
+                            }
+                        }
+                        let allowed = bits.map(set_from_mask);
+                        let fast = Allocation::<HIDDEN_SEATS>::count_three_arrays(pool, capacities, allowed);
+                        let oracle = Allocation::<HIDDEN_SEATS>::count_only(pool, capacities, allowed);
+                        assert_eq!(fast, oracle, "m={m} cap={capacities:?} allowed={bits:?}");
+                        checked += 1;
+                    }
+                }
+            }
+        }
+        assert_eq!(checked, 66_969);
+    }
+
+    #[test]
+    fn count_three_arrays_matches_count_only_on_random_full_size_pools() {
+        let mut rng = 0x2026_1227_0172_u64;
+        // 10,000 full 21-tile pools (capacities [7, 7, 7]) with random voids/allowed masks,
+        // plus 10,000 mixed-capacity pools up to 21 tiles with extra bits outside the pool.
+        for case in 0..20_000usize {
+            let capacities = if case < 10_000 {
+                [7, 7, 7]
+            } else {
+                [
+                    (next_u64(&mut rng) % 8) as usize,
+                    (next_u64(&mut rng) % 8) as usize,
+                    (next_u64(&mut rng) % 8) as usize,
+                ]
+            };
+            let n = capacities.iter().sum::<usize>();
+            let pool = set_from_mask(if n == 0 { 0 } else { (1u32 << n) - 1 });
+            // Bias some cases toward high allowed density (realistic voids) and others uniform.
+            let mode = case % 4;
+            let allowed = std::array::from_fn(|_| {
+                let raw = match mode {
+                    0 => (next_u64(&mut rng) as u32) | (next_u64(&mut rng) as u32),
+                    1 => (next_u64(&mut rng) as u32) | (next_u64(&mut rng) as u32) | (next_u64(&mut rng) as u32),
+                    2 => next_u64(&mut rng) as u32,
+                    _ => {
+                        // Simulate 0..=3 suit voids of 5..=7 tiles each.
+                        let mut mask = DominoSet::FULL.bits();
+                        let voids = next_u64(&mut rng) % 4;
+                        for _ in 0..voids {
+                            let shift = (next_u64(&mut rng) % 22) as u32;
+                            mask &= !(0x7f << shift);
+                        }
+                        mask
+                    }
+                };
+                set_from_mask(raw & DominoSet::FULL.bits())
+            });
+            let fast = Allocation::<HIDDEN_SEATS>::count_three_arrays(pool, capacities, allowed);
+            let oracle = Allocation::<HIDDEN_SEATS>::count_only(pool, capacities, allowed);
+            assert_eq!(fast, oracle, "case={case} cap={capacities:?} allowed={allowed:?}");
+        }
+    }
+
+    #[test]
+    fn count_three_arrays_handles_impossible_allocations() {
+        let full21 = set_from_mask((1u32 << 21) - 1);
+        let without_tile0 = set_from_mask(full21.bits() & !1);
+        let cases: &[(DominoSet, [usize; 3], [DominoSet; 3])] = &[
+            // One tile allowed by nobody.
+            (full21, [7, 7, 7], [without_tile0, without_tile0, without_tile0]),
+            // Eight forced singletons for seat 0 (exceeds capacity 7).
+            (full21, [7, 7, 7], [full21, set_from_mask(full21.bits() & !0xff), set_from_mask(full21.bits() & !0xff)]),
+            // Fifteen tiles restricted to seats 0 and 1 (exceeds k0 + k1 = 14).
+            (full21, [7, 7, 7], [full21, full21, set_from_mask(full21.bits() & !0x7fff)]),
+            // Small pool where n01 = 3 exceeds k0 + k1 = 2.
+            (set_from_mask(0b1111), [1, 1, 2], [set_from_mask(0b1111), set_from_mask(0b1111), set_from_mask(0b1000)]),
+            // Forced singletons exceed seat 0's capacity (n0 = 2 > k0 = 1).
+            (set_from_mask(0b11111), [1, 2, 2], [set_from_mask(0b11111), set_from_mask(0b11100), set_from_mask(0b11100)]),
+            // After placing singletons (n0=n1=n2=2 -> c=[1,1,1]), n01 = 3 > c0 + c1 = 2.
+            (
+                set_from_mask((1u32 << 9) - 1),
+                [3, 3, 3],
+                [
+                    set_from_mask(0b000_000_011 | 0b111_000_000),
+                    set_from_mask(0b000_001_100 | 0b111_000_000),
+                    set_from_mask(0b000_110_000),
+                ],
+            ),
+        ];
+        for &(pool, capacities, allowed) in cases {
+            assert_eq!(Allocation::<HIDDEN_SEATS>::count_three_arrays(pool, capacities, allowed), 0);
+            assert_eq!(Allocation::<HIDDEN_SEATS>::count_only(pool, capacities, allowed), 0);
+        }
+    }
+
+    #[test]
+    fn count_three_arrays_full_hand() {
+        let pool = set_from_mask((1u32 << 21) - 1);
+        let allowed = [pool; 3];
+        assert_eq!(Allocation::<HIDDEN_SEATS>::count_three_arrays(pool, [7, 7, 7], allowed), 399_072_960);
+        assert_eq!(Allocation::<HIDDEN_SEATS>::count_only(pool, [7, 7, 7], allowed), 399_072_960);
     }
 }
