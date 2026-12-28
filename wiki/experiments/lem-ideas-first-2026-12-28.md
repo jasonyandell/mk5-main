@@ -152,6 +152,8 @@ The 38 pairs are 31 different neurons.
 
 **Later the same day** ([[lem-dial-2026-12-28]]): the dial, sealed, is in 34 of 40 new nets. It adds *partner has it* and *I play last* at about three to one; the winner is learned first and the seat soon after.
 
+**And then** ([[lem-trace-2026-12-28]]): *last, it is lost* traced through the net. In the situation itself the nets do no better than added words (0.22 and 0.23); they vote for tiles that beat the one on the table, and the filter for legal tiles does the rest. *I hold the boss* is mostly missed because the net handles any choice within an off suit poorly: those rows are 2.9% of its lessons, and shown five times as often they are played.
+
 **Evidence:** `scratch/lem/ideas-2026-12-28` on Jason's Mac (scripts, nets, tables); the public upload waits on a Hugging Face login. Sealed at ead6e59.
 
 **Review.** Before sealing, one fresh Opus reader who had read the essay (see the plan). After the results, a second, who also read it and checked the numbers. They were right and five readings were not. We had written that *partner ruffed* was a new neuron, that *last, partner winning* was a neuron of its own, that a held neuron's play goes and little else, and that the nets play our ideas without a neuron, with no test of the plainer rival; and we had not said that the broader distinction is mostly one distinction. The dial is its finding. We ran its scripts again and got its numbers. Nobody has reviewed this version.
