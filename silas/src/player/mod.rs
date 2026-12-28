@@ -37,6 +37,7 @@ use crate::quotient::Block;
 use crate::{Result, error};
 
 pub mod hands;
+pub mod mixed;
 pub mod orders;
 pub mod recount;
 pub mod trick1;
