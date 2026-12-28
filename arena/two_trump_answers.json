@@ -1,0 +1,6 @@
+{"deals": 144000, "styles": ["loose", "sound"], "situations": [
+{"ceiling": 31, "trumps": 2, "raise": 31, "partner has bid": false, "met": [2294, 260], "total": [-298.0, -2.0]},
+{"ceiling": 31, "trumps": 2, "raise": 31, "partner has bid": true, "met": [3381, 373], "total": [-366.0, 14.0]},
+{"ceiling": 36, "trumps": 2, "raise": 31, "partner has bid": false, "met": [10600, 1164], "total": [-1378.0, -66.0]},
+{"ceiling": 36, "trumps": 2, "raise": 31, "partner has bid": true, "met": [16951, 1883], "total": [-1550.0, 322.0]}
+]}

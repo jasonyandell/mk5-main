@@ -292,6 +292,24 @@ class ZebBidder:
 SHIPPED_NET = "zeb/net/margin_d250k_h128x64.fnet"
 
 
+def split_rule(arg: str) -> tuple[list[str], dict]:
+    """A bidder spec's rule tokens (`hand|met|marks`, `over`, `cal`, `contested`) as `ZebBidder`
+    keywords, and the other tokens in order. `contested` seats the #170 refit in place of the
+    frozen #160 set; `shrink` is Zeb's calibration, whatever forecast the bidder holds."""
+    rest, mode, flags = [], "hand", {"over": False, "cal": False, "contested": False}
+    for t in (p for p in arg.split(",") if p):
+        if t in ("hand", "met", "marks"):
+            mode = t
+        elif t in flags:
+            flags[t] = True
+        else:
+            rest.append(t)
+    model = {}
+    if flags.pop("contested"):
+        model = dict(law=ZEB_LAW_CONTESTED, odds=ZEB_ODDS_CONTESTED, shrink=CAL_CONTESTED)
+    return rest, dict(mode=mode, **flags, **model)
+
+
 def parse_zeb_bidder(arg: str) -> ZebBidder:
     """`zeb[:n<worlds>][,c<cutoff>][,s<seed>][,met|marks|hand][,over][,cal][,contested]`:
     the forecast at `worlds` (default 512, the graded setting) over the
@@ -304,13 +322,10 @@ def parse_zeb_bidder(arg: str) -> ZebBidder:
     from scenario.field import FieldNet
     from scenario.planner import Config, Rung
 
-    worlds, cutoff, seed, mode, flags = 512, 0.8, 0, "hand", {"over": False, "cal": False, "contested": False}
-    for t in (p for p in arg.split(",") if p):
-        if t in ("hand", "met", "marks"):
-            mode = t
-        elif t in flags:
-            flags[t] = True
-        elif t[0] in "ncs" and t[1:]:
+    worlds, cutoff, seed = 512, 0.8, 0
+    options, rule = split_rule(arg)
+    for t in options:
+        if t[0] in "ncs" and t[1:]:
             if t[0] == "n":
                 worlds = int(t[1:])
             elif t[0] == "c":
@@ -321,6 +336,4 @@ def parse_zeb_bidder(arg: str) -> ZebBidder:
             raise ValueError(f"unknown zeb bidder option {t!r}")
     net = FieldNet.from_bytes((Path(__file__).parent.parent / SHIPPED_NET).read_bytes())
     walt = CompiledWalt(Config((Rung(worlds, None, 16),), "make", seed, field=net))
-    contested = flags.pop("contested")
-    model = dict(law=ZEB_LAW_CONTESTED, odds=ZEB_ODDS_CONTESTED, shrink=CAL_CONTESTED) if contested else {}
-    return ZebBidder(walt, cutoff, mode, label=f"zeb:{arg}", **flags, **model)
+    return ZebBidder(walt, cutoff, label=f"zeb:{arg}", **rule)

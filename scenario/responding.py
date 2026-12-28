@@ -12,6 +12,9 @@ style, the other by a style drawn per seat from `STYLES`. Wherever the
 plain side faces an opponent's standing bid with a suit of three, the auction is
 finished twice, he raises and he passes, and both contracts are played out. The
 difference in marks is summed by situation and by the standing bidder's style.
+Since [[book-partners-turn-2026-12-28]] the plain side answers too: both its seats bid
+by the answers of `--partner` files, told each bidder's style, and a situation holds the
+partner's turn. The study registered below ran on the earlier answers (at 5f3c04ed).
 
 **The table** (`arena`, `queue`, `summarize`). Team A bids with a style:
   F   one style a seat, kept all game
@@ -51,7 +54,7 @@ a failed batch is dropped, not rerun.
 see their own hands, and averaged over deals; no clairvoyant value is used
 ([[strategy-fusion-fence]]).
 
-    python -u -m scenario.responding probe --seed S --deals N --out FILE.json
+    python -u -m scenario.responding probe --seed S --deals N --out FILE.json [--two] [--partner SUITS TWO]
     python -u -m scenario.responding fit --runs FILE... [--out arena/responding_answers.json]
     python -u -m scenario.responding arena --arm F.L --seed S --games G --out DIR
     python -u -m scenario.responding queue --root DIR [--pilot]
@@ -64,9 +67,10 @@ import json
 import random
 import sys
 from pathlib import Path
-from typing import Sequence
+from typing import Iterator, Sequence
 
-from arena.responding import ANSWERS, NAMES, STYLES, PlainBidder, RespondingBidder, StyledBidder, situation
+from arena.responding import (ANSWERS, KEYS, NAMES, STYLES, TWO_ANSWERS, Answers, PlainBidder, RespondingBidder, StyledBidder,
+                              situation, two_trump_hands)
 from scenario import book_batches
 from scenario.regulars import NET
 from scenario.small_n import _games, _meta, contrast, pairs
@@ -79,64 +83,115 @@ GAMES = 100                              # game pairs per batch
 SEEDS = tuple(range(9201, 9281))         # 80 batches per arm, 8,000 game pairs (F.X: 20)
 
 
-def cheap():
+def cheap(worlds: int = 16):
     """Zeb's plan on 16 worlds: about 20 ms of CPU a hand."""
     from arena.walt_play import WaltPlay
     from scenario.field import FieldNet
 
-    return WaltPlay(level=0, n_outer=16, floor=4, field=FieldNet.from_bytes(NET.read_bytes()), tie="margin")
+    return WaltPlay(level=0, n_outer=worlds, floor=4, field=FieldNet.from_bytes(NET.read_bytes()), tie="margin")
 
 
 # -- the answers ----------------------------------------------------------------------
 
-def probe(seed: int, deals: int, out: Path) -> None:
-    from arena.auction import PASS, run_auction, score_hand
-    from scenario.doubles_table import deal, play, start
+class Held(PlainBidder):
+    """A bidder of one style, `name`."""
 
-    class Forced(PlainBidder):
-        """The plain bidder, noting the situations it meets; at `at` it does as told."""
+    def __init__(self, name: str):
+        self.name = name
 
-        def __init__(self, at=None, raises=False):
-            self.at, self.raises, self.met = at, raises, []
+    def style(self, ctx, rng):
+        return STYLES[self.name]
+
+
+class Told:
+    """A belief that is right on a dealt hand (`flat`: that knows nothing): `believes` as `Memory` has it."""
+
+    def __init__(self, styles: Sequence[str], flat: bool = False):
+        self.styles, self.flat = styles, flat
+
+    def believes(self, game, seat: int) -> list[float]:
+        return [1 / len(NAMES) if self.flat else float(c == self.styles[seat]) for c in NAMES]
+
+
+class Answering(RespondingBidder):
+    """A regular on one deal, his belief handed to him."""
+
+    def __init__(self, answers: Answers, told: Told):
+        self.answers, self.memory, self.two = answers, told, True
+
+
+class Dealt:
+    """One deal: the regulars on `side`, a bidder of `styles[seat]` in each other seat."""
+
+    def __init__(self, hands, shaker: int, side: int, styles: Sequence[str], zeb):
+        self.hands, self.shaker, self.side, self.styles, self.zeb = hands, shaker, side, styles, zeb
+        self.played: dict = {}
+
+    def auction(self, regular: PlainBidder):
+        from arena.auction import run_auction
+
+        seats = tuple(regular if s % 2 == self.side else Held(self.styles[s]) for s in range(4))
+        return run_auction(self.hands, self.shaker, seats, random.Random(0))
+
+    def marks(self, a) -> int:
+        """The regulars' marks less the others', the contract of auction `a` played out once."""
+        from arena.auction import score_hand
+        from scenario.doubles_table import play, start
+
+        key = (a.bids, a.winner, a.decl_id)
+        if key not in self.played:
+            end = play(start(self.hands, self.shaker, a.bids, a.winner, a.high_bid, a.decl_id), a.high_bid, self.zeb, self.zeb)
+            got = score_hand(a.high_bid, a.winner % 2, end.team_points).marks
+            self.played[key] = got[self.side] - got[1 - self.side]
+        return self.played[key]
+
+
+def dealt(seed: int, deals: int, two: bool, zeb) -> Iterator[Dealt]:
+    """`deals` random deals; with `two`, one regular is dealt a hand of `arena.responding.two_trumps`,
+    drawn uniformly."""
+    from scenario.doubles_table import deal
+
+    rng, fitting = random.Random(seed), two_trump_hands() if two else []
+    for _ in range(deals):
+        if two:
+            mine, seat = rng.choice(fitting), rng.randrange(4)
+            rest = [t for t in range(28) if t not in mine]
+            rng.shuffle(rest)
+            others = [tuple(rest[7 * k:7 * k + 7]) for k in range(3)]
+            hands, side = tuple(others[:seat] + [mine] + others[seat:]), seat % 2
+        else:
+            hands, side = deal(rng), rng.randrange(2)
+        yield Dealt(hands, rng.randrange(4), side, [rng.choice(NAMES) for _ in range(4)], zeb)
+
+
+def probe(seed: int, deals: int, out: Path, partner: Answers, two: bool = False) -> None:
+    """The regulars' choices on `deals` deals, each partner answering by `partner` with the styles known.
+    With `two`, the deals of `dealt(two=True)`, and only the two-trump choices are kept."""
+    from arena.auction import PASS
+
+    class Forced(Answering):
+        """The regular, noting the situations met; at `at` he does as told."""
+
+        at, raises = None, False
 
         def bid(self, ctx, rng):
-            if (where := situation(ctx)) is not None:
+            if (where := situation(ctx, two)) is not None and (where[1] == 2) == two:
                 self.met.append((ctx.seat, ctx.high_seat, where))
             if ctx.seat == self.at:
                 return ctx.high_bid + 1 if self.raises else PASS
             return super().bid(ctx, rng)
 
-    class Held(PlainBidder):
-        def __init__(self, name):
-            self.name = name
-
-        def style(self, ctx, rng):
-            return STYLES[self.name]
-
-    rng, zeb, rows = random.Random(seed), cheap(), []
-    for index in range(deals):
-        hands, shaker, styles = deal(rng), rng.randrange(4), [rng.choice(NAMES) for _ in range(4)]
-        side = rng.randrange(2)   # the plain side
-
-        def auction(plain):
-            seats = tuple(plain if s % 2 == side else Held(styles[s]) for s in range(4))
-            return run_auction(hands, shaker, seats, random.Random(0))
-
-        played: dict = {}
-        def marks(at: int, raises: bool) -> int:
-            a = auction(Forced(at, raises))
-            key = (a.bids, a.winner, a.decl_id)
-            if key not in played:
-                end = play(start(hands, shaker, a.bids, a.winner, a.high_bid, a.decl_id), a.high_bid, zeb, zeb)
-                got = score_hand(a.high_bid, a.winner % 2, end.team_points).marks
-                played[key] = got[side] - got[1 - side]
-            return played[key]
-
-        note = Forced()
-        if auction(note) is None:
+    rows = []
+    for index, d in enumerate(dealt(seed, deals, two, cheap())):
+        regular = Forced(partner, Told(d.styles))
+        regular.met = []
+        if d.auction(regular) is None:
             continue
-        for seat, holder, where in note.met:
-            rows.append([index, *where, styles[holder], marks(seat, True), marks(seat, False)])
+        for seat, holder, where in list(regular.met):
+            regular.at, got = seat, []
+            for regular.raises in (True, False):
+                got.append(d.marks(d.auction(regular)))
+            rows.append([index, *where, (seat - d.shaker - 1) % 4, d.styles[holder], *got])
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"seed": seed, "deals": deals, "rows": rows}) + "\n")
 
@@ -148,11 +203,11 @@ def fit(runs: Sequence[str], out: Path) -> None:
     for run in runs:
         r = json.loads(Path(run).read_text())
         deals += r["deals"]
-        for _, ceiling, trumps, least, style, up, down in r["rows"]:
-            k, w = NAMES.index(style), (ceiling, trumps, least)
+        for _, *w, _place, style, up, down in r["rows"]:
+            k, w = NAMES.index(style), tuple(w)
             total.setdefault(w, [0.0] * len(NAMES))[k] += up - down
             count.setdefault(w, [0] * len(NAMES))[k] += 1
-    rows = [{"ceiling": w[0], "trumps": w[1], "raise": w[2], "met": count[w], "total": total[w]} for w in sorted(total)]
+    rows = [{**dict(zip(KEYS, w)), "met": count[w], "total": total[w]} for w in sorted(total)]
     out.write_text('{"deals": %d, "styles": %s, "situations": [\n' % (deals, json.dumps(NAMES))
                    + ",\n".join(json.dumps(r) for r in rows) + "\n]}\n")
 
@@ -206,11 +261,13 @@ def main() -> None:
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--deals", type=int, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--two", action="store_true", help="two-trump hands over a 30 ([[book-two-trump-raiser-2026-12-28]])")
+    p.add_argument("--partner", type=Path, nargs=2, default=(ANSWERS, TWO_ANSWERS), help="the answers both regulars bid by")
     p = sub.add_parser("fit")
     p.add_argument("--runs", nargs="+", required=True)
     p.add_argument("--out", type=Path, default=ANSWERS)
     a = ap.parse_args()
-    probe(a.seed, a.deals, a.out) if a.cmd == "probe" else fit(a.runs, a.out)
+    probe(a.seed, a.deals, a.out, Answers.load(a.partner[0]) | Answers.load(a.partner[1]), a.two) if a.cmd == "probe" else fit(a.runs, a.out)
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@
 
 mod common;
 
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
 use common::brute::{Table, play, position};
@@ -16,7 +17,7 @@ use silas::player::hands::{self, Models};
 use silas::player::mixed::{EVEN, Mixed, Mixer, Solver, Weighed};
 use silas::player::orders::Order;
 use silas::player::{Belief, Budget, Library, Root, SeatLaw, SeatModel, Settle, TableType, solve};
-use silas::{Auction, Bid, Domino, Frame, Physics, PolicyProgram, Registry, Result, Seat};
+use silas::{Auction, Bid, Domino, DominoSet, Frame, Physics, PolicyProgram, Registry, Result, Seat};
 
 const DECLS: [&str; 6] = ["NT", "P5", "P0", "DT", "P3", "P6"];
 
@@ -76,10 +77,36 @@ fn the_weighted_lists_give_what_the_atoms_give() {
     assert!(checked >= 25 && uncertain >= 25 && taught >= 10, "{checked} {uncertain} {taught}");
 }
 
-/// The same seats, claiming to read the whole table: solved on lists to the end, never deal by deal.
-struct Wary(Mixed);
+/// The same seats, claiming to read the whole table, or the record too: then nothing is remembered, and the solve
+/// is on lists to the end, never deal by deal.
+struct Claims<M> {
+    mixer: M,
+    record: bool,
+}
 
-impl Mixer for Wary {
+impl<M: Mixer> Mixer for Claims<M> {
+    fn reads_record(&self) -> bool {
+        self.record
+    }
+
+    fn reads_table(&self) -> bool {
+        true
+    }
+
+    fn parts(&self, held: usize) -> u64 {
+        self.mixer.parts(held)
+    }
+
+    fn act(&self, t: &hands::Public, record: &[(u8, u8)], hands: &[u32]) -> Result<Vec<Vec<(u8, u64)>>> {
+        self.mixer.act(t, record, hands)
+    }
+}
+
+/// Wavers between two of its legal tiles, or settles on one: which, and how readily, turns on its hand and on
+/// everything the table shows.
+struct Restless;
+
+impl Mixer for Restless {
     fn reads_record(&self) -> bool {
         false
     }
@@ -88,13 +115,35 @@ impl Mixer for Wary {
         true
     }
 
-    fn parts(&self, held: usize) -> u64 {
-        self.0.parts(held)
+    fn parts(&self, _: usize) -> u64 {
+        4
     }
 
-    fn act(&self, t: &hands::Public, record: &[(u8, u8)], hands: &[u32]) -> Result<Vec<Vec<(u8, u64)>>> {
-        self.0.act(t, record, hands)
+    fn act(&self, t: &hands::Public, _: &[(u8, u8)], hands: &[u32]) -> Result<Vec<Vec<(u8, u64)>>> {
+        let p = physics("P5");
+        let lead = t.down().first().map(|t| Domino::ALL[usize::from(*t)]);
+        let law = |hand: &u32| {
+            let legal = p.legal_plays(DominoSet::from_bits(*hand).unwrap(), lead);
+            let legal: Vec<u8> = legal.iter().map(|d| d.index() as u8).collect();
+            let mut hasher = DefaultHasher::new();
+            (t, hand).hash(&mut hasher);
+            let h = hasher.finish() as usize;
+            let (i, step, first) = (h % legal.len(), 1 + (h >> 8) % (legal.len() - 1), 1 + (h >> 16) as u64 % 4);
+            let mut law = vec![(legal[i], first), (legal[(i + step) % legal.len()], 4 - first)];
+            law.retain(|l| l.1 > 0);
+            law
+        };
+        Ok(hands.iter().map(law).collect())
     }
+}
+
+/// Solves with the memory and the last two choices deal by deal, then on lists alone.
+fn both_ways(frame: &Frame, mixer: impl Mixer, root: Root) -> (Weighed, Weighed) {
+    let solved = |m: &dyn Mixer| Solver::new(frame, m, root).unwrap().solve(2, 1 << 20, u64::MAX).unwrap();
+    let x = solved(&mixer);
+    let lists = solved(&Claims { mixer, record: true });
+    assert_eq!(lists.cost.hits, 0);
+    (x, lists)
 }
 
 /// The last two choices deal by deal, against the lists, at positions past the atoms; and in shares.
@@ -106,11 +155,10 @@ fn deal_by_deal_and_in_shares_the_values_are_the_same() {
         let Some(frame) = reached(&mut rng, DECLS[i % 6], Seat::ALL[i % 4], [14, 15, 17, 18][i % 4]) else { continue };
         let laws = [SeatLaw::UniformLegal, SeatLaw::LeanLow, SeatLaw::LeanHigh, SeatLaw::UniformLegal];
         let mixer = || mixed(&frame, std::array::from_fn(|s| laws[(i + s) % 4].into()), LEAN);
-        let (blind, wary) = (mixer(), Wary(mixer()));
-        let solver = Solver::new(&frame, &blind, Root::Posterior).unwrap();
-        let x = solver.solve(2, 1 << 20, u64::MAX).unwrap();
-        let lists = Solver::new(&frame, &wary, Root::Posterior).unwrap().solve(2, 1 << 20, u64::MAX).unwrap();
+        let (x, lists) = both_ways(&frame, mixer(), Root::Posterior);
         assert_eq!((&x.actions, x.mass), (&lists.actions, lists.mass), "i {i}");
+        let blind = mixer();
+        let solver = Solver::new(&frame, &blind, Root::Posterior).unwrap();
         let mut sum: Vec<(Domino, u128)> = x.actions.iter().map(|a| (a.0, 0)).collect();
         for k in 0..3 {
             let part = solver.solve_share((k, 3), 1, 1 << 20, u64::MAX).unwrap();
@@ -118,10 +166,42 @@ fn deal_by_deal_and_in_shares_the_values_are_the_same() {
             sum.iter_mut().zip(part.actions).for_each(|(s, a)| s.1 += a.1);
         }
         assert_eq!(sum, x.actions, "i {i}");
+        for &(lead, wins) in &x.actions {
+            let mut total = 0;
+            for k in 0..3 {
+                let part = solver.solve_lead_share(lead, (k, 3), 1, 1 << 20, u64::MAX).unwrap();
+                assert_eq!(part.mass, x.mass);
+                assert_eq!(part.actions.len(), 1);
+                assert_eq!(part.actions[0].0, lead);
+                total += part.actions[0].1;
+            }
+            assert_eq!(total, wins, "i {i} lead {lead}");
+        }
+        // Keeping the voids in every key, for seats that do not read them, moves nothing.
+        let table = Claims { mixer: blind, record: false };
+        let table = Solver::new(&frame, &table, Root::Posterior).unwrap().solve(1, 1 << 20, u64::MAX).unwrap();
+        assert_eq!(table.actions, x.actions, "i {i}");
         uncertain += x.actions.iter().filter(|a| a.1 != 0 && a.1 != x.mass).count();
         checked += 1;
     }
     assert!(checked >= 12 && uncertain >= 12, "{checked} {uncertain}");
+}
+
+/// Seats that waver by what the table shows, up to four tricks to go: an answer or an outcome carried from one table to
+/// another would show.
+#[test]
+fn seats_that_read_the_table_give_what_the_lists_give() {
+    let mut rng = Rng(338);
+    let (mut checked, mut uncertain, mut remembered) = (0, 0, 0);
+    for i in 0..40 {
+        let Some(frame) = reached(&mut rng, "P5", Seat::ALL[i % 4], [13, 14, 16, 17][i % 4]) else { continue };
+        let (x, lists) = both_ways(&frame, Restless, Root::FiberUniform);
+        assert_eq!((&x.actions, x.mass), (&lists.actions, lists.mass), "i {i}");
+        remembered += x.cost.hits;
+        uncertain += x.actions.iter().filter(|a| a.1 != 0 && a.1 != x.mass).count();
+        checked += 1;
+    }
+    assert!(checked >= 12 && uncertain >= 20 && remembered > 0, "{checked} {uncertain} {remembered}");
 }
 
 /// A seat that never mixes, asked the new way, at positions past the atoms.

@@ -11,8 +11,16 @@
 //!
 //! One choice earlier there are at most 1,680 deals, and carrying each with its weight ([`Solver::last_two`])
 //! costs less than keeping lists and joining them.
+//!
+//! Seats that read the table ([`Mixer::reads_table`]) are served too: the voids shown then stay in every key
+//! ([`Solver::laid`]), and an answer is good only at the table it was given at ([`Solver::learn`]). Seats that read
+//! the record's order are not: two histories of theirs are never one state.
 
-use super::hands::{Public, legal, subsets};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use super::hands::{Public, legal};
+#[cfg(doc)]
+use super::mixed::Mixer;
 use super::mixed::{List, Run, Solver, ask, gcd, shard};
 use super::orders::bits;
 use crate::Result;
@@ -25,9 +33,13 @@ pub(super) struct End {
     pub hand: u32,
 }
 
-/// For each deal of at most six unseen tiles, the draws won: by the first slot's hand, then the second's, each at its
-/// [`Stands::rank`].
-pub(super) struct Ends(Box<[u64]>);
+/// For each deal of at most six unseen tiles, the draws won, or [`UNKNOWN`] until some belief holds that deal: by the
+/// first slot's hand, then the second's, each at its [`Stands::rank`]. Two threads may both work a deal out, and
+/// write the same number.
+pub(super) struct Ends(Box<[AtomicU64]>);
+
+/// More than any deal's draws: [`Solver::search`] sees to that.
+const UNKNOWN: u64 = u64::MAX;
 
 /// One seat holds at most two of at most six tiles.
 const HANDS: usize = 15;
@@ -50,9 +62,21 @@ impl Stands {
             high => of(hand) + of(high) * (of(high) - 1) / 2,
         }
     }
+
+    /// Where a deal stands in [`Ends`].
+    fn deal(&self, hands: &[u32; HIDDEN_SEATS]) -> usize {
+        HANDS * self.rank(hands[0]) + self.rank(hands[1])
+    }
 }
 
 impl Ends {
+    /// Nothing known yet, for a first slot holding `first` of `pool` tiles.
+    pub fn new(pool: u32, first: u32) -> Ends {
+        let n = pool as usize;
+        let rows = if first == 1 { n } else { n * (n - 1) / 2 };
+        Ends((0..HANDS * rows).map(|_| AtomicU64::new(UNKNOWN)).collect())
+    }
+
     pub fn len(&self) -> usize {
         self.0.len()
     }
@@ -74,9 +98,11 @@ const BETWEEN: usize = 6;
 /// What a thread keeps from one walk to the next.
 #[derive(Default)]
 pub(super) struct Kept {
-    /// By seat and tile led (or none), then by [`place`]: the seat's answer, once asked. Only for seats that
-    /// read no more than that.
+    /// By seat and tile led (or none), then by [`place`]: the seat's answer, once asked. Seats that read the
+    /// table have one row, [`HERE`], for the table last asked about.
     answers: Vec<Vec<Option<Few>>>,
+    /// The places filled in [`HERE`].
+    here: Vec<usize>,
     /// By depth, then by tile played: the deals.
     piles: [Vec<Vec<Held>>; BETWEEN],
     deals: Vec<Held>,
@@ -97,6 +123,9 @@ fn place(hand: u32) -> usize {
 
 const PLACES: usize = 28 + 378 + 3276;
 
+/// The row of answers after those by seat and tile led.
+const HERE: usize = 4 * 29;
+
 /// A trick another seat is to lead with two tiles in each hand, and the weights of its 90 deals over what they
 /// share. Beliefs in proportion meet here often, unlike earlier.
 #[derive(PartialEq, Eq, Hash)]
@@ -108,34 +137,38 @@ pub(super) struct Fresh {
 /// A deal of the unseen tiles: its place in [`Ends`], its hands by slot, and the draws that led here.
 type Deal = (usize, [u32; HIDDEN_SEATS], u64);
 
+impl Kept {
+    /// An answer in a row [`Solver::learn`] has just filled.
+    fn answer(&self, row: usize, hand: u32) -> Few {
+        self.answers[row][place(hand)].expect("the seat was asked")
+    }
+}
+
 impl Solver<'_> {
-    /// Every deal's outcome from `end`. The caller has checked that the draws to come fit in 64 bits.
-    pub(super) fn ends(&self, end: &End, kept: &mut Kept, run: &mut Run) -> Result<Ends> {
-        let pool = self.unseen & !end.table.played;
-        // A seat that has played to the open trick holds one tile, any other two.
-        let mut holds = [2; HIDDEN_SEATS];
-        for place in 0..end.table.n {
-            let seat = usize::from(end.table.leader + place) % 4;
-            if seat != self.viewer {
-                holds[self.slot[seat]] = 1;
-            }
+    /// Works out the deals of `held` that `ends` does not know. The caller has checked that the draws to come fit in
+    /// 64 bits.
+    fn fill(
+        &self,
+        end: &End,
+        stands: &Stands,
+        held: &[Held],
+        ends: &Ends,
+        kept: &mut Kept,
+        run: &mut Run,
+    ) -> Result<()> {
+        let unknown = |d: &Held| {
+            let place = stands.deal(&d.hands);
+            (ends.0[place].load(Ordering::Relaxed) == UNKNOWN).then_some((place, d.hands, 1))
+        };
+        let deals: Vec<Deal> = held.iter().filter_map(unknown).collect();
+        if deals.is_empty() {
+            return Ok(());
         }
-        // The viewer has just played, so if that closed the trick everybody holds one.
-        if end.table.n == 0 {
-            holds = [1; HIDDEN_SEATS];
-        }
-        let stands = Stands::new(pool);
-        let mut deals = Vec::new();
-        for x in subsets(pool, holds[0]) {
-            for y in subsets(pool & !x, holds[1]) {
-                let hands = [x, y, pool & !(x | y)];
-                deals.push((HANDS * stands.rank(x) + stands.rank(y), hands, 1));
-            }
-        }
-        let rows = subsets(pool, holds[0]).len();
-        let mut won = vec![0; HANDS * rows].into_boxed_slice();
+        let places: Vec<usize> = deals.iter().map(|d| d.0).collect();
+        let mut won = [0; HANDS * HANDS];
         self.play_out(end, deals, &mut won, kept, run)?;
-        Ok(Ends(won))
+        places.into_iter().for_each(|p| ends.0[p].store(won[p], Ordering::Relaxed));
+        Ok(())
     }
 
     fn play_out(&self, at: &End, deals: Vec<Deal>, won: &mut [u64], kept: &mut Kept, run: &mut Run) -> Result<()> {
@@ -147,31 +180,28 @@ impl Solver<'_> {
             return Ok(());
         }
         let seat = at.table.actor();
-        let mut next = *at;
         if seat == self.viewer {
-            next.hand = 0;
-            next.table.play(&self.rules, at.hand.trailing_zeros() as u8);
+            let next = self.laid(at, at.hand.trailing_zeros() as u8);
             return self.play_out(&next, deals, won, kept, run);
         }
         let slot = self.slot[seat];
         let mut piles: [Vec<Deal>; 28] = std::array::from_fn(|_| Vec::new());
+        let row = self.learn(&at.table, deals.iter().map(|d| d.1[slot]), kept, run)?;
         for (place, hands, draws) in deals {
-            for (t, n) in self.answer(&at.table, hands[slot], kept, run)?.iter().take_while(|l| l.1 > 0) {
+            for (t, n) in kept.answer(row, hands[slot]).iter().take_while(|l| l.1 > 0) {
                 let mut hands = hands;
                 hands[slot] &= !(1 << t);
                 piles[usize::from(*t)].push((place, hands, draws * n));
             }
         }
         for (t, pile) in piles.into_iter().enumerate().filter(|p| !p.1.is_empty()) {
-            next.table = at.table;
-            next.table.play(&self.rules, t as u8);
-            self.play_out(&next, pile, won, kept, run)?;
+            self.play_out(&self.laid(at, t as u8), pile, won, kept, run)?;
         }
         Ok(())
     }
 
     /// The viewer's best count from a turn of its own with two or three tiles left, as [`Solver::value`] gives it. For
-    /// seats that read only their hand and the tile led, and a `mass` in 64 bits. Fails when a
+    /// seats that do not read the record, and a `mass` in 64 bits. Fails when a
     /// seat's answer is refused.
     pub(super) fn last_two(
         &self,
@@ -216,9 +246,7 @@ impl Solver<'_> {
     ) -> Result<u64> {
         let (mut best, mut bound) = (floor, 0);
         for t in self.strongest_first(at.hand, &at.table) {
-            let mut next = End { hand: at.hand & !(1 << t), ..*at };
-            next.table.play(&self.rules, t);
-            next.table.lacks = [0; 4];
+            let next = self.laid(at, t);
             // What the viewer's side may still win: every draw, less those seen lost.
             let mut may = mass;
             if run.stopped() {
@@ -276,8 +304,9 @@ impl Solver<'_> {
         let mut piles = std::mem::take(&mut kept.piles[depth]);
         piles.resize(28, Vec::new());
         piles.iter_mut().for_each(Vec::clear);
+        let row = self.learn(&at.table, deals.iter().map(|d| d.hands[slot]), kept, run)?;
         for d in deals {
-            let few = self.answer(&at.table, d.hands[slot], kept, run)?;
+            let few = kept.answer(row, d.hands[slot]);
             for (t, n) in few.iter().take_while(|l| l.1 > 0) {
                 let mut hands = d.hands;
                 hands[slot] &= !(1 << t);
@@ -290,10 +319,7 @@ impl Solver<'_> {
         order.sort_unstable_by_key(|p| std::cmp::Reverse(p.0));
         for (_, t) in order {
             let pile = &piles[t];
-            let mut next = *at;
-            next.table.play(&self.rules, t as u8);
-            next.table.lacks = [0; 4];
-            self.walk(&next, pile, depth + 1, floor, may, kept, run)?;
+            self.walk(&self.laid(at, t as u8), pile, depth + 1, floor, may, kept, run)?;
             if floor.is_some_and(|f| *may <= f) {
                 kept.piles[depth] = piles;
                 return Ok(());
@@ -334,24 +360,46 @@ impl Solver<'_> {
         Some((Fresh { at: *at, weights }, scale))
     }
 
-    /// What the seat to play may lay from `hand`, asked once for each tile led.
-    fn answer(&self, table: &Public, hand: u32, kept: &mut Kept, run: &mut Run) -> Result<Few> {
-        let row = table.actor() * 29 + table.down().first().map_or(28, |t| usize::from(*t));
+    /// `at` after the seat to play lays `tile`. The voids shown stay only for seats that read them.
+    fn laid(&self, at: &End, tile: u8) -> End {
+        let mut next = End { hand: at.hand & !(1 << tile), ..*at };
+        next.table.play(&self.rules, tile);
+        if !self.mixer.reads_table() {
+            next.table.lacks = [0; 4];
+        }
+        next
+    }
+
+    /// Asks the seat to play what it may lay from those of `hands` it has not been asked about, all at once. Returns
+    /// the row its answers are in, good until the next call.
+    fn learn(&self, table: &Public, hands: impl Iterator<Item = u32>, kept: &mut Kept, run: &mut Run) -> Result<usize> {
         if kept.answers.is_empty() {
-            kept.answers.resize(4 * 29, Vec::new());
+            kept.answers.resize(HERE + 1, Vec::new());
         }
-        if kept.answers[row].is_empty() {
-            kept.answers[row] = vec![None; PLACES];
+        let row = match self.mixer.reads_table() {
+            true => HERE,
+            false => table.actor() * 29 + table.down().first().map_or(28, |t| usize::from(*t)),
+        };
+        let answers = &mut kept.answers[row];
+        answers.resize(PLACES, None);
+        kept.here.drain(..).for_each(|p| answers[p] = None);
+        let mut new: List = hands.filter(|h| answers[place(*h)].is_none()).map(|h| (h, 1)).collect();
+        if new.is_empty() {
+            return Ok(row);
         }
-        let answer = &mut kept.answers[row][place(hand)];
-        if let Some(few) = answer {
-            return Ok(*few);
-        }
-        let (laws, n) = ask(&self.rules, self.mixer, table, &[], &vec![(hand, 1)])?;
+        new.sort_unstable();
+        new.dedup();
+        let (laws, n) = ask(&self.rules, self.mixer, table, &[], &new)?;
         run.cost.asked += n;
-        let mut few = Few::default();
-        few.iter_mut().zip(laws[0].iter().filter(|l| l.1 > 0)).for_each(|(f, l)| *f = *l);
-        Ok(*answer.insert(few))
+        for ((hand, _), law) in new.iter().zip(laws) {
+            let mut few = Few::default();
+            few.iter_mut().zip(law.into_iter().filter(|l| l.1 > 0)).for_each(|(f, l)| *f = l);
+            answers[place(*hand)] = Some(few);
+        }
+        if row == HERE {
+            kept.here.extend(new.iter().map(|h| place(h.0)));
+        }
+        Ok(row)
     }
 
     /// The viewer's last choice: each tile's draws won, summed over the deals from its [`Ends`].
@@ -363,11 +411,11 @@ impl Solver<'_> {
         let stands = Stands::new(pool);
         let mut best = 0;
         for t in bits(legal(&self.rules, at.hand, &at.table)) {
-            let mut end = End { hand: at.hand & !(1 << t), ..*at };
-            end.table.play(&self.rules, t);
-            end.table.lacks = [0; 4];
-            let ends = self.ends_of(&end, kept, run)?;
-            let won = |d: &Held| d.weight * ends.0[HANDS * stands.rank(d.hands[0]) + stands.rank(d.hands[1])];
+            let end = self.laid(at, t);
+            // A state has weight, so there is a first deal; every deal has as many tiles in each hand.
+            let ends = self.ends_of(&end, pool.count_ones(), deals[0].hands[0].count_ones(), run);
+            self.fill(&end, &stands, deals, &ends, kept, run)?;
+            let won = |d: &Held| d.weight * ends.0[stands.deal(&d.hands)].load(Ordering::Relaxed);
             best = best.max(deals.iter().map(won).sum());
         }
         Ok(best)

@@ -39,11 +39,12 @@ pub const EVEN: [u64; 8] = [1, 1, 2, 6, 12, 60, 60, 420];
 /// How the other seats play: for each hand a seat may hold, how many of its draws go to each tile.
 pub trait Mixer: Sync {
     /// Whether [`Mixer::act`] uses `record`. When it does not, it is given an empty one, and
-    /// histories that leave the same [`Public`] and the same belief are solved once.
+    /// histories that leave the same [`Public`] and the same belief are solved once; the last two choices are then
+    /// solved deal by deal ([`super::last`]).
     fn reads_record(&self) -> bool;
 
     /// Whether [`Mixer::act`] uses more than the hand and the tile led. When it does not, the voids shown are no part
-    /// of a remembered state, and the last two choices are solved deal by deal ([`super::last`]).
+    /// of a remembered state, and an answer serves every table with that lead.
     fn reads_table(&self) -> bool;
 
     /// The draws a seat holding `held` tiles splits its play into; at least one.
@@ -338,7 +339,39 @@ impl<'a> Solver<'a> {
     /// [`Solver::solve`] on the `k`-th of `n` shares of the belief a few plays on, counted from 0. The
     /// shares' wins add up to the whole's, out of the same mass, so a long solve can be many short ones.
     pub fn solve_share(&self, (k, n): (usize, usize), threads: usize, room: usize, budget: u64) -> Result<Weighed> {
-        let menu: Vec<u8> = bits(legal(&self.rules, self.start.hand, &self.start.table)).collect();
+        self.solve_menu(None, (k, n), threads, room, budget)
+    }
+
+    /// One legal lead alone. Sum wins across shares and use the root mass once.
+    pub fn solve_lead_share(
+        &self,
+        lead: Domino,
+        part: (usize, usize),
+        threads: usize,
+        room: usize,
+        budget: u64,
+    ) -> Result<Weighed> {
+        self.solve_menu(Some(lead), part, threads, room, budget)
+    }
+
+    fn solve_menu(
+        &self,
+        lead: Option<Domino>,
+        (k, n): (usize, usize),
+        threads: usize,
+        room: usize,
+        budget: u64,
+    ) -> Result<Weighed> {
+        if k >= n {
+            return Err(error(format!("invalid share {k}/{n}")));
+        }
+        let mut menu: Vec<u8> = bits(legal(&self.rules, self.start.hand, &self.start.table)).collect();
+        if let Some(tile) = lead {
+            menu.retain(|&t| Domino::ALL[usize::from(t)] == tile);
+            if menu.is_empty() {
+                return Err(error(format!("illegal lead {tile}")));
+            }
+        }
         let memo: Vec<Mutex<Shard>> = (0..SHARDS).map(|_| Mutex::default()).collect();
         let ends: Vec<Mutex<EndShard>> = (0..SHARDS).map(|_| Mutex::default()).collect();
         let lost: Vec<Mutex<LostShard>> = (0..SHARDS).map(|_| Mutex::default()).collect();
@@ -513,25 +546,26 @@ impl<'a> Solver<'a> {
         v * scale
     }
 
-    /// The deals' outcomes from `end`, remembered while there is room.
-    pub(super) fn ends_of(&self, end: &End, kept: &mut Kept, run: &mut Run) -> Result<Arc<Ends>> {
-        let shard = &run.ends[shard(end)];
-        if let Some(ends) = shard.lock().expect("unpoisoned").get(end) {
-            return Ok(ends.clone());
+    /// What is known of the deals' outcomes from `end`, `pool` tiles unseen and `first` of them the first slot's;
+    /// remembered while there is room.
+    pub(super) fn ends_of(&self, end: &End, pool: u32, first: u32, run: &Run) -> Arc<Ends> {
+        let mut shard = run.ends[shard(end)].lock().expect("unpoisoned");
+        if let Some(ends) = shard.get(end) {
+            return ends.clone();
         }
-        let ends = Arc::new(self.ends(end, kept, run)?);
+        let ends = Arc::new(Ends::new(pool, first));
         // Four outcomes take the room of one weighted hand.
         if run.take(ends.len().div_ceil(4)) {
-            shard.lock().expect("unpoisoned").insert(*end, ends.clone());
+            shard.insert(*end, ends.clone());
         }
-        Ok(ends)
+        ends
     }
 
     fn search(&self, node: &Node, mass: u128, floor: Option<u128>, run: &mut Run) -> u128 {
         if node.table.actor() == self.viewer {
             if matches!(node.hand.count_ones(), 2 | 3)
-                && !self.mixer.reads_table()
-                && self.ahead[2].saturating_pow(3) <= u64::MAX.into()
+                && !self.mixer.reads_record()
+                && self.ahead[2].saturating_pow(3) < u64::MAX.into()
                 && let Ok(mass) = u64::try_from(mass)
             {
                 let end = End { table: node.table, hand: node.hand };

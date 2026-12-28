@@ -2,7 +2,7 @@
 title: The book's line played out — Hands 23 to 25 at the book's bids (#230 step C, 2026-10-22)
 kind: experiment
 first_seen: 2026-10-22
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 status: complete
 ---
 
@@ -23,6 +23,8 @@ Two instrument faults (a harmful no-help partner, a narrow classifier) and one r
 own pounce (corrected the same day). The encoding questions are #245. Data:
 `book/book-line-230c/` on Hugging Face. **Update (2026-12-25, #245):** the book does license a narrow
 rule for the duck. With it Hand 23 makes 0.637, up from 0.575.
+**Update (2026-12-28, #245):** with a partner who gives no help and does no harm, Hand 24 makes 0.943 and Hand 25 0.793, level
+with a helping partner ([[book-no-partner-help-2026-12-28]]).
 
 Registered and sealed at bc68aa03. Issue #230 step C. Chapter 9 works three hands (W42 pp. 76–82):
 

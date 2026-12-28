@@ -42,7 +42,8 @@ The analysis joins snapshots to hand records and computes missing heuristic
 prices with the same Walt planner. Raw files and scripts live on the shared Mac
 at `~/code/shared/walt-bidder-0249/`. Run the archived report.py from a directory
 containing the archive as scratch. This tests 160 worlds against the heuristic.
-Champion size, Zeb and cutoff selection remain open.
+Champion size and cutoff selection remain open.
+Against Zeb's bidder, on fresh pairs, Walt's lost by half a mark a game: [[walt-bidder-against-zeb-2026-12-28]].
 
 ## Calibration at the winning call
 
