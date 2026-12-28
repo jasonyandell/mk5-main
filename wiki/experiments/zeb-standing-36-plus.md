@@ -3,7 +3,7 @@ title: "Pricing contested overcalls of 36+ as standing"
 kind: experiment
 first_seen: 2026-12-28
 last_updated: 2026-12-28
-status: planned
+status: active
 ---
 
 ## Motivation from roster 0307
