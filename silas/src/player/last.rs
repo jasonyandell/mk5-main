@@ -13,7 +13,7 @@
 //! costs less than keeping lists and joining them.
 
 use super::hands::{Public, legal, subsets};
-use super::mixed::{List, Run, Solver, ask};
+use super::mixed::{List, Run, Solver, ask, gcd, shard};
 use super::orders::bits;
 use crate::Result;
 use crate::frame::HIDDEN_SEATS;
@@ -26,22 +26,30 @@ pub(super) struct End {
 }
 
 /// For each deal of at most six unseen tiles, the draws won: by the first slot's hand, then the second's, each at its
-/// [`rank`].
+/// [`Stands::rank`].
 pub(super) struct Ends(Box<[u64]>);
 
 /// One seat holds at most two of at most six tiles.
 const HANDS: usize = 15;
 
-/// Where a hand of one or two of six tiles stands among those of its size.
-fn rank(hand: usize) -> usize {
-    let low = hand.trailing_zeros() as usize;
-    let high = (usize::BITS - 1 - hand.leading_zeros()) as usize;
-    if low == high { low } else { low + high * (high - 1) / 2 }
-}
+/// Where each tile of a pool stands in it.
+struct Stands([u8; 28]);
 
-/// A hand's tiles by their places in `pool`.
-fn pack(hand: u32, pool: u32) -> usize {
-    bits(pool).enumerate().fold(0, |m, (i, t)| m | ((hand >> t & 1) as usize) << i)
+impl Stands {
+    fn new(pool: u32) -> Stands {
+        let mut stands = [0; 28];
+        bits(pool).zip(0..).for_each(|(t, i)| stands[usize::from(t)] = i);
+        Stands(stands)
+    }
+
+    /// Where a hand of one or two of the pool's tiles stands among those of its size.
+    fn rank(&self, hand: u32) -> usize {
+        let of = |tiles: u32| usize::from(self.0[tiles.trailing_zeros() as usize]);
+        match hand & (hand - 1) {
+            0 => of(hand),
+            high => of(hand) + of(high) * (of(high) - 1) / 2,
+        }
+    }
 }
 
 impl Ends {
@@ -89,6 +97,14 @@ fn place(hand: u32) -> usize {
 
 const PLACES: usize = 28 + 378 + 3276;
 
+/// A trick another seat is to lead with two tiles in each hand, and the weights of its 90 deals over what they
+/// share. Beliefs in proportion meet here often, unlike earlier.
+#[derive(PartialEq, Eq, Hash)]
+pub(super) struct Fresh {
+    at: End,
+    weights: [u32; 90],
+}
+
 /// A deal of the unseen tiles: its place in [`Ends`], its hands by slot, and the draws that led here.
 type Deal = (usize, [u32; HIDDEN_SEATS], u64);
 
@@ -108,11 +124,12 @@ impl Solver<'_> {
         if end.table.n == 0 {
             holds = [1; HIDDEN_SEATS];
         }
+        let stands = Stands::new(pool);
         let mut deals = Vec::new();
         for x in subsets(pool, holds[0]) {
             for y in subsets(pool & !x, holds[1]) {
                 let hands = [x, y, pool & !(x | y)];
-                deals.push((HANDS * rank(pack(x, pool)) + rank(pack(y, pool)), hands, 1));
+                deals.push((HANDS * stands.rank(x) + stands.rank(y), hands, 1));
             }
         }
         let rows = subsets(pool, holds[0]).len();
@@ -154,8 +171,8 @@ impl Solver<'_> {
     }
 
     /// The viewer's best count from a turn of its own with two or three tiles left, as [`Solver::value`] gives it. For
-    /// seats that read only their hand and the tile led, and a `mass` in 64 bits. None when a seat's
-    /// answer is refused, and the run is stopped.
+    /// seats that read only their hand and the tile led, and a `mass` in 64 bits. Fails when a
+    /// seat's answer is refused.
     pub(super) fn last_two(
         &self,
         at: &End,
@@ -204,6 +221,9 @@ impl Solver<'_> {
             next.table.lacks = [0; 4];
             // What the viewer's side may still win: every draw, less those seen lost.
             let mut may = mass;
+            if run.stopped() {
+                return Ok(0);
+            }
             self.walk(&next, deals, 0, best, &mut may, kept, run)?;
             bound = bound.max(may);
             if best.is_none_or(|b| may > b) {
@@ -242,6 +262,16 @@ impl Solver<'_> {
             *may -= mass - won;
             return Ok(());
         }
+        let fresh = if at.table.n == 0 { self.fresh(at, deals) } else { None };
+        if let Some((key, scale)) = &fresh {
+            let known = run.lost[shard(key)].lock().expect("unpoisoned").get(key).copied();
+            if let Some(lost) = known {
+                run.cost.hits += 1;
+                *may -= lost * scale;
+                return Ok(());
+            }
+        }
+        let before = *may;
         let slot = self.slot[seat];
         let mut piles = std::mem::take(&mut kept.piles[depth]);
         piles.resize(28, Vec::new());
@@ -265,11 +295,43 @@ impl Solver<'_> {
             next.table.lacks = [0; 4];
             self.walk(&next, pile, depth + 1, floor, may, kept, run)?;
             if floor.is_some_and(|f| *may <= f) {
-                break;
+                kept.piles[depth] = piles;
+                return Ok(());
             }
         }
         kept.piles[depth] = piles;
+        // Its key takes the room of about twelve weighted hands.
+        if let Some((key, scale)) = fresh
+            && !run.stopped()
+            && run.take(12)
+        {
+            run.lost[shard(&key)].lock().expect("unpoisoned").insert(key, (before - *may) / scale);
+        }
         Ok(())
+    }
+
+    /// The key of a fresh trick, and what its weights were divided by. None when they pass 32 bits.
+    fn fresh(&self, at: &End, deals: &[Held]) -> Option<(Fresh, u64)> {
+        let mut scale = 0;
+        for d in deals {
+            scale = gcd(d.weight.into(), scale);
+            if scale == 1 {
+                break;
+            }
+        }
+        let scale = scale as u64;
+        let stands = Stands::new(self.unseen & !at.table.played);
+        let mut weights = [0; 90];
+        for d in deals {
+            let (x, y) = (stands.rank(d.hands[0]), d.hands[1]);
+            // The second hand among the six that the first leaves room for: four tiles, by how many of
+            // the first hand's lie under each of its own.
+            let under = |t: u32| (d.hands[0] & (t - 1)).count_ones() as usize;
+            let (low, high) = (y & y.wrapping_neg(), y & (y - 1));
+            let place = |t: u32| stands.rank(t) - under(t);
+            weights[6 * x + place(low) + place(high) * (place(high) - 1) / 2] = u32::try_from(d.weight / scale).ok()?;
+        }
+        Some((Fresh { at: *at, weights }, scale))
     }
 
     /// What the seat to play may lay from `hand`, asked once for each tile led.
@@ -294,26 +356,18 @@ impl Solver<'_> {
 
     /// The viewer's last choice: each tile's draws won, summed over the deals from its [`Ends`].
     fn last_choice(&self, at: &End, deals: &[Held], kept: &mut Kept, run: &mut Run) -> Result<u64> {
-        run.cost.nodes += 1;
+        if !run.enter() {
+            return Ok(0);
+        }
         let pool = self.unseen & !at.table.played;
-        let mut stands = [0; 28];
-        bits(pool).enumerate().for_each(|(i, t)| stands[usize::from(t)] = i);
-        // As `rank` of `pack`, a tile or two at a time.
-        let rank = |hand: u32| {
-            let (low, rest) = (stands[hand.trailing_zeros() as usize], hand & (hand - 1));
-            if rest == 0 {
-                return low;
-            }
-            let high = stands[rest.trailing_zeros() as usize];
-            low + high * (high - 1) / 2
-        };
+        let stands = Stands::new(pool);
         let mut best = 0;
         for t in bits(legal(&self.rules, at.hand, &at.table)) {
             let mut end = End { hand: at.hand & !(1 << t), ..*at };
             end.table.play(&self.rules, t);
             end.table.lacks = [0; 4];
             let ends = self.ends_of(&end, kept, run)?;
-            let won = |d: &Held| d.weight * ends.0[HANDS * rank(d.hands[0]) + rank(d.hands[1])];
+            let won = |d: &Held| d.weight * ends.0[HANDS * stands.rank(d.hands[0]) + stands.rank(d.hands[1])];
             best = best.max(deals.iter().map(won).sum());
         }
         Ok(best)

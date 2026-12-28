@@ -19,15 +19,15 @@
 //! deal is only ever counted, never looked into.
 
 use std::collections::HashMap;
-use std::hash::{BuildHasher, BuildHasherDefault, DefaultHasher};
-use std::sync::{Arc, Mutex};
+use std::hash::{BuildHasher, BuildHasherDefault, DefaultHasher, Hash};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use num_traits::ToPrimitive;
 
 use super::Root;
-use super::hands::{Models, Public, legal, subsets};
-use super::last::{End, Ends, Kept};
+use super::hands::{Models, Public, legal, subsets, triples};
+use super::last::{End, Ends, Fresh, Kept};
 use super::orders::{Cost, Rules, bits};
 use crate::frame::{Frame, HIDDEN_SEATS};
 use crate::nouns::{Domino, DominoSet, Seat};
@@ -124,8 +124,19 @@ pub struct Weighed {
 
 const SHARDS: usize = 256;
 
+/// What each hand's seat may lay, each tile with its draws.
+type Laws = Vec<Vec<(u8, u64)>>;
+
+/// The shard that remembers `key`.
+pub(super) fn shard(key: &impl Hash) -> usize {
+    BuildHasherDefault::<DefaultHasher>::default().hash_one(key) as usize % SHARDS
+}
+
 /// Solved states: a value, and whether it is exact or an upper bound.
 type Shard = HashMap<Node, (u128, bool), BuildHasherDefault<DefaultHasher>>;
+
+/// The draws lost from a trick another seat leads, two tiles in each hand.
+type LostShard = HashMap<Fresh, u64, BuildHasherDefault<DefaultHasher>>;
 
 /// The deals' outcomes past the viewer's last choice.
 type EndShard = HashMap<End, Arc<Ends>, BuildHasherDefault<DefaultHasher>>;
@@ -133,6 +144,7 @@ type EndShard = HashMap<End, Arc<Ends>, BuildHasherDefault<DefaultHasher>>;
 pub(super) struct Run<'a> {
     memo: &'a [Mutex<Shard>],
     ends: &'a [Mutex<EndShard>],
+    pub(super) lost: &'a [Mutex<LostShard>],
     /// Hands the memory may still hold.
     room: &'a AtomicUsize,
     spent: &'a AtomicU64,
@@ -152,8 +164,23 @@ impl Run<'_> {
         0
     }
 
+    /// Counts a state entered; false when the solve is to stop.
+    pub(super) fn enter(&mut self) -> bool {
+        self.cost.nodes += 1;
+        if self.cost.nodes.is_multiple_of(1 << 10)
+            && self.spent.fetch_add(1 << 10, Ordering::Relaxed) + (1 << 10) > self.budget
+        {
+            self.stop.store(true, Ordering::Relaxed);
+        }
+        !self.stop.load(Ordering::Relaxed)
+    }
+
+    pub(super) fn stopped(&self) -> bool {
+        self.stop.load(Ordering::Relaxed)
+    }
+
     /// Takes memory for `hands` more weighted hands, if there is room.
-    fn take(&self, hands: usize) -> bool {
+    pub(super) fn take(&self, hands: usize) -> bool {
         self.room.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |r| r.checked_sub(hands)).is_ok()
     }
 }
@@ -181,21 +208,21 @@ fn join(lists: &mut [List; HIDDEN_SEATS], pool: u32) -> Option<u128> {
     by_size.sort_unstable_by_key(|i| lists[*i].len());
     let [a, b, c] = by_size;
     let mut seen = lists.each_ref().map(|l| vec![false; l.len()]);
-    let mut mass = 0u128;
-    for (i, (x, wx)) in lists[a].iter().enumerate() {
-        let mut with = 0u128;
-        for (j, (y, wy)) in lists[b].iter().enumerate() {
-            if x & y == 0
-                && let Ok(k) = lists[c].binary_search_by_key(&(pool & !(x | y)), |h| h.0)
-            {
-                with = with.checked_add(wy.checked_mul(lists[c][k].1)?)?;
-                seen[b][j] = true;
-                seen[c][k] = true;
-            }
-        }
-        seen[a][i] = with > 0;
-        mass = mass.checked_add(wx.checked_mul(with)?)?;
-    }
+    // None once past 128 bits.
+    let mut mass = Some(0u128);
+    triples(
+        [&lists[a], &lists[b], &lists[c]],
+        pool,
+        |h| h.0,
+        |i, j, k| {
+            let weight = lists[a][i].1.checked_mul(lists[b][j].1).and_then(|w| w.checked_mul(lists[c][k].1));
+            mass = mass.and_then(|m| m.checked_add(weight?));
+            seen[a][i] = true;
+            seen[b][j] = true;
+            seen[c][k] = true;
+        },
+    );
+    let mass = mass?;
     for (list, seen) in lists.iter_mut().zip(seen) {
         let mut seen = seen.into_iter();
         list.retain(|_| seen.next() == Some(true));
@@ -203,14 +230,15 @@ fn join(lists: &mut [List; HIDDEN_SEATS], pool: u32) -> Option<u128> {
     Some(mass)
 }
 
+pub(super) fn gcd(mut a: u128, mut b: u128) -> u128 {
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    a
+}
+
 /// Divides a list's weights by what they share, and returns it.
 fn reduce(list: &mut List) -> u128 {
-    let gcd = |mut a: u128, mut b: u128| {
-        while b != 0 {
-            (a, b) = (b, a % b);
-        }
-        a
-    };
     let mut shared = 0;
     for (_, w) in list.iter() {
         shared = gcd(*w, shared);
@@ -304,13 +332,21 @@ impl<'a> Solver<'a> {
     /// Every legal tile's exact value, on `threads` threads, remembering solved states with at most
     /// `room` hands on their lists together. Refused past about `budget` information states.
     pub fn solve(&self, threads: usize, room: usize, budget: u64) -> Result<Weighed> {
+        self.solve_share((0, 1), threads, room, budget)
+    }
+
+    /// [`Solver::solve`] on the `k`-th of `n` shares of the belief a few plays on, counted from 0. The
+    /// shares' wins add up to the whole's, out of the same mass, so a long solve can be many short ones.
+    pub fn solve_share(&self, (k, n): (usize, usize), threads: usize, room: usize, budget: u64) -> Result<Weighed> {
         let menu: Vec<u8> = bits(legal(&self.rules, self.start.hand, &self.start.table)).collect();
         let memo: Vec<Mutex<Shard>> = (0..SHARDS).map(|_| Mutex::default()).collect();
         let ends: Vec<Mutex<EndShard>> = (0..SHARDS).map(|_| Mutex::default()).collect();
+        let lost: Vec<Mutex<LostShard>> = (0..SHARDS).map(|_| Mutex::default()).collect();
         let (room, spent, stop) = (AtomicUsize::new(room), AtomicU64::new(0), AtomicBool::new(false));
         let run = |record| Run {
             memo: &memo,
             ends: &ends,
+            lost: &lost,
             room: &room,
             spent: &spent,
             stop: &stop,
@@ -320,7 +356,7 @@ impl<'a> Solver<'a> {
             record,
             kept: Kept::default(),
         };
-        // The belief at the viewer's next turn, in parts that share nothing: the threads' work.
+        // The belief up to three plays on, in parts that share nothing: the threads' work.
         let mut opening = run(self.record.clone());
         let mut parts = Vec::new();
         for (i, t) in menu.iter().enumerate() {
@@ -329,6 +365,7 @@ impl<'a> Solver<'a> {
             opening.record.pop();
         }
         parts.sort_by_key(|p| p.2);
+        let parts: Vec<_> = parts.into_iter().skip(k).step_by(n.max(1)).collect();
         let parts = Mutex::new(parts);
         let done = Mutex::new((vec![0u128; menu.len()], opening.cost, opening.failed));
         std::thread::scope(|scope| {
@@ -413,8 +450,8 @@ impl<'a> Solver<'a> {
         out
     }
 
-    /// The other seats' plays from `node` to the viewer's turn or the contract's end, as disjoint
-    /// parts of the belief: the tile that led there, the state, its count and its record.
+    /// The other seats' next plays from `node`, up to three and none past the viewer's turn or the contract's end, as
+    /// disjoint parts of the belief: the tile that led there, the state, its count and its record.
     #[allow(clippy::type_complexity)]
     fn split(
         &self,
@@ -424,7 +461,8 @@ impl<'a> Solver<'a> {
         run: &mut Run,
         parts: &mut Vec<(usize, Node, u128, Vec<(u8, u8)>)>,
     ) {
-        if self.decided(&node.table).is_some() || node.table.actor() == self.viewer {
+        let far = run.record.len() > self.record.len() + 3;
+        if far || self.decided(&node.table).is_some() || node.table.actor() == self.viewer {
             return parts.push((root, node, mass, run.record.clone()));
         }
         let actor = node.table.actor() as u8;
@@ -444,13 +482,7 @@ impl<'a> Solver<'a> {
         if floor.is_some_and(|f| mass <= f) {
             return mass;
         }
-        run.cost.nodes += 1;
-        if run.cost.nodes.is_multiple_of(1 << 10)
-            && run.spent.fetch_add(1 << 10, Ordering::Relaxed) + (1 << 10) > run.budget
-        {
-            run.stop.store(true, Ordering::Relaxed);
-        }
-        if run.stop.load(Ordering::Relaxed) {
+        if !run.enter() {
             return 0;
         }
         // Worth remembering with at least two tricks to go.
@@ -465,7 +497,7 @@ impl<'a> Solver<'a> {
         }
         let scale: u128 = key.lists.iter_mut().map(reduce).product();
         let floor = floor.map(|f| f / scale);
-        let shard = &run.memo[run.memo[0].lock().expect("unpoisoned").hasher().hash_one(&key) as usize % SHARDS];
+        let shard = &run.memo[shard(&key)];
         let found = shard.lock().expect("unpoisoned").get(&key).copied();
         if let Some((v, exact)) = found
             && (exact || floor.is_some_and(|f| v <= f))
@@ -475,7 +507,7 @@ impl<'a> Solver<'a> {
         }
         let v = self.search(&key, mass / scale, floor, run);
         let hands = key.lists.iter().map(Vec::len).sum();
-        if !run.stop.load(Ordering::Relaxed) && run.take(hands) {
+        if !run.stopped() && run.take(hands) {
             shard.lock().expect("unpoisoned").insert(key, (v, floor.is_none_or(|f| v > f)));
         }
         v * scale
@@ -483,7 +515,7 @@ impl<'a> Solver<'a> {
 
     /// The deals' outcomes from `end`, remembered while there is room.
     pub(super) fn ends_of(&self, end: &End, kept: &mut Kept, run: &mut Run) -> Result<Arc<Ends>> {
-        let shard = &run.ends[BuildHasherDefault::<DefaultHasher>::default().hash_one(end) as usize % SHARDS];
+        let shard = &run.ends[shard(end)];
         if let Some(ends) = shard.lock().expect("unpoisoned").get(end) {
             return Ok(ends.clone());
         }
@@ -547,7 +579,7 @@ impl<'a> Solver<'a> {
         let actor = node.table.actor() as u8;
         let mut parts = self.replies(node, run);
         debug_assert!(
-            run.stop.load(Ordering::Relaxed) || parts.iter().map(|p| p.0).sum::<u128>() == mass,
+            run.stopped() || parts.iter().map(|p| p.0).sum::<u128>() == mass,
             "a seat's draws part the count"
         );
         // The heavy parts first: they say soonest that the floor is out of reach.
@@ -587,7 +619,7 @@ pub(super) fn ask(
     table: &Public,
     record: &[(u8, u8)],
     list: &List,
-) -> Result<(Vec<Vec<(u8, u64)>>, u64)> {
+) -> Result<(Laws, u64)> {
     let choice = |h: u32| !legal(rules, h, table).is_power_of_two();
     let hands: Vec<u32> = list.iter().map(|h| h.0).filter(|h| choice(*h)).collect();
     let record = if mixer.reads_record() { record } else { &[] };

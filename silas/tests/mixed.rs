@@ -76,6 +76,54 @@ fn the_weighted_lists_give_what_the_atoms_give() {
     assert!(checked >= 25 && uncertain >= 25 && taught >= 10, "{checked} {uncertain} {taught}");
 }
 
+/// The same seats, claiming to read the whole table: solved on lists to the end, never deal by deal.
+struct Wary(Mixed);
+
+impl Mixer for Wary {
+    fn reads_record(&self) -> bool {
+        false
+    }
+
+    fn reads_table(&self) -> bool {
+        true
+    }
+
+    fn parts(&self, held: usize) -> u64 {
+        self.0.parts(held)
+    }
+
+    fn act(&self, t: &hands::Public, record: &[(u8, u8)], hands: &[u32]) -> Result<Vec<Vec<(u8, u64)>>> {
+        self.0.act(t, record, hands)
+    }
+}
+
+/// The last two choices deal by deal, against the lists, at positions past the atoms; and in shares.
+#[test]
+fn deal_by_deal_and_in_shares_the_values_are_the_same() {
+    let mut rng = Rng(325);
+    let (mut checked, mut uncertain) = (0, 0);
+    for i in 0..40 {
+        let Some(frame) = reached(&mut rng, DECLS[i % 6], Seat::ALL[i % 4], [14, 15, 17, 18][i % 4]) else { continue };
+        let laws = [SeatLaw::UniformLegal, SeatLaw::LeanLow, SeatLaw::LeanHigh, SeatLaw::UniformLegal];
+        let mixer = || mixed(&frame, std::array::from_fn(|s| laws[(i + s) % 4].into()), LEAN);
+        let (blind, wary) = (mixer(), Wary(mixer()));
+        let solver = Solver::new(&frame, &blind, Root::Posterior).unwrap();
+        let x = solver.solve(2, 1 << 20, u64::MAX).unwrap();
+        let lists = Solver::new(&frame, &wary, Root::Posterior).unwrap().solve(2, 1 << 20, u64::MAX).unwrap();
+        assert_eq!((&x.actions, x.mass), (&lists.actions, lists.mass), "i {i}");
+        let mut sum: Vec<(Domino, u128)> = x.actions.iter().map(|a| (a.0, 0)).collect();
+        for k in 0..3 {
+            let part = solver.solve_share((k, 3), 1, 1 << 20, u64::MAX).unwrap();
+            assert_eq!(part.mass, x.mass);
+            sum.iter_mut().zip(part.actions).for_each(|(s, a)| s.1 += a.1);
+        }
+        assert_eq!(sum, x.actions, "i {i}");
+        uncertain += x.actions.iter().filter(|a| a.1 != 0 && a.1 != x.mass).count();
+        checked += 1;
+    }
+    assert!(checked >= 12 && uncertain >= 12, "{checked} {uncertain}");
+}
+
 /// A seat that never mixes, asked the new way, at positions past the atoms.
 #[test]
 fn pure_seats_give_what_the_plain_lists_give() {
