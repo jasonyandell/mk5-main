@@ -52,6 +52,9 @@ PRE-REGISTRATION OF THE DOUBLE (committed before any file of `DOUBLE_SEEDS`; the
              whether Players hears of a gap in Zeb; d(30-34) - d(35+); first and later leads of his side.
   An interval that covers 0 is a null and is reported with its interval. A failed file is dropped from all three Zebs, not
   rerun. No effect is read until every file has run.
+Amended at 04:32 on 2026-12-28, about 20 of 120 files in, no effect read: the Mac is crowded, so `16` and `160` run
+first, `deployed` after them, and no file starts after 05:15. `160` is read beside `16` on the seeds both finished, and
+`deployed` beside `16` on the seeds those two finished. Files an interrupted queue never wrote were run again.
 
 *Fence.* Both leads are played out by seats that see their own hands, and averaged
 over deals; no clairvoyant value is used ([[strategy-fusion-fence]]).
@@ -219,10 +222,10 @@ def read(runs: Sequence[str]) -> dict:
             "d": {k: boot([r for r in rows if keep(r)]) for k, keep in kinds.items()}}
 
 
-def doubles(root: Path) -> dict:
-    """Always leading the double less Zeb's own tile, by Zeb, bid and lead, on the seeds every Zeb finished."""
-    seeds = [s for s in DOUBLE_SEEDS if all((root / z / f"{s}.json").exists() for z in ZEBS)]
-    files = {z: {s: json.loads((root / z / f"{s}.json").read_text()) for s in seeds} for z in ZEBS}
+def doubles(root: Path, zebs: tuple[str, str]) -> dict:
+    """Always leading the double less Zeb's own tile, by Zeb, bid and lead, on the seeds both `zebs` finished."""
+    seeds = [s for s in DOUBLE_SEEDS if all((root / z / f"{s}.json").exists() for z in zebs)]
+    files = {z: {s: json.loads((root / z / f"{s}.json").read_text()) for s in seeds} for z in zebs}
     ranges = {"30-34": lambda b: b < JUMP, "35+": lambda b: b >= JUMP, "all": lambda b: True}
     leads = {"all": lambda first: True, "first": lambda first: first, "later": lambda first: not first}
     rng, out = np.random.default_rng(42), {"seeds": seeds, "contracts": {}, "d": {}, "less": {}}
@@ -232,25 +235,25 @@ def doubles(root: Path) -> dict:
         return {"d": value, "ci": np.percentile(drawn, [2.5, 97.5]).tolist()}
 
     for name, inside in ranges.items():
-        shared = files["16"].values()
+        shared = files[zebs[0]].values()
         out["contracts"][name] = {
             "kept": sum(inside(b) for r in shared for b, _ in r["kept"]),
             "played": sum(inside(b) for r in shared for b, *_ in r["table"]),
-            "set": {z: sum(s for r in files[z].values() for b, _, s in r["table"] if inside(b)) for z in ZEBS}}
+            "set": {z: sum(s for r in files[z].values() for b, _, s in r["table"] if inside(b)) for z in zebs}}
         for when, keep in leads.items():
-            # Per contract: for each Zeb the leads, those set by the double, by his own tile, and those where it is the double.
+            # Per contract and Zeb: the leads, those set by the double, by his own tile, and those where it is the double.
             by: dict = {}
-            for k, z in enumerate(ZEBS):
+            for k, z in enumerate(zebs):
                 for s, r in files[z].items():
                     for i, double, first, _, _, ten, other, his, *_ in r["rows"]:
                         if double and keep(first) and inside(r["table"][i][0]):
-                            c = by.setdefault((s, i), np.zeros((len(ZEBS), 4)))
+                            c = by.setdefault((s, i), np.zeros((len(zebs), 4)))
                             c[k] += (1, ten, ten if his else other, his)
             m = np.array(list(by.values()))
             sums = np.array([np.tensordot(rng.multinomial(len(m), [1 / len(m)] * len(m)), m, 1) for _ in range(4000)])
             total, drawn = m.sum(axis=0), (sums[..., 1] - sums[..., 2]) / sums[..., 0]
             draws[name, when] = drawn
-            for k, z in enumerate(ZEBS):
+            for k, z in enumerate(zebs):
                 n, ten, own, his = total[k]
                 out["d"][f"{z}, {name}, {when} leads"] = {
                     "contracts": int((m[:, k, 0] > 0).sum()), "leads": int(n), "set by the double": ten / n,
@@ -259,10 +262,10 @@ def doubles(root: Path) -> dict:
         def d(z, name):
             return out["d"][f"{z}, {name}, {when} leads"]["d"]
         for name in ranges:
-            for k, z in list(enumerate(ZEBS))[1:]:
+            for k, z in list(enumerate(zebs))[1:]:
                 gap = draws[name, when][:, k] - draws[name, when][:, 0]
-                out["less"][f"{z} - 16, {name}, {when} leads"] = note(d(z, name) - d("16", name), gap)
-        for k, z in enumerate(ZEBS):   # the two ranges share no contract
+                out["less"][f"{z} - {zebs[0]}, {name}, {when} leads"] = note(d(z, name) - d(zebs[0], name), gap)
+        for k, z in enumerate(zebs):   # the two ranges share no contract
             gap = draws["30-34", when][:, k] - draws["35+", when][:, k]
             out["less"][f"30-34 - 35+, {z}, {when} leads"] = note(d(z, "30-34") - d(z, "35+"), gap)
     return out
@@ -305,7 +308,7 @@ def main() -> None:
     elif a.cmd == "fit":
         fit(a.runs, a.out)
     elif a.cmd == "doubles":
-        a.out.write_text(json.dumps(doubles(a.runs), indent=1) + "\n")
+        a.out.write_text(json.dumps({z: doubles(a.runs, ("16", z)) for z in ("160", "deployed")}, indent=1) + "\n")
     else:
         a.out.write_text(json.dumps(read(a.runs), indent=1) + "\n")
 
