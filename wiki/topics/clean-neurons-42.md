@@ -376,7 +376,7 @@ and the sealed contrast finds no reliable difference in crossing, which counts a
 
 **Companion method paper, translated for Lem, 2026-12-27** ([[neurons-basis-for-lem]]; a design, first step run). What *"Neurons as an Interpretable Basis"* (Goodfire, 2026-11-10) would add to our
 probe: find which activations matter by ablation, grade a dial's name by how much ablation damage its predicted *degree* repairs, and count a unit's jobs by clustering its firings by circuit and weighing them by damage.
-The first step says weak firings matter here: only about the weakest tenth can be zeroed before one pick in twenty changes, and cutting every unit at 30% of its maximum changes over 40% of picks. The essay's "almost all weak activations can go" does not carry over to these small nets. Untrained nets tolerate the cut about as well.
+The first step: to keep 95% of the net's own picks, only the weakest 5% (24 units) to 10% (192 units) of firings can be zeroed. By value (added after the results), 192 units keep about 97% of their advantage over a net with every unit off when the weakest quarter goes, and about half when three quarters go. So the essay's near-free cut of weak activations holds here only for a light cut; its measure is task accuracy, ours is stricter. Weak firings are weaker than average ones, but in these small nets they are not idle.
 
 **The instrument, calibrated on a net we wrote (2026-11-02,
 [[lem-hand-written-field-net-2026-11-02]]).** A field net written by hand, every unit one named rule,
