@@ -20,13 +20,14 @@
 
 use std::collections::HashMap;
 use std::hash::{BuildHasher, BuildHasherDefault, DefaultHasher};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
 use num_traits::ToPrimitive;
 
 use super::Root;
 use super::hands::{Models, Public, legal, subsets};
+use super::last::{End, Ends, Kept};
 use super::orders::{Cost, Rules, bits};
 use crate::frame::{Frame, HIDDEN_SEATS};
 use crate::nouns::{Domino, DominoSet, Seat};
@@ -40,6 +41,10 @@ pub trait Mixer: Sync {
     /// Whether [`Mixer::act`] uses `record`. When it does not, it is given an empty one, and
     /// histories that leave the same [`Public`] and the same belief are solved once.
     fn reads_record(&self) -> bool;
+
+    /// Whether [`Mixer::act`] uses more than the hand and the tile led. When it does not, the voids shown are no part
+    /// of a remembered state, and the last two choices are solved deal by deal ([`super::last`]).
+    fn reads_table(&self) -> bool;
 
     /// The draws a seat holding `held` tiles splits its play into; at least one.
     fn parts(&self, held: usize) -> u64;
@@ -61,19 +66,35 @@ impl Mixer for Mixed {
         self.models.read_record()
     }
 
+    fn reads_table(&self) -> bool {
+        // A model that reads no frame is asked with its hand and the tile led.
+        self.models.read_record()
+    }
+
     fn parts(&self, held: usize) -> u64 {
         self.parts[held]
     }
 
     fn act(&self, table: &Public, record: &[(u8, u8)], hands: &[u32]) -> Result<Vec<Vec<(u8, u64)>>> {
+        let not_whole = |parts| error(format!("{parts} draws do not make a seat's chances whole"));
+        if let Some(law) = self.models.seats[table.actor()].as_law() {
+            let lead = table.down().first().map(|t| Domino::ALL[usize::from(*t)]);
+            let draws = |hand: &u32| {
+                let parts = self.parts[hand.count_ones() as usize];
+                let set = DominoSet::from_bits(*hand).expect("a hand is a set of tiles");
+                let draws = law.draws(self.models.physics.legal_plays(set, lead), parts);
+                let draws = draws.ok_or_else(|| not_whole(parts))?;
+                Ok(draws.into_iter().map(|(d, n)| (d.index() as u8, n)).collect())
+            };
+            return hands.iter().map(draws).collect();
+        }
         let laws = self.models.laws(table, record, hands)?;
         let draws = |(law, hand): (super::Law, &u32)| {
             let parts = self.parts[hand.count_ones() as usize];
             let one = |(tile, p): (Domino, super::Q)| {
                 let n = p * super::Q::from_integer(parts.into());
                 let n = if n.is_integer() { n.to_integer().to_u64() } else { None };
-                n.map(|n| (tile.index() as u8, n))
-                    .ok_or_else(|| error(format!("{parts} draws do not make a seat's chances whole")))
+                n.map(|n| (tile.index() as u8, n)).ok_or_else(|| not_whole(parts))
             };
             law.into_iter().map(one).collect()
         };
@@ -82,7 +103,7 @@ impl Mixer for Mixed {
 }
 
 /// A seat's possible hands, ascending, each with its weight.
-type List = Vec<(u32, u128)>;
+pub(super) type List = Vec<(u32, u128)>;
 
 /// An information state, and the key it is remembered by.
 #[derive(Clone, PartialEq, Eq, Hash)]
@@ -106,29 +127,48 @@ const SHARDS: usize = 256;
 /// Solved states: a value, and whether it is exact or an upper bound.
 type Shard = HashMap<Node, (u128, bool), BuildHasherDefault<DefaultHasher>>;
 
-struct Run<'a> {
+/// The deals' outcomes past the viewer's last choice.
+type EndShard = HashMap<End, Arc<Ends>, BuildHasherDefault<DefaultHasher>>;
+
+pub(super) struct Run<'a> {
     memo: &'a [Mutex<Shard>],
+    ends: &'a [Mutex<EndShard>],
     /// Hands the memory may still hold.
     room: &'a AtomicUsize,
     spent: &'a AtomicU64,
     stop: &'a AtomicBool,
     budget: u64,
-    cost: Cost,
+    pub(super) cost: Cost,
     failed: Option<Error>,
     record: Vec<(u8, u8)>,
+    pub(super) kept: Kept,
+}
+
+impl Run<'_> {
+    /// Stops the solve, which then refuses with `e`. Nothing is won.
+    fn fail(&mut self, e: Error) -> u128 {
+        self.failed.get_or_insert(e);
+        self.stop.store(true, Ordering::Relaxed);
+        0
+    }
+
+    /// Takes memory for `hands` more weighted hands, if there is room.
+    fn take(&self, hands: usize) -> bool {
+        self.room.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |r| r.checked_sub(hands)).is_ok()
+    }
 }
 
 /// One root under one mixer.
 pub struct Solver<'a> {
-    rules: Rules,
-    mixer: &'a dyn Mixer,
-    viewer: usize,
-    unseen: u32,
-    slot: [usize; Seat::COUNT],
+    pub(super) rules: Rules,
+    pub(super) mixer: &'a dyn Mixer,
+    pub(super) viewer: usize,
+    pub(super) unseen: u32,
+    pub(super) slot: [usize; Seat::COUNT],
     declaring: usize,
     threshold: u8,
     /// By tiles held: all the draws of a seat's plays still to come.
-    ahead: [u128; 8],
+    pub(super) ahead: [u128; 8],
     start: Node,
     record: Vec<(u8, u8)>,
     mass: u128,
@@ -266,9 +306,11 @@ impl<'a> Solver<'a> {
     pub fn solve(&self, threads: usize, room: usize, budget: u64) -> Result<Weighed> {
         let menu: Vec<u8> = bits(legal(&self.rules, self.start.hand, &self.start.table)).collect();
         let memo: Vec<Mutex<Shard>> = (0..SHARDS).map(|_| Mutex::default()).collect();
+        let ends: Vec<Mutex<EndShard>> = (0..SHARDS).map(|_| Mutex::default()).collect();
         let (room, spent, stop) = (AtomicUsize::new(room), AtomicU64::new(0), AtomicBool::new(false));
         let run = |record| Run {
             memo: &memo,
+            ends: &ends,
             room: &room,
             spent: &spent,
             stop: &stop,
@@ -276,6 +318,7 @@ impl<'a> Solver<'a> {
             cost: Cost::default(),
             failed: None,
             record,
+            kept: Kept::default(),
         };
         // The belief at the viewer's next turn, in parts that share nothing: the threads' work.
         let mut opening = run(self.record.clone());
@@ -319,7 +362,7 @@ impl<'a> Solver<'a> {
     }
 
     /// Whether the viewer's side has its way, once the contract is made or set.
-    fn decided(&self, table: &Public) -> Option<bool> {
+    pub(super) fn decided(&self, table: &Public) -> Option<bool> {
         let mine = self.viewer % 2 == self.declaring;
         if table.banked[self.declaring] >= self.threshold {
             Some(mine)
@@ -348,8 +391,7 @@ impl<'a> Solver<'a> {
                 laws
             }
             Err(e) => {
-                run.failed.get_or_insert(e);
-                run.stop.store(true, Ordering::Relaxed);
+                run.fail(e);
                 return Vec::new();
             }
         };
@@ -418,6 +460,9 @@ impl<'a> Solver<'a> {
         // Beliefs in proportion are one state: solve the smallest, and scale. Above `floor` is
         // above `floor / scale` in whole numbers, and the other way round.
         let mut key = node.clone();
+        if !self.mixer.reads_table() {
+            key.table.lacks = [0; Seat::COUNT];
+        }
         let scale: u128 = key.lists.iter_mut().map(reduce).product();
         let floor = floor.map(|f| f / scale);
         let shard = &run.memo[run.memo[0].lock().expect("unpoisoned").hasher().hash_one(&key) as usize % SHARDS];
@@ -430,30 +475,59 @@ impl<'a> Solver<'a> {
         }
         let v = self.search(&key, mass / scale, floor, run);
         let hands = key.lists.iter().map(Vec::len).sum();
-        if !run.stop.load(Ordering::Relaxed)
-            && run.room.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |r| r.checked_sub(hands)).is_ok()
-        {
+        if !run.stop.load(Ordering::Relaxed) && run.take(hands) {
             shard.lock().expect("unpoisoned").insert(key, (v, floor.is_none_or(|f| v > f)));
         }
         v * scale
     }
 
+    /// The deals' outcomes from `end`, remembered while there is room.
+    pub(super) fn ends_of(&self, end: &End, kept: &mut Kept, run: &mut Run) -> Result<Arc<Ends>> {
+        let shard = &run.ends[BuildHasherDefault::<DefaultHasher>::default().hash_one(end) as usize % SHARDS];
+        if let Some(ends) = shard.lock().expect("unpoisoned").get(end) {
+            return Ok(ends.clone());
+        }
+        let ends = Arc::new(self.ends(end, kept, run)?);
+        // Four outcomes take the room of one weighted hand.
+        if run.take(ends.len().div_ceil(4)) {
+            shard.lock().expect("unpoisoned").insert(*end, ends.clone());
+        }
+        Ok(ends)
+    }
+
     fn search(&self, node: &Node, mass: u128, floor: Option<u128>, run: &mut Run) -> u128 {
         if node.table.actor() == self.viewer {
+            if matches!(node.hand.count_ones(), 2 | 3)
+                && !self.mixer.reads_table()
+                && self.ahead[2].saturating_pow(3) <= u64::MAX.into()
+                && let Ok(mass) = u64::try_from(mass)
+            {
+                let end = End { table: node.table, hand: node.hand };
+                // A floor past the mass has been dealt with.
+                return match self.last_two(&end, &node.lists, mass, floor.map(|f| f as u64), run) {
+                    Ok(v) => v.into(),
+                    Err(e) => run.fail(e),
+                };
+            }
             self.choose(node, mass, floor, run)
         } else {
             self.sum(node, mass, floor, run)
         }
     }
 
+    /// The viewer's legal tiles, the strongest on what is led first.
+    pub(super) fn strongest_first(&self, hand: u32, table: &Public) -> Vec<u8> {
+        let mut tiles: Vec<u8> = bits(legal(&self.rules, hand, table)).collect();
+        let lead = table.down().first();
+        tiles.sort_unstable_by_key(|t| std::cmp::Reverse((self.rules.strength(*lead.unwrap_or(t), *t), *t)));
+        tiles
+    }
+
     /// The viewer's node: one tile for everything it cannot tell apart. The strongest tile first, which
     /// orders the search and changes no value.
     fn choose(&self, node: &Node, mass: u128, floor: Option<u128>, run: &mut Run) -> u128 {
-        let mut tiles: Vec<u8> = bits(legal(&self.rules, node.hand, &node.table)).collect();
-        let lead = node.table.down().first();
-        tiles.sort_unstable_by_key(|t| std::cmp::Reverse((self.rules.strength(*lead.unwrap_or(t), *t), *t)));
         let (mut best, mut bound) = (floor, 0);
-        for t in tiles {
+        for t in self.strongest_first(node.hand, &node.table) {
             let next = self.own(node, t, run);
             let v = self.value(&next, mass, best, run);
             run.record.pop();
@@ -507,7 +581,7 @@ fn played(list: &List, laws: &[Vec<(u8, u64)>], tile: u8) -> Option<List> {
 
 /// The draws of the seat to play, from each hand of `list`. The mixer is asked only where there is a
 /// choice, and held to legal tiles and whole laws. Also returns how many hands it was asked.
-fn ask(
+pub(super) fn ask(
     rules: &Rules,
     mixer: &dyn Mixer,
     table: &Public,

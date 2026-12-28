@@ -124,6 +124,10 @@ impl Mixer for Short {
         false
     }
 
+    fn reads_table(&self) -> bool {
+        false
+    }
+
     fn parts(&self, held: usize) -> u64 {
         self.0.parts(held)
     }
