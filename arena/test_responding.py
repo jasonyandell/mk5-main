@@ -10,8 +10,11 @@ import pytest
 
 from arena.auction import PASS, BidContext, legal_bids
 from arena.engine import ArenaConfig, run_paired
+from arena.hand_metrics import best_trump
 from arena.play import RandomPlay
-from arena.responding import NAMES, STYLES, Answers, PlainBidder, RespondingBidder, StyledBidder, held_style, situation
+from arena.responding import (NAMES, STYLES, TWO_ANSWERS, Answers, PlainBidder, RespondingBidder, StyledBidder, held_style, situation, suit,
+                              two_trump_hands, two_trumps)
+from forge.oracle.tables import DOMINOES
 
 GAME = (7, 0, 0)
 HAND = (0, 1, 3, 6, 2, 5, 9)   # blanks: 0-0 1-0 2-0 3-0, with 1-1, 2-2, 3-3
@@ -82,3 +85,51 @@ def test_the_fitted_answers_set_the_loose_and_raise_the_sound():
 def test_a_belief_has_a_name():
     with pytest.raises(ValueError):
         RespondingBidder("clairvoyant")
+
+
+TWO = tuple(sorted(DOMINOES.index(t) for t in ((6, 6), (4, 4), (3, 3), (1, 1), (0, 0), (6, 4), (3, 2))))   # five doubles, 4-4 6-4, one off
+BOTH = Answers({(two_trumps(TWO).bid_ceiling, 2, 31): [-3.0, 1.0]})   # leave the overbidder in, raise the sound one
+
+
+def test_two_trumps_are_an_answer_to_an_opponents_30_alone():
+    assert suit(TWO) is None and two_trumps(TWO).bid_ceiling > 30
+    assert situation(ctx(TWO), two=True) == (two_trumps(TWO).bid_ceiling, 2, 31)
+    assert situation(ctx(TWO)) is None                          # a regular without the call
+    assert situation(ctx(TWO, high=31), two=True) is None       # 31 is as far as he goes
+    assert situation(ctx(HAND), two=True) == situation(ctx(HAND))
+    raiser = RespondingBidder("flat", Answers({(two_trumps(TWO).bid_ceiling, 2, 31): [1.0, 1.0]}), two=True)
+    assert raiser.bid(ctx(TWO), random.Random(0)) == 31
+    for c in (ctx(TWO, holder=2), ctx(TWO, high=0, holder=-1), ctx(TWO, high=31), ctx(TWO, high=35)):
+        assert raiser.bid(c, random.Random(0)) == PASS          # his partner's 30, opening, a higher bid
+
+
+def test_the_two_trump_raise_turns_on_the_belief():
+    for game in range(30):
+        c = ctx(TWO, game=(7, game, 0))
+        sound = held_style(c.game, 1) == "sound"
+        assert RespondingBidder("known", BOTH, two=True).bid(c, random.Random(0)) == (31 if sound else PASS)
+        assert RespondingBidder("known", BOTH).bid(c, random.Random(0)) == PASS
+    learner = RespondingBidder("learned", BOTH, two=True)
+    assert learner.bid(ctx(TWO), random.Random(0)) == PASS      # he knows nothing yet
+    learner.memory.held[GAME, 1] = [0.1, 0.9]
+    assert learner.bid(ctx(TWO), random.Random(0)) == 31
+    assert learner.bid(ctx(TWO, game=(7, 1, 0)), random.Random(0)) == PASS   # another game, another memory
+    learner.memory.held[GAME, 1] = [0.9, 0.1]
+    assert learner.bid(ctx(TWO), random.Random(0)) == PASS
+
+
+def test_he_names_the_two_trumps_only_when_he_raised_on_them():
+    rng = random.Random(0)
+    assert PlainBidder().declare(TWO, 31, rng) == two_trumps(TWO).decl
+    assert PlainBidder().declare(TWO, 30, rng) == best_trump(TWO).trump      # a forced shaker, as before
+    assert PlainBidder().declare(HAND, 31, rng) == suit(HAND).trump
+
+
+def test_the_fitted_two_trump_answers_wait_for_a_sound_bidder():
+    """Raise the bidder known sound, leave the overbidder in, and pass with no memory."""
+    assert len(two_trump_hands()) == 581
+    answers = Answers.load(TWO_ANSWERS)
+    assert set(answers.total) == {(31, 2, 31), (36, 2, 31)}
+    for where in answers.total:
+        assert not answers.raises(where, [1, 0]) and answers.raises(where, [0, 1])
+        assert not answers.raises(where, [1 / 2] * 2)

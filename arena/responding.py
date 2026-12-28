@@ -27,6 +27,11 @@ stands in that situation, so with belief pi over c the answer is Bayes':
 
 Everywhere else (opening, over his partner) he bids plainly.
 
+**Two trumps** (`two=True`; W42 pp. 91-95). With no suit of three but a hand the menu
+calls two trumps on (`two_trumps`), he answers an opponent's 30 the same way: 31 or
+pass, by his belief. He never goes past 31 on it, never over his partner, and does not
+open on it ([[book-two-trumps-sound-bidders-2026-12-28]]). Its sums are in `TWO_ANSWERS`.
+
 **What he believes** (`belief`):
   flat      both styles alike, every hand: the best answer with no memory
   learned   a posterior over one fixed style a seat, by Bayes on each finished
@@ -41,19 +46,23 @@ from __future__ import annotations
 
 import json
 import random
+from functools import lru_cache
+from itertools import combinations
 from pathlib import Path
 from typing import Callable
 
 from arena.auction import MIN_BID, ONE_MARK, PASS, BidContext
 from arena.engine import HandRecord
-from arena.hand_metrics import TrumpEval, best_trump
+from arena.hand_metrics import MenuEval, TrumpEval, best_trump, menu_choice, two_trump_choice
 from arena.regulars import TREMBLE, turns
+from forge.oracle.tables import DOMINO_IS_DOUBLE
 
 STYLES = {"loose": (3, -10), "sound": (4, 0)}   # the shortest suit he bids on, and his caution
 NAMES = tuple(STYLES)
 PLAIN = (3, 0)
 BELIEFS = ("flat", "learned", "known", "chance")
 ANSWERS = Path(__file__).with_name("responding_answers.json")
+TWO_ANSWERS = Path(__file__).with_name("two_trump_answers.json")
 Game = tuple[int, int, int]
 
 
@@ -65,6 +74,19 @@ def held_style(game: Game, seat: int) -> str:
 def suit(hand: tuple[int, ...]) -> TrumpEval | None:
     """The suit he would name: his best of four or more, else of three, else None."""
     return best_trump(hand, 4) or best_trump(hand, 3)
+
+
+@lru_cache(maxsize=1 << 16)
+def two_trumps(hand: tuple[int, ...]) -> MenuEval | None:
+    """The two-trump call, at the book's own price, on a hand with no suit of three that the
+    menu calls two trumps on (581 hands, 556 of them priced over 30); else None."""
+    two = two_trump_choice(hand)
+    return two if two and suit(hand) is None and menu_choice(hand).decl == two.decl else None
+
+
+def two_trump_hands() -> list[tuple[int, ...]]:
+    """Every hand of `two_trumps`, in order: two trumps and at most two offs leave four doubles."""
+    return [h for h in combinations(range(28), 7) if sum(DOMINO_IS_DOUBLE[t] for t in h) >= 4 and two_trumps(h)]
 
 
 def bids(hand: tuple[int, ...], style: tuple[int, int], target: int) -> bool:
@@ -84,6 +106,8 @@ class PlainBidder:
         return target if target <= ONE_MARK and bids(ctx.hand, self.style(ctx, rng), target) else PASS
 
     def declare(self, hand: tuple[int, ...], bid: int, rng: random.Random) -> int:
+        if bid > MIN_BID and (two := two_trumps(hand)):
+            return two.decl                             # only a raise on two trumps gets here
         return (suit(hand) or best_trump(hand)).trump   # a forced shaker may hold no suit of three
 
 
@@ -101,15 +125,17 @@ class StyledBidder(PlainBidder):
         return f"StyledBidder(fixed={self.fixed}, styles={STYLES})"
 
 
-def situation(ctx: BidContext) -> tuple[int, int, int] | None:
+def situation(ctx: BidContext, two: bool = False) -> tuple[int, int, int] | None:
     """What the answer may depend on, or None where he has none to give: his
     ceiling (27 for anything under 32), his trumps (3, 4, 5 for more), and
-    whether the least raise is 31 or more than that (32)."""
+    whether the least raise is 31 or more than that (32). With `two`, also his
+    two trumps over a 30: (price, 2, 31)."""
     if ctx.high_seat < 0 or ctx.high_seat % 2 == ctx.seat % 2 or not ONE_MARK > ctx.high_bid:
         return None
     best = suit(ctx.hand)
     if best is None:
-        return None
+        call = two_trumps(ctx.hand) if two and ctx.high_bid == MIN_BID else None
+        return (call.bid_ceiling, 2, MIN_BID + 1) if call and call.bid_ceiling > MIN_BID else None
     return max(27, best.bid_ceiling), min(5, best.trump_count), min(32, ctx.high_bid + 1)
 
 
@@ -123,6 +149,9 @@ class Answers:
     def load(cls, path: Path = ANSWERS, keys: tuple[str, ...] = ("ceiling", "trumps", "raise")) -> "Answers":
         rows = json.loads(path.read_text())["situations"]
         return cls({tuple(r[k] for k in keys): r["total"] for r in rows})
+
+    def __or__(self, other: "Answers") -> "Answers":
+        return Answers(self.total | other.total)
 
     def gain(self, where: tuple[int, int, int], pi) -> float:
         """The total under belief `pi`: 0 for a situation never met."""
@@ -170,15 +199,16 @@ def styled_act(name: str, hand: tuple[int, ...], target: int) -> int:
 
 
 class RespondingBidder(PlainBidder):
-    """The regular who answers the standing bidder's style (see the module docstring)."""
+    """The regular who answers the standing bidder's style (see the module docstring);
+    with `two`, on two trumps as well."""
 
-    def __init__(self, belief: str, answers: Answers | None = None):
-        self.memory = Memory(belief, styled_act)
-        self.answers = answers or Answers.load()
+    def __init__(self, belief: str, answers: Answers | None = None, two: bool = False):
+        self.memory, self.two = Memory(belief, styled_act), two
+        self.answers = answers or (Answers.load() | Answers.load(TWO_ANSWERS) if two else Answers.load())
         self.remembers = belief == "learned"
 
     def bid(self, ctx: BidContext, rng: random.Random) -> int:
-        where = situation(ctx)
+        where = situation(ctx, self.two)
         if where is None:
             return super().bid(ctx, rng)
         return ctx.high_bid + 1 if self.answers.raises(where, self.memory.believes(ctx.game, ctx.high_seat)) else PASS
@@ -187,4 +217,4 @@ class RespondingBidder(PlainBidder):
         self.memory.observe(game, hand)
 
     def __repr__(self) -> str:
-        return f"RespondingBidder(belief={self.memory.belief})"
+        return f"RespondingBidder(belief={self.memory.belief}{', two trumps' if self.two else ''})"

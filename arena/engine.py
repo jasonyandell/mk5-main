@@ -22,6 +22,7 @@ from __future__ import annotations
 import random
 import time
 from dataclasses import dataclass
+from typing import Sequence
 
 from forge.oracle.rng import deal_from_seed
 from forge.zeb.game import apply_action, current_player, is_terminal
@@ -324,7 +325,7 @@ def _run_lockstep(
 
 def run_half(
     *,
-    n_games: int,
+    n_games: int = 0,
     a_team: int,
     cfg: ArenaConfig,
     bid_a: BidPolicy,
@@ -332,10 +333,12 @@ def run_half(
     play_a: PlayPolicy,
     play_b: PlayPolicy,
     log_every_s: float | None = None,
+    only: Sequence[int] | None = None,
 ) -> list[GameRecord]:
-    """Run n_games full games with player A as absolute team `a_team`."""
+    """Run n_games full games with player A as absolute team `a_team`, or
+    the games whose indices are in `only`."""
     seats = _seat_policies(a_team, bid_a, bid_b)
-    games = [_LiveGame(i, a_team, cfg, seats) for i in range(n_games)]
+    games = [_LiveGame(i, a_team, cfg, seats) for i in (range(n_games) if only is None else only)]
     _run_lockstep(games, play_a, play_b, cfg.marks_to_win, log_every_s)
     return [g.record() for g in games]
 

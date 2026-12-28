@@ -94,8 +94,8 @@ The splits had no threshold and were not corrected for their number.
 - **Even sound contracts make less against him:** 0.398, where the sound style makes about 0.68 over all deals ([[book-responding-regular-2026-12-28]],
   another player at the table). He holds five doubles.
 - **Leaving his partner in** agrees with p. 98, whose example is a riskier hand than this one.
-- **Open:** a bidder who raises sound opponents, leaves overbidders in, and never goes over his partner with these hands. `RespondingBidder` has the
-  memory it would need, but no two-trump call.
+- **Since built:** a bidder who raises sound opponents, leaves overbidders in, and never goes over his partner with these hands
+  ([[book-two-trump-raiser-2026-12-28]]). The raise pays once his partner has bid, and costs while his partner is still to bid.
 
 ## Links
 
