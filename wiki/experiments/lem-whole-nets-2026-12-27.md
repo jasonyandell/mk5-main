@@ -203,6 +203,6 @@ Bidding and defending, plain 16x8, layer 2 votes: 0.60 untrained, 0.58 [0.22, 0.
 
 **Scope.** Small plain ReLU nets, no residuals or normalization, one position at a time, tiles named relative to trump, one teacher (Walt). Votes are average slopes and heads are fitted afterwards. Worth profiles are noisy.
 
-**Review.** The reader who criticised the plan also checked this page against the code and outputs: no bug found, numbers right, eleven sentences too strong or missing something. All are repaired here, and it asked for the third seal. It is the same reader both times, so not a fresh pair of eyes.
+**Review.** The reader who criticised the plan also checked this page against the code and outputs: no bug found, numbers right, eleven sentences too strong or missing something. All are repaired here, and it asked for the third seal. It is the same reader both times, so not a fresh pair of eyes, and nobody has reviewed the third seal's results or the wording that rests on them.
 
-**Evidence:** `scratch/lem/whole-2026-12-27` on Jason's Mac (scripts, every checkpoint, reads, both seals; `train.py` had a crash fixed after the first seal and before any training). The public upload waits on a Hugging Face login.
+**Evidence:** `scratch/lem/whole-2026-12-27` on Jason's Mac (scripts, every checkpoint, reads, all three seals; `train.py` had a crash fixed after the first seal and before any training). The public upload waits on a Hugging Face login.
