@@ -3,7 +3,7 @@ title: "Pricing contested overcalls of 36+ as standing"
 kind: experiment
 first_seen: 2026-12-28
 last_updated: 2026-12-28
-status: active
+status: inconclusive
 ---
 
 ## Motivation from roster 0307
@@ -72,3 +72,21 @@ percentile bootstraps over whole pairs (10,000 resamples, seed 61).
 5. No regression vs current Zeb (`main`): `H` win-rate 95% CI not wholly below 50%.
 
 Runner and grader live in `~/code/local/zeb-0350/`.
+
+## Results (0422)
+
+All 2,304 pairs completed. Two of 18,328 distinct hand seeds (1621026388 and 3146084413)
+also occur among 22,502 prior seeds, in 0307 N36 pair 019 and 0350 H pair 012.
+The registered grader stopped at disjointness. For diagnosis only, I replaced that assertion
+in memory with a check for exactly two overlaps and retained every game and all other checks.
+
+| Opponent | Baseline → candidate wins / 512 | Win gain in percentage points (95% interval) | Gate |
+|---|---|---|---|
+| 35 | 134 → 323 | +36.91 [31.84, 41.80] | pass |
+| 36 | 234 → 306 | +14.06 [10.16, 18.16] | pass |
+| 39 | 245 → 328 | +16.21 [12.30, 20.31] | pass |
+| 40 | 324 → 325 | +0.20 [−0.59, 0.98] | pass |
+| Current Zeb | 252 candidate wins | 49.22% win rate [47.27%, 51.17%] | pass |
+
+The four Demon comparisons meet freshness. The direct match needs a fresh replication
+before integration. Candidate ab7ea1b6 stays on roster/0350.
