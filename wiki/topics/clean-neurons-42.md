@@ -363,6 +363,9 @@ missing words are mostly particular tiles in a particular seat.
 38 of them (17 before). More rows and second tries alone give most of that; seeing the errors adds about 0.04. The width gap above shrinks to +0.043 [−0.041, +0.126], so treat it as open. The idea most often
 missing was which tiles are count, which tells the net which pip was trump. Some revised names are patched lists: leads, not jobs.
 
+**Eight rounds, 2026-12-28** ([[lem-names-ceiling-2026-12-28]]). Five more rounds take the same names from 0.62 to 0.64, and they were still climbing, by about 0.006 a round. Five separate tries from the third name do about as well as five in a row. A blind reader found no unit whose main
+idea changed after round 3: names got sharper or gained exceptions. Untrained units gained as much. On twelve planted units, each a sum of four to six votes in our words, the reader reached 0.98 of the true rule's score, so trained units are harder for it than such sums. Compare scores only at the same number of rounds.
+
 **Watching units grow, 2026-12-27** ([[lem-watch-units-grow-2026-12-27]]). The narrow nets were retrained bit for bit with 90 checkpoints. A unit's new ground is mostly near its old ground through another net's units (unrelated share 0.18 at 24 neurons, 0.11 at 192),
 less so on input bits (0.40, 0.25). Part of that comes free: a step of the same length in another unit's direction reads 0.40 and 0.27 in layer 1, where real steps read 0.15 and 0.11. On input bits real and borrowed steps tie. In seven of eleven units
 whose name is a list, one job came first and another at least four times later in training. **A shared theme is cheap**: a blind reader found a good one in 13 of 40 shuffled pairs.
@@ -389,6 +392,9 @@ Leading and following: units are shared, and their votes lean weakly the *opposi
 
 **A unit that reads "I lead", 2026-12-28** ([[lem-lead-bit-2026-12-28]]). One name for leading and following serves such a unit worse: it keeps 0.72 of what two names score, against 0.87 for units that read the bit no more than untrained ones (−0.15 [−0.27, −0.03], sealed; planted one-idea units 0.97, two-idea 0.48). The bit marks these units more than it makes them: it explains about a third of the gap. In the first layer it does something plainer: 63 of 80 nets grow neurons that work only when I follow, and the bit is what shuts them when I lead (post hoc, on both batches).
 One watched unit ended as one idea in both jobs: *fours are trump and the 4-4 is still out*.
+
+**Neurons that work only when I follow, 2026-12-28** ([[lem-following-only-2026-12-28]]). Being shut in one job does not make a unit easy to name: 0.59 [0.48, 0.71] of 64 get a good name (the sealed primary failed narrowly), and matched two-job units, read when following, do as well (0.54 against 0.55). They recur in other nets (best match 0.50, untrained 0.21; tiles shuffled 0.47), their gate only weakly.
+Found afterwards, one idea of play is one neuron: *I play third, partner led a tile that is not a double, and he is still winning*. It is in 15 of 80 old and 17 of 40 fresh nets, and no untrained one. Walt draws the same line; the neuron makes a trump 0.17 likelier there, and losing it spoils that play and little else.
 
 Open: which units are strongly opposite goes mostly with the rest of the following activation, and whether a unit's two positions belong together. Blind readers paired the opposite units' two names (40 of 60, chance 5) and not the alike units' (4); a rehearsal on other nets went the other way.
 

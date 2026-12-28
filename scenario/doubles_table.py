@@ -98,12 +98,13 @@ def fitting(group: str) -> tuple[tuple[int, ...], ...]:
     return tuple(found)
 
 
-def contest(seed: int, group: str, bidder=None):
-    """Deals won at auction by a hand of `group`, with the auction: `bidder` in every seat, or the menu's."""
+def contest(seed: int, group: str, bidder=None, others=None):
+    """Deals won at auction by a hand of `group`, with the auction: `bidder` in every seat, or the
+    menu's; `others` in the other three, if given."""
     from arena.auction import run_auction
     from arena.bidders import MenuBidder
 
-    rng, bidders = random.Random(seed), (bidder or MenuBidder(),) * 4
+    rng, bidder = random.Random(seed), bidder or MenuBidder()
     index = 0
     while True:
         mine, seat, shaker = rng.choice(fitting(group)), rng.randrange(4), index % 4
@@ -111,6 +112,7 @@ def contest(seed: int, group: str, bidder=None):
         rng.shuffle(rest)
         hands = [tuple(rest[7 * k:7 * k + 7]) for k in range(3)]
         hands = tuple(hands[:seat] + [mine] + hands[seat:])
+        bidders = tuple(bidder if s == seat else others or bidder for s in range(4))
         auction = run_auction(hands, shaker, bidders, random.Random(0))
         if auction is not None and auction.winner == seat:
             yield index, hands, shaker, auction
