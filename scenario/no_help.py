@@ -101,7 +101,7 @@ def quiet(s: ZebGameState) -> int:
 
     He takes no trick he can leave alone. His count goes on a trick the bidder is winning
     that no tile still out can take, the ten first, and on no other trick if he can help it.
-    Otherwise he plays his least tile. On lead he keeps his trumps (W42 p. 39). He reads his own hand and the plays, nothing else.
+    Otherwise he plays his least tile. On lead he keeps his trumps (W42 p. 40). He reads his own hand and the plays, nothing else.
     """
     legal = legal_tiles(s)
     trick = list(s.current_trick)
@@ -169,13 +169,13 @@ def tricks(row: dict) -> list[tuple[list[tuple[int, int]], int]]:
 
 
 def touches(row: dict) -> tuple[int, int]:
-    """(tricks the partner won with a setter winning before he played or a trick he led,
+    """(tricks the partner took over from a setter who was winning,
     points of his own count on tricks a setter won)."""
     _, decl, _ = book_hand(row["hand"])
     took = lost = 0
     for t, winner in tricks(row):
         place = next(i for i, (seat, _) in enumerate(t) if seat == 2)
-        before = t[winning([tile for _, tile in t[:place]], decl)][0] if place else 1
+        before = t[winning([tile for _, tile in t[:place]], decl)][0] if place else 2
         took += winner == 2 and before % 2 == 1
         lost += COUNT.get(t[place][1], 0) if winner % 2 == 1 else 0
     return took, lost
