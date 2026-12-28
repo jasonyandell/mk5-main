@@ -14,7 +14,8 @@ status: complete
 player is like that: a player looks at its own hand. Can the exact player sit down with seats that answer
 "what would you do here?" from their own hand, such as Zeb's field net or the book's policies?
 
-**Yes, from trick 2 on the deals tried.** The opening lead remains unsolved.
+**Yes, from the first trick.** A lead against the net costs about two CPU-hours, against minutes for seats that play by
+the table alone.
 
 ## The idea: the belief is three lists
 
@@ -61,7 +62,8 @@ record is one the model makes. The value is the number of deals S0's side wins u
 | 0 | 6 | 747,904 of 5,717,712 | 5-1, 0.2454 | 5-1 | 16.7 M | 21.5 s |
 | 5 | 6 | 409,570 of 1,681,680 | 1-1, 0.9388 | 1-1 | 27.7 M | 38.0 s |
 | 39 | 6 | 1,024,191 of 3,699,696 | 2-1, 0.1848 | 1-1, 0.1776 | 51.9 M | 66.1 s |
-| 1 | 6 | not finished in 90 s | | | | |
+| 1 | 6 | 12,412,092 of 17,153,136 | 6-3 or 6-5, 1.0000 | 4-0, 0.9920 | 72.0 M | 21.5 s, new code |
+| 2 | 6 | 15,328 of 150,612 | already set, 21 points to 0 | | 0 | |
 | 0 | 5 | 426 of 41,580 | 4-0, 0.6643 | 4-0 | 6.0 k | 5 ms |
 | 1 | 5 | 3,472 of 26,460 | all five, 1.0000 | 6-5, 1.0000 | 22 k | 49 ms |
 | 2 | 5 | 240 of 6,930 | already set, 27 points to 0 | | 0 | |
@@ -77,13 +79,27 @@ and 15 were not run at six. With four tiles left the slowest of the seven took 0
 - **The net's tile is not always the best answer to the net.** At these positions it gives up between nothing and nine points
   in a hundred. That is not a rate over deals: they are seven, not a sample.
 
+## Trick 1
+
+@@T1@@
+
+Three changes made it affordable. No value moved: deal 0 at six tiles gives the same counts before and after.
+
+| deal 0, six tiles | CPU seconds |
+|---|---|
+| before | 76.9 |
+| the net in narrow integers, where its sums are proved to fit | 20.2 |
+| the rows of its first layer summed ahead for one contract, dead units skipped | 11 to 15 |
+| one deal left: searched directly, without lists | 10.5 |
+
+- **The net was the cost.** About five samples in six fell inside it, one hand asked at a time. Zeb plays from the same
+  code, so its own questions to the net are cheaper too, with the same answers. Zeb's clock was not measured.
+- **Most states hold one deal** (about 70% on deal 0 at six tiles). The viewer then knows every hand and no choice is hidden from it.
+- **A lead is opened once and solved in shares.** The belief splits at the viewer's next turn into parts that share
+  nothing. Their wins and masses add, so a long solve is many short runs, each saved.
+
 ## What it does not do
 
-- **Trick 1.** Deal 1 at seven tiles with two threads and a 2,000-state budget built the belief in
-  2.0 s and refused past the budget after 354.4 s of search (shared machine, release build).
-  The earlier pair scan had not returned in 290 s. The budget starts counting only after the solver
-  splits every opening lead into parts reaching S0's next turn or a decision. A sample during that
-  split showed repeated net calls and joins. The total number of states remains unknown.
 - **Policies that mix.** A list holds one play per hand. A mixture needs a weight on each hand; the join would then add
   products. Refused for now, not approximated.
 - **Zeb as shipped.** These seats play the field net, which is what Zeb imagines the others play. Zeb itself plans, and is far
