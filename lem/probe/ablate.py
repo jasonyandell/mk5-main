@@ -148,16 +148,22 @@ def active_cut(a: np.ndarray, pct: int) -> np.ndarray:
     return np.array([np.percentile(v[v > 0], pct, method="inverted_cdf") if (v > 0).any() else 0 for v in a.T], np.int64)
 
 
+def _dot(a: np.ndarray, w: np.ndarray) -> np.ndarray:
+    """a @ w.T for integers, through float64 (several times faster), exact while every partial sum is
+    below 2^53; no input can take a field net's past 2^39."""
+    return (a.astype(np.float64) @ w.T.astype(np.float64)).astype(np.int64)
+
+
 def cut_out(net: FieldNet, a1: np.ndarray, cut1: np.ndarray, cut2: np.ndarray) -> np.ndarray:
     """Tile scores with every activation below its unit's cut set to 0, layer 2 recomputed from the cut layer 1."""
-    a2 = np.maximum(((a1 * (a1 >= cut1)) @ net.w2.T + net.b2) >> net.s2, 0)
-    return (a2 * (a2 >= cut2)) @ net.w3.T + net.b3
+    a2 = np.maximum((_dot(a1 * (a1 >= cut1), net.w2) + net.b2) >> net.s2, 0)
+    return _dot(a2 * (a2 >= cut2), net.w3) + net.b3
 
 
 def random_out(net: FieldNet, a1: np.ndarray, p1: np.ndarray, p2: np.ndarray, rng) -> np.ndarray:
     """The baseline: every firing of unit j is dropped with probability p_j, whatever its strength."""
-    a2 = np.maximum(((a1 * (rng.random(a1.shape) >= p1)) @ net.w2.T + net.b2) >> net.s2, 0)
-    return (a2 * (rng.random(a2.shape) >= p2)) @ net.w3.T + net.b3
+    a2 = np.maximum((_dot(a1 * (rng.random(a1.shape) >= p1), net.w2) + net.b2) >> net.s2, 0)
+    return _dot(a2 * (rng.random(a2.shape) >= p2), net.w3) + net.b3
 
 
 def deal_split(deal: np.ndarray, fit: float = 0.7) -> np.ndarray:
@@ -177,7 +183,6 @@ def band(sample: Sample, acts: Activations, net: FieldNet, qm: np.ndarray, log=p
     ev = ~fit
     a1f, a2f, a1, a2 = acts.a1[fit], acts.a2[fit], acts.a1[ev], acts.a2[ev]
     actions, canon, qe = sample.actions[ev], sample.canon()[ev], qm[ev]
-    choice = (actions >= 0).sum(axis=1) > 1
     ref = picks(acts.out[ev], actions, canon)
     base = regret_at(qe, actions, ref)
     assert not np.isnan(base).any(), "every eval row needs the teacher's q"
@@ -193,8 +198,7 @@ def band(sample: Sample, acts: Activations, net: FieldNet, qm: np.ndarray, log=p
 
     def grade(out: np.ndarray) -> dict:
         pick = picks(out, actions, canon)
-        same = pick == ref
-        return {"fidelity": ratio(same, np.ones(len(ref))), "fidelity_choice": ratio(same & choice, choice),
+        return {"fidelity": ratio(pick == ref, np.ones(len(ref))),
                 "rise": ratio(regret_at(qe, actions, pick) - base, base)}
 
     h1, h2 = a1.shape[1], a2.shape[1]
@@ -216,7 +220,7 @@ def band(sample: Sample, acts: Activations, net: FieldNet, qm: np.ndarray, log=p
                 f"(random {r['random']['fidelity']['mean']:.3f}), regret {r['cut']['rise']['mean']:+.3f}"
                 f"{' passes' if r['passes'] else ''}")
     return {"KNEE": KNEE, "RISE": RISE, "fit_rows": int(fit.sum()), "eval_rows": int(ev.sum()), "eval_deals": n_deals,
-            "choice_share": float(choice.mean()), "base_regret": float(base.mean()),
+            "base_regret": float(base.mean()),
             "live": [int((a1f > 0).any(axis=0).sum()), int((a2f > 0).any(axis=0).sum())],
             "on_per_row": [float((a1 > 0).sum(axis=1).mean()), float((a2 > 0).sum(axis=1).mean())],
             "all_zeroed": grade(np.broadcast_to(net.b3, (len(a1), len(net.b3)))),
