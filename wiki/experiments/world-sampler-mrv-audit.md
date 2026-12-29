@@ -2,9 +2,20 @@
 title: WorldSamplerMRV audit
 kind: experiment
 first_seen: 2026-07-11
-last_updated: 2026-07-15
+last_updated: 2026-12-29
 status: complete
 ---
+
+**Cause of the stored damage (2026-12-29):** most of it was not the no-candidate
+branch below. At the opening lead no void is known, so that branch cannot be
+reached, yet it is where most stored worlds are invalid. The legacy sampler also read its 28-bit
+candidate mask with an int64 `gather`, which on MPS rounds through float32 (the
+fault `4123b2d5` fixed in the replacement). The 20 games of `corpus_eval_20.pt`,
+replayed through the sampler at `6968b63d`: stored 18.52% of 1,616,000 worlds
+invalid, MPS 18.55% and close at every ply, CPU 0.30%; at the lead 45.8%, 45.6%
+and 0. The exposure scan in [[stage-0-closure]] emulates the CPU branch only, so
+its 2.51% understates legacy runs on a Mac; the match-level reproductions there
+ran on MPS and stand. Script: `evidence/april_deals_rounded.py` in the logbook.
 
 **Field-scale quantification (2026-07-17, [[jud-v2-retrain-probe]]):** the
 defect's effect on *generated-game aggregates* is null — a same-seed 500-game
