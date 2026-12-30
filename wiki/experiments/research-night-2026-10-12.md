@@ -115,7 +115,7 @@ Filed as issues #108 (stochastic field), #109 (regret, not agreement), #110 (flo
 4. ~~Zeb vs a table of nets with the posterior sampler in the core, in marks~~ done: +0.026 ± 0.003 marks/hand, 22,000 paired deals; not turned on (#111).
 5. ~~Floor-off-when-exact as a Zeb 0.2.0 correctness change~~ done: the only behavior, Zeb 0.2.0 (#110).
 6. ~~A rung-independent seed for the ladder~~ done (#112).
-7. ~~O2 vs O1 on three-trick endgames~~ done: +0.027 margin per endgame vs the Walt map, half a convention on reached sets ([[endgames-o2-vs-o1-2026-10-12]]).
+7. ~~O2 vs O1 on three-trick endgames~~ done: +0.027 margin per endgame vs the Walt map, half on reached sets, and at least 27 of 78 "conventions" were tie-breaks (corrected 2026-12-30) ([[endgames-o2-vs-o1-2026-10-12]]).
 8. Draw the plan tree.
 
 ## Links

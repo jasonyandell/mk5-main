@@ -82,7 +82,7 @@ Verdicts used: **done** (with the citation and result), **partly**, **new**, **f
 
 | item | verdict | record |
 |---|---|---|
-| partnership breaks vanilla ReBeL; team optima may need correlation | **done** (the gap's existence) | [[endgames-o2-vs-o1-2026-10-12]]: O2 beats the Walt map by +0.027 [+0.022, +0.033] margin per three-trick endgame, and ~70% of what remains is a convention. TMECor itself is new. |
+| partnership breaks vanilla ReBeL; team optima may need correlation | **done** (the gap's existence) | [[endgames-o2-vs-o1-2026-10-12]]: O2 beats the Walt map by +0.027 [+0.022, +0.033] margin per three-trick endgame, and ~70% of what remains needs both partners to move (at least 27 of 78 such cases are only tie-breaks; corrected 2026-12-30). TMECor itself is new. |
 | ReBeL², SPARTA-like single-seat search against a blueprint | **done** in effect | Zeb is single-seat search against a learned field. |
 | pure BR chains cycle; averaging gives fictitious play | **partly / conflicts** | Under a fixed belief, Zeb's case, the ladder provably settles (T2, Lean). With beliefs recomputed from the rung below it can cycle (Lean witness; mini-42 periods 4/6/12; Walt-map cycles on endgames were period 2, off path, value constant). |
 | fairy 1: adversarial gap | **new** | The exploiter; see the recommendation. |
@@ -91,7 +91,7 @@ Verdicts used: **done** (with the citation and result), **partly**, **new**, **f
 | fairy 4: knowledge depth | **partly** | See hypothesis 2. |
 | fairy 5: value of correlation | **new** | O2+ − O2 = +0.46 is a shared-hands relaxation, not correlation. |
 | fairy 6: prescription compression | **partly** | Constellations (exact late, no reach to trick 1); hidden worlds never compress ([[endgame-equivalence-census]]). |
-| fairy 7: convention map | **partly** | The book's conventions are null in the arena ([[book-study-2026-10-12]]); the first convention was found on endgames. |
+| fairy 7: convention map | **partly** | The book's conventions are null in the arena ([[book-study-2026-10-12]]); the "first convention" found on endgames was a tie-break (corrected 2026-12-30); 51 other cases are open. |
 | fairy 8: team-optimal endgame labels, exact belief oracle | **partly** | O2 labels for 533 endgames; exact beliefs: enumerated fibers, Silas. |
 | where do BR²'s points come from? | **partly** | Arenas fix the bidders (`bid30`), so every measured mark is from play; the signature is "marks up, points down". Criticality by trick: below. |
 | why does the net help (+0.111)? | **conflicts** (premise) | In mk5 it did not measurably help; it made Zeb about 4× cheaper at parity. |

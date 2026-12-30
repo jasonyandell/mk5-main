@@ -2,7 +2,7 @@
 title: O2 vs O1 on three-trick endgames — the first convention measured (2026-10-12)
 kind: experiment
 first_seen: 2026-10-12
-last_updated: 2026-10-12
+last_updated: 2026-12-30
 status: complete
 ---
 
@@ -82,6 +82,21 @@ both moves must change. V's information set after the sluff is reached under Wal
 other P hands sluff the 5-4 there, so V's current reply is a best reply to what the sluff
 currently means. This is the sender/receiver structure of the theory report's §5.2, on
 reached sets. Gap 2 worlds × 2 points / 64 = 0.0625.
+
+## Correction, 2026-12-30: at least 27 of the 78 are tie-breaks
+
+"No single-partner freeing gains anything" does not show that a convention is needed. The pinned
+partner is pinned to its tie-breaks too, and the Walt map takes the lowest tile id. In the
+counterexample above V's 1-0 and 6-1 are exactly equal at the Walt fixed point (40.0 each, with P
+unchanged), so V can move to the 6-1 for free, and P then finds the 5-4 alone.
+
+All 78 were solved again with nine other tie orders on both team seats (highest id, and eight random
+rankings). In **at least 27 of 78** one of them reaches O2 as a fixed point, with nothing agreed. No
+order is better throughout: highest id reaches O2 in 17 and ends below the lowest-id value in 22.
+69 of the 78 were tried under all nine; about a tenth of those solves hit a 25 s cap. The other 51 are open,
+not shown to be conventions. So the "about 70% needs both partners" and "first convention" claims
+on this page are too strong as written. The O2 - O1 gaps stand: they are for the lowest-id map.
+Script and output: the logbook's `evidence/convention_ties.*`.
 
 ## Cycles
 

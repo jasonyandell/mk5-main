@@ -119,3 +119,8 @@ What the log recorded, phase by phase. The story itself lives in the hubs and tr
 **Added:** [[book-no-partner-help-2026-12-28]], `scenario/no_help.py`.
 **Touched pages:** [[book-line-play-out-2026-10-22]], [[index-experiments]]
 **Closes:** #245.
+
+## [2026-12-30 | press | October's endgame "conventions": at least 27 of 78 were tie-breaks]
+
+**Corrected:** [[endgames-o2-vs-o1-2026-10-12]]. Re-solved under nine other tie orders, at least 27 of the 78 cases reach O2 with nothing agreed; 51 are open.
+**Touched pages:** [[scenario-player]], [[research-night-2026-10-12]], [[brainstorm-2026-10-14-ledger]], [[index-experiments]]

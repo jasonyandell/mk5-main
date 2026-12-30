@@ -960,7 +960,8 @@ from 142 deals (V's hand common knowledge, P's private, opponents the deployed n
 margin utility), the common-information coordinator O2 beats the Walt partnership map's
 fixed point by +0.027 [+0.022, +0.033] margin per endgame (49% of endgames), and plain
 best-response dynamics by +0.115. Of the Walt gaps diagnosed, 78 of 171 close only when
-*both* partners change moves they actually make: a convention, the first measured here
+*both* partners change moves they actually make, tie-breaks included: at least 27 of the 78
+close under another tie order alone, so they are not conventions, and 51 are open (corrected 2026-12-30)
 (reverse of mini-42, where every gap stood on an unreached set). Cycles of the Walt map
 (149 of 508) are all period 2, off path, value constant. Small in points; decisive about
 the referent: the partnership operator is where the next mathematics is.
