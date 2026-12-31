@@ -151,6 +151,7 @@ pub fn zeb_config(field: FieldNet, worlds: usize, seed: u64, reading: bool) -> C
         reading: reading_cfg,
         tie: Tie::Margin { band: 0.0 },
         void_miss: 0.0,
+        cohort: None,
     }
 }
 

@@ -143,7 +143,7 @@ fn rec_of(req: &Req) -> PyResult<Rec> {
 #[pymethods]
 impl Core {
     #[new]
-    #[pyo3(signature = (rungs, utility, seed, field=None, field_eps=0.0, draw="uniform", draw_budget=planner::DRAW_BUDGET, convention=None, reading=None, tie="lowest", tie_band=0.0, void_miss=0.0))]
+    #[pyo3(signature = (rungs, utility, seed, field=None, field_eps=0.0, draw="uniform", draw_budget=planner::DRAW_BUDGET, convention=None, reading=None, tie="lowest", tie_band=0.0, void_miss=0.0, cohort=None))]
     #[allow(clippy::too_many_arguments)]
     fn new(
         rungs: Vec<(usize, Option<usize>, usize)>,
@@ -158,6 +158,7 @@ impl Core {
         tie: &str,
         tie_band: f64,
         void_miss: f64,
+        cohort: Option<(f64, bool, bool)>,
     ) -> PyResult<Self> {
         if rungs.is_empty() {
             return Err(PyValueError::new_err("a player needs at least one rung"));
@@ -241,7 +242,14 @@ impl Core {
         if !(0.0..=1.0).contains(&void_miss) {
             return Err(PyValueError::new_err("void_miss must lie in [0, 1]"));
         }
-        Ok(Core { cfg: Config { rungs, make, seed, field, field_eps, draw, draw_budget, convention, reading, tie, void_miss }, rules })
+        if cohort.is_some_and(|(z, own, field)| z.is_nan() || z < 0.0 || !(own || field)) {
+            return Err(PyValueError::new_err("a cohort has z >= 0 and acts on own moves, the field, or both"));
+        }
+        if cohort.is_some() && !(make && tie == Tie::Lowest) {
+            return Err(PyValueError::new_err("a cohort needs the make utility and the lowest tie rule"));
+        }
+        let cohort = cohort.map(|(z, own, field)| planner::Cohort { z, own, field });
+        Ok(Core { cfg: Config { rungs, make, seed, field, field_eps, draw, draw_budget, convention, reading, tie, void_miss, cohort }, rules })
     }
 
     /// The live rung's scenarios for each request — exactly the worlds `solve`

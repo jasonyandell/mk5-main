@@ -537,6 +537,35 @@ pub struct Config {
     /// p in [0, 1]: each hidden seat's shown voids are forgotten with
     /// probability p when the worlds are drawn (#151); 0 is deployed Zeb.
     pub void_miss: f64,
+    /// The top cohort in place of the single best move; None is off. Needs `make` and [`Tie::Lowest`].
+    pub cohort: Option<Cohort>,
+}
+
+/// The top cohort (`Config.cohort`): the moves a decider holding n scenarios
+/// cannot tell from its best, those within `z` standard errors of it.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct Cohort {
+    /// Standard errors of the best move's make probability.
+    pub z: f64,
+    /// A decider's later moves are worth the cohort's mean, not its best.
+    pub own: bool,
+    /// A modeled mind plays a uniform member of its cohort, by the scenario's tape.
+    pub field: bool,
+}
+
+impl Cohort {
+    /// The cohort of actions valued `q` (make probabilities) over n scenarios,
+    /// as a tile mask. The error is Laplace's, so it never vanishes at 0 or 1.
+    fn of(&self, q: &[(u8, f64)], maximize: bool, n: usize) -> u32 {
+        let tile = best(q, maximize);
+        let top = q.iter().find(|&&(t, _)| t == tile).expect("the best is an action").1;
+        let n = n as f64;
+        let p = (top * n + 1.0) / (n + 2.0);
+        let band = self.z * (p * (1.0 - p) / n).sqrt();
+        q.iter()
+            .filter(|&&(_, v)| if maximize { v >= top - band } else { v <= top + band })
+            .fold(0, |mask, &(t, _)| mask | 1 << t)
+    }
 }
 
 impl Config {
@@ -613,6 +642,7 @@ struct Ctx<'a> {
     bt: usize,
     bidder: u8,
     pi: Map<(u8, u8, u32, Rec), u8>,
+    cohorts: Map<(u8, u8, u32, Rec), u32>,
     sets: Map<(u8, u32, Rec), u32>,
     facs: Factors,
     nodes: u64,
@@ -1010,6 +1040,15 @@ impl Inv {
                 return self.value(ctx, rec.advance(t, ctx.rules), alive);
             }
             let hand = self.worlds[0][seat as usize] & !rec.played;
+            if let Some(c) = ctx.cfg.cohort.filter(|c| c.own) {
+                let mass = self.mass(&alive);
+                let q: Vec<(u8, f64)> = tiles(ctx.rules.legal(hand, rec.led()))
+                    .map(|t| (t, self.value(ctx, rec.advance(t, ctx.rules), alive) / mass))
+                    .collect();
+                let members = c.of(&q, self.maximize, alive.count());
+                let sum = fsum(q.iter().filter(|&&(t, _)| members >> t & 1 == 1).map(|&(_, v)| v));
+                return mass * (sum / members.count_ones() as f64);
+            }
             let mut best = if self.maximize { f64::NEG_INFINITY } else { f64::INFINITY };
             for t in tiles(ctx.rules.legal(hand, rec.led())) {
                 let v = self.value(ctx, rec.advance(t, ctx.rules), alive);
@@ -1163,6 +1202,9 @@ impl Inv {
         if self.k == 0 && (cfg.field.is_none() || explores(cfg.field_eps, self.tapes[r], rec.pack())) {
             return dice(self.tapes[r], rec.pack(), ctx.rules.legal(hand, rec.led()));
         }
+        if self.k > 0 && cfg.cohort.is_some_and(|c| c.field) {
+            return dice(self.tapes[r], rec.pack(), ctx.modeled_cohort(self.k - 1, seat, hand, rec));
+        }
         ctx.modeled_move(self.k.checked_sub(1), seat, hand, rec)
     }
 
@@ -1306,6 +1348,24 @@ impl<'a> Ctx<'a> {
         tile
     }
 
+    /// The cohort a rung-k player holding `own` at `seat` cannot choose among, as a tile mask.
+    fn modeled_cohort(&mut self, k: usize, seat: u8, own: u32, rec: &Rec) -> u32 {
+        let legal = self.rules.legal(own, rec.led());
+        if legal & (legal - 1) == 0 {
+            return legal;
+        }
+        let key = (k as u8, seat, own, *rec);
+        if let Some(&mask) = self.cohorts.get(&key) {
+            return mask;
+        }
+        let mut inv = Inv::new(self, k, seat, own, rec, None);
+        let q = inv.action_values(self);
+        let cohort = self.cfg.cohort.expect("asked only when the field plays its cohort");
+        let mask = cohort.of(&q, inv.maximize, inv.worlds.len());
+        self.cohorts.insert(key, mask);
+        mask
+    }
+
     /// A seat's factor of the reading's likelihood, given the hand it holds
     /// now: the product of [`Reading::weight`] over its discretionary plays in
     /// play order (0 at the first play outside a sharp set). Cached by (seat,
@@ -1377,6 +1437,7 @@ fn live<'a>(cfg: &'a Config, d: &'a Decision, external: Option<&'a [f64]>) -> (C
         bt: (d.bidder % 2) as usize,
         bidder: d.bidder,
         pi: Map::default(),
+        cohorts: Map::default(),
         sets: Map::default(),
         facs: Factors::new(ALL_TILES & !d.rec.played & !d.own),
         nodes: 0,

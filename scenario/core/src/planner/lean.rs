@@ -127,6 +127,7 @@ fn first_best() {
         convention: None,
         tie: Tie::Lowest,
         void_miss: 0.0,
+        cohort: None,
     };
     let mut hands = [0u32; 4];
     for t in 0..28 {
