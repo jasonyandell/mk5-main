@@ -236,6 +236,10 @@ class Config:
     tie: str = "lowest"         # the tie rule among a decision's exact ties: "lowest" or "margin"
     tie_band: float = 0.0       # δ: margin's tied set is every q within δ of the best; 0 is the exact tie
     void_miss: float = 0.0      # p: each hidden seat's shown voids are forgotten with probability p (#151)
+    # (z, own, field), None is off. The top cohort is every move within z
+    # standard errors of the best. own: a decider's later moves are worth its
+    # mean, not the max. field: a modeled mind plays a uniform member.
+    cohort: tuple[float, bool, bool] | None = None
 
     def __post_init__(self) -> None:
         if not 0.0 <= self.field_eps <= 1.0:
@@ -269,6 +273,12 @@ class Config:
             raise ValueError("a tie band lies in [0, 1]: it is a make probability")
         if self.tie_band > 0.0 and self.tie != "margin":
             raise ValueError("a tie band widens make-then-margin's tied set: it needs tie=\"margin\"")
+        if self.cohort is not None:
+            z, own, field = self.cohort
+            if not z >= 0.0 or not (own or field):
+                raise ValueError("a cohort has z >= 0 and acts on own moves, the field, or both")
+            if self.utility != "make" or self.tie != "lowest":
+                raise ValueError("a cohort needs the make utility and the lowest tie rule")
 
     @property
     def level(self) -> int:
@@ -458,6 +468,7 @@ class Walt:
     def __init__(self, config: Config, belief: Belief | None = None):
         self.config = config
         self.belief = belief
+        self._cohorts: dict[tuple, int] = {}   # modeled cohorts, as `_pi`
         self._pi: dict[tuple, int] = {}   # modeled decisions, by (rung, seat, hand, record key)
         self._sets: dict[tuple, int] = {}  # a reading's sets, by (seat, hand, record key)
         self._facs: dict[tuple, float] = {}  # a reading's per-seat factors, by (seat, hand now, record key)
@@ -521,6 +532,7 @@ class Walt:
         rules = rules_for(state.decl_id)
         legal = tiles_of(rules.legal(own, rec.led))
         self._pi.clear()
+        self._cohorts.clear()
         self._sets.clear()
         self._facs.clear()
         self.nodes = self.proposals = self.fallbacks = self.sent = 0
@@ -731,6 +743,20 @@ class Walt:
             self._pi[key] = tile
         return tile
 
+    def _modeled_cohort(self, k: int, seat: int, own: int, rec: Record, rules: Rules,
+                        bid: int, bidder_team: int) -> int:
+        """The cohort a rung-k player holding `own` cannot choose among, as a tile mask."""
+        legal = rules.legal(own, rec.led)
+        if legal & (legal - 1) == 0:
+            return legal
+        key = (k, seat, own, rec.key())
+        mask = self._cohorts.get(key)
+        if mask is None:
+            inv = self._invocation(k, seat, own, rec, rules, bid, bidder_team)
+            members = _cohort(inv.action_values(), inv.maximize, self.config.cohort[0], len(inv.worlds))
+            mask = self._cohorts[key] = sum(1 << t for t in members)
+        return mask
+
 
 def _hidden_plays(sit: Situation, worlds: list[World], rules: Rules):
     """The other seats' discretionary plays as each world explains them:
@@ -772,6 +798,15 @@ def _best(q: dict[int, float], maximize: bool) -> int:
     if maximize:
         return max(items, key=lambda kv: kv[1])[0]
     return min(items, key=lambda kv: kv[1])[0]
+
+
+def _cohort(q: dict[int, float], maximize: bool, z: float, n: int) -> list[int]:
+    """The actions n scenarios cannot tell from the best: within z standard
+    errors of it. The error is Laplace's, so it never vanishes at 0 or 1."""
+    top = q[_best(q, maximize)]
+    p = (top * n + 1.0) / (n + 2.0)
+    band = z * math.sqrt(p * (1.0 - p) / n)
+    return [t for t, v in sorted(q.items()) if (v >= top - band if maximize else v <= top + band)]
 
 
 class _Invocation:
@@ -855,6 +890,13 @@ class _Invocation:
             if self._floored(alive):
                 return self.value(rec.advance(self._handed_down(rec), self.rules), alive)
             hand = self.worlds[0][seat] & ~rec.played
+            cohort = self.walt.config.cohort
+            if cohort is not None and cohort[1]:
+                mass = self._mass(alive)
+                q = {t: self.value(rec.advance(t, self.rules), alive) / mass
+                     for t in tiles_of(self.rules.legal(hand, rec.led))}
+                members = _cohort(q, self.maximize, cohort[0], alive.bit_count())
+                return mass * (sum(q[t] for t in members) / len(members))
             vals = [self.value(rec.advance(t, self.rules), alive)
                     for t in tiles_of(self.rules.legal(hand, rec.led))]
             return max(vals) if self.maximize else min(vals)
@@ -959,6 +1001,9 @@ class _Invocation:
         cfg = self.walt.config
         if self.k == 0 and (cfg.field is None or self._explores(r, rec)):
             return self._dice(r, rec, self.rules.legal(hand, rec.led))
+        if self.k > 0 and cfg.cohort is not None and cfg.cohort[2]:
+            return self._dice(r, rec, self.walt._modeled_cohort(
+                self.k - 1, seat, hand, rec, self.rules, self.bid, self.bidder_team))
         return self.walt._modeled_move(
             self.k - 1, seat, hand, rec, self.rules, self.bid, self.bidder_team,
         )

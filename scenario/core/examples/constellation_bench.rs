@@ -81,6 +81,7 @@ fn main() {
         reading: None,
         tie: Tie::Lowest,
         void_miss: 0.0,
+        cohort: None,
     };
     for (lo, label) in [(16u8, "tricks 5-7"), (12u8, "tricks 4-7")] {
         let ps = positions(deals, lo);

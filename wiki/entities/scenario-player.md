@@ -36,6 +36,8 @@ of (rung, seat, remaining hand, record) and is cached as such.
 
 ## Where it stands (2026-10-12)
 
+- **The top cohort in place of the max (2026-12-31).** Off by default (`C=<z>:S|F|SF`). No gain shown over 1,200 pairs,
+  −0.010 marks a game [−0.090, +0.071], at no extra time ([[cohort-backup-2026-12-31]]).
 - **Real decisions per player per hand (2026-12-27).** Tested Jason's `< 3` hypothesis on
   `pour40` and a 20-chunk sample (10,000 deals) of [[lem-pour-a-2026-10-16|pour A]]
   (`scripts/decisions_per_hand.py`): out of ~4.35 non-forced plays per seat, only **1.22** (pip)

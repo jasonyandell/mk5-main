@@ -13,7 +13,7 @@ construction one rung down, bottoming out in random legal play. See
 Spec: walt[:k<level>][,n<outer worlds>][,m<inner worlds>][,h<outer horizon>]
           [,g<inner horizon>][,u=make|points][,b=<belief>][,e=<eps>][,f=<floor>]
           [,F=<field net .npz>][,E=<field eps>][,d=uniform|posterior][,D=<budget>]
-          [,r=consistent|uniform:<margin>[:<eps>]][,c=<convention>:S|R|SR][,t=lowest|margin[:<band>]]
+          [,r=consistent|uniform:<margin>[:<eps>]][,c=<convention>:S|R|SR][,t=lowest|margin[:<band>]][,C=<z>:S|F|SF]
           [,s<planner seed>][,py][,DTNT=random]
 Defaults: k=1 (the usual two-response form), n=16, m=4, h=full, g=4 plays, s=0,
 uniform belief, random-play field, f=16 (f=1 at k=0 with the random field,
@@ -79,6 +79,12 @@ lowest id — at every decision a Walt makes, the modeled rungs' too (#120).
 `t=margin:<band>` widens margin's tied set to every tile whose q lies within
 the band δ of the best (`Config.tie_band`): δ is the make probability the
 decision may give up for margin; `t=margin` is δ = 0, the exact tie.
+
+`C=<z>:<arm>` pulls the top cohort along (`Config.cohort`): the moves within
+z standard errors of the best, given the scenarios in hand. `S`: a decider's
+own later moves are worth the cohort's mean instead of the max. `F`: a
+modeled mind plays a uniform member of its cohort instead of its one best
+tile. The live decision itself still plays the best tile. Off by default.
 
 `f=` is the live rung's cell floor: below the root, where the live seat's
 cell holds fewer than f scenarios it stops maximizing over them and plays
@@ -156,14 +162,15 @@ class WaltPlay:
                  floor: int | None = None, field: FieldNet | None = None,
                  field_eps: float = 0.0, draw: str = "uniform", draw_budget: int = DRAW_BUDGET,
                  convention: Convention | None = None, reading: Reading | None = None, tie: str = "lowest",
-                 tie_band: float = 0.0, compiled: bool = True, void_miss: float = 0.0):
+                 tie_band: float = 0.0, compiled: bool = True, void_miss: float = 0.0,
+                 cohort: tuple[float, bool, bool] | None = None):
         # Every argument, so a twin can be built with the same spec (`MenuWalt`).
         self.kwargs = {k: v for k, v in locals().items() if k not in ("self", "__class__")}
         if floor is None:
             floor = 16 if level >= 1 or field is not None else 1
         rungs = tuple([Rung(n_inner, horizon_inner)] * level + [Rung(n_outer, horizon, floor)])
         config = Config(rungs, utility, seed, field, field_eps, draw, draw_budget, convention, reading, tie,
-                        tie_band, void_miss)
+                        tie_band, void_miss, cohort)
         if compiled:
             from scenario.compiled import CompiledWalt
             self.walt = CompiledWalt(config, belief=belief)
@@ -212,6 +219,7 @@ class WaltPlay:
         conv += "" if c.reading is None or c.reading.eps == 0 else f":{c.reading.eps:g}"
         tie = "" if c.tie == "lowest" else f", tie={c.tie}" + (f":{c.tie_band:g}" if c.tie_band else "")
         tie += "" if c.void_miss == 0 else f", void_miss={c.void_miss:g}"
+        tie += "" if c.cohort is None else f", cohort={c.cohort}"
         return (f"WaltPlay(level={c.level}, rungs={list(c.rungs)}, utility={c.utility!r}{belief}, "
                 f"field={field}, draw={c.draw}{conv}{tie}, {engine})")
 
@@ -334,6 +342,11 @@ def parse_walt_spec(arg: str) -> WaltPlay | MenuWalt:
             if arm not in ("S", "R", "SR"):
                 raise ValueError(f"a convention's arm is S, R or SR, not {arm!r}")
             kw["convention"] = Convention(name, send="S" in arm, read="R" in arm)
+        elif t.startswith("C="):
+            z, _, arm = t[2:].partition(":")
+            if arm not in ("S", "F", "SF"):
+                raise ValueError(f"a cohort's arm is S, F or SF, not {arm!r}")
+            kw["cohort"] = (float(z), "S" in arm, "F" in arm)
         elif t.startswith("t="):
             kw["tie"], _, band = t[2:].partition(":")
             if band:
