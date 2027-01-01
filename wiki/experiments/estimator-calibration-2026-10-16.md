@@ -45,7 +45,7 @@ allowance on single-arm margins is withdrawn for the Book arena and the tourname
 - **The intervals are right.** The F means scatter by 0.086 marks/game, and the intervals say
   0.081. Two of twenty miss, as chance allows.
 - **#117's A/A was chance.** It was this exact pair, seed 1 against seed 0, and read +0.12 [+0.02,
-  +0.23]. Over twenty times the deals the pair differs by −0.004 [−0.040, +0.031]. A miss of about
+  +0.23]. Over ten times the game pairs the pair differs by −0.004 [−0.040, +0.031]. A miss of about
   2.2 standard errors is what about 1 in 35 A/As shows, and #117's was noticed *because* it missed, so
   it was never evidence that the method was broken. #190's A/A, −0.14 at about 2.4 SE, was a fresh
   test and is the one genuine surprise; once in many A/A reads across the desk's studies, it fits
