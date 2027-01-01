@@ -2,7 +2,7 @@
 title: Burl Self-Play Arena (4-Claude orchestrator)
 kind: entity
 first_seen: 2026-04-19
-last_updated: 2026-12-26
+last_updated: 2027-01-01
 status: retired
 ---
 
@@ -31,8 +31,8 @@ rationale snippets), run log.
 | Haiku seed 900010 | [[haiku-4-5]] × 4 | Bidder team 0-42 (shutout) | $0.84 | 7m22s |
 | Opus seed 900010 | Opus 4.7 × 4 | Bidder team 7-35 | $5.58 | 8m50s |
 
-Same deal, both teams set (bad deal for team 0). Opus salvages 7 points where Haiku was
-shut out. Opening lead diverges: Haiku led low trump generically; Opus led double-ones
+Same deal, both teams set (bad deal for team 0). The bidding side made 7 with Opus in
+all four seats and 0 with Haiku in all four, which cannot say which model plays better. Opening lead diverges: Haiku led low trump generically; Opus led double-ones
 after 7 `eq_outcome_distribution` evaluations. See [[opus-vs-haiku-arena]].
 
 Tool-use efficiency delta (same 28 decisions):

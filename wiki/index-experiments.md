@@ -310,7 +310,7 @@ Grouped by workstream. Route via the family trail first; this is the fallback ca
 - [[experiments/iter4-null-preserve-thoughts|iter4-null-preserve-thoughts]] — preserve_thoughts A/B: reframed as SFTConfig truncation artifact (max_seq_length=1024 clipped thought-bearing rows); LoRA capacity hypothesis retired (superseded)
 - [[experiments/iter5-e1-rank-sweep|iter5-e1-rank-sweep]] — iter-5 E1: rank 64 and 128 break the model on 26 rows; rank 16 holds, 7 of 10 against the base's 6 of 9 (complete)
 - [[experiments/iter5-e2-candlewax-null|iter5-e2-candlewax-null]] — iter-5 E2: the candlewax fields sat in replies the model could not read, so the null tests nothing; the one readable reply drew the probe (complete)
-- [[experiments/opus-vs-haiku-arena|opus-vs-haiku-arena]] — selfplay arena: Opus 7 / Haiku 0 on seed 900010; Opus 1× trump_declared vs Haiku 24× — major tool-economy delta (complete)
+- [[experiments/opus-vs-haiku-arena|opus-vs-haiku-arena]] — selfplay arena, one model in all four seats: bidders make 7 with Opus, 0 with Haiku, on seed 900010 (not a match between them); Opus 1× trump_declared vs Haiku 24× — major tool-economy delta (complete)
 
 ## Adapter receipts (see lineage pages)
 

@@ -93,8 +93,8 @@ landed a 3.92× local rollout speedup at N=8, concurrency=4 (c2aa3a7).
   byte-identical; later explained as `max_seq_length` truncation, superseded by
   [[iter5-e1-rank-sweep]] and [[burl-star-run3]].
 - [[burl-selfplay-arena]] — 4-Claude full-game orchestrator;
-  [[opus-vs-haiku-arena]] — Opus salvages 7–35 where Haiku is shut out 0–42, with
-  sharply better tool economy (`trump_declared` 1× vs 24×). A fix worth keeping:
+  [[opus-vs-haiku-arena]] — one model in all four seats, so not a match: the bidders
+  make 7 with Opus and 0 with Haiku. Opus had sharply better tool economy (`trump_declared` 1× vs 24×). A fix worth keeping:
   Opus 4.7 emits parallel `tool_use` blocks that raced the shared MCP tool cache;
   an `asyncio.Lock` around `_handle_sdk_mcp_request` unwedged it
   ([[2830be0]]).

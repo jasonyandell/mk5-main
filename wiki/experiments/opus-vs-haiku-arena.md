@@ -2,13 +2,15 @@
 title: "Opus vs Haiku: Head-to-Head Seed 900010"
 kind: experiment
 first_seen: 2026-04-19
-last_updated: 2026-12-26
+last_updated: 2027-01-01
 status: complete
 ---
 
 ## Summary
 
-[[burl-selfplay-arena]] head-to-head on seed 900010. Same deal (bad for team 0), same declaration. Opus salvages 7 points where Haiku was shut out, with better tool-use economy, at 6.6× the cost. One deal: a direction, not a rate. Both models could read their tools' replies.
+[[burl-selfplay-arena]] head-to-head on seed 900010. Same deal (bad for team 0), same declaration. With Haiku in all four seats the bidding side made 0; with Opus in all four it made 7, at 6.6× the cost and with fewer tool calls. Both models could read their tools' replies.
+
+**The two models never met.** `run_arena_game` takes one `model` for every seat, so the defenders who gave up the 7 were Opus too. The scores cannot say which model plays better (corrected 2027-01-01). The costs and the tool counts stand.
 
 ([burl/selfplay/arena.py @ 39aafaf](../sources/39aafaf.md))
 
